@@ -1,7 +1,7 @@
 /* docs-kit v1.0 — Web & Mobile UI Mockup Primitives (.mock-web, .mw-*, .mm-* + <dk-mock>).
    Wrapped in @layer dk.components; fixes sepia theme bug; includes App Shell, Master-Detail, Modal, Empty/Skeleton & Mobile UI. */
 @layer dk.components {
-  :is(dk-mock, doc-mock) { display: block; margin: 1.2rem 0; font-family: var(--dk-sans); }
+  :is(dk-mock, doc-mock) { display: block; margin: .55rem 0; font-family: var(--dk-sans); }
   .dkmk-chrome { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .45rem .75rem; background: var(--dk-code); border-bottom: 1px solid var(--dk-line); border-radius: 11px 11px 0 0; }
   .dkmk-dots { display: inline-flex; gap: 5px; }
   .dkmk-dots i { width: 10px; height: 10px; border-radius: 50%; background: #ff5f57; display: block; }
@@ -115,16 +115,16 @@
   .mw-toast { display: inline-flex; align-items: center; gap: .5rem; padding: .45rem .8rem; border-radius: 9px; background: var(--dk-ink); color: var(--dk-bg); font-size: 12px; font-weight: 550; }
   .mw-pager { display: flex; align-items: center; justify-content: space-between; padding: .45rem .75rem; border-top: 1px solid var(--dk-line); font-size: 12px; color: var(--dk-muted); }
 
-  /* Mobile UI primitives (for inside <dk-device type="phone">) */
-  .mm-app { display: flex; flex-direction: column; min-height: 220px; background: var(--dk-bg); font-size: 12.5px; color: var(--dk-ink); }
-  .mm-top, .mm-appbar { display: flex; align-items: center; justify-content: space-between; padding: .55rem .8rem; border-bottom: 1px solid var(--dk-line); background: var(--dk-surface); font-weight: 650; font-size: 13px; }
-  .mm-card { margin: .5rem .65rem 0; padding: .55rem .7rem; border: 1px solid var(--dk-line); border-radius: 8px; background: var(--dk-surface-2, var(--dk-bg)); display: grid; gap: 2px; }
-  .mm-card b { font-size: 12.5px; color: var(--dk-ink); }
-  .mm-card span { font-size: 11.5px; color: var(--dk-muted); }
+  /* Mobile UI primitives (for inside <dk-device model="phone">) */
+  .mm-app { display: flex; flex-direction: column; flex: 1; background: var(--dk-surface); font-size: 12px; color: var(--dk-ink); }
+  .mm-top, .mm-appbar { display: flex; align-items: center; justify-content: space-between; padding: .48rem .75rem; border-bottom: 1px solid var(--dk-line); background: var(--dk-bg); font-weight: 650; font-size: 12.5px; }
+  .mm-card { margin: .45rem .6rem 0; padding: .52rem .68rem; border: 1px solid var(--dk-line); border-radius: 8px; background: var(--dk-bg); display: grid; gap: 2px; box-shadow: var(--dk-elev); }
+  .mm-card b { font-size: 12px; font-weight: 620; color: var(--dk-ink); }
+  .mm-card span { font-size: 11px; color: var(--dk-muted); line-height: 1.38; }
   .mm-list { display: grid; }
-  .mm-item { display: flex; align-items: center; gap: .7rem; padding: .6rem .85rem; border-bottom: 1px solid var(--dk-line); background: var(--dk-bg); }
-  .mm-nav, .mm-tabbar { margin-top: auto; display: grid; grid-auto-flow: column; border-top: 1px solid var(--dk-line); background: var(--dk-surface); padding: .45rem 0; text-align: center; font-size: 11px; color: var(--dk-muted); }
-  :is(.mm-nav, .mm-tabbar) > .on { color: var(--dk-accent); font-weight: 650; }
+  .mm-item { display: flex; align-items: center; gap: .65rem; padding: .55rem .8rem; border-bottom: 1px solid var(--dk-line); background: var(--dk-bg); }
+  .mm-nav, .mm-tabbar { margin-top: auto; display: grid; grid-auto-flow: column; border-top: 1px solid var(--dk-line); background: var(--dk-bg); padding: .45rem .25rem .25rem; text-align: center; font-size: 10.5px; font-weight: 540; color: var(--dk-muted); }
+  :is(.mm-nav, .mm-tabbar) > .on { color: var(--dk-accent); font-weight: 640; }
   .mm-chat { display: flex; flex-direction: column; gap: .45rem; padding: .75rem; }
   .mm-msg { max-width: 82%; padding: .5rem .75rem; border-radius: 14px; font-size: 13px; background: var(--dk-code); color: var(--dk-ink); align-self: flex-start; }
   .mm-msg.me { background: var(--dk-accent); color: var(--dk-on-accent); align-self: flex-end; }

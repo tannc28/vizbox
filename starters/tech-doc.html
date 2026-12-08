@@ -3,12 +3,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tech Spec Starter — Multi-Zone Architecture & Flows</title>
-<script src="../page.js" data-shell="doc"></script>
+<script src="../page.js" data-shell="doc" data-density="compact"></script>
 
 <script type="text/markdown">
 # Multi-Site Ticket Reconciliation Architecture
 
-Technical design spec using `data-shell="doc"` with multi-zone `<dk-flow>`, hand-drawn Mermaid, spatial camera/gate scenes, API drawers, and live diffs.
+Technical design spec using `data-shell="doc" data-density="compact"` — full-width multi-zone `<dk-flow>`, side-by-side spatial & sequence diagrams, clickable API drawers, and compact config diffs with zero wasted vertical space.
 
 ## 1. System Architecture (Edge Site → Center Cloud)
 
@@ -28,22 +28,26 @@ api -> orch : "4. count != scans" (warn, dashed)
 orch -> gate : "Cancel alert on recount" (bad, dashed, back)
 ```
 
-## 2. Spatial Gate & Camera Coverage
+## 2. Gate Spatial Coverage & Reconcile Sequence
 
-```scene clean stage caption="Illustrative gate lane layout with entry ROI zones"
+<div class="dk-cols-2">
+<div>
+
+```scene clean stage caption="Gate lane layout with entry ROI zones"
 zone z1 "Secure interior (Alert zone)" @0,8..100,28 tone=bad
 zone z2 "Gate lane (Count zone)" @0,36..100,60 tone=ok
 prop fence kind=fence @0,52..100,52
 prop cam kind=camera fov=right @12,19 label="Overhead Cam"
 prop turnstile kind=gate @50,52 label="Lane 02"
-actor grp body=flat pose=crowd prop=qr @76,72 tone=accent label="Tour group (12)"
+actor grp body=flat pose=crowd prop=qr @78,72 tone=accent label="Tour group (12)"
 cam -> turnstile : "Track count" (info, dashed)
 grp -> turnstile : "10 QR scans" (up, warn)
 ```
 
-## 3. Sequence (Mermaid Hand-Drawn Look)
+</div>
+<div>
 
-```mermaid sketch
+```mermaid
 sequenceDiagram
   autonumber
   actor Staff as Gate Staff
@@ -54,17 +58,27 @@ sequenceDiagram
   API-->>Gate: 200 OK (mismatch +2)
 ```
 
-## 4. API & Config Changes
+</div>
+</div>
+
+## 3. API Contract & Config Diff
+
+<div class="dk-cols-2">
+<div>
 
 | Endpoint | Purpose |
 |---|---|
 | <span class="dk-badge info">POST</span> `/v1/sessions/reconcile` | Reconcile scanned QR count vs physical sensor count |
+| <span class="dk-badge low">GET</span> `/v1/sessions/{id}` | Inspect active group session & snapshot photos |
 
 <dk-drawer for="table tbody tr" title="POST /v1/sessions/reconcile">
 ```json
 { "siteId": "park-north", "laneId": "lane-02", "scans": 10, "passes": 12, "mismatch": 2 }
 ```
 </dk-drawer>
+
+</div>
+<div>
 
 <dk-diff file="reconcile.yaml">
 <template data-before>
@@ -79,5 +93,8 @@ reconcile:
   auto-cancel-on-match: true
 </template>
 </dk-diff>
+
+</div>
+</div>
 </script>
 </html>

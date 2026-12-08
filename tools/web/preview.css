@@ -1,6 +1,6 @@
 @layer dk.components {
   :is(dk-preview, doc-preview) {
-    display: block; margin: 1.25rem 0; border: 1px solid var(--dk-line); border-radius: var(--dk-radius);
+    display: block; margin: .55rem 0; border: 1px solid var(--dk-line); border-radius: var(--dk-radius);
     background: var(--dk-surface); box-shadow: var(--dk-elev); overflow: hidden; font-family: var(--dk-sans);
   }
   .dkpv-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; padding: .45rem .7rem; border-bottom: 1px solid var(--dk-line); background: var(--dk-code); }

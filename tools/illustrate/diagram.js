@@ -54,8 +54,8 @@
   function drawCycle(svg, raw, { title, font, id }) {
     const items = parseLines(raw);
     const n = Math.max(2, items.length);
-    const W = 740, H = 340, cx = W / 2, cy = H / 2 + (title ? 4 : 0);
-    const rx = 240, ry = 112, bw = 166, bh = 62;
+    const W = 740, H = 300, cx = W / 2, cy = H / 2 + (title ? 4 : 0);
+    const rx = 240, ry = 98, bw = 166, bh = 58;
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     const defs = el('defs');
     const mk = el('marker', { id: `${id}-arr`, viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto' });
@@ -165,7 +165,7 @@
   function drawPyramid(svg, raw, { title, font }) {
     const items = parseLines(raw);
     const n = Math.max(2, items.length);
-    const W = 760, topY = title ? 48 : 22, rowH = 56, H = topY + n * rowH + 24;
+    const W = 760, topY = title ? 42 : 16, rowH = 44, H = topY + n * rowH + 16;
     const cx = 240, maxW = 400;
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     if (title) addText(svg, W / 2, 24, title, { size: 16, weight: 700, fill: 'var(--dk-ink)', font });
@@ -189,7 +189,7 @@
   function drawFunnel(svg, raw, { title, font }) {
     const items = parseLines(raw);
     const n = Math.max(2, items.length);
-    const W = 760, topY = title ? 48 : 22, rowH = 56, H = topY + n * rowH + 24;
+    const W = 760, topY = title ? 42 : 16, rowH = 44, H = topY + n * rowH + 16;
     const cx = 250, maxW = 420;
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     if (title) addText(svg, W / 2, 24, title, { size: 16, weight: 700, fill: 'var(--dk-ink)', font });
@@ -248,7 +248,7 @@
     };
     const L = parseSide(k.left || ['Option A', 'weight=6']);
     const R = parseSide(k.right || ['Option B', 'weight=4']);
-    const W = 760, H = 268, cx = W / 2, pivotY = 186;
+    const W = 760, H = 232, cx = W / 2, pivotY = 162;
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     if (title) addText(svg, cx, 24, title, { size: 15.5, weight: 700, fill: 'var(--dk-ink)', font, maxChars: 54 });
 
@@ -281,7 +281,7 @@
   function sketchify(svg) {
     if (!window.rough) return;
     const rc = rough.svg(svg);
-    const base = { roughness: 1.1, bowing: 1.1, fillStyle: 'hachure', hachureGap: 7, ...(DK.config.rough || {}) };
+    const base = { roughness: 0.65, bowing: 0.75, disableMultiStroke: true, fillStyle: 'solid', ...(DK.config.rough || {}) };
     [...svg.querySelectorAll('rect, circle, ellipse, line, polygon, path')]
       .filter(n => !n.closest('defs, marker, [data-keep]'))
       .forEach((n, idx) => {

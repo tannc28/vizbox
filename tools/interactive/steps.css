@@ -1,5 +1,5 @@
 @layer dk.components {
-:is(dk-steps,doc-steps){display:block;margin:1.2rem 0;border:1px solid var(--dk-line);border-radius:var(--dk-radius);background:var(--dk-surface);outline:none;box-shadow:var(--dk-elev)}
+:is(dk-steps,doc-steps){display:block;margin: .55rem 0;border:1px solid var(--dk-line);border-radius:var(--dk-radius);background:var(--dk-surface);outline:none;box-shadow:var(--dk-elev)}
 :is(dk-steps,doc-steps):focus-visible{box-shadow:0 0 0 3px var(--dk-ring)}
 .ds-stage{padding:1rem 1.1rem;min-height:5rem}
 .ds-step{display:none}

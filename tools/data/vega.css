@@ -1,4 +1,4 @@
 @layer dk.components {
-  :is(dk-vega, doc-vega) { display: block; margin: 1.2rem 0; border: 1px solid var(--dk-line); border-radius: var(--dk-radius); background: var(--dk-surface); padding: .8rem; box-shadow: var(--dk-elev); }
+  :is(dk-vega, doc-vega) { display: block; margin: .55rem 0; border: 1px solid var(--dk-line); border-radius: var(--dk-radius); background: var(--dk-surface); padding: .8rem; box-shadow: var(--dk-elev); }
   .dvega-box, .dvega-box .vega-embed { width: 100%; }
 }

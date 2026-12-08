@@ -1,5 +1,5 @@
 @layer dk.components {
-  :is(dk-svg, doc-svg, dk-sketch, doc-sketch) { display: block; margin: 1.2rem 0; color: var(--dk-ink); font-family: var(--dk-sans); }
+  :is(dk-svg, doc-svg, dk-sketch, doc-sketch) { display: block; margin: .55rem 0; color: var(--dk-ink); font-family: var(--dk-sans); }
   .dksvg-box { position: relative; border-radius: var(--dk-radius); overflow: hidden; }
   .dksvg-box svg { display: block; max-width: 100%; width: 100%; height: auto; }
   .dksvg-box.is-sketch svg text { font-family: var(--dk-sketch); fill: currentColor; }

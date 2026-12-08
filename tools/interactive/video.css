@@ -1,5 +1,5 @@
 @layer dk.components {
-  :is(dk-video, doc-video) { display: block; margin: 1.2rem 0; border: 1px solid var(--dk-line); border-radius: var(--dk-radius); background: var(--dk-surface); overflow: hidden; box-shadow: var(--dk-elev); }
+  :is(dk-video, doc-video) { display: block; margin: .55rem 0; border: 1px solid var(--dk-line); border-radius: var(--dk-radius); background: var(--dk-surface); overflow: hidden; box-shadow: var(--dk-elev); }
   .dkvid-stage { position: relative; aspect-ratio: 16 / 9; background: #000; }
   .dkvid-stage > iframe, .dkvid-stage > video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
   .dkvid-poster { all: unset; position: absolute; inset: 0; cursor: pointer; display: grid; place-items: center; }

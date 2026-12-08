@@ -19,7 +19,7 @@
     <!-- Tile 1: 3-panel User Journey -->
     <section class="dk-tile span-8">
       <h3>1. Visitor Journey Storyboard</h3>
-      <dk-scene style="sketch" layout="strip" cols="3" body="bean">
+      <dk-scene style="clean" layout="strip" cols="3" body="bean">
         <dk-panel title="1 · Group arrives">
           <dk-actor id="g" pose="crowd" prop="qr" at="28,70">Tour group</dk-actor>
           <dk-prop id="gate" kind="gate" at="76,66" tone="accent">QR Lane</dk-prop>
@@ -78,12 +78,16 @@ Zero-alert exit | 10 510
     <!-- Tile 4: Mobile Guard Companion -->
     <section class="dk-tile span-4">
       <h3>4. Guard Mobile Companion</h3>
-      <dk-device type="phone" style="max-width:240px;margin:.4rem auto 0">
+      <dk-device model="phone" width="256" style="margin:.25rem auto 0">
         <div class="mm-app">
-          <div class="mm-top"><b>North-02 Alert</b><span class="m-pill bad">+2</span></div>
-          <div class="mm-card"><b>Group #GR-884</b><span>10 QR scanned · 12 passed</span></div>
-          <div class="mm-card"><b>Quick Action</b><span>Tap to capture count photo</span></div>
-          <div class="mm-nav"><span class="on">Live</span><span>History</span><span>Settings</span></div>
+          <div class="mm-top"><span>North-02</span><span class="m-pill bad">+2 Extra</span></div>
+          <div class="mm-card"><b>Group #GR-884</b><span>10 QR scanned · 12 passed · 09:14</span></div>
+          <div class="mm-card"><b>Camera Snapshot</b><span>2 extra entries detected at turnstile</span></div>
+          <div style="padding:.5rem .6rem;display:flex;gap:.35rem">
+            <span class="m-btn" style="flex:1;justify-content:center">Dismiss</span>
+            <span class="m-btn pri" style="flex:1;justify-content:center">Verify Photo</span>
+          </div>
+          <div class="mm-nav"><span class="on">Live</span><span>History</span><span>Alerts</span></div>
         </div>
       </dk-device>
     </section>

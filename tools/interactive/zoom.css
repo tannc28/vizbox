@@ -1,5 +1,5 @@
 @layer dk.components {
-:is(dk-zoom,doc-zoom){display:block;margin:1.2rem 0;border:1px solid var(--dk-line);border-radius:var(--dk-radius);background:var(--dk-surface);overflow:hidden}
+:is(dk-zoom,doc-zoom){display:block;margin: .55rem 0;border:1px solid var(--dk-line);border-radius:var(--dk-radius);background:var(--dk-surface);overflow:hidden}
 .dz-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem;padding:.4rem .6rem;border-bottom:1px solid var(--dk-line)}
 .dz-hint{font-size:12px;color:var(--dk-muted);margin-left:.3rem}
 .dz-view{overflow:hidden;cursor:grab;background:var(--dk-bg)}

@@ -2,15 +2,16 @@
 /* :is(dk-drawer,doc-drawer) — see components/drawer.js for the markup */
 :is(dk-drawer,doc-drawer){display:contents}
 
-.dd-target{cursor:pointer;transition:outline-color .15s}
-.dd-target:hover{outline:2px solid var(--dk-accent);outline-offset:-2px}
-:is(th,td).dd-target,tr.dd-target > :last-child{padding-right:2.4rem}
-@media (hover:none){.dd-open{width:2rem;height:2rem}:is(th,td).dd-target,tr.dd-target > :last-child{padding-right:2.9rem}}
-.dd-open{position:absolute;top:4px;right:4px;z-index:2;display:inline-grid;place-items:center;width:1.5rem;height:1.5rem;padding:0;
-  border:1px solid var(--dk-line);border-radius:6px;background:var(--dk-surface);color:var(--dk-muted);cursor:pointer;opacity:.75;
-  transition:opacity .15s,color .15s,border-color .15s}
-.dd-open .ico{width:14px;height:14px}
-.dd-target:hover .dd-open,.dd-open:focus-visible{opacity:1;color:var(--dk-accent);border-color:var(--dk-accent)}
+.dd-target{cursor:pointer;transition:background .12s,outline-color .15s}
+.dd-target:hover{outline:1.5px solid var(--dk-accent);outline-offset:-1.5px}
+tr.dd-target:hover{outline:0;background:var(--dk-accent-soft)}
+.dd-host,:is(th,td).dd-target,tr.dd-target > :last-child{padding-right:5.2rem}
+@media (hover:none){.dd-open{height:1.75rem}:is(th,td).dd-target,tr.dd-target > :last-child{padding-right:5.4rem}}
+.dd-open{position:absolute;top:50%;right:6px;transform:translateY(-50%);z-index:2;display:inline-flex;align-items:center;gap:.3rem;height:1.5rem;padding:0 .45rem;
+  border:1px solid var(--dk-line);border-radius:5px;background:var(--dk-surface);color:var(--dk-ink2);font:560 11px/1 var(--dk-sans);cursor:pointer;
+  transition:color .12s,border-color .12s,background .12s}
+.dd-open .ico{width:12px;height:12px;flex:none;stroke:currentColor;fill:none}
+.dd-target:hover .dd-open,.dd-open:hover,.dd-open:focus-visible{color:var(--dk-accent);border-color:var(--dk-accent);background:var(--dk-bg)}
 
 .dd-panel{position:fixed;inset:0 0 0 auto;margin:0;padding:0;width:min(var(--dd-w,560px),100vw);max-width:100vw;height:100dvh;max-height:100dvh;
   border:0;border-left:1px solid var(--dk-line);background:var(--dk-surface);color:var(--dk-ink);box-shadow:var(--dk-shadow-lg,0 10px 40px rgb(0 0 0 / .25));

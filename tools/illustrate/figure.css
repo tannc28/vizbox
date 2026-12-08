@@ -1,5 +1,5 @@
 @layer dk.components {
-  :is(dk-figure, doc-figure) { display: block; margin: 1.2rem 0; font-family: var(--dk-sans); }
+  :is(dk-figure, doc-figure) { display: block; margin: .55rem 0; font-family: var(--dk-sans); }
   :is(dk-figure, doc-figure):not(:defined) > :is(dk-pin, doc-pin) { display: none; }
   .df-box { position: relative; display: inline-block; max-width: 100%; vertical-align: top; border: 1px solid var(--dk-line); border-radius: var(--dk-radius); overflow: hidden; background: var(--dk-surface); cursor: zoom-in; line-height: 0; }
   .df-box > img, .df-box > svg { display: block; max-width: 100%; height: auto; }

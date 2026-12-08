@@ -99,7 +99,7 @@
         return DK.fail(this, `dk-chart: cannot read ${type ? 'data' : 'option'} — ${e.message}`);
       }
       this._box = Object.assign(document.createElement('div'), { className: 'dchart-box' });
-      this._box.style.height = `${parseInt(this.getAttribute('height'), 10) || 250}px`;
+      this._box.style.height = `${parseInt(this.getAttribute('height'), 10) || 215}px`;
       this.replaceChildren(this._box);
       try {
         await DK.lib('echarts');

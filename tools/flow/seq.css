@@ -1,5 +1,5 @@
 @layer dk.components {
-  :is(dk-seq, doc-seq) { display: block; margin: 1.2rem 0; border: 1px solid var(--dk-line); border-radius: var(--dk-radius); background: var(--dk-surface); outline: none; box-shadow: var(--dk-elev); }
+  :is(dk-seq, doc-seq) { display: block; margin: .55rem 0; border: 1px solid var(--dk-line); border-radius: var(--dk-radius); background: var(--dk-surface); outline: none; box-shadow: var(--dk-elev); }
   :is(dk-seq, doc-seq):focus-visible { box-shadow: 0 0 0 3px var(--dk-ring); }
   .dseq-stage { overflow-x: auto; padding: .9rem; text-align: center; }
   .dseq-caption { font-size: 12.5px; color: var(--dk-muted); padding: 0 .9rem .6rem; text-align: center; }

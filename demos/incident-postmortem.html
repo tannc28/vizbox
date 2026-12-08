@@ -52,7 +52,7 @@ Time,p95 ms,Error %
 </div>
 <div>
 
-```diagram iceberg sketch title="Surface symptom vs. hidden causes"
+```diagram iceberg clean title="Surface symptom vs. hidden causes"
 above: Checkout p95 hit 2.8s | 6.2% 504 gateway timeouts
 below: Sync HTTP call held open DB transaction | Unbounded 3x client retries | Missing partial index on tenant_id
 ```
@@ -66,10 +66,10 @@ below: Sync HTTP call held open DB transaction | Unbounded 3x client retries | M
 <div>
 
 <dk-timeline>
-  <dk-event date="14:04" tone="warn"><b>Deploy v4.18</b> — Enabled synchronous fraud check inside checkout transaction.</dk-event>
-  <dk-event date="14:09" tone="bad"><b>Pool saturated</b> — All 20 Postgres connections blocked waiting on webhook.</dk-event>
-  <dk-event date="14:14" tone="info"><b>Mitigation</b> — Flipped feature flag to async outbox verification.</dk-event>
-  <dk-event date="14:18" tone="ok"><b>Recovered</b> — p95 returned to 42 ms, queue drained in 90 seconds.</dk-event>
+  <dk-event time="14:04" tone="warn" title="Deploy v4.18 — Sync fraud check enabled" open>Enabled synchronous fraud webhook inside checkout DB transaction.</dk-event>
+  <dk-event time="14:09" tone="bad" title="Pool saturated — 20/20 DB conns blocked">All Postgres connections stalled waiting on 8s webhook + 3x retries.</dk-event>
+  <dk-event time="14:14" tone="info" title="Mitigation — Flipped to async outbox">Switched feature flag to decouple fraud verification from DB transaction.</dk-event>
+  <dk-event time="14:18" tone="ok" title="Recovered — p95 back to 42 ms">Outbox backlog drained cleanly in 90 seconds with zero lost orders.</dk-event>
 </dk-timeline>
 
 </div>

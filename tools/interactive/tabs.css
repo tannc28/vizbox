@@ -1,5 +1,5 @@
 @layer dk.components {
-:is(dk-tabs,doc-tabs){display:block;position:relative;margin:1.2rem 0;border:1px solid var(--dk-line);border-radius:var(--dk-radius);background:var(--dk-surface);overflow:hidden}
+:is(dk-tabs,doc-tabs){display:block;position:relative;margin: .55rem 0;border:1px solid var(--dk-line);border-radius:var(--dk-radius);background:var(--dk-surface);overflow:hidden}
 .dt-list{display:flex;gap:.1rem;overflow-x:auto;padding:0 .4rem;border-bottom:1px solid var(--dk-line);background:var(--dk-code)}
 .dt-tab{font:inherit;font-size:13.5px;padding:.55rem .85rem;border:0;border-bottom:2px solid transparent;background:none;color:var(--dk-muted);cursor:pointer;white-space:nowrap}
 .dt-tab:hover{color:var(--dk-ink)}

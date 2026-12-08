@@ -56,9 +56,9 @@ Auto-measures Vietnamese/Latin speech bubbles (zero text clipping), adapts to Li
 ### stamps
 
 ```text
-dk-stamps — Parametric 12-joint editorial characters (bean / stick / flat) + scene props + FX badges.
+dk-stamps — Clean modern vector characters (bean / flat / stick) + architectural props + FX badges.
 Used by <dk-scene> and extensible via DK.registerStamp(name, fn).
-Every actor stands grounded at local y = 110 inside a 100x120 coordinate box, with head near y = 24.
+Designed for crisp Swiss vector clarity (subtle layered fills, refined 1.5px strokes, zero clip-art bulk).
 ```
 
 ### dk-svg
@@ -133,11 +133,11 @@ dk-seq — Mermaid sequence diagram that plays message by message; updates live 
 ### dk-device
 
 ```text
-dk-device — crisp modern CSS device frames (phone, tablet, laptop, browser) with zero external library weight.
-<dk-device model="phone|tablet|laptop|browser" [url="app.example.com"] [width="300"] [caption="…"]>
+dk-device — Apple/Linear-grade precision CSS device frames (phone, tablet, laptop, browser).
+<dk-device model="phone|tablet|laptop|browser" [url="app.example.com"] [width="270"] [caption="…"]>
   …screen content (any HTML, .mm-* mobile UI, or .mock-web)…
 </dk-device>
-Also accepts legacy model names (iphone-14-pro, iphone-x, pixel, ipad-pro, macbook-pro). Put several in .device-row.
+Also accepts type="…" and legacy model names (iphone-14-pro, ipad-pro, macbook-pro). Zero external CSS weight.
 ```
 
 ### dk-mock

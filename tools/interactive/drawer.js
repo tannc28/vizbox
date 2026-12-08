@@ -47,12 +47,14 @@
       const opener = document.createElement('button');
       opener.type = 'button';
       opener.className = 'dd-open';
-      opener.innerHTML = Docs.icon('panel');
+      opener.innerHTML = `${Docs.icon('panel')}<span class="dd-open-lbl">Details</span>`;
       opener.setAttribute('aria-label', Docs.t('openDetails', { title }));
       opener.title = Docs.t('openDetails', { title });
-      if (getComputedStyle(target).position === 'static') target.style.position = 'relative';
+      const host = target.tagName === 'TR' && target.lastElementChild ? target.lastElementChild : target;
+      if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
       target.classList.add('dd-target');
-      target.append(opener);
+      host.classList.add('dd-host');
+      host.append(opener);
 
       opener.addEventListener('click', e => { e.stopPropagation(); this.open(); });
       // A header of a sortable table sorts on click: there only the corner button opens the drawer.

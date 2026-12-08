@@ -25,7 +25,7 @@
         const toggles = compact && hasBody;
         const head = document.createElement(toggles ? 'button' : 'div');
         head.className = 'dtl-head';
-        head.innerHTML = `<span class="dtl-time">${Docs.esc(ev.getAttribute('time') || '')}</span><span class="dtl-title">${Docs.esc(ev.getAttribute('title') || '')}</span>`;
+        head.innerHTML = `<span class="dtl-time">${Docs.esc(ev.getAttribute('time') || ev.getAttribute('date') || '')}</span><span class="dtl-title">${Docs.esc(ev.getAttribute('title') || '')}</span>`;
         if (toggles) {
           const open = ev.hasAttribute('open');
           Object.assign(head, { type: 'button' });

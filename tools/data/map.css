@@ -1,5 +1,5 @@
 @layer dk.components {
-:is(dk-map,doc-map){display:block;margin:1.2rem 0;border:1px solid var(--dk-line);border-radius:var(--dk-radius);background:var(--dk-surface);overflow:hidden;outline:none;box-shadow:var(--dk-elev)}
+:is(dk-map,doc-map){display:block;margin: .55rem 0;border:1px solid var(--dk-line);border-radius:var(--dk-radius);background:var(--dk-surface);overflow:hidden;outline:none;box-shadow:var(--dk-elev)}
 :is(dk-map,doc-map):focus-visible{box-shadow:0 0 0 3px var(--dk-ring)}
 :is(dk-view,doc-view){display:none}
 .dmap-box{position:relative;width:100%}

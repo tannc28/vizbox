@@ -25,34 +25,34 @@
   }
   img, svg { max-width: 100%; }
 
-  /* Typography — crisp Swiss technical scale, zero generic fluff */
-  h1 { font-family: var(--dk-sans); font-size: clamp(1.65rem, 2.5vw, 2.1rem); font-weight: 700; line-height: 1.16; margin: 0 0 .45rem; letter-spacing: -.03em; color: var(--dk-ink); }
-  h2 { font-family: var(--dk-sans); font-size: 1.24rem; font-weight: 660; line-height: 1.28; margin: 1.85rem 0 .6rem; padding-top: .85rem; border-top: 1px solid var(--dk-line); letter-spacing: -.02em; color: var(--dk-ink); }
-  h3 { font-size: 1.02rem; font-weight: 620; margin: 1.25rem 0 .35rem; letter-spacing: -.012em; color: var(--dk-ink); }
-  h4 { font-size: .92rem; font-weight: 600; margin: .95rem 0 .25rem; color: var(--dk-ink2); }
+  /* Typography — crisp, compact Swiss technical scale (minimum scrolling, maximum clarity) */
+  h1 { font-family: var(--dk-sans); font-size: clamp(1.5rem, 2.2vw, 1.9rem); font-weight: 700; line-height: 1.15; margin: 0 0 .35rem; letter-spacing: -.028em; color: var(--dk-ink); }
+  h2 { font-family: var(--dk-sans); font-size: 1.16rem; font-weight: 660; line-height: 1.26; margin: 1.2rem 0 .42rem; padding-top: .58rem; border-top: 1px solid var(--dk-line); letter-spacing: -.018em; color: var(--dk-ink); }
+  h3 { font-size: .98rem; font-weight: 620; margin: .85rem 0 .25rem; letter-spacing: -.01em; color: var(--dk-ink); }
+  h4 { font-size: .9rem; font-weight: 600; margin: .7rem 0 .2rem; color: var(--dk-ink2); }
   h2 .num, h3 .num { font-family: var(--dk-mono); font-size: .66em; font-weight: 600; color: var(--dk-accent); margin-right: .45rem; padding: .1em .4em; border-radius: 5px; background: var(--dk-accent-soft); vertical-align: .14em; }
   .anchor { opacity: 0; margin-left: .35rem; color: var(--dk-muted); text-decoration: none; font-size: .82em; font-weight: 400; transition: opacity .12s; }
   h2:hover .anchor, h3:hover .anchor { opacity: 1; }
-  p { margin: .5rem 0; color: var(--dk-ink2); }
+  p { margin: .38rem 0; color: var(--dk-ink2); }
   a { color: var(--dk-accent); text-decoration: none; text-underline-offset: 2px; }
   a:hover { text-decoration: underline; }
-  ul, ol { padding-left: 1.3rem; margin: .5rem 0; color: var(--dk-ink2); }
-  li { margin: .24rem 0; padding-left: .15rem; }
+  ul, ol { padding-left: 1.25rem; margin: .38rem 0; color: var(--dk-ink2); }
+  li { margin: .18rem 0; padding-left: .12rem; }
   li::marker { color: var(--dk-muted); font-variant-numeric: tabular-nums; font-weight: 500; }
   strong, b { color: var(--dk-ink); font-weight: 620; }
-  hr { border: 0; border-top: 1px solid var(--dk-line); margin: 1.5rem 0; }
+  hr { border: 0; border-top: 1px solid var(--dk-line); margin: 1rem 0; }
   mark { background: var(--dk-mark); color: var(--dk-ink); padding: 0 .18em; border-radius: 3px; }
-  code, kbd { font-family: var(--dk-mono); font-size: .84em; background: var(--dk-code); color: var(--dk-ink); padding: .1em .36em; border-radius: 5px; border: 1px solid var(--dk-line); }
-  pre { background: var(--dk-surface); border: 1px solid var(--dk-line); border-radius: var(--dk-radius); padding: .75rem .95rem; margin: .75rem 0; overflow-x: auto; font-family: var(--dk-mono); font-size: 12.5px; line-height: 1.55; color: var(--dk-ink); }
+  code, kbd { font-family: var(--dk-mono); font-size: .84em; background: var(--dk-code); color: var(--dk-ink); padding: .08em .34em; border-radius: 5px; border: 1px solid var(--dk-line); }
+  pre { background: var(--dk-surface); border: 1px solid var(--dk-line); border-radius: var(--dk-radius); padding: .55rem .8rem; margin: .5rem 0; overflow-x: auto; font-family: var(--dk-mono); font-size: 12.5px; line-height: 1.48; color: var(--dk-ink); }
   pre code { background: none; border: 0; padding: 0; }
-  blockquote { margin: .85rem 0; padding: .2rem 0 .2rem .95rem; border-left: 2px solid var(--dk-line-strong); color: var(--dk-ink2); }
+  blockquote { margin: .55rem 0; padding: .15rem 0 .15rem .85rem; border-left: 2px solid var(--dk-line-strong); color: var(--dk-ink2); }
   .muted { color: var(--dk-muted); }
   .small { font-size: .86em; }
 
-  .doc-head { margin-bottom: 1.25rem; }
-  .doc-meta { display: flex; flex-wrap: wrap; gap: .3rem .8rem; font-size: 12.5px; color: var(--dk-muted); margin: .35rem 0; }
+  .doc-head { margin-bottom: .75rem; }
+  .doc-meta { display: flex; flex-wrap: wrap; gap: .25rem .7rem; font-size: 12px; color: var(--dk-muted); margin: .25rem 0; }
   .doc-meta b { color: var(--dk-ink2); font-weight: 600; }
-  .lede { font-size: 1rem; color: var(--dk-ink2); line-height: 1.58; margin: .35rem 0 0; }
+  .lede { font-size: .95rem; color: var(--dk-ink2); line-height: 1.5; margin: .25rem 0 0; }
 
   /* Density modes */
   :root[data-density="compact"] body { font-size: 14px; line-height: 1.5; }
@@ -147,10 +147,10 @@
   :is(.card, .dk-card) h4 { margin-top: 0; color: var(--dk-ink); }
   :is(.card, .dk-card) > :last-child { margin-bottom: 0; }
 
-  /* Tables — Clean Swiss horizontal hairline rules (NO heavy outer card fatigue!) */
-  .tbl { overflow-x: auto; margin: .85rem 0; }
-  table { border-collapse: collapse; width: 100%; font-size: 13.5px; font-variant-numeric: tabular-nums; }
-  th, td { padding: .48rem .75rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--dk-line); }
+  /* Tables — Clean Swiss horizontal hairline rules (compact, zero card fatigue) */
+  .tbl { overflow-x: auto; margin: .55rem 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+  th, td { padding: .36rem .6rem; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--dk-line); }
   th:first-child, td:first-child { padding-left: .2rem; }
   th:last-child, td:last-child { padding-right: .2rem; }
   th { font-size: 12px; font-weight: 580; color: var(--dk-muted); background: transparent; border-bottom: 1.5px solid var(--dk-line-strong); white-space: nowrap; }
@@ -210,7 +210,7 @@
     background-image: radial-gradient(color-mix(in srgb, var(--dk-line-strong) 65%, transparent) 1px, transparent 1px);
     background-size: 16px 16px;
     border: 1px solid var(--dk-line); border-radius: var(--dk-radius);
-    padding: 1.15rem 1.25rem; margin: .85rem 0; font-family: var(--dk-sans);
+    padding: .75rem 1rem; margin: .55rem 0; font-family: var(--dk-sans);
   }
   :is(figure .diagram, .dc-col, dk-zoom, doc-zoom, .df-box) pre.mermaid { background: none; border: 0; border-radius: 0; padding: 0; margin: 0; }
   pre.mermaid > svg { max-height: 82vh; }
