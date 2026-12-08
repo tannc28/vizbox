@@ -1,19 +1,19 @@
-/* docs-kit v1.0 — Headless Core Runtime (core.js).
+/* VizBox v1.0 — Headless Core Runtime (core.js).
    Zero global CSS resets, zero forced layout, zero TOC injection, zero form hijacking.
-   Drop into ANY custom HTML page, blog, Astro/Next/WordPress site, or Tailwind layout:
-     <script src="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/core.js" defer></script>
-   Every <dk-*> widget lazy-loads on demand, inherits --dk-* tokens, and exposes clean extension APIs on window.DK. */
+   Drop into ANY custom HTML page, AI artifact, blog, Astro/Next/WordPress site, or Tailwind layout:
+     <script src="https://cdn.jsdelivr.net/npm/vizbox@1.0.0/core.js" defer></script>
+   Every <vz-*> widget lazy-loads on demand, inherits --vz-* tokens, and exposes clean extension APIs on window.VZ. */
 (() => {
-  if (window.DK && window.DK._core) return;
+  if (window.VZ && window.VZ._core) return;
   const SCRIPT = document.currentScript;
-  const BASE = (SCRIPT?.src || '').replace(/\/(core|page|doc)\.js(\?.*)?$/, '');
+  const BASE = (SCRIPT?.src || '').replace(/\/(core|page)\.js(\?.*)?$/, '');
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
-  // Load ONLY tokens/core.css (strictly @layer dk.tokens + .dk-* controls; zero bare element selectors)
-  if (BASE && !document.querySelector('link[data-dk-core-css]')) {
+  // Load ONLY tokens/core.css (strictly @layer vz.tokens + .vz-* controls; zero bare element selectors)
+  if (BASE && !document.querySelector('link[data-vz-core-css]')) {
     const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: `${BASE}/tokens/core.css` });
-    l.dataset.dkCoreCss = '1';
+    l.dataset.vzCoreCss = '1';
     (document.head || document.documentElement).append(l);
   }
 
@@ -26,7 +26,7 @@
     rough: {},
     labels: {},
     eager: false,
-  }, window.DK_CONFIG || window.DOCS_CONFIG || {});
+  }, window.VZ_CONFIG || {});
 
   const LABELS = {
     toc: 'Contents', themeButton: 'Theme', printButton: 'Print',
@@ -55,11 +55,10 @@
     if (labelsRead || document.readyState === 'loading') return;
     labelsRead = true;
     Object.assign(LABELS, CONFIG.labels || {});
-    for (const id of ['doc-labels', 'dk-labels']) {
-      const el = document.getElementById(id);
-      if (!el) continue;
+    const el = document.getElementById('vz-labels');
+    if (el) {
       try { Object.assign(LABELS, JSON.parse(el.textContent)); }
-      catch (e) { console.error(`[dk] #${id} is not valid JSON:`, e.message); }
+      catch (e) { console.error('[vz] #vz-labels is not valid JSON:', e.message); }
     }
   }
   const t = (key, vars = {}) => {
@@ -118,12 +117,12 @@
     const cs = getComputedStyle(el);
     const key = name.startsWith('--') ? name : `--${name}`;
     return cs.getPropertyValue(key).trim()
-      || (key.startsWith('--dk-') ? cs.getPropertyValue(key.replace('--dk-', '--')).trim() : cs.getPropertyValue(`--dk-${key.slice(2)}`).trim());
+      || (key.startsWith('--vz-') ? '' : cs.getPropertyValue(`--vz-${key.slice(2)}`).trim());
   };
 
   const icon = name => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[name] || ''}</svg>`;
   const button = (action, iconName, label, { iconOnly = false, cls = '', sm = false } = {}) =>
-    `<button type="button" class="dk-btn btn${iconOnly ? ' icon' : ''}${sm ? ' sm' : ''}${cls ? ' ' + cls : ''}" data-a="${action}" aria-label="${esc(label)}"${iconOnly ? ` title="${esc(label)}"` : ''}>${iconName ? icon(iconName) : ''}${iconOnly ? '' : `<span>${esc(label)}</span>`}</button>`;
+    `<button type="button" class="vz-btn${iconOnly ? ' icon' : ''}${sm ? ' sm' : ''}${cls ? ' ' + cls : ''}" data-a="${action}" aria-label="${esc(label)}"${iconOnly ? ` title="${esc(label)}"` : ''}>${iconName ? icon(iconName) : ''}${iconOnly ? '' : `<span>${esc(label)}</span>`}</button>`;
 
   async function copy(str) {
     try { await navigator.clipboard.writeText(str); return true; }
@@ -137,10 +136,10 @@
   }
 
   function toast(msg) {
-    let el = $('.dk-toast');
+    let el = $('.vz-toast');
     if (!el) {
       el = document.createElement('div');
-      el.className = 'dk-toast';
+      el.className = 'vz-toast';
       el.setAttribute('role', 'status');
       el.setAttribute('aria-live', 'polite');
       document.body.append(el);
@@ -150,29 +149,29 @@
   }
 
   function fail(el, msg) {
-    const box = Object.assign(document.createElement('div'), { className: 'dk-error doc-error', textContent: msg });
+    const box = Object.assign(document.createElement('div'), { className: 'vz-error', textContent: msg });
     el.replaceChildren(box);
-    console.error('[dk]', msg);
+    console.error('[vz]', msg);
   }
 
   // ---------- Player & Stepper ----------
   function player({ all = false } = {}) {
     const el = document.createElement('div');
-    el.className = 'dk-player';
-    el.innerHTML = '<div class="dk-transport">'
+    el.className = 'vz-player';
+    el.innerHTML = '<div class="vz-transport">'
       + button('prev', 'prev', t('prev'), { iconOnly: true })
-      + `<button type="button" class="dk-play" data-a="play" aria-label="${esc(t('play'))}" title="${esc(t('play'))}">${icon('play')}</button>`
+      + `<button type="button" class="vz-play" data-a="play" aria-label="${esc(t('play'))}" title="${esc(t('play'))}">${icon('play')}</button>`
       + button('next', 'next', t('next'), { iconOnly: true })
-      + '</div><div class="dk-track" aria-hidden="true"><i></i></div><span class="dk-count"></span><span class="dk-text"></span>'
-      + (all ? button('all', 'list', t('all'), { cls: 'dk-all' }) : '');
+      + '</div><div class="vz-track" aria-hidden="true"><i></i></div><span class="vz-count"></span><span class="vz-text"></span>'
+      + (all ? button('all', 'list', t('all'), { cls: 'vz-all' }) : '');
     const q = s => el.querySelector(s);
     return {
       el,
-      at(i, n) { q('.dk-count').textContent = t('stepOf', { i: i + 1, n }); q('.dk-track i').style.width = `${((i + 1) / n) * 100}%`; q('.dk-all')?.setAttribute('aria-pressed', 'false'); },
-      whole(n) { q('.dk-count').textContent = t('steps', { n }); q('.dk-track i').style.width = '100%'; q('.dk-all')?.setAttribute('aria-pressed', 'true'); },
-      text(s) { q('.dk-text').textContent = s || ''; },
+      at(i, n) { q('.vz-count').textContent = t('stepOf', { i: i + 1, n }); q('.vz-track i').style.width = `${((i + 1) / n) * 100}%`; q('.vz-all')?.setAttribute('aria-pressed', 'false'); },
+      whole(n) { q('.vz-count').textContent = t('steps', { n }); q('.vz-track i').style.width = '100%'; q('.vz-all')?.setAttribute('aria-pressed', 'true'); },
+      text(s) { q('.vz-text').textContent = s || ''; },
       playing(on) {
-        const b = q('.dk-play');
+        const b = q('.vz-play');
         b.innerHTML = icon(on ? 'pause' : 'play');
         b.classList.toggle('on', on);
         b.setAttribute('aria-label', t(on ? 'pause' : 'play'));
@@ -183,10 +182,10 @@
 
   function stepper(labels) {
     const el = document.createElement('div');
-    el.className = 'dk-stepper';
-    el.innerHTML = labels.map((l, i) => (i ? '<i class="dk-sep" aria-hidden="true"></i>' : '')
-      + `<button type="button" class="dk-step" data-i="${i}"><b><span>${i + 1}</span>${icon('check')}</b><em>${esc(l || t('step', { n: i + 1 }))}</em></button>`).join('');
-    const steps = [...el.querySelectorAll('.dk-step')], seps = [...el.querySelectorAll('.dk-sep')];
+    el.className = 'vz-stepper';
+    el.innerHTML = labels.map((l, i) => (i ? '<i class="vz-sep" aria-hidden="true"></i>' : '')
+      + `<button type="button" class="vz-step" data-i="${i}"><b><span>${i + 1}</span>${icon('check')}</b><em>${esc(l || t('step', { n: i + 1 }))}</em></button>`).join('');
+    const steps = [...el.querySelectorAll('.vz-step')], seps = [...el.querySelectorAll('.vz-sep')];
     return {
       el,
       at(i) {
@@ -213,12 +212,12 @@
 
   function setTheme(name, { persist = true, silent = false } = {}) {
     document.documentElement.dataset.theme = name;
-    if (persist) { try { localStorage.setItem('dk:theme', name); localStorage.setItem('docs:theme', name); } catch {} }
+    if (persist) { try { localStorage.setItem('vz:theme', name); } catch {} }
     if (!silent) toast(t('theme', { t: name }));
     // Re-initialize Mermaid theme and notify all listening widgets in place (no reload!)
     mermaidThemeKey = null;
     redrawMermaidOnTheme();
-    document.dispatchEvent(new CustomEvent('dk:theme', { detail: { theme: name, dark: isDark() } }));
+    document.dispatchEvent(new CustomEvent('vz:theme', { detail: { theme: name, dark: isDark() } }));
   }
 
   function cycleTheme(order) {
@@ -229,9 +228,9 @@
 
   function registerTheme(name, vars) {
     if (!CONFIG.themes.includes(name)) CONFIG.themes.push(name);
-    const rules = Object.entries(vars).map(([k, v]) => `${k.startsWith('--') ? k : `--dk-${k}`}:${v}`).join(';');
+    const rules = Object.entries(vars).map(([k, v]) => `${k.startsWith('--') ? k : `--vz-${k}`}:${v}`).join(';');
     const st = document.createElement('style');
-    st.textContent = `@layer dk.tokens { :root[data-theme="${name}"] { ${rules} } }`;
+    st.textContent = `@layer vz.tokens { :root[data-theme="${name}"] { ${rules} } }`;
     document.head.append(st);
   }
 
@@ -307,17 +306,17 @@
   }
   const hljsTheme = () => {
     const dark = isDark();
-    // swap hljs stylesheet cleanly on theme change
-    const prev = $('link[data-dk-hljs]');
+    // Swap hljs stylesheet cleanly on theme change
+    const prev = $('link[data-vz-hljs]');
     const href = `${BASE}/vendor/highlightjs/11.12.0/styles/${dark ? 'github-dark' : 'github'}.min.css`;
     if (prev) { if (prev.href !== href) prev.href = href; return Promise.resolve(); }
     return new Promise(ok => {
       const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href });
-      l.dataset.dkHljs = '1'; l.onload = l.onerror = ok;
+      l.dataset.vzHljs = '1'; l.onload = l.onerror = ok;
       document.head.append(l);
     });
   };
-  document.addEventListener('dk:theme', () => { if ($('link[data-dk-hljs]')) hljsTheme(); });
+  document.addEventListener('vz:theme', () => { if ($('link[data-vz-hljs]')) hljsTheme(); });
 
   // ---------- Universal Payload & Data Reader ----------
   function payload(el) {
@@ -357,22 +356,23 @@
     // Resolve CSS custom properties into explicit values so the exported SVG renders identically anywhere
     const cs = getComputedStyle(svgEl);
     const vars = [
-      '--dk-bg', '--dk-surface', '--dk-surface-2', '--dk-ink', '--dk-ink2', '--dk-muted', '--dk-line', '--dk-line-strong',
-      '--dk-accent', '--dk-on-accent', '--dk-accent2', '--dk-ok', '--dk-warn', '--dk-bad', '--dk-idea',
-      '--dk-ok-bg', '--dk-ok-line', '--dk-warn-bg', '--dk-warn-line', '--dk-bad-bg', '--dk-bad-line',
-      '--dk-info-bg', '--dk-info-line', '--dk-idea-bg', '--dk-idea-line', '--dk-code', '--dk-accent-soft',
-      '--dk-skin', '--dk-scene-face-ink', '--dk-scene-hair', '--dk-scene-trouser', '--dk-scene-shoe', '--dk-scene-phone',
-      '--dk-scene-bg', '--dk-scene-surface', '--dk-scene-line', '--dk-scene-accent',
-      '--dk-ill-ink', '--dk-ill-accent', '--dk-ill-accent-soft', '--dk-ill-accent-dark',
-      '--dk-ill-skin', '--dk-ill-skin-dark', '--dk-ill-hair', '--dk-ill-shirt', '--dk-ill-shirt-dark',
-      '--dk-ill-pant', '--dk-ill-pant-dark', '--dk-ill-shoe', '--dk-ill-shoe-dark', '--dk-ill-obj', '--dk-ill-obj-dark', '--dk-ill-bg',
+      '--vz-bg', '--vz-surface', '--vz-surface-2', '--vz-ink', '--vz-ink2', '--vz-muted', '--vz-line', '--vz-line-strong',
+      '--vz-accent', '--vz-on-accent', '--vz-accent2', '--vz-ok', '--vz-warn', '--vz-bad', '--vz-idea',
+      '--vz-ok-bg', '--vz-ok-line', '--vz-warn-bg', '--vz-warn-line', '--vz-bad-bg', '--vz-bad-line',
+      '--vz-info-bg', '--vz-info-line', '--vz-idea-bg', '--vz-idea-line', '--vz-code', '--vz-accent-soft',
+      '--vz-skin', '--vz-scene-face-ink', '--vz-scene-hair', '--vz-scene-trouser', '--vz-scene-shoe', '--vz-scene-phone',
+      '--vz-scene-bg', '--vz-scene-surface', '--vz-scene-line', '--vz-scene-accent',
+      '--vz-ill-ink', '--vz-ill-accent', '--vz-ill-accent-soft', '--vz-ill-accent-dark',
+      '--vz-ill-skin', '--vz-ill-skin-dark', '--vz-ill-hair', '--vz-ill-shirt', '--vz-ill-shirt-dark',
+      '--vz-ill-pant', '--vz-ill-pant-dark', '--vz-ill-shoe', '--vz-ill-shoe-dark', '--vz-ill-obj', '--vz-ill-obj-dark', '--vz-ill-bg',
       '--gl-illustration-base-fill-color', '--gl-illustration-fill-color-default', '--gl-illustration-stroke-color-default',
+      '--gl-illustration-stroke-width-default',
       '--gl-illustration-accent-fill-color-subtle', '--gl-illustration-accent-fill-color-strong',
       '--gl-illustration-accent-fill-color-orange', '--gl-illustration-accent-fill-color-green',
       '--gl-illustration-accent-fill-color-blue', '--gl-illustration-accent-fill-color-purple', '--gl-illustration-accent-fill-color-red',
-      '--dk-sans', '--dk-mono', '--dk-sketch', '--dk-serif',
-      '--bg', '--panel', '--ink', '--ink2', '--ink3', '--line', '--accent', '--on-accent', '--accent2',
-      '--ok', '--warn', '--bad', '--idea', '--ok-bg', '--warn-bg', '--bad-bg', '--info-bg', '--idea-bg', '--code',
+      '--gl-illustration-status-fill-color-success', '--gl-illustration-status-fill-color-neutral',
+      '--gl-illustration-status-fill-color-warning', '--gl-illustration-status-fill-color-danger',
+      '--vz-sans', '--vz-mono', '--vz-sketch', '--vz-serif',
     ];
     const resolved = {};
     const readVar = name => {
@@ -445,7 +445,7 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  async function exportSVG(svgEl, { filename = 'illustration.svg', mode = 'copy' } = {}) {
+  async function exportSVG(svgEl, { filename = 'vizbox-graphic.svg', mode = 'copy' } = {}) {
     if (!svgEl) return;
     const xml = serializeSVG(svgEl);
     if (mode === 'download') {
@@ -458,7 +458,7 @@
     return xml;
   }
 
-  async function exportPNG(svgEl, { filename = 'illustration.png', scale = 2, mode = 'copy', bg } = {}) {
+  async function exportPNG(svgEl, { filename = 'vizbox-graphic.png', scale = 2, mode = 'copy', bg } = {}) {
     if (!svgEl) return null;
     const pngName = /\.png$/i.test(filename) ? filename : `${filename.replace(/\.svg$/i, '')}.png`;
     const vb = svgEl.viewBox?.baseVal;
@@ -494,7 +494,7 @@
       canvas.width = outW;
       canvas.height = outH;
       const ctx = canvas.getContext('2d');
-      const fillBg = bg !== undefined ? bg : (token('--dk-bg') || '#ffffff');
+      const fillBg = bg !== undefined ? bg : (token('--vz-bg') || '#ffffff');
       if (fillBg && fillBg !== 'transparent') {
         ctx.fillStyle = fillBg;
         ctx.fillRect(0, 0, outW, outH);
@@ -522,16 +522,16 @@
       toast(t('copied', { what: pngName }));
       return blob;
     } catch (e) {
-      console.error('[dk] exportPNG', e);
+      console.error('[vz] exportPNG', e);
       toast(t('copyFailed'));
       return null;
     }
   }
 
-  function attachExportBar(container, getSvg, { filename = 'diagram.svg', lightbox = true } = {}) {
-    container.classList.add('dk-has-tools');
+  function attachExportBar(container, getSvg, { filename = 'vizbox-diagram.svg', lightbox = true } = {}) {
+    container.classList.add('vz-has-tools');
     const bar = document.createElement('div');
-    bar.className = 'dk-tools-bar';
+    bar.className = 'vz-tools-bar';
     bar.innerHTML = (lightbox ? button('zoom', 'fit', t('openDiagram'), { iconOnly: true, sm: true }) : '')
       + button('copy-svg', 'copy', t('copySvg'), { iconOnly: true, sm: true })
       + button('dl-svg', 'download', t('downloadSvg'), { iconOnly: true, sm: true });
@@ -550,28 +550,28 @@
 
   // ---------- Unified Panzoom Lightbox ----------
   const ZOOM_MAX = 6, ZOOM_MIN = 0.5, ZOOM_BTN_STEP = 25;
-  function openLightbox(triggerEl, { node = null, exportable = false, filename = 'diagram.svg', keepFlow = false } = {}) {
+  function openLightbox(triggerEl, { node = null, exportable = false, filename = 'vizbox-diagram.svg', keepFlow = false } = {}) {
     const media = node || triggerEl.querySelector(':scope > svg, :scope > img');
     if (!media) return;
     const isSvg = media.tagName.toLowerCase() === 'svg';
     const pngName = filename.replace(/\.svg$/i, '.png');
     const dlg = document.createElement('dialog');
-    dlg.className = 'dk-viewer';
+    dlg.className = 'vz-viewer';
     dlg.setAttribute('aria-label', t('openDiagram'));
-    dlg.innerHTML = '<div class="dk-viewbar">'
+    dlg.innerHTML = '<div class="vz-viewbar">'
       + button('out', 'minus', t('zoomOut'), { iconOnly: true })
-      + `<button type="button" class="dk-zoompct" data-a="fit" title="${esc(t('fit'))}">100%</button>`
+      + `<button type="button" class="vz-zoompct" data-a="fit" title="${esc(t('fit'))}">100%</button>`
       + button('in', 'plus', t('zoomIn'), { iconOnly: true })
-      + `<span class="dk-viewhint">${esc(t('viewHint'))}</span>`
+      + `<span class="vz-viewhint">${esc(t('viewHint'))}</span>`
       + (exportable && isSvg
-        ? `<button type="button" class="dk-btn btn dk-exp-btn" data-a="copy-png" aria-label="${esc(t('copyPng'))}" title="${esc(t('copyPng'))}">${icon('image')}<span>2x PNG</span></button>`
-          + `<button type="button" class="dk-btn btn dk-exp-btn" data-a="dl-png" aria-label="${esc(t('downloadPng'))}" title="${esc(t('downloadPng'))}">${icon('download')}<span>PNG</span></button>`
+        ? `<button type="button" class="vz-btn vz-exp-btn" data-a="copy-png" aria-label="${esc(t('copyPng'))}" title="${esc(t('copyPng'))}">${icon('image')}<span>2x PNG</span></button>`
+          + `<button type="button" class="vz-btn vz-exp-btn" data-a="dl-png" aria-label="${esc(t('downloadPng'))}" title="${esc(t('downloadPng'))}">${icon('download')}<span>PNG</span></button>`
           + button('copy-svg', 'copy', t('copySvg'), { iconOnly: true })
           + button('dl-svg', 'download', t('downloadSvg'), { iconOnly: true })
         : '')
       + button('close', 'close', t('close'), { iconOnly: true })
-      + '</div><div class="dk-viewstage"></div>';
-    const stage = dlg.querySelector('.dk-viewstage'), pct = dlg.querySelector('.dk-zoompct');
+      + '</div><div class="vz-viewstage"></div>';
+    const stage = dlg.querySelector('.vz-viewstage'), pct = dlg.querySelector('.vz-zoompct');
     if (keepFlow) stage.classList.add('flow');
     const copyNode = media.cloneNode(true);
     if (isSvg) ['style', 'width', 'height'].forEach(a => copyNode.removeAttribute(a));
@@ -622,7 +622,7 @@
     dlg.addEventListener('cancel', e => { e.preventDefault(); shut(); });
     dlg.addEventListener('click', e => { if (e.target === dlg) shut(); });
     dlg.querySelector('[data-a="close"]').addEventListener('click', shut);
-    const viewbar = dlg.querySelector('.dk-viewbar');
+    const viewbar = dlg.querySelector('.vz-viewbar');
     viewbar.addEventListener('click', e => {
       const a = e.target.closest('[data-a]')?.dataset.a;
       if (a === 'copy-svg') exportSVG(media, { filename, mode: 'copy' });
@@ -679,33 +679,33 @@
         flowchart: { padding: 14, nodeSpacing: 46, rankSpacing: 52, htmlLabels: true, curve: 'basis' },
         themeVariables: {
           background: 'transparent',
-          primaryColor: v('--dk-surface-2') || v('--dk-bg'),
-          primaryBorderColor: v('--dk-line-strong') || v('--dk-line'),
-          primaryTextColor: v('--dk-ink'),
-          secondaryColor: v('--dk-info-bg'),
-          secondaryBorderColor: v('--dk-accent'),
-          tertiaryColor: v('--dk-surface'),
-          lineColor: v('--dk-muted'),
-          textColor: v('--dk-ink'),
-          mainBkg: v('--dk-surface-2') || v('--dk-bg'),
-          nodeBorder: v('--dk-line-strong') || v('--dk-line'),
-          actorBkg: v('--dk-surface-2') || v('--dk-bg'),
-          actorBorder: v('--dk-line-strong') || v('--dk-accent'),
-          actorTextColor: v('--dk-ink'),
-          actorLineColor: v('--dk-line-strong') || v('--dk-line'),
-          signalColor: v('--dk-ink2'),
-          signalTextColor: v('--dk-ink'),
-          labelBoxBkgColor: v('--dk-surface-2') || v('--dk-bg'),
-          labelBoxBorderColor: v('--dk-line'),
-          noteBkgColor: v('--dk-warn-bg'),
-          noteBorderColor: v('--dk-warn-line') || v('--dk-warn'),
-          noteTextColor: v('--dk-ink'),
-          activationBkgColor: v('--dk-accent-soft'),
-          activationBorderColor: v('--dk-accent'),
-          sequenceNumberColor: v('--dk-on-accent') || '#fff',
-          clusterBkg: v('--dk-surface'),
-          clusterBorder: v('--dk-line-strong') || v('--dk-line'),
-          edgeLabelBackground: v('--dk-surface'),
+          primaryColor: v('--vz-surface-2') || v('--vz-bg'),
+          primaryBorderColor: v('--vz-line-strong') || v('--vz-line'),
+          primaryTextColor: v('--vz-ink'),
+          secondaryColor: v('--vz-info-bg'),
+          secondaryBorderColor: v('--vz-accent'),
+          tertiaryColor: v('--vz-surface'),
+          lineColor: v('--vz-muted'),
+          textColor: v('--vz-ink'),
+          mainBkg: v('--vz-surface-2') || v('--vz-bg'),
+          nodeBorder: v('--vz-line-strong') || v('--vz-line'),
+          actorBkg: v('--vz-surface-2') || v('--vz-bg'),
+          actorBorder: v('--vz-line-strong') || v('--vz-accent'),
+          actorTextColor: v('--vz-ink'),
+          actorLineColor: v('--vz-line-strong') || v('--vz-line'),
+          signalColor: v('--vz-ink2'),
+          signalTextColor: v('--vz-ink'),
+          labelBoxBkgColor: v('--vz-surface-2') || v('--vz-bg'),
+          labelBoxBorderColor: v('--vz-line'),
+          noteBkgColor: v('--vz-warn-bg'),
+          noteBorderColor: v('--vz-warn-line') || v('--vz-warn'),
+          noteTextColor: v('--vz-ink'),
+          activationBkgColor: v('--vz-accent-soft'),
+          activationBorderColor: v('--vz-accent'),
+          sequenceNumberColor: v('--vz-on-accent') || '#fff',
+          clusterBkg: v('--vz-surface'),
+          clusterBorder: v('--vz-line-strong') || v('--vz-line'),
+          edgeLabelBackground: v('--vz-surface'),
           fontSize: '13.5px',
         },
         sequence: { actorFontWeight: 600, messageFontSize: 13, mirrorActors: false },
@@ -714,10 +714,10 @@
         mermaidIconsReg = true;
         try {
           await lib('iconsPack').catch(() => {});
-          const pack = window.DK_ICONS || {};
+          const pack = window.VZ_ICONS || {};
           const icons = {};
           for (const [k, body] of Object.entries({ ...ICONS, ...pack })) icons[k] = { body, width: 24, height: 24 };
-          window.mermaid.registerIconPacks([{ name: 'lucide', icons }, { name: 'dk', icons }]);
+          window.mermaid.registerIconPacks([{ name: 'lucide', icons }, { name: 'vz', icons }]);
         } catch {}
       }
     }
@@ -732,16 +732,16 @@
   }
 
   function addDiagramZoom(b) {
-    if (b.closest('dk-zoom, doc-zoom, [data-no-zoom]') || b.classList.contains('dk-viewable')) return;
-    b.classList.add('dk-viewable');
+    if (b.closest('vz-zoom, [data-no-zoom]') || b.classList.contains('vz-viewable')) return;
+    b.classList.add('vz-viewable');
     b.title = t('openDiagram');
     if (!b.hasAttribute('tabindex')) b.tabIndex = 0;
     if (!b.hasAttribute('role')) b.setAttribute('role', 'button');
     if (!b.hasAttribute('aria-label')) b.setAttribute('aria-label', t('openDiagram'));
-    const open = () => openLightbox(b, { exportable: true, keepFlow: b.classList.contains('flow'), filename: 'mermaid-diagram.svg' });
+    const open = () => openLightbox(b, { exportable: true, keepFlow: b.classList.contains('flow'), filename: 'vizbox-mermaid.svg' });
     b.addEventListener('pointerenter', () => lib('panzoom').catch(() => {}), { once: true });
     b.addEventListener('click', e => {
-      if (e.target.closest('a, .dk-tools-bar') || String(getSelection())) return;
+      if (e.target.closest('a, .vz-tools-bar') || String(getSelection())) return;
       open();
     });
     b.addEventListener('keydown', e => {
@@ -754,26 +754,25 @@
     mermaidQueue = mermaidQueue.then(async () => {
       for (const b of nodes) {
         if (!force && b.getAttribute('data-processed')) continue;
-        const src = b._dkSrc || decodeHtml(b.innerHTML).replace(/<br\s*\/?>/gi, '<br/>').trim();
-        b._dkSrc = src;
+        const src = b._vzSrc || decodeHtml(b.innerHTML).replace(/<br\s*\/?>/gi, '<br/>').trim();
+        b._vzSrc = src;
         const look = b.dataset.look || (b.classList.contains('sketch') || b.hasAttribute('sketch') ? 'handDrawn' : 'classic');
         const layout = b.dataset.layout || 'dagre';
         b.setAttribute('data-processed', 'true');
         try {
           const m = await mermaidLib({ look, layout });
           await waitFonts(src, look === 'handDrawn');
-          const { svg, bindFunctions } = await m.render(`mermaid-dk-${++mermaidSeq}`, src);
+          const { svg, bindFunctions } = await m.render(`mermaid-vz-${++mermaidSeq}`, src);
           b.innerHTML = svg;
           bindFunctions?.(b);
           if (b.hasAttribute('data-flow')) b.classList.add('flow');
           addDiagramZoom(b);
         } catch (e) {
           b.setAttribute('data-processed', 'error');
-          console.error('[dk] mermaid', e);
+          console.error('[vz] mermaid', e);
         }
       }
-      document.dispatchEvent(new Event('docs:rendered'));
-      document.dispatchEvent(new Event('dk:rendered'));
+      document.dispatchEvent(new Event('vz:rendered'));
     });
     return mermaidQueue;
   }
@@ -815,60 +814,60 @@
     }
   }
 
-  // Register all built-in tools (primary <dk-*> + legacy <doc-*> aliases)
+  // Register all built-in tools (strict canonical <vz-*> tags only)
   const BUILTIN_TOOLS = [
     // Illustration & Visual Storytelling
-    ['dk-illust',     { path: 'tools/illustrate/illust',     needs: ['artPack'], eager: true, aliases: ['doc-illust'] }],
-    ['dk-scene',      { path: 'tools/illustrate/scene',      needs: ['stamps'], eager: true, aliases: ['doc-scene'] }],
-    ['dk-diagram',    { path: 'tools/illustrate/diagram',    needs: [],         eager: true, aliases: ['doc-diagram'] }],
-    ['dk-svg',        { path: 'tools/illustrate/svg',        needs: [],         eager: true, aliases: ['doc-svg', 'dk-sketch', 'doc-sketch'] }],
-    ['dk-excalidraw', { path: 'tools/illustrate/excalidraw', needs: ['rough'],  eager: false, aliases: ['doc-excalidraw'] }],
-    ['dk-figure',     { path: 'tools/illustrate/figure',     needs: [],         eager: true, aliases: ['doc-figure'] }],
+    ['vz-illust',     { path: 'tools/illustrate/illust',     needs: ['artPack'], eager: true,  aliases: [] }],
+    ['vz-scene',      { path: 'tools/illustrate/scene',      needs: ['stamps'],  eager: true,  aliases: [] }],
+    ['vz-diagram',    { path: 'tools/illustrate/diagram',    needs: [],          eager: true,  aliases: [] }],
+    ['vz-svg',        { path: 'tools/illustrate/svg',        needs: [],          eager: true,  aliases: [] }],
+    ['vz-excalidraw', { path: 'tools/illustrate/excalidraw', needs: ['rough'],   eager: false, aliases: [] }],
+    ['vz-figure',     { path: 'tools/illustrate/figure',     needs: [],          eager: true,  aliases: [] }],
     // Flow & Architecture
-    ['dk-flow',       { path: 'tools/flow/flow',             needs: [],         eager: true, aliases: ['doc-flow'] }],
-    ['dk-arrow',      { path: 'tools/flow/arrow',            needs: [],         eager: true, aliases: ['doc-arrow'] }],
-    ['dk-seq',        { path: 'tools/flow/seq',              needs: ['mermaid'], eager: false, aliases: ['doc-seq'] }],
-    ['dk-graph',      { path: 'tools/flow/graph',            needs: ['cytoscape'], eager: false, aliases: ['doc-graph'] }],
+    ['vz-flow',       { path: 'tools/flow/flow',             needs: [],          eager: true,  aliases: [] }],
+    ['vz-arrow',      { path: 'tools/flow/arrow',            needs: [],          eager: true,  aliases: [] }],
+    ['vz-seq',        { path: 'tools/flow/seq',              needs: ['mermaid'], eager: false, aliases: [] }],
+    ['vz-graph',      { path: 'tools/flow/graph',            needs: ['cytoscape'], eager: false, aliases: [] }],
     // Web, UI Mockups & Sandbox
-    ['dk-preview',    { path: 'tools/web/preview',           needs: [],         eager: true, aliases: ['doc-preview'] }],
-    ['dk-mock',       { path: 'tools/web/mock',              needs: [],         eager: true, aliases: ['doc-mock'] }],
-    ['dk-device',     { path: 'tools/web/device',            needs: [],         eager: true, aliases: ['doc-device'] }],
+    ['vz-preview',    { path: 'tools/web/preview',           needs: [],          eager: true,  aliases: [] }],
+    ['vz-mock',       { path: 'tools/web/mock',              needs: [],          eager: true,  aliases: [] }],
+    ['vz-device',     { path: 'tools/web/device',            needs: [],          eager: true,  aliases: [] }],
     // Interactive & Reading
-    ['dk-state',      { path: 'tools/interactive/state',     needs: [],         eager: true, aliases: ['dk-slider', 'dk-toggle', 'dk-out', 'dk-select'] }],
-    ['dk-sidenote',   { path: 'tools/interactive/sidenote',  needs: [],         eager: true, aliases: ['doc-sidenote'] }],
-    ['dk-video',      { path: 'tools/interactive/video',     needs: [],         eager: true, aliases: ['doc-video'] }],
-    ['dk-tabs',       { path: 'tools/interactive/tabs',      needs: [],         eager: true, aliases: ['doc-tabs'] }],
-    ['dk-compare',    { path: 'tools/interactive/compare',   needs: [],         eager: true, aliases: ['doc-compare'] }],
-    ['dk-drawer',     { path: 'tools/interactive/drawer',    needs: [],         eager: true, aliases: ['doc-drawer'] }],
-    ['dk-peek',       { path: 'tools/interactive/peek',      needs: [],         eager: true, aliases: ['doc-peek'] }],
-    ['dk-note',       { path: 'tools/interactive/note',      needs: [],         eager: true, aliases: ['doc-note'] }],
-    ['dk-mark',       { path: 'tools/interactive/mark',      needs: ['notation'], eager: true, aliases: ['doc-mark'] }],
-    ['dk-term',       { path: 'tools/interactive/term',      needs: [],         eager: true, aliases: ['doc-term', 'dk-glossary', 'doc-glossary'] }],
-    ['dk-timeline',   { path: 'tools/interactive/timeline',  needs: [],         eager: true, aliases: ['doc-timeline'] }],
-    ['dk-steps',      { path: 'tools/interactive/steps',     needs: [],         eager: true, aliases: ['doc-steps'] }],
-    ['dk-scrolly',    { path: 'tools/interactive/scrolly',   needs: ['scrollama'], eager: true, aliases: ['doc-scrolly'] }],
-    ['dk-tour',       { path: 'tools/interactive/tour',      needs: [],         eager: true, aliases: ['doc-tour'] }],
-    ['dk-zoom',       { path: 'tools/interactive/zoom',      needs: ['panzoom'], eager: false, aliases: ['doc-zoom'] }],
-    ['dk-copy-md',    { path: 'tools/interactive/copy-md',   needs: [],         eager: true, aliases: ['doc-copy-md'] }],
-    ['dk-callout',    { path: 'tools/interactive/callout',   needs: [],         eager: true, aliases: ['doc-callout'] }],
-    ['dk-cards',      { path: 'tools/interactive/cards',     needs: [],         eager: true, aliases: ['doc-cards', 'dk-card', 'doc-card'] }],
+    ['vz-state',      { path: 'tools/interactive/state',     needs: [],          eager: true,  aliases: ['vz-slider', 'vz-toggle', 'vz-out', 'vz-select'] }],
+    ['vz-sidenote',   { path: 'tools/interactive/sidenote',  needs: [],          eager: true,  aliases: [] }],
+    ['vz-video',      { path: 'tools/interactive/video',     needs: [],          eager: true,  aliases: [] }],
+    ['vz-tabs',       { path: 'tools/interactive/tabs',      needs: [],          eager: true,  aliases: [] }],
+    ['vz-compare',    { path: 'tools/interactive/compare',   needs: [],          eager: true,  aliases: [] }],
+    ['vz-drawer',     { path: 'tools/interactive/drawer',    needs: [],          eager: true,  aliases: [] }],
+    ['vz-peek',       { path: 'tools/interactive/peek',      needs: [],          eager: true,  aliases: [] }],
+    ['vz-note',       { path: 'tools/interactive/note',      needs: [],          eager: true,  aliases: [] }],
+    ['vz-mark',       { path: 'tools/interactive/mark',      needs: ['notation'], eager: true, aliases: [] }],
+    ['vz-term',       { path: 'tools/interactive/term',      needs: [],          eager: true,  aliases: ['vz-glossary'] }],
+    ['vz-timeline',   { path: 'tools/interactive/timeline',  needs: [],          eager: true,  aliases: [] }],
+    ['vz-steps',      { path: 'tools/interactive/steps',     needs: [],          eager: true,  aliases: [] }],
+    ['vz-scrolly',    { path: 'tools/interactive/scrolly',   needs: ['scrollama'], eager: true, aliases: [] }],
+    ['vz-tour',       { path: 'tools/interactive/tour',      needs: [],          eager: true,  aliases: [] }],
+    ['vz-zoom',       { path: 'tools/interactive/zoom',      needs: ['panzoom'], eager: false, aliases: [] }],
+    ['vz-copy-md',    { path: 'tools/interactive/copy-md',   needs: [],          eager: true,  aliases: [] }],
+    ['vz-callout',    { path: 'tools/interactive/callout',   needs: [],          eager: true,  aliases: [] }],
+    ['vz-cards',      { path: 'tools/interactive/cards',     needs: [],          eager: true,  aliases: ['vz-card'] }],
     // Data, Code & Geo
-    ['dk-chart',      { path: 'tools/data/chart',            needs: ['echarts'], eager: false, aliases: ['doc-chart'] }],
-    ['dk-table',      { path: 'tools/data/table',            needs: ['papaparse'], eager: true, aliases: ['doc-table'] }],
-    ['dk-code',       { path: 'tools/data/code',             needs: ['hljs'],   eager: false, aliases: ['doc-code'] }],
-    ['dk-command',    { path: 'tools/data/command',          needs: [],         eager: true, aliases: ['doc-command'] }],
-    ['dk-api',        { path: 'tools/data/api',              needs: ['hljs'],   eager: false, aliases: ['doc-api'] }],
-    ['dk-tree',       { path: 'tools/data/tree',             needs: [],         eager: true, aliases: ['doc-tree'] }],
-    ['dk-schema',     { path: 'tools/data/schema',           needs: [],         eager: true, aliases: ['doc-schema'] }],
-    ['dk-kpi',        { path: 'tools/data/kpi',              needs: [],         eager: true, aliases: ['doc-kpi'] }],
-    ['dk-diff',       { path: 'tools/data/diff',             needs: ['diff2html'], eager: false, aliases: ['doc-diff'] }],
-    ['dk-json',       { path: 'tools/data/json',             needs: [],         eager: true, aliases: ['doc-json'] }],
-    ['dk-math',       { path: 'tools/data/math',             needs: ['katex'],  eager: false, aliases: ['doc-math'] }],
-    ['dk-cron',       { path: 'tools/data/cron',             needs: ['cron'],   eager: true, aliases: ['doc-cron'] }],
-    ['dk-cast',       { path: 'tools/data/cast',             needs: ['cast'],   eager: false, aliases: ['doc-cast'] }],
-    ['dk-vega',       { path: 'tools/data/vega',             needs: ['vega'],   eager: false, aliases: ['doc-vega'] }],
-    ['dk-map',        { path: 'tools/data/map',              needs: ['maplibre', 'turf'], eager: false, aliases: ['doc-map'] }],
-    ['dk-icon',       { path: 'tools/data/icon',             needs: ['iconsPack'], eager: true, aliases: ['doc-icon'] }],
+    ['vz-chart',      { path: 'tools/data/chart',            needs: ['echarts'], eager: false, aliases: [] }],
+    ['vz-table',      { path: 'tools/data/table',            needs: ['papaparse'], eager: true, aliases: [] }],
+    ['vz-code',       { path: 'tools/data/code',             needs: ['hljs'],    eager: false, aliases: [] }],
+    ['vz-command',    { path: 'tools/data/command',          needs: [],          eager: true,  aliases: [] }],
+    ['vz-api',        { path: 'tools/data/api',              needs: ['hljs'],    eager: false, aliases: [] }],
+    ['vz-tree',       { path: 'tools/data/tree',             needs: [],          eager: true,  aliases: [] }],
+    ['vz-schema',     { path: 'tools/data/schema',           needs: [],          eager: true,  aliases: [] }],
+    ['vz-kpi',        { path: 'tools/data/kpi',              needs: [],          eager: true,  aliases: [] }],
+    ['vz-diff',       { path: 'tools/data/diff',             needs: ['diff2html'], eager: false, aliases: [] }],
+    ['vz-json',       { path: 'tools/data/json',             needs: [],          eager: true,  aliases: [] }],
+    ['vz-math',       { path: 'tools/data/math',             needs: ['katex'],   eager: false, aliases: [] }],
+    ['vz-cron',       { path: 'tools/data/cron',             needs: ['cron'],    eager: true,  aliases: [] }],
+    ['vz-cast',       { path: 'tools/data/cast',             needs: ['cast'],    eager: false, aliases: [] }],
+    ['vz-vega',       { path: 'tools/data/vega',             needs: ['vega'],    eager: false, aliases: [] }],
+    ['vz-map',        { path: 'tools/data/map',              needs: ['maplibre', 'turf'], eager: false, aliases: [] }],
+    ['vz-icon',       { path: 'tools/data/icon',             needs: ['iconsPack'], eager: true, aliases: [] }],
   ];
   BUILTIN_TOOLS.forEach(([tag, spec]) => registerTool(tag, spec));
 
@@ -877,7 +876,7 @@
   const afterPaint = () => new Promise(resolve => {
     setTimeout(resolve, 1200);
     const painted = () => requestAnimationFrame(() => setTimeout(resolve, 0));
-    const wait = () => (document.documentElement.classList.contains('docs-css-wait') ? setTimeout(wait, 25) : painted());
+    const wait = () => (document.documentElement.classList.contains('vz-css-wait') ? setTimeout(wait, 25) : painted());
     wait();
   });
 
@@ -890,12 +889,10 @@
     if (!spec) return [];
     const extra = [];
     const low = el.tagName.toLowerCase();
-    if ((low === 'dk-chart' || low === 'doc-chart') && el.hasAttribute('type')) extra.push('papaparse');
-    if ((low === 'dk-vega' || low === 'doc-vega') && el.querySelector('script[type="text/csv"], script[type="text/tab-separated-values"]')) extra.push('papaparse');
-    if ((low === 'dk-scene' || low === 'doc-scene' || low === 'dk-diagram' || low === 'doc-diagram' || low === 'dk-flow' || low === 'doc-flow') && (el.getAttribute('style') === 'sketch' || el.hasAttribute('sketch'))) extra.push('rough');
-    if (low === 'dk-svg' || low === 'doc-svg' || low === 'dk-sketch' || low === 'doc-sketch') {
-      if (low.endsWith('sketch') || el.hasAttribute('sketch') || el.getAttribute('style') === 'sketch') extra.push('rough');
-    }
+    if (low === 'vz-chart' && el.hasAttribute('type')) extra.push('papaparse');
+    if (low === 'vz-vega' && el.querySelector('script[type="text/csv"], script[type="text/tab-separated-values"]')) extra.push('papaparse');
+    if ((low === 'vz-scene' || low === 'vz-diagram' || low === 'vz-flow') && (el.getAttribute('style') === 'sketch' || el.hasAttribute('sketch'))) extra.push('rough');
+    if (low === 'vz-svg' && (el.hasAttribute('sketch') || el.getAttribute('style') === 'sketch')) extra.push('rough');
     return [...new Set([...spec.needs, ...extra])];
   };
 
@@ -903,12 +900,12 @@
     const spec = toolSpec(el.tagName);
     if (!spec) return Promise.resolve();
     const libs = needsOf(el).map(n => {
-      if (!startedLibs.has(n)) startedLibs.set(n, lib(n).catch(e => console.error('[dk]', e.message)));
+      if (!startedLibs.has(n)) startedLibs.set(n, lib(n).catch(e => console.error('[vz]', e.message)));
       return startedLibs.get(n);
     });
     if (!startedFiles.has(spec.path)) {
       if (spec.css) loadCss(resolveUrl(`${spec.path}.css`));
-      startedFiles.set(spec.path, loadScript(resolveUrl(`${spec.path}.js`)).catch(e => console.error('[dk]', e.message)));
+      startedFiles.set(spec.path, loadScript(resolveUrl(`${spec.path}.js`)).catch(e => console.error('[vz]', e.message)));
     }
     return Promise.all([startedFiles.get(spec.path), ...libs]);
   }
@@ -917,12 +914,12 @@
     const spec = toolSpec(tag);
     if (!spec) return Promise.reject(new Error(`unknown tool "${tag}"`));
     const libs = (spec.needs || []).map(n => {
-      if (!startedLibs.has(n)) startedLibs.set(n, lib(n).catch(e => console.error('[dk]', e.message)));
+      if (!startedLibs.has(n)) startedLibs.set(n, lib(n).catch(e => console.error('[vz]', e.message)));
       return startedLibs.get(n);
     });
     if (!startedFiles.has(spec.path)) {
       if (spec.css) loadCss(resolveUrl(`${spec.path}.css`));
-      startedFiles.set(spec.path, loadScript(resolveUrl(`${spec.path}.js`)).catch(e => console.error('[dk]', e.message)));
+      startedFiles.set(spec.path, loadScript(resolveUrl(`${spec.path}.js`)).catch(e => console.error('[vz]', e.message)));
     }
     return Promise.all([startedFiles.get(spec.path), ...libs]);
   }
@@ -965,8 +962,8 @@
   function schedule(el, job) {
     if (jobs.has(el)) return;
     jobs.set(el, job);
-    const drawer = el.closest('dk-drawer, doc-drawer');
-    if (drawer && !drawer.isOpen) return drawer.addEventListener('doc-drawer:open', () => runJob(el), { once: true });
+    const drawer = el.closest('vz-drawer');
+    if (drawer && !drawer.isOpen) return drawer.addEventListener('vz-drawer:open', () => runJob(el), { once: true });
     if (isEager()) return runJob(el);
     viewIO ||= new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { viewIO.unobserve(e.target); nearIO.unobserve(e.target); runJob(e.target); } }));
     nearIO ||= new IntersectionObserver(es => es.forEach(e => {
@@ -998,8 +995,8 @@
     return Promise.all([...inflight, mermaidQueue]);
   }
 
-  // ---------- Public API (window.DK & window.Docs compatibility alias) ----------
-  const DK = {
+  // ---------- Public API (window.VZ) ----------
+  const VZ = {
     _core: true,
     version: '1.0.0',
     base: BASE,
@@ -1015,16 +1012,16 @@
       Object.assign(CONFIG, opts);
       if (opts.labels) Object.assign(LABELS, opts.labels);
       if (opts.theme) setTheme(opts.theme, { persist: false, silent: true });
-      return DK;
+      return VZ;
     },
     define,
     registerTool,
     registerLib,
-    registerFence(lang, fn) { FENCES.set(lang.toLowerCase(), fn); return DK; },
-    registerIcon(name, svgInner) { ICONS[name] = svgInner; return DK; },
-    registerStamp(name, fnOrSvg) { STAMPS.set(name, fnOrSvg); return DK; },
-    registerDiagram(type, fn) { DIAGRAMS.set(type.toLowerCase(), fn); return DK; },
-    registerShell(name, cssPath) { SHELLS[name.toLowerCase()] = cssPath; return DK; },
+    registerFence(lang, fn) { FENCES.set(lang.toLowerCase(), fn); return VZ; },
+    registerIcon(name, svgInner) { ICONS[name] = svgInner; return VZ; },
+    registerStamp(name, fnOrSvg) { STAMPS.set(name, fnOrSvg); return VZ; },
+    registerDiagram(type, fn) { DIAGRAMS.set(type.toLowerCase(), fn); return VZ; },
+    registerShell(name, cssPath) { SHELLS[name.toLowerCase()] = cssPath; return VZ; },
     registerTheme,
     theme: currentTheme,
     isDark,
@@ -1043,7 +1040,7 @@
     exportMarkdown: () => '',
   };
 
-  window.DK = window.Docs = DK;
+  window.VZ = VZ;
 
   // Boot headless mode automatically unless page.js is driving startup
   function bootCore() {
@@ -1051,11 +1048,10 @@
     if (CONFIG.theme && !document.documentElement.dataset.theme) {
       document.documentElement.dataset.theme = CONFIG.theme;
     }
-    if (!window.__DK_PAGE_BOOT) {
+    if (!window.__VZ_PAGE_BOOT) {
       scan(document).then(() => {
-        DK.ready = true;
-        document.dispatchEvent(new Event('dk:ready'));
-        document.dispatchEvent(new Event('docs:ready'));
+        VZ.ready = true;
+        document.dispatchEvent(new Event('vz:ready'));
       });
     }
   }

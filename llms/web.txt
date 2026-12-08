@@ -1,35 +1,35 @@
-# docs-kit v1.0.0 — Web & Mobile UI Mockups, Device Frames & Live Sandboxes
+# VizBox v1.0.0 — Web & Mobile UI Mockups, Device Frames & Live Sandboxes
 
-## dk-device
+## vz-device
 
 ```text
-dk-device — Apple/Linear-grade precision CSS device frames (phone, tablet, laptop, browser).
-<dk-device model="phone|tablet|laptop|browser" [url="app.example.com"] [width="270"] [caption="…"]>
+vz-device — Apple/Linear-grade precision CSS device frames (phone, tablet, laptop, browser).
+<vz-device model="phone|tablet|laptop|browser" [url="app.example.com"] [width="270"] [caption="…"]>
   …screen content (any HTML, .mm-* mobile UI, or .mock-web)…
-</dk-device>
-Also accepts type="…" and legacy model names (iphone-14-pro, ipad-pro, macbook-pro). Zero external CSS weight.
+</vz-device>
+Also accepts type="…" and model aliases (iphone-14-pro, ipad-pro, macbook-pro). Zero external CSS weight.
 ```
 
-## dk-mock
+## vz-mock
 
 ```text
-dk-mock — expressive Web & Mobile UI mockup frame with zero-JS State Switcher (Filled / Empty / Error / AS-IS / TO-BE).
-<dk-mock [url="app.example.com/orders"] [style="clean|wireframe"] [caption="…"]>
+vz-mock — expressive Web & Mobile UI mockup frame with zero-JS State Switcher (Filled / Empty / Error / AS-IS / TO-BE).
+<vz-mock [url="app.example.com/orders"] [style="clean|wireframe"] [caption="…"]>
   <section data-state="Filled">…any .mw-* or HTML UI…</section>
   <section data-state="Empty"><div class="mw-empty">No orders yet.</div></section>
-</dk-mock>
+</vz-mock>
 Without <section data-state>, wraps its inner HTML directly in the clean mockup chrome.
 ```
 
-## dk-preview
+## vz-preview
 
 ```text
-dk-preview — isolated HTML/CSS/JS live web sandbox inside an iframe with responsive viewport toggles & code view.
-<dk-preview [title="Interactive card"] [height="320"] [editable]>
+vz-preview — isolated HTML/CSS/JS live web sandbox inside an iframe with responsive viewport toggles & code view.
+<vz-preview [title="Interactive card"] [height="320"] [editable]>
   <template>
-    <style>.box{padding:1rem;border-radius:12px;background:var(--dk-accent-soft)}</style>
+    <style>.box{padding:1rem;border-radius:12px;background:var(--vz-accent-soft)}</style>
     <div class="box">Any HTML, CSS or JS runs here with ZERO style conflict!</div>
   </template>
-</dk-preview>
+</vz-preview>
 In Markdown: ```preview editable title="Live demo". Auto-syncs host theme tokens into the sandbox.
 ```

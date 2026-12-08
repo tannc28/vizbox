@@ -1,9 +1,9 @@
-@layer dk.components {
-  :is(dk-graph, doc-graph) { display: block; margin: .55rem 0; border: 1px solid var(--dk-line); border-radius: var(--dk-radius); background: var(--dk-surface); overflow: hidden; font-family: var(--dk-sans); }
-  .dgraph-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; padding: .4rem .6rem; border-bottom: 1px solid var(--dk-line); }
+@layer vz.components {
+  vz-graph { display: block; margin: .55rem 0; border: 1px solid var(--vz-line); border-radius: var(--vz-radius); background: var(--vz-surface); overflow: hidden; font-family: var(--vz-sans); }
+  .dgraph-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; padding: .4rem .6rem; border-bottom: 1px solid var(--vz-line); }
   .dgraph-bar .sp { flex: 1; }
-  .dgraph-legend { display: flex; flex-wrap: wrap; gap: .2rem .8rem; font-size: 12px; color: var(--dk-muted); }
+  .dgraph-legend { display: flex; flex-wrap: wrap; gap: .2rem .8rem; font-size: 12px; color: var(--vz-muted); }
   .dgraph-legend i { display: inline-block; width: .75rem; height: .75rem; border: 2px solid; border-radius: 3px; margin-right: .3rem; vertical-align: -1px; }
-  .dgraph-box { width: 100%; background: var(--dk-bg); }
-  .dgraph-note { padding: .5rem .8rem; border-top: 1px solid var(--dk-line); font-size: 13.5px; }
+  .dgraph-box { width: 100%; background: var(--vz-bg); }
+  .dgraph-note { padding: .5rem .8rem; border-top: 1px solid var(--vz-line); font-size: 13.5px; }
 }

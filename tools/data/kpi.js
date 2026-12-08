@@ -1,18 +1,18 @@
-/* dk-kpi — headless-safe metric strip with inline SVG sparklines and semantic delta pills.
-   <dk-kpi [cols="3"] [compact]>
+/* vz-kpi — headless-safe metric strip with inline SVG sparklines and semantic delta pills.
+   <vz-kpi [cols="3"] [compact]>
      <script type="text/plain">
        p95 checkout | 42 ms   | -98% ok   | 48,310,2840,1920,95,42
        Error rate   | 0.1%    | -6.1pp ok | 0.1,0.4,6.2,3.8,0.2,0.1
        Lost orders  | 0       | 0%        | 0,0,0,0,0,0
      </script>
-   </dk-kpi>
+   </vz-kpi>
    In Markdown: ```kpi fence. Zero external dependencies: renders smooth inline SVG sparklines
    with subtle area fill, tabular-nums values, and ok/warn/bad/info delta pills. */
 (() => {
   const TONES = new Set(['ok', 'warn', 'bad', 'info', 'neutral']);
   let uid = 0;
 
-  // ---------- Pure DSL Parser (exported as DK.parseKpiDSL) ----------
+  // ---------- Pure DSL Parser (exported as VZ.parseKpiDSL) ----------
   function parseDeltaCell(rawCell) {
     const s = String(rawCell || '').trim();
     if (!s) return { delta: '', tone: 'neutral' };
@@ -90,53 +90,53 @@
     const last = pts[pts.length - 1];
     const first = pts[0];
     const areaD = `${lineD} L${last.x.toFixed(1)},${H} L${first.x.toFixed(1)},${H} Z`;
-    const gid = `dkpig${++uid}`;
+    const gid = `vzkpig${++uid}`;
     const sparkTone = tone === 'neutral' ? (span === 0 ? 'muted' : 'info') : tone;
     const tip = `Min ${min} · Max ${max} · Latest ${series[series.length - 1]}`;
 
-    return `<svg class="dkpi-spark t-${sparkTone}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${DK.esc(tip)}">`
-      + `<title>${DK.esc(tip)}</title>`
+    return `<svg class="vzkpi-spark t-${sparkTone}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${VZ.esc(tip)}">`
+      + `<title>${VZ.esc(tip)}</title>`
       + `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1">`
       + `<stop offset="0%" stop-color="currentColor" stop-opacity="0.22"/>`
       + `<stop offset="100%" stop-color="currentColor" stop-opacity="0"/>`
       + `</linearGradient></defs>`
-      + `<path class="dkpi-area" d="${areaD}" fill="url(#${gid})"/>`
-      + `<path class="dkpi-line" d="${lineD}" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>`
-      + `<circle class="dkpi-dot" cx="${last.x.toFixed(1)}" cy="${last.y.toFixed(1)}" r="2.2" fill="currentColor"/>`
+      + `<path class="vzkpi-area" d="${areaD}" fill="url(#${gid})"/>`
+      + `<path class="vzkpi-line" d="${lineD}" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>`
+      + `<circle class="vzkpi-dot" cx="${last.x.toFixed(1)}" cy="${last.y.toFixed(1)}" r="2.2" fill="currentColor"/>`
       + `</svg>`;
   }
 
-  class DkKpi extends HTMLElement {
+  class VzKpi extends HTMLElement {
     connectedCallback() {
       if (this._ready) return;
       this._ready = true;
       let raw = '';
-      try { raw = DK.payload(this).text; } catch (e) { return DK.fail(this, `dk-kpi: ${e.message}`); }
+      try { raw = VZ.payload(this).text; } catch (e) { return VZ.fail(this, `vz-kpi: ${e.message}`); }
       this._raw = raw;
 
       const items = parseKpiDSL(raw);
-      if (!items.length) return DK.fail(this, 'dk-kpi: needs lines formatted as "Label | Value | Delta [ok|warn|bad] | n1,n2,..."');
+      if (!items.length) return VZ.fail(this, 'vz-kpi: needs lines formatted as "Label | Value | Delta [ok|warn|bad] | n1,n2,..."');
       this._items = items;
 
       const cols = parseInt(this.getAttribute('cols'), 10);
-      const gridStyle = Number.isFinite(cols) && cols > 0 ? ` style="--dkpi-cols:${cols}"` : '';
+      const gridStyle = Number.isFinite(cols) && cols > 0 ? ` style="--vzkpi-cols:${cols}"` : '';
 
       const html = items.map(it => {
         const deltaHtml = it.delta
-          ? `<span class="dkpi-delta t-${it.tone}">${DK.esc(it.delta)}</span>`
+          ? `<span class="vzkpi-delta t-${it.tone}">${VZ.esc(it.delta)}</span>`
           : '';
         const sparkHtml = buildSparklineSVG(it.series, it.tone);
-        const subHtml = it.sub ? `<div class="dkpi-sub">${DK.esc(it.sub)}</div>` : '';
-        return `<div class="dkpi-cell t-${it.tone}">`
-          + `<div class="dkpi-top"><span class="dkpi-lbl">${DK.esc(it.label)}</span>${deltaHtml}</div>`
-          + `<div class="dkpi-mid"><span class="dkpi-val">${DK.esc(it.value)}</span>${sparkHtml}</div>`
+        const subHtml = it.sub ? `<div class="vzkpi-sub">${VZ.esc(it.sub)}</div>` : '';
+        return `<div class="vzkpi-cell t-${it.tone}">`
+          + `<div class="vzkpi-top"><span class="vzkpi-lbl">${VZ.esc(it.label)}</span>${deltaHtml}</div>`
+          + `<div class="vzkpi-mid"><span class="vzkpi-val">${VZ.esc(it.value)}</span>${sparkHtml}</div>`
           + `${subHtml}</div>`;
       }).join('');
 
-      this.innerHTML = `<div class="dkpi-strip${cols > 0 ? ' has-cols' : ''}"${gridStyle}>${html}</div>`;
+      this.innerHTML = `<div class="vzkpi-strip${cols > 0 ? ' has-cols' : ''}"${gridStyle}>${html}</div>`;
     }
   }
 
-  DK.parseKpiDSL = parseKpiDSL;
-  DK.define('dk-kpi', DkKpi, 'doc-kpi');
+  VZ.parseKpiDSL = parseKpiDSL;
+  VZ.define('vz-kpi', VzKpi);
 })();

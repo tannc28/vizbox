@@ -1,10 +1,10 @@
-/* dk-state, dk-slider, dk-toggle, dk-select, dk-out — zero-JS reactive explorable explanations.
-   <dk-state sleep="6" coffee="16" autoplay="true">
-     <dk-slider bind="sleep" min="4" max="9" step="0.5" unit="h" label="Sleep / night"></dk-slider>
-     <dk-toggle bind="autoplay" label="Autoplay on"></dk-toggle>
-     <p>Status: <dk-out expr="sleep <= 6 ? 'Sleep debt' : 'Rested'" tone-expr="sleep <= 6 ? 'bad' : 'ok'"></dk-out></p>
-   </dk-state>
-   Safe recursive-descent expression evaluator (ZERO eval / new Function). Fires `dk:state` events so charts/SVGs can listen. */
+/* vz-state, vz-slider, vz-toggle, vz-select, vz-out — zero-JS reactive explorable explanations.
+   <vz-state sleep="6" coffee="16" autoplay="true">
+     <vz-slider bind="sleep" min="4" max="9" step="0.5" unit="h" label="Sleep / night"></vz-slider>
+     <vz-toggle bind="autoplay" label="Autoplay on"></vz-toggle>
+     <p>Status: <vz-out expr="sleep <= 6 ? 'Sleep debt' : 'Rested'" tone-expr="sleep <= 6 ? 'bad' : 'ok'"></vz-out></p>
+   </vz-state>
+   Safe recursive-descent expression evaluator (ZERO eval / new Function). Fires `vz:state` events so charts/SVGs can listen. */
 (() => {
   // ---------- Safe Expression Evaluator (no eval/Function) ----------
   const FUNCS = {
@@ -111,7 +111,7 @@
     return s !== '' && Number.isFinite(n) ? n : s;
   };
 
-  class DkState extends HTMLElement {
+  class VzState extends HTMLElement {
     connectedCallback() {
       if (this._ready) return;
       this._ready = true;
@@ -130,13 +130,13 @@
     subscribe(fn) { this._subs.add(fn); fn(this.values); return () => this._subs.delete(fn); }
     notify(changed) {
       this._subs.forEach(fn => fn(this.values, changed));
-      this.dispatchEvent(new CustomEvent('dk:state', { detail: { values: { ...this.values }, changed }, bubbles: true }));
+      this.dispatchEvent(new CustomEvent('vz:state', { detail: { values: { ...this.values }, changed }, bubbles: true }));
     }
   }
 
-  const findState = el => el.closest('dk-state, doc-state');
+  const findState = el => el.closest('vz-state, vz-state');
 
-  class DkSlider extends HTMLElement {
+  class VzSlider extends HTMLElement {
     connectedCallback() {
       if (this._ready) return;
       this._ready = true;
@@ -150,27 +150,27 @@
       const init = st?.get(key) ?? parseVal(this.getAttribute('value') ?? min);
       if (st && !(key in st.values)) st.values[key] = init;
 
-      this.innerHTML = `<label class="dkst-ctrl"><span class="dkst-lbl">${DK.esc(label)}</span>`
-        + `<input type="range" min="${DK.esc(min)}" max="${DK.esc(max)}" step="${DK.esc(step)}" value="${DK.esc(init)}">`
-        + `<output class="dkst-val">${DK.esc(init)}${DK.esc(unit)}</output></label>`;
+      this.innerHTML = `<label class="vzst-ctrl"><span class="vzst-lbl">${VZ.esc(label)}</span>`
+        + `<input type="range" min="${VZ.esc(min)}" max="${VZ.esc(max)}" step="${VZ.esc(step)}" value="${VZ.esc(init)}">`
+        + `<output class="vzst-val">${VZ.esc(init)}${VZ.esc(unit)}</output></label>`;
       const inp = this.querySelector('input'), out = this.querySelector('output');
-      DK.rangeFill(inp);
+      VZ.rangeFill(inp);
       inp.addEventListener('input', () => {
         const v = Number(inp.value);
         out.textContent = `${v}${unit}`;
-        DK.rangeFill(inp);
+        VZ.rangeFill(inp);
         st?.set(key, v);
       });
       this._unsub = st?.subscribe(vals => {
         if (key in vals && Number(inp.value) !== Number(vals[key])) {
-          inp.value = vals[key]; out.textContent = `${vals[key]}${unit}`; DK.rangeFill(inp);
+          inp.value = vals[key]; out.textContent = `${vals[key]}${unit}`; VZ.rangeFill(inp);
         }
       });
     }
     disconnectedCallback() { this._unsub?.(); }
   }
 
-  class DkToggle extends HTMLElement {
+  class VzToggle extends HTMLElement {
     connectedCallback() {
       if (this._ready) return;
       this._ready = true;
@@ -180,7 +180,7 @@
       const init = !!(st?.get(key) ?? this.hasAttribute('checked'));
       if (st && !(key in st.values)) st.values[key] = init;
 
-      this.innerHTML = `<label class="dkst-toggle"><input type="checkbox"${init ? ' checked' : ''}><span class="dkst-sw"></span><span>${DK.esc(label)}</span></label>`;
+      this.innerHTML = `<label class="vzst-toggle"><input type="checkbox"${init ? ' checked' : ''}><span class="vzst-sw"></span><span>${VZ.esc(label)}</span></label>`;
       const inp = this.querySelector('input');
       inp.addEventListener('change', () => st?.set(key, inp.checked));
       this._unsub = st?.subscribe(vals => { if (key in vals) inp.checked = !!vals[key]; });
@@ -188,7 +188,7 @@
     disconnectedCallback() { this._unsub?.(); }
   }
 
-  class DkSelect extends HTMLElement {
+  class VzSelect extends HTMLElement {
     connectedCallback() {
       if (this._ready) return;
       this._ready = true;
@@ -199,7 +199,7 @@
       const init = st?.get(key) ?? opts[0] ?? '';
       if (st && !(key in st.values)) st.values[key] = init;
 
-      this.innerHTML = `<label class="dkst-ctrl"><span class="dkst-lbl">${DK.esc(label)}</span><select>${opts.map(o => `<option value="${DK.esc(o)}"${String(o) === String(init) ? ' selected' : ''}>${DK.esc(o)}</option>`).join('')}</select></label>`;
+      this.innerHTML = `<label class="vzst-ctrl"><span class="vzst-lbl">${VZ.esc(label)}</span><select>${opts.map(o => `<option value="${VZ.esc(o)}"${String(o) === String(init) ? ' selected' : ''}>${VZ.esc(o)}</option>`).join('')}</select></label>`;
       const sel = this.querySelector('select');
       sel.addEventListener('change', () => st?.set(key, parseVal(sel.value)));
       this._unsub = st?.subscribe(vals => { if (key in vals) sel.value = String(vals[key]); });
@@ -207,7 +207,7 @@
     disconnectedCallback() { this._unsub?.(); }
   }
 
-  class DkOut extends HTMLElement {
+  class VzOut extends HTMLElement {
     connectedCallback() {
       if (this._ready) return;
       this._ready = true;
@@ -224,16 +224,16 @@
             const tone = String(evalExpr(toneExpr, vals) || '');
             this.dataset.tone = tone;
           }
-        } catch (e) { this.textContent = '!'; console.error('[dk] dk-out:', e.message); }
+        } catch (e) { this.textContent = '!'; console.error('[vz] vz-out:', e.message); }
       });
     }
     disconnectedCallback() { this._unsub?.(); }
   }
 
-  DK.evalExpr = evalExpr;
-  DK.define('dk-state', DkState, 'doc-state');
-  DK.define('dk-slider', DkSlider);
-  DK.define('dk-toggle', DkToggle);
-  DK.define('dk-select', DkSelect);
-  DK.define('dk-out', DkOut);
+  VZ.evalExpr = evalExpr;
+  VZ.define('vz-state', VzState);
+  VZ.define('vz-slider', VzSlider);
+  VZ.define('vz-toggle', VzToggle);
+  VZ.define('vz-select', VzSelect);
+  VZ.define('vz-out', VzOut);
 })();

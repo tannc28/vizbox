@@ -1,14 +1,14 @@
-/* dk-copy-md — one-click "Copy as Markdown" button and DK.toMarkdown(root) LLM serializer.
-   <dk-copy-md [label="Copy as Markdown"] [target="#selector"] [compact]></dk-copy-md>
-   Uses window.__DK_RAW_MD when present for whole-page copy, or cleanly serializes headings, paragraphs,
-   lists, tables, code blocks, callouts, cards, command bars, and raw DSLs from <dk-flow>, <dk-scene>, <dk-diagram>,
-   <dk-api>, <dk-tree>, <dk-schema>, <dk-kpi>, <dk-code>, <dk-diff>, and Mermaid while stripping SVGs and UI chrome. */
+/* vz-copy-md — one-click "Copy as Markdown" button and VZ.toMarkdown(root) LLM serializer.
+   <vz-copy-md [label="Copy as Markdown"] [target="#selector"] [compact]></vz-copy-md>
+   Uses window.__VZ_RAW_MD when present for whole-page copy, or cleanly serializes headings, paragraphs,
+   lists, tables, code blocks, callouts, cards, command bars, and raw DSLs from <vz-flow>, <vz-scene>, <vz-diagram>,
+   <vz-api>, <vz-tree>, <vz-schema>, <vz-kpi>, <vz-code>, <vz-diff>, and Mermaid while stripping SVGs and UI chrome. */
 (() => {
   const ICO_MD = '<svg class="dcmd-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="14" x="3" y="5" rx="2"/><path d="M7 15V9l2.5 3L12 9v6"/><path d="M16 9v6"/><path d="m14 13 2 2 2-2"/></svg>';
   const ICO_OK = '<svg class="dcmd-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
 
-  const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE', 'SVG', 'DIALOG', 'NAV', 'BUTTON', 'SELECT', 'OPTION', 'INPUT', 'TEXTAREA', 'DK-COPY-MD', 'DOC-COPY-MD']);
-  const SKIP_CLASSES = ['toc', 'toc-toggle', 'dk-float-tools', 'dk-tools-bar', 'dk-player', 'dk-stepper', 'dk-toast', 'dk-cmd', 'anchor', 'wide-bar'];
+  const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE', 'SVG', 'DIALOG', 'NAV', 'BUTTON', 'SELECT', 'OPTION', 'INPUT', 'TEXTAREA', 'VZ-COPY-MD']);
+  const SKIP_CLASSES = ['toc', 'toc-toggle', 'vz-float-tools', 'vz-tools-bar', 'vz-player', 'vz-stepper', 'vz-toast', 'vz-cmd', 'anchor', 'wide-bar'];
 
   function hasClass(el, cls) {
     if (!el) return false;
@@ -28,7 +28,7 @@
   }
 
   function dedentText(text) {
-    if (typeof DK !== 'undefined' && typeof DK.dedent === 'function') return DK.dedent(text);
+    if (typeof VZ !== 'undefined' && typeof VZ.dedent === 'function') return VZ.dedent(text);
     const lines = String(text || '').replace(/^\s*\n|\n\s*$/g, '').split('\n');
     const widths = lines.filter(l => l.trim()).map(l => l.match(/^\s*/)[0].length);
     const pad = widths.length ? Math.min(...widths) : 0;
@@ -94,12 +94,12 @@
     const lines = [];
     for (const c of el.children || []) {
       const t = (c.tagName || '').toLowerCase();
-      if (t === 'dk-node' || t === 'doc-node') {
+      if (t === 'vz-node') {
         const k = c.getAttribute('key') || c.id || 'node';
         const title = c.getAttribute('title') || k;
         const txt = (c.textContent || '').trim();
         lines.push(`${k} "${title}"${txt ? ` : ${txt}` : ''}`);
-      } else if (t === 'dk-hop' || t === 'doc-hop') {
+      } else if (t === 'vz-hop') {
         const lbl = c.getAttribute('label');
         lines.push(`${c.getAttribute('from')} -> ${c.getAttribute('to')}${lbl ? ` : "${lbl}"` : ''}`);
       }
@@ -232,7 +232,7 @@
       return src ? `![${alt}](${src})` : alt;
     }
     if (tag === 'CODE' || tag === 'KBD') return inlineCode((node.textContent || '').trim());
-    if (tag === 'DK-MATH' || tag === 'DOC-MATH') {
+    if (tag === 'VZ-MATH') {
       const tex = node._raw || node.querySelector?.('annotation[encoding="application/x-tex"]')?.textContent || node.textContent || '';
       return `$${tex.trim()}$`;
     }
@@ -243,8 +243,8 @@
       const chunk = serializeInline(child);
       if (!chunk) continue;
       const isEl = child.nodeType === 1;
-      const isSup = isEl && /^(SUP|SUB|DK-SIDENOTE|DOC-SIDENOTE)$/i.test(child.tagName || '');
-      const prevSup = prevEl && /^(SUP|SUB|DK-SIDENOTE|DOC-SIDENOTE)$/i.test(prevEl.tagName || '');
+      const isSup = isEl && /^(SUP|SUB|VZ-SIDENOTE)$/i.test(child.tagName || '');
+      const prevSup = prevEl && /^(SUP|SUB|VZ-SIDENOTE)$/i.test(prevEl.tagName || '');
       if (inner && !/\s$/.test(inner) && !/^[\s,.;:!?)}\]]/.test(chunk)) {
         if ((prevEl && hasClass(prevEl, 'num')) || (prevEl && isEl && !isSup && !prevSup)) {
           inner += ' ';
@@ -301,55 +301,55 @@
 
     const tag = (node.tagName || '').toUpperCase();
 
-    // Custom docs-kit components -> raw DSL fences (zero SVG / chrome bloat!)
-    if (tag === 'DK-ILLUST' || tag === 'DOC-ILLUST') {
+    // Custom VizBox components -> raw DSL fences (zero SVG / chrome bloat!)
+    if (tag === 'VZ-ILLUST') {
       const name = node.getAttribute?.('name') || '';
       const cap = node.getAttribute?.('caption') || '';
-      return name ? `![${cap || name}](dk-illust:${name})` : '';
+      return name ? `![${cap || name}](vz-illust:${name})` : '';
     }
-    if (tag === 'DK-API' || tag === 'DOC-API') {
+    if (tag === 'VZ-API') {
       const raw = readRawScript(node) || node.textContent || '';
       return raw.trim() ? fence('api', raw) : '';
     }
-    if (tag === 'DK-TREE' || tag === 'DOC-TREE') {
+    if (tag === 'VZ-TREE') {
       const title = node.getAttribute?.('title');
       const raw = readRawScript(node) || node.textContent || '';
       return raw.trim() ? fence(`tree${title ? ` title="${title}"` : ''}`, raw) : '';
     }
-    if (tag === 'DK-SCHEMA' || tag === 'DOC-SCHEMA') {
+    if (tag === 'VZ-SCHEMA') {
       const name = node.getAttribute?.('name');
       const badge = node.getAttribute?.('badge');
       const raw = readRawScript(node) || node.textContent || '';
       const info = `schema${name ? ` name="${name}"` : ''}${badge ? ` badge="${badge}"` : ''}`;
       return raw.trim() ? fence(info, raw) : '';
     }
-    if (tag === 'DK-KPI' || tag === 'DOC-KPI') {
+    if (tag === 'VZ-KPI') {
       const raw = readRawScript(node) || node.textContent || '';
       return raw.trim() ? fence('kpi', raw) : '';
     }
-    if (tag === 'DK-FLOW' || tag === 'DOC-FLOW') return serializeFlow(node);
-    if (tag === 'DK-SCENE' || tag === 'DOC-SCENE') return serializeScene(node);
-    if (tag === 'DK-DIAGRAM' || tag === 'DOC-DIAGRAM') {
+    if (tag === 'VZ-FLOW') return serializeFlow(node);
+    if (tag === 'VZ-SCENE') return serializeScene(node);
+    if (tag === 'VZ-DIAGRAM') {
       const type = node.getAttribute?.('type') || 'cycle';
       const title = node.getAttribute?.('title');
       const raw = readRawScript(node) || node.textContent || '';
       return raw.trim() ? fence(`diagram ${type}${title ? ` title="${title}"` : ''}`, raw) : '';
     }
-    if (tag === 'DK-CODE' || tag === 'DOC-CODE') {
+    if (tag === 'VZ-CODE') {
       const lang = node.getAttribute?.('lang') || '';
       const file = node.getAttribute?.('file') || '';
       const code = node._raw || node.querySelector?.('pre code')?.textContent || readRawScript(node) || '';
       const info = `${lang}${file ? ` file="${file}"` : ''}`.trim();
       return fence(info, code);
     }
-    if (tag === 'DK-DIFF' || tag === 'DOC-DIFF') return serializeDiff(node);
-    if (tag === 'DK-TABLE' || tag === 'DOC-TABLE') {
+    if (tag === 'VZ-DIFF') return serializeDiff(node);
+    if (tag === 'VZ-TABLE') {
       const tbl = node.querySelector?.('table');
       if (tbl) return serializeTable(tbl);
       const raw = readRawScript(node);
       return raw.trim() ? fence('csv', raw) : '';
     }
-    if (tag === 'DK-JSON' || tag === 'DOC-JSON') {
+    if (tag === 'VZ-JSON') {
       const raw = readRawScript(node);
       if (raw.trim()) return fence('json', raw);
       const srcId = node.getAttribute?.('src')?.replace(/^#/, '');
@@ -357,11 +357,11 @@
       if (refEl?.textContent?.trim()) return fence('json', refEl.textContent);
       return '';
     }
-    if (tag === 'DK-MATH' || tag === 'DOC-MATH') {
+    if (tag === 'VZ-MATH') {
       const tex = node._raw || node.querySelector?.('annotation[encoding="application/x-tex"]')?.textContent || node.textContent || '';
       return `$$\n${tex.trim()}\n$$`;
     }
-    if (tag === 'DK-TABS' || tag === 'DOC-TABS') {
+    if (tag === 'VZ-TABS') {
       const panels = [...(node.querySelectorAll?.(':scope > section, .dt-panel') || [])];
       return panels.map(p => {
         const lbl = p.dataset?.tab || p.getAttribute?.('data-tab') || 'Tab';
@@ -369,12 +369,12 @@
         return body ? `#### ${lbl}\n\n${body}` : '';
       }).filter(Boolean).join('\n\n');
     }
-    if (tag === 'DK-CALLOUT' || tag === 'DOC-CALLOUT') {
+    if (tag === 'VZ-CALLOUT') {
       const tone = (node.getAttribute?.('tone') || 'note').toLowerCase();
       const map = { tip: 'TIP', ok: 'TIP', warn: 'WARNING', warning: 'WARNING', danger: 'CAUTION', bad: 'CAUTION', caution: 'CAUTION', important: 'IMPORTANT', note: 'NOTE', info: 'NOTE' };
       const kind = map[tone] || 'NOTE';
       const title = (node.getAttribute?.('title') || '').trim();
-      const bodyEl = node.querySelector?.('.dkco-body');
+      const bodyEl = node.querySelector?.('.vzco-body');
       let inner = '';
       if (bodyEl) {
         inner = serializeChildren(bodyEl);
@@ -386,7 +386,7 @@
           inner = rawSc.trim();
         } else {
           inner = [...(node.childNodes || [])]
-            .filter(c => !(c.nodeType === 1 && (hasClass(c, 'dkco-head') || (c.tagName || '').toUpperCase() === 'SUMMARY')))
+            .filter(c => !(c.nodeType === 1 && (hasClass(c, 'vzco-head') || (c.tagName || '').toUpperCase() === 'SUMMARY')))
             .map(serializeBlock).filter(Boolean).join('\n\n');
         }
       }
@@ -396,14 +396,14 @@
       const quoted = parts.join('\n\n').split('\n').map(l => (l ? `> ${l}` : '>')).join('\n');
       return quoted ? `> [!${kind}]\n${quoted}` : `> [!${kind}]`;
     }
-    if (tag === 'DK-CARDS' || tag === 'DOC-CARDS') {
+    if (tag === 'VZ-CARDS') {
       const cols = node.getAttribute?.('cols');
       const raw = readRawScript(node);
       if (raw.trim()) return fence(`cards${cols ? ` cols="${cols}"` : ''}`, raw);
       const items = Array.isArray(node._items) && node._items.length
         ? node._items
         : [...(node.children || [])]
-            .filter(c => /^(DK|DOC)-CARD$/i.test(c.tagName || ''))
+            .filter(c => /^VZ-CARD$/i.test(c.tagName || ''))
             .map(c => ({
               title: c.getAttribute?.('title') || '',
               href: c.getAttribute?.('href') || '',
@@ -420,13 +420,13 @@
       }
       return serializeChildren(node);
     }
-    if (tag === 'DK-COMMAND' || tag === 'DOC-COMMAND') {
+    if (tag === 'VZ-COMMAND') {
       const pkg = (node.getAttribute?.('pkg') || '').trim();
       const raw = readRawScript(node);
       if ((typeof node._raw === 'string' && node._raw.trim()) || (!pkg && raw.trim())) {
         return fence('cmd', raw);
       }
-      const active = node._activeCmd || node.querySelector?.('.dkcmd-code')?.textContent?.trim();
+      const active = node._activeCmd || node.querySelector?.('.vzcmd-code')?.textContent?.trim();
       if (active) return fence('bash', active);
       const mode = (node.getAttribute?.('mode') || 'npx').toLowerCase();
       const args = (raw || node.textContent || '').replace(/\s+/g, ' ').trim();
@@ -442,12 +442,12 @@
 
     // Mermaid pre blocks
     if (tag === 'PRE' && hasClass(node, 'mermaid')) {
-      const src = node._dkSrc || node.textContent || '';
+      const src = node._vzSrc || node.textContent || '';
       return src.trim() ? fence('mermaid', src) : '';
     }
 
     // Callouts -> GFM alerts
-    if (hasClass(node, 'callout') || hasClass(node, 'dk-callout')) {
+    if (hasClass(node, 'callout') || hasClass(node, 'vz-callout')) {
       const kind = hasClass(node, 'why') ? 'IMPORTANT'
         : hasClass(node, 'warn') ? 'WARNING'
         : hasClass(node, 'risk') ? 'CAUTION'
@@ -508,9 +508,9 @@
       return parts.join('\n\n');
     }
 
-    // Raw Markdown snapshot attached to a .doc-md block by page.js
-    if (hasClass(node, 'doc-md') && typeof node._dkRawMd === 'string' && node._dkRawMd.trim()) {
-      return node._dkRawMd.trim();
+    // Raw Markdown snapshot attached to a .vz-md block by page.js
+    if (hasClass(node, 'vz-md') && typeof node._vzRawMd === 'string' && node._vzRawMd.trim()) {
+      return node._vzRawMd.trim();
     }
 
     // Generic containers (div, main, article, section, header, etc.)
@@ -526,13 +526,13 @@
     return blocks.join('\n\n');
   }
 
-  // ---------- Public API: DK.toMarkdown(root, opts) ----------
+  // ---------- Public API: VZ.toMarkdown(root, opts) ----------
   function toMarkdown(root = null, opts = {}) {
     const isWholePage = !root
       || (typeof document !== 'undefined' && (root === document || root === document.body || root === document.querySelector?.('main')));
 
-    if (!opts.ignoreRaw && isWholePage && typeof window !== 'undefined' && typeof window.__DK_RAW_MD === 'string' && window.__DK_RAW_MD.trim()) {
-      return `${window.__DK_RAW_MD.trim()}\n`;
+    if (!opts.ignoreRaw && isWholePage && typeof window !== 'undefined' && typeof window.__VZ_RAW_MD === 'string' && window.__VZ_RAW_MD.trim()) {
+      return `${window.__VZ_RAW_MD.trim()}\n`;
     }
 
     let target = root;
@@ -550,11 +550,11 @@
   async function copyPageMarkdown(targetSel = '') {
     const md = toMarkdown(targetSel || null);
     if (!md.trim()) {
-      DK.toast(DK.t('copyFailed'));
+      VZ.toast(VZ.t('copyFailed'));
       return false;
     }
-    const ok = await DK.copy(md);
-    DK.toast(ok ? DK.t('copied', { what: 'Markdown' }) : DK.t('copyFailed'));
+    const ok = await VZ.copy(md);
+    VZ.toast(ok ? VZ.t('copied', { what: 'Markdown' }) : VZ.t('copyFailed'));
     return ok;
   }
 
@@ -569,7 +569,7 @@
     });
   }
 
-  class DkCopyMd extends HTMLElement {
+  class VzCopyMd extends HTMLElement {
     connectedCallback() {
       if (this._ready) return;
       this._ready = true;
@@ -579,9 +579,9 @@
 
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = `dk-btn dcmd-btn${sm ? ' sm' : ''}`;
+      btn.className = `vz-btn dcmd-btn${sm ? ' sm' : ''}`;
       btn.setAttribute('aria-label', label);
-      btn.innerHTML = `${ICO_MD}<span class="dcmd-lbl">${DK.esc(label)}</span>`;
+      btn.innerHTML = `${ICO_MD}<span class="dcmd-lbl">${VZ.esc(label)}</span>`;
       this.replaceChildren(btn);
 
       let resetTimer = null;
@@ -593,12 +593,12 @@
         clearTimeout(resetTimer);
         resetTimer = setTimeout(() => {
           btn.classList.remove('is-copied');
-          btn.innerHTML = `${ICO_MD}<span class="dcmd-lbl">${DK.esc(label)}</span>`;
+          btn.innerHTML = `${ICO_MD}<span class="dcmd-lbl">${VZ.esc(label)}</span>`;
         }, 1800);
       });
     }
   }
 
-  DK.toMarkdown = toMarkdown;
-  DK.define('dk-copy-md', DkCopyMd, 'doc-copy-md');
+  VZ.toMarkdown = toMarkdown;
+  VZ.define('vz-copy-md', VzCopyMd);
 })();

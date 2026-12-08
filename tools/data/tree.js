@@ -1,5 +1,5 @@
-/* dk-tree — compact collapsible file and repository tree with diff markers and inline comments.
-   <dk-tree [title="docs-kit/"] [target="#tabs"] [collapsed]>
+/* vz-tree — compact collapsible file and repository tree with diff markers and inline comments.
+   <vz-tree [title="vizbox/"] [target="#tabs"] [collapsed]>
      <script type="text/plain">
        core.js            # Headless runtime *
        tools/data/
@@ -7,8 +7,8 @@
          - legacy.js      # Removed
        !vendor/           # Offline libs (collapsed)
      </script>
-   </dk-tree>
-   In Markdown: ```tree title="docs-kit/" fence. Uses native <details> for folders (! starts collapsed),
+   </vz-tree>
+   In Markdown: ```tree title="vizbox/" fence. Uses native <details> for folders (! starts collapsed),
    +/-/* diff and focus badges, right-aligned # notes, and optional target="#tabs" click-to-switch sync. */
 (() => {
   const ICO_FOLDER = '<svg class="dtree-ico is-dir" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>';
@@ -29,7 +29,7 @@
     return ICO_FILE;
   }
 
-  // ---------- Pure DSL Parser (exported as DK.parseTreeDSL) ----------
+  // ---------- Pure DSL Parser (exported as VZ.parseTreeDSL) ----------
   function parseTreeDSL(text) {
     const roots = [];
     const stack = []; // [{ indent, node }]
@@ -133,7 +133,7 @@
         : n.mark === 'del' ? '<span class="dtree-mark m-del" aria-label="Removed">−</span>'
         : n.mark === 'focus' ? '<span class="dtree-mark m-focus" aria-label="Highlighted">•</span>'
         : '';
-      const note = n.comment ? `<span class="dtree-note">${DK.esc(n.comment)}</span>` : '';
+      const note = n.comment ? `<span class="dtree-note">${VZ.esc(n.comment)}</span>` : '';
 
       if (n.type === 'dir') {
         const isOpen = startCollapsed ? false : n.open;
@@ -142,16 +142,16 @@
           : '<span class="dtree-caret is-empty" aria-hidden="true"></span>';
         return `<details class="dtree-dir${mCls}"${isOpen ? ' open' : ''}>`
           + `<summary class="dtree-row dtree-dir-row">${caret}${badge}${ICO_FOLDER}${ICO_FOLDER_OPEN}`
-          + `<span class="dtree-name">${DK.esc(n.name)}/</span>${note}</summary>`
+          + `<span class="dtree-name">${VZ.esc(n.name)}/</span>${note}</summary>`
           + (n.children.length ? `<div class="dtree-kids">${renderNodes(n.children, { interactive, startCollapsed })}</div>` : '')
           + `</details>`;
       }
 
       const tag = interactive ? 'button' : 'div';
       const attrs = interactive
-        ? ` type="button" class="dtree-row dtree-file dtree-btn${mCls}" data-path="${DK.esc(n.path)}" data-name="${DK.esc(n.name)}"`
-        : ` class="dtree-row dtree-file${mCls}" data-path="${DK.esc(n.path)}" data-name="${DK.esc(n.name)}"`;
-      return `<${tag}${attrs}>${badge}${fileIcon(n.name)}<span class="dtree-name">${DK.esc(n.name)}</span>${note}</${tag}>`;
+        ? ` type="button" class="dtree-row dtree-file dtree-btn${mCls}" data-path="${VZ.esc(n.path)}" data-name="${VZ.esc(n.name)}"`
+        : ` class="dtree-row dtree-file${mCls}" data-path="${VZ.esc(n.path)}" data-name="${VZ.esc(n.name)}"`;
+      return `<${tag}${attrs}>${badge}${fileIcon(n.name)}<span class="dtree-name">${VZ.esc(n.name)}</span>${note}</${tag}>`;
     }).join('');
   }
 
@@ -162,7 +162,7 @@
       : document.getElementById(targetSel);
     if (!host) return;
 
-    // Support <dk-tabs> / <doc-tabs>
+    // Support <vz-tabs>
     if (typeof host.select === 'function' && Array.isArray(host.panels)) {
       const match = s => {
         if (!s) return false;
@@ -188,16 +188,16 @@
     }
   }
 
-  class DkTree extends HTMLElement {
+  class VzTree extends HTMLElement {
     connectedCallback() {
       if (this._ready) return;
       this._ready = true;
       let raw = '';
-      try { raw = DK.payload(this).text; } catch (e) { return DK.fail(this, `dk-tree: ${e.message}`); }
+      try { raw = VZ.payload(this).text; } catch (e) { return VZ.fail(this, `vz-tree: ${e.message}`); }
       this._raw = raw;
 
       const nodes = parseTreeDSL(raw);
-      if (!nodes.length) return DK.fail(this, 'dk-tree: empty tree');
+      if (!nodes.length) return VZ.fail(this, 'vz-tree: empty tree');
       this._nodes = nodes;
 
       const title = this.getAttribute('title') || '';
@@ -208,11 +208,11 @@
 
       const head = title || showDirs
         ? `<div class="dtree-head">`
-          + (title ? `<span class="dtree-title">${ICO_FOLDER}<span>${DK.esc(title)}</span></span>` : '<span class="dtree-title"></span>')
+          + (title ? `<span class="dtree-title">${ICO_FOLDER}<span>${VZ.esc(title)}</span></span>` : '<span class="dtree-title"></span>')
           + (showDirs
             ? `<div class="dtree-ctrls">`
-              + DK.button('expand', 'down', DK.t('expandAll'), { iconOnly: true, sm: true })
-              + DK.button('collapse', 'up', DK.t('collapseAll'), { iconOnly: true, sm: true })
+              + VZ.button('expand', 'down', VZ.t('expandAll'), { iconOnly: true, sm: true })
+              + VZ.button('collapse', 'up', VZ.t('collapseAll'), { iconOnly: true, sm: true })
               + `</div>`
             : '')
           + `</div>`
@@ -237,11 +237,11 @@
         btn.setAttribute('aria-current', 'true');
         const detail = { path: btn.dataset.path, name: btn.dataset.name };
         if (target) syncTarget(target, detail);
-        this.dispatchEvent(new CustomEvent('dk-tree:select', { detail, bubbles: true }));
+        this.dispatchEvent(new CustomEvent('vz-tree:select', { detail, bubbles: true }));
       });
     }
   }
 
-  DK.parseTreeDSL = parseTreeDSL;
-  DK.define('dk-tree', DkTree, 'doc-tree');
+  VZ.parseTreeDSL = parseTreeDSL;
+  VZ.define('vz-tree', VzTree);
 })();

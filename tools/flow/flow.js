@@ -1,28 +1,27 @@
-/* dk-flow — static-first & interactive system/process flow with zones (swimlanes), smart routing, real arrowheads & icons.
+/* vz-flow — static-first & interactive system/process flow with zones (swimlanes), smart routing, real arrowheads & icons.
    HTML form:
-     <dk-flow [interactive] [cols="4"] [route="curve|ortho"] [style="clean|sketch"] [caption="…"]>
-       <dk-zone title="Edge Site" tone="info">
-         <dk-node key="web" title="Web App" icon="globe" tone="info">Browser client</dk-node>
-       </dk-zone>
-       <dk-node key="api" title="Order API" icon="server" tone="accent">Validates & saves</dk-node>
-       <dk-hop from="web" to="api" label="POST /orders" tone="accent">Payload & auth header.</dk-hop>
-       <dk-hop from="api" to="web" label="Cancel" tone="bad" dashed back>Compensation loop.</dk-hop>
-     </dk-flow>
+     <vz-flow [interactive] [cols="4"] [route="curve|ortho"] [style="clean|sketch"] [caption="…"]>
+       <vz-zone title="Edge Site" tone="info">
+         <vz-node key="web" title="Web App" icon="globe" tone="info">Browser client</vz-node>
+       </vz-zone>
+       <vz-node key="api" title="Order API" icon="server" tone="accent">Validates & saves</vz-node>
+       <vz-hop from="web" to="api" label="POST /orders" tone="accent">Payload & auth header.</vz-hop>
+       <vz-hop from="api" to="web" label="Cancel" tone="bad" dashed back>Compensation loop.</vz-hop>
+     </vz-flow>
    Markdown fence (```flow static ortho):
      zone edge "Edge Site" tone=info
        web [user] "Web App" : Browser client
      api [service] "Order API" : Validates & saves
      web -> api : "1. POST /orders"
      api -> web : "Cancel" (bad, dashed, back)
-   Static mode shows every directed arrow + numbered badge pill immediately and lets readers toggle step-by-step walkthrough.
-   Legacy <doc-flow> starts in interactive walkthrough mode automatically. */
+   Static mode shows every directed arrow + numbered badge pill immediately and lets readers toggle step-by-step walkthrough. */
 (() => {
   const NS = 'http://www.w3.org/2000/svg';
   const TONE_VAR = {
-    accent: 'var(--dk-accent)', info: 'var(--dk-accent2)', user: 'var(--dk-accent2)',
-    service: 'var(--dk-accent)', db: 'var(--dk-ok)', ok: 'var(--dk-ok)',
-    queue: 'var(--dk-warn)', warn: 'var(--dk-warn)', device: 'var(--dk-bad)', bad: 'var(--dk-bad)',
-    external: 'var(--dk-muted)', muted: 'var(--dk-muted)', idea: 'var(--dk-idea)',
+    accent: 'var(--vz-accent)', info: 'var(--vz-accent2)', user: 'var(--vz-accent2)',
+    service: 'var(--vz-accent)', db: 'var(--vz-ok)', ok: 'var(--vz-ok)',
+    queue: 'var(--vz-warn)', warn: 'var(--vz-warn)', device: 'var(--vz-bad)', bad: 'var(--vz-bad)',
+    external: 'var(--vz-muted)', muted: 'var(--vz-muted)', idea: 'var(--vz-idea)',
   };
   const KIND_ICON = { user: 'user', service: 'server', db: 'database', queue: 'layers', device: 'cpu', external: 'globe' };
   const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -67,7 +66,7 @@
         const kind = meta[0] || 'service';
         const icon = (meta.find(m => m.startsWith('icon=')) || '').slice(5) || KIND_ICON[kind] || '';
         const tone = (meta.find(m => m.startsWith('tone=')) || '').slice(5) || (kind in TONE_VAR ? kind : 'accent');
-        const node = { key: nm[1], kind, icon, tone, title: nm[3] || nm[1], html: nm[4] ? DK.esc(nm[4].trim()) : '', at: null, zone: curZone?.key || null };
+        const node = { key: nm[1], kind, icon, tone, title: nm[3] || nm[1], html: nm[4] ? VZ.esc(nm[4].trim()) : '', at: null, zone: curZone?.key || null };
         nodes.push(node);
         if (curZone) curZone.nodes.push(node);
       }
@@ -95,15 +94,15 @@
     };
     for (const c of [...host.children]) {
       const tag = c.tagName.toLowerCase();
-      if (tag === 'dk-zone' || tag === 'doc-zone') {
+      if (tag === 'vz-zone') {
         const z = { key: c.getAttribute('key') || `z${zones.length}`, title: c.getAttribute('title') || '', tone: c.getAttribute('tone') || 'info', nodes: [] };
         for (const sub of [...c.children]) {
-          if (/^(dk|doc)-node$/i.test(sub.tagName)) z.nodes.push(readNode(sub, z.key));
+          if (sub.tagName === 'VZ-NODE') z.nodes.push(readNode(sub, z.key));
         }
         zones.push(z);
-      } else if (tag === 'dk-node' || tag === 'doc-node') {
+      } else if (tag === 'vz-node') {
         readNode(c);
-      } else if (tag === 'dk-hop' || tag === 'doc-hop') {
+      } else if (tag === 'vz-hop') {
         hops.push({
           from: c.getAttribute('from'), to: c.getAttribute('to'),
           label: c.getAttribute('label') || '', html: c.innerHTML.trim(),
@@ -136,9 +135,9 @@
 
   let seq = 0;
 
-  class DkFlow extends HTMLElement {
+  class VzFlow extends HTMLElement {
     async connectedCallback() {
-      // Re-attach observers and recompute geometry if moved in the DOM (e.g. wrapped by <doc-scrolly>)
+      // Re-attach observers and recompute geometry if moved in the DOM (e.g. wrapped by <vz-scrolly>)
       if (this._ready) {
         if (this._built && this.stage) {
           this._observe();
@@ -147,26 +146,25 @@
         return;
       }
       this._ready = true;
-      const isLegacy = this.tagName.toLowerCase() === 'doc-flow';
-      const hasHtml = [...this.children].some(c => /^(DK|DOC)-(NODE|ZONE|HOP)$/.test(c.tagName));
-      const parsed = hasHtml ? parseHtmlFlow(this) : parseFlowDSL(DK.payload(this).text);
-      if (!parsed.nodes.length || !parsed.hops.length) return DK.fail(this, 'dk-flow: needs nodes and hops (HTML tags or flow DSL)');
+      const hasHtml = [...this.children].some(c => /^VZ-(NODE|ZONE|HOP)$/.test(c.tagName));
+      const parsed = hasHtml ? parseHtmlFlow(this) : parseFlowDSL(VZ.payload(this).text);
+      if (!parsed.nodes.length || !parsed.hops.length) return VZ.fail(this, 'vz-flow: needs nodes and hops (HTML tags or flow DSL)');
 
       const keys = new Set();
       for (const n of parsed.nodes) {
-        if (!n.key) return DK.fail(this, 'dk-flow: every node needs key="…"');
+        if (!n.key) return VZ.fail(this, 'vz-flow: every node needs key="…"');
         keys.add(n.key);
       }
       for (const h of parsed.hops) for (const a of ['from', 'to']) {
-        if (!keys.has(h[a])) return DK.fail(this, `dk-flow: hop ${a}="${h[a]}" matches no node key`);
+        if (!keys.has(h[a])) return VZ.fail(this, `vz-flow: hop ${a}="${h[a]}" matches no node key`);
       }
 
-      await DK.lib('iconsPack').catch(() => {});
+      await VZ.lib('iconsPack').catch(() => {});
       this._parsed = parsed;
-      this._id = `dkfl${++seq}`;
+      this._id = `vzfl${++seq}`;
       this._route = this.getAttribute('route') || 'curve';
       this._sketch = this.getAttribute('style') === 'sketch' || this.hasAttribute('sketch');
-      this._interactive = isLegacy || this.hasAttribute('interactive') || this.hasAttribute('autoplay');
+      this._interactive = this.hasAttribute('interactive') || this.hasAttribute('autoplay');
       this._caption = (this.getAttribute('caption') || '').trim();
       this.hops = parsed.hops;
       this._build();
@@ -179,9 +177,9 @@
       el.dataset.key = n.key;
       el.dataset.kind = n.kind;
       el.style.setProperty('--df-k', TONE_VAR[n.tone] || TONE_VAR.accent);
-      const icoBody = n.icon ? (DK.icons[n.icon] || window.DK_ICONS?.[n.icon]) : '';
+      const icoBody = n.icon ? (VZ.icons[n.icon] || window.VZ_ICONS?.[n.icon]) : '';
       const icoHtml = icoBody ? `<span class="df-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icoBody}</svg></span>` : '';
-      el.innerHTML = `<div class="df-nhead">${icoHtml}<b>${DK.esc(n.title)}</b></div>`
+      el.innerHTML = `<div class="df-nhead">${icoHtml}<b>${VZ.esc(n.title)}</b></div>`
         + (n.html ? `<span class="df-ndesc">${n.html}</span>` : '');
       if (n.at) { el.classList.add('placed'); el.style.setProperty('--r', n.at[0]); el.style.setProperty('--c', n.at[1]); }
       return el;
@@ -201,7 +199,7 @@
           const zg = document.createElement('div');
           zg.className = 'df-zone';
           zg.style.setProperty('--df-z', TONE_VAR[z.tone] || TONE_VAR.info);
-          zg.innerHTML = `<div class="df-ztitle">${DK.esc(z.title)}</div><div class="df-znodes"></div>`;
+          zg.innerHTML = `<div class="df-ztitle">${VZ.esc(z.title)}</div><div class="df-znodes"></div>`;
           const box = zg.querySelector('.df-znodes');
           z.nodes.forEach(n => { const nel = this._makeNodeEl(n); box.append(nel); this.nodeEls.set(n.key, nel); });
           stage.append(zg);
@@ -222,7 +220,7 @@
       this.svg.setAttribute('class', 'df-svg');
       this.svg.setAttribute('aria-hidden', 'true');
       const defs = document.createElementNS(NS, 'defs');
-      for (const [k, color] of Object.entries({ default: 'var(--dk-muted)', accent: 'var(--dk-accent)', info: 'var(--dk-accent2)', ok: 'var(--dk-ok)', warn: 'var(--dk-warn)', bad: 'var(--dk-bad)', muted: 'var(--dk-muted)' })) {
+      for (const [k, color] of Object.entries({ default: 'var(--vz-muted)', accent: 'var(--vz-accent)', info: 'var(--vz-accent2)', ok: 'var(--vz-ok)', warn: 'var(--vz-warn)', bad: 'var(--vz-bad)', muted: 'var(--vz-muted)' })) {
         const mk = document.createElementNS(NS, 'marker');
         mk.setAttribute('id', `${this._id}-arr-${k}`);
         mk.setAttribute('viewBox', '0 0 10 10'); mk.setAttribute('refX', '8.5'); mk.setAttribute('refY', '5');
@@ -243,18 +241,18 @@
       this.chip.hidden = true;
       stage.append(this.svg, this.chip);
 
-      // Top bar (shown in static mode; in interactive mode modeBtn merges into .dk-player to avoid a 4-bar stack)
+      // Top bar (shown in static mode; in interactive mode modeBtn merges into .vz-player to avoid a 4-bar stack)
       const headBar = document.createElement('div');
       headBar.className = 'df-headbar';
-      headBar.innerHTML = `<span class="df-cap">${DK.esc(this._caption)}</span>`
-        + DK.button('mode', this._interactive ? 'grid' : 'play', this._interactive ? DK.t('staticView') : DK.t('walkthrough'), { sm: true, cls: 'df-mode-btn' });
+      headBar.innerHTML = `<span class="df-cap">${VZ.esc(this._caption)}</span>`
+        + VZ.button('mode', this._interactive ? 'grid' : 'play', this._interactive ? VZ.t('staticView') : VZ.t('walkthrough'), { sm: true, cls: 'df-mode-btn' });
       this.headBar = headBar;
       this.modeBtn = headBar.querySelector('.df-mode-btn');
 
-      this.nav = DK.stepper(hops.map(h => h.label || `${h.from} → ${h.to}`));
+      this.nav = VZ.stepper(hops.map(h => h.label || `${h.from} → ${h.to}`));
       this.panel = document.createElement('div');
       this.panel.className = 'df-panel';
-      this.player = DK.player({ all: true });
+      this.player = VZ.player({ all: true });
 
       this.replaceChildren(headBar, this.nav.el, stage, this.panel, this.player.el);
       this.stage = stage;
@@ -279,7 +277,7 @@
 
       this.modeBtn.addEventListener('click', () => this.setInteractive(!this._interactive));
       this.nav.el.addEventListener('click', e => {
-        const p = e.target.closest('.dk-step');
+        const p = e.target.closest('.vz-step');
         if (p) { this.stop(); this.go(+p.dataset.i); }
       });
       this.player.el.addEventListener('click', e => {
@@ -326,14 +324,14 @@
       this.nav.el.hidden = !on;
       this.panel.hidden = !on;
       this.player.el.hidden = !on;
-      const lbl = on ? DK.t('staticView') : DK.t('walkthrough');
+      const lbl = on ? VZ.t('staticView') : VZ.t('walkthrough');
       const ico = on ? 'grid' : 'play';
-      this.modeBtn.innerHTML = `${DK.icon(ico)}<span>${DK.esc(lbl)}</span>`;
+      this.modeBtn.innerHTML = `${VZ.icon(ico)}<span>${VZ.esc(lbl)}</span>`;
       this.modeBtn.setAttribute('aria-label', lbl);
       if (on) {
         this.player.el.append(this.modeBtn);
         this.player.text(this._caption);
-        const txt = this.player.el.querySelector('.dk-text');
+        const txt = this.player.el.querySelector('.vz-text');
         if (txt) txt.title = this._caption;
         this.headBar.hidden = true;
       } else {
@@ -755,8 +753,8 @@
       this.player.at(this.i, n);
       const title = this.nodeEls.get(h.from).querySelector('b').textContent;
       const dest = this.nodeEls.get(h.to).querySelector('b').textContent;
-      this.panel.innerHTML = `<span class="df-route">${DK.esc(h.from === h.to ? dest : `${title} → ${dest}`)}</span>`
-        + (h.label ? `<h4>${DK.esc(h.label)}</h4>` : '') + (h.html ? `<div class="df-body">${h.html}</div>` : '');
+      this.panel.innerHTML = `<span class="df-route">${VZ.esc(h.from === h.to ? dest : `${title} → ${dest}`)}</span>`
+        + (h.label ? `<h4>${VZ.esc(h.label)}</h4>` : '') + (h.html ? `<div class="df-body">${h.html}</div>` : '');
       this.place(this.i, instant || reduced());
     }
 
@@ -815,10 +813,10 @@
       this.nodeEls.forEach(el => el.classList.remove('from', 'to', 'dim'));
       this.nav.at(-1);
       this.player.whole(this.hops.length);
-      const name = k => DK.esc(this.nodeEls.get(k).querySelector('b').textContent);
+      const name = k => VZ.esc(this.nodeEls.get(k).querySelector('b').textContent);
       this.panel.innerHTML = '<ol class="df-all">' + this.hops.map(h =>
         `<li><span class="df-route">${h.from === h.to ? name(h.to) : `${name(h.from)} → ${name(h.to)}`}</span> `
-        + (h.label ? `<b>${DK.esc(h.label)}</b>` : '') + (h.html ? `<div class="df-body">${h.html}</div>` : '') + '</li>').join('') + '</ol>';
+        + (h.label ? `<b>${VZ.esc(h.label)}</b>` : '') + (h.html ? `<div class="df-body">${h.html}</div>` : '') + '</li>').join('') + '</ol>';
     }
 
     play() {
@@ -831,6 +829,6 @@
     stop() { clearInterval(this.timer); this.timer = null; this.player?.playing(false); }
   }
 
-  DK.parseFlowDSL = parseFlowDSL;
-  DK.define('dk-flow', DkFlow, 'doc-flow');
+  VZ.parseFlowDSL = parseFlowDSL;
+  VZ.define('vz-flow', VzFlow);
 })();

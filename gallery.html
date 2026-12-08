@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<title>Docs Kit Gallery</title>
+<title>VizBox v1.0 — Component Gallery</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%231d4ed8'/%3E%3Ctext x='12' y='16.5' text-anchor='middle' font-family='ui-monospace,monospace' font-size='12' font-weight='700' fill='%23ffffff'%3Edk%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%231d4ed8'/%3E%3Ctext x='12' y='16.5' text-anchor='middle' font-family='ui-monospace,monospace' font-size='12' font-weight='700' fill='%23ffffff'%3Evz%3C/text%3E%3C/svg%3E">
 <script src="page.js" data-shell="doc" defer></script>
 
 <div class="page">
@@ -16,9 +16,9 @@
   </aside>
 
   <main>
-    <header class="doc-head">
-      <h1>Docs kit v1.0 — gallery</h1>
-      <p class="lede">Every component in <code>docs-kit</code> with a live example — a quick reference, and the page to re-check after changing the kit. Also see the interactive <a href="index.html">Toolbox Portal</a> and <a href="portal/builder.html">Visual Scene Builder</a>. The kit is English-only and generic: anything a single doc needs lives in that doc.</p>
+    <header class="vz-head">
+      <h1>VizBox v1.0 — Component Gallery</h1>
+      <p class="lede">Every component in <code>vizbox</code> with a live example — a quick reference, and the page to re-check after changing the kit. Also see the interactive <a href="index.html">Toolbox Portal</a> and <a href="portal/builder.html">VizBox Visual Studio</a>. The kit is English-only and generic: anything a single page or AI artifact needs lives in that file.</p>
     </header>
 
     <h2 id="controls"><span class="num">00</span>Basics — controls, callouts, badges, KPI tiles</h2>
@@ -40,10 +40,10 @@
       <div class="kpi bad"><div class="v">12</div><div class="l">stuck in PENDING</div></div>
     </div>
     <div class="callout why"><div class="ct">Why</div>A callout carries the one thing the reader must not miss. Tones: <code>why</code>, <code>warn</code>, <code>risk</code>, <code>idea</code>, <code>ok</code>, <code>data</code>.</div>
-    <p class="small muted">Components build their buttons with <code>DK.button()</code>, <code>DK.player()</code> and <code>DK.stepper()</code> (icons: Lucide paths). Every visible string goes through <code>DK.t(key)</code>; a doc relabels controls with <code>&lt;script type="application/json" id="dk-labels"&gt;{"play": "Run"}&lt;/script&gt;</code> — keys are listed at the top of <code>core.js</code> (legacy <code>&lt;doc-*&gt;</code> aliases remain supported).</p>
+    <p class="small muted">Components build their buttons with <code>VZ.button()</code>, <code>VZ.player()</code> and <code>VZ.stepper()</code> (icons: Lucide paths). Every visible string goes through <code>VZ.t(key)</code>; a page relabels controls with <code>&lt;script type="application/json" id="vz-labels"&gt;{"play": "Run"}&lt;/script&gt;</code> — keys are listed at the top of <code>core.js</code>.</p>
 
-    <h2 id="seq"><span class="num">01</span>dk-seq — a sequence diagram that plays message by message</h2>
-    <dk-seq caption="Illustration: placing an order">
+    <h2 id="seq"><span class="num">01</span>vz-seq — a sequence diagram that plays message by message</h2>
+    <vz-seq caption="Illustration: placing an order">
       participant Web as Web shop
       participant API as order-service
       participant DB as Postgres
@@ -51,47 +51,47 @@
       API->>DB: INSERT order (PENDING)
       DB-->>API: id = A-1024
       API-->>Web: 201 Created
-    </dk-seq>
+    </vz-seq>
 
-    <h2 id="steps"><span class="num">02</span>dk-steps — explain step by step, highlight what is being discussed</h2>
+    <h2 id="steps"><span class="num">02</span>vz-steps — explain step by step, highlight what is being discussed</h2>
     <div class="mock-row" id="steps-demo">
       <div class="mock-card" id="st-cart"><b>1 · Cart</b><br><span class="small muted">2 items · 480 000 ₫</span></div>
       <div class="mock-card" id="st-pay"><b>2 · Payment</b><br><span class="small muted">card, 3-D Secure</span></div>
       <div class="mock-card" id="st-done"><b>3 · Confirmation</b><br><span class="small muted">email + order number</span></div>
     </div>
-    <dk-steps for="#steps-demo" interval="3">
+    <vz-steps for="#steps-demo" interval="3">
       <section data-title="Fill the cart" data-highlight="#st-cart"><p>The shopper adds items; the cart lives in the browser until checkout.</p></section>
       <section data-title="Pay" data-highlight="#st-pay"><p>The payment provider confirms the charge and calls back the order service.</p></section>
       <section data-title="Confirm" data-highlight="#st-done"><p>The order moves to <code>PAID</code>; a worker sends the confirmation email.</p></section>
-    </dk-steps>
+    </vz-steps>
 
-    <h2 id="figure"><span class="num">03</span>dk-figure — an image with numbered notes, click to zoom</h2>
-    <dk-figure style="max-width:720px" caption="Illustrative checkout layout — Alt+click the image to copy coordinates for a new pin">
+    <h2 id="figure"><span class="num">03</span>vz-figure — an image with numbered notes, click to zoom</h2>
+    <vz-figure style="max-width:720px" caption="Illustrative checkout layout — Alt+click the image to copy coordinates for a new pin">
       <svg viewBox="0 0 640 260" role="img" aria-label="Illustrative checkout layout">
-        <rect width="640" height="260" style="fill:var(--bg)"/>
-        <rect x="30" y="30" width="370" height="200" rx="12" style="fill:var(--accent-soft)"/><text x="215" y="135" text-anchor="middle" font-size="16" style="fill:var(--accent)">Shipping + payment form</text>
-        <rect x="430" y="30" width="180" height="140" rx="12" style="fill:var(--info-bg)"/><text x="520" y="105" text-anchor="middle" font-size="16" style="fill:var(--accent2)">Order summary</text>
-        <rect x="430" y="190" width="180" height="40" rx="10" style="fill:var(--accent)"/><text x="520" y="216" text-anchor="middle" font-size="15" style="fill:var(--on-accent)">Pay now</text>
+        <rect width="640" height="260" style="fill:var(--vz-bg)"/>
+        <rect x="30" y="30" width="370" height="200" rx="12" style="fill:var(--vz-accent-soft)"/><text x="215" y="135" text-anchor="middle" font-size="16" style="fill:var(--vz-accent)">Shipping + payment form</text>
+        <rect x="430" y="30" width="180" height="140" rx="12" style="fill:var(--vz-info-bg)"/><text x="520" y="105" text-anchor="middle" font-size="16" style="fill:var(--vz-accent2)">Order summary</text>
+        <rect x="430" y="190" width="180" height="40" rx="10" style="fill:var(--vz-accent)"/><text x="520" y="216" text-anchor="middle" font-size="15" style="fill:var(--vz-on-accent)">Pay now</text>
       </svg>
-      <dk-pin x="20%" y="30%" title="Address">Validated on blur; errors show inline.</dk-pin>
-      <dk-pin x="81%" y="22%" title="Summary">Recomputed by the server, never trusted from the client.</dk-pin>
-      <dk-pin x="91%" y="81%" title="Pay now">Disabled while a request is in flight — no double charge.</dk-pin>
-    </dk-figure>
+      <vz-pin x="20%" y="30%" title="Address">Validated on blur; errors show inline.</vz-pin>
+      <vz-pin x="81%" y="22%" title="Summary">Recomputed by the server, never trusted from the client.</vz-pin>
+      <vz-pin x="91%" y="81%" title="Pay now">Disabled while a request is in flight — no double charge.</vz-pin>
+    </vz-figure>
 
-    <h2 id="compare"><span class="num">04</span>dk-compare — side by side, and a slider</h2>
-    <dk-compare labels="Current|Proposed">
+    <h2 id="compare"><span class="num">04</span>vz-compare — side by side, and a slider</h2>
+    <vz-compare labels="Current|Proposed">
       <div><pre><code>SELECT * FROM orders
 WHERE status = 'PENDING';   -- full scan</code></pre></div>
       <div><pre><code>CREATE INDEX orders_pending
   ON orders (created_at) WHERE status = 'PENDING';</code></pre></div>
-    </dk-compare>
-    <dk-compare mode="slider" labels="Before|After" style="max-width:720px">
-      <svg viewBox="0 0 640 180"><rect width="640" height="180" style="fill:var(--bad-bg)"/><text x="320" y="100" text-anchor="middle" font-size="26" style="fill:var(--bad)">p95 820 ms</text></svg>
-      <svg viewBox="0 0 640 180"><rect width="640" height="180" style="fill:var(--ok-bg)"/><text x="320" y="100" text-anchor="middle" font-size="26" style="fill:var(--ok)">p95 140 ms</text></svg>
-    </dk-compare>
+    </vz-compare>
+    <vz-compare mode="slider" labels="Before|After" style="max-width:720px">
+      <svg viewBox="0 0 640 180"><rect width="640" height="180" style="fill:var(--vz-bad-bg)"/><text x="320" y="100" text-anchor="middle" font-size="26" style="fill:var(--vz-bad)">p95 820 ms</text></svg>
+      <svg viewBox="0 0 640 180"><rect width="640" height="180" style="fill:var(--vz-ok-bg)"/><text x="320" y="100" text-anchor="middle" font-size="26" style="fill:var(--vz-ok)">p95 140 ms</text></svg>
+    </vz-compare>
 
-    <h2 id="tabs"><span class="num">05</span>dk-tabs — several views in one place</h2>
-    <dk-tabs>
+    <h2 id="tabs"><span class="num">05</span>vz-tabs — several views in one place</h2>
+    <vz-tabs>
       <section data-tab="Overview"><p>First tab. The diagram in the third tab still lays out at the right size while hidden.</p></section>
       <section data-tab="Table">
         <div class="tbl"><table data-sortable><thead><tr><th>Status</th><th class="num">Orders</th></tr></thead>
@@ -104,31 +104,31 @@ flowchart LR
   API -->|order.created| K[Kafka] --> W[email worker]
         </pre>
       </section>
-    </dk-tabs>
+    </vz-tabs>
 
-    <h2 id="timeline"><span class="num">06</span>dk-timeline — compact by default, details open on click</h2>
-    <dk-timeline>
-      <dk-event time="09:12" tone="bad" title="Checkout errors start" open>Payment callbacks time out after a deploy.</dk-event>
-      <dk-event time="09:20" tone="info" title="Alert fires">Error rate above 2% for 5 minutes.</dk-event>
-      <dk-event time="09:31" tone="ok" title="Rolled back">Callbacks succeed again; stuck orders are replayed.</dk-event>
-    </dk-timeline>
-    <dk-timeline expanded>
-      <dk-event time="Day 1" tone="info" title="expanded: every event's details at once">For a short timeline whose details all matter.</dk-event>
-      <dk-event time="Day 2" tone="ok" title="Shipped">Behind a flag for one site.</dk-event>
-    </dk-timeline>
-    <dk-timeline horizontal>
-      <dk-event time="v1.4" tone="info" title="Outbox">Events written in the order transaction.</dk-event>
-      <dk-event time="v1.5" tone="info" title="Retries">Idempotency keys on payment callbacks.</dk-event>
-      <dk-event time="v1.6" tone="ok" title="Partial index">Pending-order scan drops to 140 ms.</dk-event>
-    </dk-timeline>
+    <h2 id="timeline"><span class="num">06</span>vz-timeline — compact by default, details open on click</h2>
+    <vz-timeline>
+      <vz-event time="09:12" tone="bad" title="Checkout errors start" open>Payment callbacks time out after a deploy.</vz-event>
+      <vz-event time="09:20" tone="info" title="Alert fires">Error rate above 2% for 5 minutes.</vz-event>
+      <vz-event time="09:31" tone="ok" title="Rolled back">Callbacks succeed again; stuck orders are replayed.</vz-event>
+    </vz-timeline>
+    <vz-timeline expanded>
+      <vz-event time="Day 1" tone="info" title="expanded: every event's details at once">For a short timeline whose details all matter.</vz-event>
+      <vz-event time="Day 2" tone="ok" title="Shipped">Behind a flag for one site.</vz-event>
+    </vz-timeline>
+    <vz-timeline horizontal>
+      <vz-event time="v1.4" tone="info" title="Outbox">Events written in the order transaction.</vz-event>
+      <vz-event time="v1.5" tone="info" title="Retries">Idempotency keys on payment callbacks.</vz-event>
+      <vz-event time="v1.6" tone="ok" title="Partial index">Pending-order scan drops to 140 ms.</vz-event>
+    </vz-timeline>
 
-    <h2 id="json"><span class="num">07</span>dk-json — a collapsible payload</h2>
-    <dk-json src="json-demo" open="2"></dk-json>
+    <h2 id="json"><span class="num">07</span>vz-json — a collapsible payload</h2>
+    <vz-json src="json-demo" open="2"></vz-json>
     <script type="application/json" id="json-demo">{"orderId":"A-1024","status":"PAID","customer":{"id":"c-88","tier":"gold"},"items":[{"sku":"BK-001","qty":1,"price":180000},{"sku":"BK-017","qty":2,"price":150000}],"total":480000,"coupon":null}</script>
 
-    <h2 id="term"><span class="num">08</span>dk-term + dk-glossary — terms</h2>
-    <p>Hover <dk-term def="Sending the same request twice has the same effect as sending it once">idempotent</dk-term> or <dk-term def="A table written in the same transaction as the business change; a relay publishes its rows to the broker afterwards">outbox</dk-term>.</p>
-    <dk-glossary></dk-glossary>
+    <h2 id="term"><span class="num">08</span>vz-term + vz-glossary — terms</h2>
+    <p>Hover <vz-term def="Sending the same request twice has the same effect as sending it once">idempotent</vz-term> or <vz-term def="A table written in the same transaction as the business change; a relay publishes its rows to the broker afterwards">outbox</vz-term>.</p>
+    <vz-glossary></vz-glossary>
 
     <h2 id="reveal"><span class="num">09</span>data-reveal — fade in on scroll</h2>
     <div class="grid">
@@ -137,8 +137,8 @@ flowchart LR
       <div class="card" data-reveal="240"><h4>Card 3</h4><p>240 ms delay.</p></div>
     </div>
 
-    <h2 id="code"><span class="num">10</span>dk-code — code with file:line and marked lines</h2>
-    <dk-code lang="java" file="example/OrderService.java" start="42" mark="45,47">
+    <h2 id="code"><span class="num">10</span>vz-code — code with file:line and marked lines</h2>
+    <vz-code lang="java" file="example/OrderService.java" start="42" mark="45,47">
 <script type="text/plain">
     @Transactional
     public Order place(Cart cart, String idempotencyKey) {
@@ -149,13 +149,13 @@ flowchart LR
         return order;
     }
 </script>
-    </dk-code>
+    </vz-code>
     <p class="small muted">Illustrative code, not an excerpt of a real file.</p>
 
-    <h2 id="chart"><span class="num">11</span>dk-chart — a chart (ECharts)</h2>
+    <h2 id="chart"><span class="num">11</span>vz-chart — a chart (ECharts)</h2>
     <p class="small">Illustrative data: raw ECharts JSON on the left, CSV shorthand on the right.</p>
     <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr))">
-      <dk-chart height="250">
+      <vz-chart height="250">
 <script type="application/json">{
   "tooltip": { "trigger": "axis" },
   "legend": { "data": ["Orders", "Failed"] },
@@ -167,8 +167,8 @@ flowchart LR
     { "name": "Failed", "type": "line", "smooth": true, "data": [1,2,31,4,2,1,1,0,2,3,2,4,2,1] }
   ]
 }</script>
-      </dk-chart>
-      <dk-chart type="line" title="Orders and failed payments (CSV)" height="250">
+      </vz-chart>
+      <vz-chart type="line" title="Orders and failed payments (CSV)" height="250">
 <script type="text/csv">
 Hour,Orders,Failed
 08,40,1
@@ -177,11 +177,11 @@ Hour,Orders,Failed
 11,88,4
 12,140,2
 </script>
-      </dk-chart>
+      </vz-chart>
     </div>
 
-    <h2 id="diff"><span class="num">12</span>dk-diff — before / after</h2>
-    <dk-diff file="application.yaml">
+    <h2 id="diff"><span class="num">12</span>vz-diff — before / after</h2>
+    <vz-diff file="application.yaml">
 <script type="text/plain" data-before>
 payment:
   callback-timeout: 2s
@@ -197,11 +197,11 @@ payment:
 outbox:
   poll-interval: 500ms
 </script>
-    </dk-diff>
+    </vz-diff>
     <p class="small muted">Illustrative config.</p>
 
-    <h2 id="graph"><span class="num">13</span>dk-graph — an auto-laid-out architecture graph</h2>
-    <dk-graph height="380">
+    <h2 id="graph"><span class="num">13</span>vz-graph — an auto-laid-out architecture graph</h2>
+    <vz-graph height="380">
 <script type="application/json">{
   "nodes": [
     { "id": "web", "label": "Web shop", "group": "user", "note": "Browser app; calls the API with a session token." },
@@ -221,29 +221,29 @@ outbox:
     { "from": "psp", "to": "api", "label": "callback", "dashed": true }
   ]
 }</script>
-    </dk-graph>
+    </vz-graph>
     <p class="small muted">Illustrative graph.</p>
 
-    <h2 id="icon"><span class="num">14</span>dk-icon — SVG icons</h2>
-    <p><dk-icon name="shopping-cart"></dk-icon> Cart · <dk-icon name="credit-card"></dk-icon> Payment · <dk-icon name="database"></dk-icon> Postgres · <dk-icon name="triangle-alert"></dk-icon> Alert · <dk-icon name="mail"></dk-icon> Email</p>
+    <h2 id="icon"><span class="num">14</span>vz-icon — SVG icons</h2>
+    <p><vz-icon name="shopping-cart"></vz-icon> Cart · <vz-icon name="credit-card"></vz-icon> Payment · <vz-icon name="database"></vz-icon> Postgres · <vz-icon name="triangle-alert"></vz-icon> Alert · <vz-icon name="mail"></vz-icon> Email</p>
 
-    <h2 id="math"><span class="num">15</span>dk-math — formulas</h2>
-    <p>Inline: <dk-math>\text{error rate} = \frac{\text{failed}}{\text{orders}}</dk-math></p>
-    <dk-math display>p_{95} = \min\left\{ t : \frac{|\{r : \text{latency}(r) \le t\}|}{N} \ge 0.95 \right\}</dk-math>
+    <h2 id="math"><span class="num">15</span>vz-math — formulas</h2>
+    <p>Inline: <vz-math>\text{error rate} = \frac{\text{failed}}{\text{orders}}</vz-math></p>
+    <vz-math display>p_{95} = \min\left\{ t : \frac{|\{r : \text{latency}(r) \le t\}|}{N} \ge 0.95 \right\}</vz-math>
 
-    <h2 id="zoom"><span class="num">16</span>dk-zoom — pan and zoom a large diagram</h2>
-    <dk-zoom height="260">
+    <h2 id="zoom"><span class="num">16</span>vz-zoom — pan and zoom a large diagram</h2>
+    <vz-zoom height="260">
       <pre class="mermaid">
 flowchart LR
   A[Shopper checks out] --> B{Card accepted?}
   B -- yes --> C[Order PAID] --> D[Outbox row] --> E[Kafka] --> F[email worker] --> G[Confirmation sent]
   B -- no --> H[Order PAYMENT_FAILED] --> I[Shopper retries] --> J[Same idempotency key]
       </pre>
-    </dk-zoom>
+    </vz-zoom>
 
-    <h2 id="sketch"><span class="num">17</span>dk-svg sketch — optional hand-drawn style</h2>
-    <p class="small muted">Optional Rough.js hand-drawn style via <code>&lt;dk-svg sketch&gt;</code> (legacy alias: <code>&lt;dk-sketch&gt;</code>); leave <code>sketch</code> off for crisp vector output.</p>
-    <dk-svg sketch style="max-width:600px">
+    <h2 id="sketch"><span class="num">17</span>vz-svg sketch — optional hand-drawn style</h2>
+    <p class="small muted">Optional Rough.js hand-drawn style via <code>&lt;vz-svg sketch&gt;</code>; leave <code>sketch</code> off for crisp vector output.</p>
+    <vz-svg sketch style="max-width:600px">
       <svg viewBox="0 0 520 240">
         <rect x="10" y="10" width="220" height="220" rx="16" fill="none"/>
         <rect x="30" y="40" width="180" height="40" fill="#e0e7ff"/>
@@ -257,18 +257,18 @@ flowchart LR
         <text x="415" y="115" text-anchor="middle" font-size="16">Payment page</text>
         <text x="415" y="140" text-anchor="middle" font-size="13">3-D Secure</text>
       </svg>
-    </dk-svg>
+    </vz-svg>
 
-    <h2 id="arrow"><span class="num">18</span>dk-arrow — arrows between elements</h2>
+    <h2 id="arrow"><span class="num">18</span>vz-arrow — arrows between elements</h2>
     <div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1.2rem,6vw,4rem)">
       <div class="card" id="ar-api"><h4>order-service</h4><p class="small">writes the outbox</p></div>
       <div class="card" id="ar-kafka"><h4>Kafka</h4><p class="small">order.created</p></div>
       <div class="card" id="ar-mail"><h4>email worker</h4><p class="small">sends confirmations</p></div>
     </div>
-    <dk-arrow from="#ar-api" to="#ar-kafka" label="publish" flow></dk-arrow>
-    <dk-arrow from="#ar-kafka" to="#ar-mail" label="consume" tone="info"></dk-arrow>
+    <vz-arrow from="#ar-api" to="#ar-kafka" label="publish" flow></vz-arrow>
+    <vz-arrow from="#ar-kafka" to="#ar-mail" label="consume" tone="info"></vz-arrow>
 
-    <h2 id="web-mock"><span class="num">19</span>.mock-web + dk-note — an admin screen with annotations</h2>
+    <h2 id="web-mock"><span class="num">19</span>.mock-web + vz-note — an admin screen with annotations</h2>
     <div class="mock-web">
       <div class="mw-bar"><span class="mw-crumb">Coupons <span>› New</span></span><span class="mw-sp"></span><span class="mw-btn">Cancel</span><span class="mw-btn primary">Save coupon</span></div>
       <div class="mw-body">
@@ -293,27 +293,27 @@ flowchart LR
         </div>
       </div>
     </div>
-    <dk-note for="#mw-kind" title="Mapping" tone="info"><code>coupons.kind</code> → <code>CouponKind</code></dk-note>
-    <dk-note for="#mw-valid" title="Hand-drawn style (optional)" shape="ring" tone="warn"><code>shape="ring|box|line"</code> draws a sketchy mark; leave it out for the clean default.</dk-note>
-    <dk-note for="#mw-limit" title="New part (TO-BE)" tone="new"><code>.mw-new</code> adds a dashed outline and a TO-BE tag.</dk-note>
-    <p class="mock-note">Illustration. Controls are spans/divs, so docs-kit does not save them. The primary colour follows <code>--dk-accent</code>; a doc imitating a real product sets <code>--mw-primary</code> itself. Tap the numbers on mobile.</p>
+    <vz-note for="#mw-kind" title="Mapping" tone="info"><code>coupons.kind</code> → <code>CouponKind</code></vz-note>
+    <vz-note for="#mw-valid" title="Hand-drawn style (optional)" shape="ring" tone="warn"><code>shape="ring|box|line"</code> draws a sketchy mark; leave it out for the clean default.</vz-note>
+    <vz-note for="#mw-limit" title="New part (TO-BE)" tone="new"><code>.mw-new</code> adds a dashed outline and a TO-BE tag.</vz-note>
+    <p class="mock-note">Illustration. Controls are spans/divs, so vizbox does not save them. The primary colour follows <code>--vz-accent</code>; a page imitating a real product sets <code>--mw-primary</code> itself. Tap the numbers on mobile.</p>
 
-    <h2 id="flow"><span class="num">20</span>dk-flow — a packet travelling hop by hop through a system</h2>
-    <dk-flow cols="4" interval="2.8" caption="Illustration: an order request goes through the gateway, is saved, then an event fans out">
-      <dk-node key="web" title="Web shop" kind="user">Sends the cart + session</dk-node>
-      <dk-node key="gw" title="API gateway" kind="service">Checks the session</dk-node>
-      <dk-node key="api" title="order-service" kind="service">Places the order</dk-node>
-      <dk-node key="db" title="Postgres" kind="db">orders + outbox</dk-node>
-      <dk-node key="bus" title="Kafka" kind="queue" at="2,3">order.created</dk-node>
-      <dk-hop from="web" to="gw" label="POST /orders">The request carries the shopper's session cookie.</dk-hop>
-      <dk-hop from="gw" to="api" label="service token">The gateway validates the session, then forwards with its own token.</dk-hop>
-      <dk-hop from="api" to="api" label="validate">Work inside one node: <code>from == to</code> makes that node pulse.</dk-hop>
-      <dk-hop from="api" to="db" label="INSERT">Order and outbox row in one transaction.</dk-hop>
-      <dk-hop from="api" to="bus" label="publish">A node placed by hand with <code>at="row,col"</code>.</dk-hop>
-    </dk-flow>
+    <h2 id="flow"><span class="num">20</span>vz-flow — a packet travelling hop by hop through a system</h2>
+    <vz-flow cols="4" interval="2.8" caption="Illustration: an order request goes through the gateway, is saved, then an event fans out">
+      <vz-node key="web" title="Web shop" kind="user">Sends the cart + session</vz-node>
+      <vz-node key="gw" title="API gateway" kind="service">Checks the session</vz-node>
+      <vz-node key="api" title="order-service" kind="service">Places the order</vz-node>
+      <vz-node key="db" title="Postgres" kind="db">orders + outbox</vz-node>
+      <vz-node key="bus" title="Kafka" kind="queue" at="2,3">order.created</vz-node>
+      <vz-hop from="web" to="gw" label="POST /orders">The request carries the shopper's session cookie.</vz-hop>
+      <vz-hop from="gw" to="api" label="service token">The gateway validates the session, then forwards with its own token.</vz-hop>
+      <vz-hop from="api" to="api" label="validate">Work inside one node: <code>from == to</code> makes that node pulse.</vz-hop>
+      <vz-hop from="api" to="db" label="INSERT">Order and outbox row in one transaction.</vz-hop>
+      <vz-hop from="api" to="bus" label="publish">A node placed by hand with <code>at="row,col"</code>.</vz-hop>
+    </vz-flow>
 
-    <h2 id="map"><span class="num">21</span>dk-map — a real map with a camera tour (MapLibre + Turf)</h2>
-    <dk-map id="map-demo" height="320">
+    <h2 id="map"><span class="num">21</span>vz-map — a real map with a camera tour (MapLibre + Turf)</h2>
+    <vz-map id="map-demo" height="320">
 <script type="application/json">[
   { "type": "Feature", "properties": { "id": "zone", "label": "Delivery zone" }, "geometry": { "type": "Polygon", "coordinates": [[[105.8480,21.0330],[105.8560,21.0335],[105.8585,21.0275],[105.8530,21.0240],[105.8470,21.0270],[105.8480,21.0330]]] } },
   { "type": "Feature", "properties": { "id": "box", "derive": "bbox", "of": "zone", "style": "outline", "tone": "warn" } },
@@ -322,15 +322,15 @@ flowchart LR
   { "type": "Feature", "properties": { "id": "drop", "label": "Late delivery", "marker": "pulse", "tone": "bad" }, "geometry": { "type": "Point", "coordinates": [105.8561, 21.0290] } },
   { "type": "Feature", "properties": { "id": "route", "style": "dashed", "tone": "accent" }, "geometry": { "type": "LineString", "coordinates": [[105.8492,21.0300],[105.8520,21.0305],[105.8545,21.0292],[105.8561,21.0290]] } }
 ]</script>
-      <dk-view title="The zone" fit="zone" show="zone,hub,drop">A polygon is just a list of coordinates; the map fits the camera to it.</dk-view>
-      <dk-view title="Its bounding box" fit="box" show="zone,box,mid">Turf computes the bbox and its centre from the polygon — the drawing is the real math, not a hand-placed box.</dk-view>
-      <dk-view title="Fly to the problem" fly="105.8561,21.0290,17,45,-20" show="zone,hub,drop,route">A <code>fly</code> view moves the camera (centre, zoom, pitch, bearing); pulsing markers draw the eye.</dk-view>
-    </dk-map>
+      <vz-view title="The zone" fit="zone" show="zone,hub,drop">A polygon is just a list of coordinates; the map fits the camera to it.</vz-view>
+      <vz-view title="Its bounding box" fit="box" show="zone,box,mid">Turf computes the bbox and its centre from the polygon — the drawing is the real math, not a hand-placed box.</vz-view>
+      <vz-view title="Fly to the problem" fly="105.8561,21.0290,17,45,-20" show="zone,hub,drop,route">A <code>fly</code> view moves the camera (centre, zoom, pitch, bearing); pulsing markers draw the eye.</vz-view>
+    </vz-map>
     <p class="small muted">Illustrative shapes. Basemap: OpenFreeMap vector tiles (needs network; falls back to a plain background offline).</p>
 
-    <h2 id="device"><span class="num">22</span>dk-device — native CSS device frames</h2>
+    <h2 id="device"><span class="num">22</span>vz-device — native CSS device frames</h2>
     <div class="device-row">
-      <dk-device model="iphone-14-pro" width="260" caption="iPhone 14 Pro · 390 px wide, scaled">
+      <vz-device model="iphone-14-pro" width="260" caption="iPhone 14 Pro · 390 px wide, scaled">
         <div style="padding:14px 16px 16px">
           <p class="small muted" style="margin:0">Order A-1024</p>
           <h3 style="margin:.2rem 0 1rem;font-size:24px">On its way</h3>
@@ -338,8 +338,8 @@ flowchart LR
           <div class="mock-card" style="margin-bottom:.6rem"><b>Packed</b><br><span class="small muted">10:05 · warehouse</span></div>
           <div class="mock-card"><b>Out for delivery</b><br><span class="small muted">ETA 14:00</span></div>
         </div>
-      </dk-device>
-      <dk-device model="browser" url="admin.example.com/orders" style="flex:1 1 min(420px,100%);min-width:0;max-width:100%">
+      </vz-device>
+      <vz-device model="browser" url="admin.example.com/orders" style="flex:1 1 min(420px,100%);min-width:0;max-width:100%">
         <div style="padding:1rem 1.2rem">
           <h3 style="margin:0 0 .8rem">Orders</h3>
           <table class="mw-table"><thead><tr><th>Order</th><th>Status</th><th>Total</th></tr></thead>
@@ -347,42 +347,42 @@ flowchart LR
             <tr><td>A-1023</td><td><span class="mw-badge warn">PENDING</span></td><td>150 000 ₫</td></tr>
             <tr><td>A-1022</td><td><span class="mw-badge bad">FAILED</span></td><td>90 000 ₫</td></tr></tbody></table>
         </div>
-      </dk-device>
+      </vz-device>
     </div>
     <p class="mock-note">Illustration. Phone, tablet, laptop and browser window frames are pure native CSS built into the kit.</p>
 
-    <h2 id="scrolly"><span class="num">23</span>dk-scrolly — scrollytelling: scroll the text, the visual follows</h2>
-    <dk-scrolly>
-      <dk-flow id="scrolly-flow" cols="2" caption="Driven by the text on the left">
-        <dk-node key="web" title="Web shop" kind="user">Checkout</dk-node>
-        <dk-node key="api" title="order-service" kind="service">Places the order</dk-node>
-        <dk-node key="db" title="Postgres" kind="db">orders + outbox</dk-node>
-        <dk-node key="bus" title="Kafka" kind="queue">order.created</dk-node>
-        <dk-hop from="web" to="api" label="POST /orders">Checkout.</dk-hop>
-        <dk-hop from="api" to="db" label="INSERT">Saved in one transaction.</dk-hop>
-        <dk-hop from="db" to="bus" label="relay">The outbox relay publishes.</dk-hop>
-      </dk-flow>
+    <h2 id="scrolly"><span class="num">23</span>vz-scrolly — scrollytelling: scroll the text, the visual follows</h2>
+    <vz-scrolly>
+      <vz-flow id="scrolly-flow" cols="2" caption="Driven by the text on the left">
+        <vz-node key="web" title="Web shop" kind="user">Checkout</vz-node>
+        <vz-node key="api" title="order-service" kind="service">Places the order</vz-node>
+        <vz-node key="db" title="Postgres" kind="db">orders + outbox</vz-node>
+        <vz-node key="bus" title="Kafka" kind="queue">order.created</vz-node>
+        <vz-hop from="web" to="api" label="POST /orders">Checkout.</vz-hop>
+        <vz-hop from="api" to="db" label="INSERT">Saved in one transaction.</vz-hop>
+        <vz-hop from="db" to="bus" label="relay">The outbox relay publishes.</vz-hop>
+      </vz-flow>
       <section data-go="#scrolly-flow:0"><h4>1 · The shopper pays</h4><p>Each section drives the visual: <code>data-go="#scrolly-flow:0"</code> calls its <code>go(0)</code>.</p></section>
       <section data-go="#scrolly-flow:1"><h4>2 · One transaction</h4><p>The order and its outbox row commit together, so an event is never lost or invented.</p></section>
-      <section data-go="#scrolly-flow:2"><h4>3 · The relay publishes</h4><p>A separate process reads the outbox and publishes to Kafka. Works the same with <code>dk-map</code>, <code>dk-steps</code> and <code>dk-seq</code>.</p></section>
-    </dk-scrolly>
+      <section data-go="#scrolly-flow:2"><h4>3 · The relay publishes</h4><p>A separate process reads the outbox and publishes to Kafka. Works the same with <code>vz-map</code>, <code>vz-steps</code> and <code>vz-seq</code>.</p></section>
+    </vz-scrolly>
 
-    <h2 id="mark"><span class="num">24</span>dk-mark — hand-drawn emphasis (Rough Notation)</h2>
-    <p>Checkout latency fell from <dk-mark type="strike-through" tone="bad">820 ms</dk-mark> to <dk-mark type="circle">140 ms</dk-mark> once the <dk-mark>partial index</dk-mark> existed, and <dk-mark type="underline" tone="accent2">no query plan changed elsewhere</dk-mark>.</p>
+    <h2 id="mark"><span class="num">24</span>vz-mark — hand-drawn emphasis (Rough Notation)</h2>
+    <p>Checkout latency fell from <vz-mark type="strike-through" tone="bad">820 ms</vz-mark> to <vz-mark type="circle">140 ms</vz-mark> once the <vz-mark>partial index</vz-mark> existed, and <vz-mark type="underline" tone="accent2">no query plan changed elsewhere</vz-mark>.</p>
     <p class="small muted">Types: highlight (default), underline, circle, box, bracket, strike-through, crossed-off. Drawn when scrolled into view.</p>
 
-    <h2 id="table"><span class="num">25</span>dk-table — a sortable table from CSV, TSV or JSON</h2>
-    <dk-table caption="Services — click a header to sort">
+    <h2 id="table"><span class="num">25</span>vz-table — a sortable table from CSV, TSV or JSON</h2>
+    <vz-table caption="Services — click a header to sort">
 <script type="text/csv">
 Service,Owner,Requests/min,p95 ms,Error rate
 order-service,Team A,1 240,140,0.2%
 payment-callback,Team B,310,820,2.1%
 email-worker,Team A,95,60,0.0%
 </script>
-    </dk-table>
+    </vz-table>
 
     <h2 id="markdown"><span class="num">26</span>Markdown — write the page, the kit draws the rest</h2>
-    <p class="small muted">A <code>&lt;script type="text/markdown"&gt;</code> block (or <code>&lt;dk-md&gt;</code>) renders before anything else, so its headings join the contents and its fences become components: <code>mermaid</code>, <code>chart &lt;type&gt;</code>, <code>table</code>/<code>csv</code>, <code>math</code>, any code language. GitHub alerts become callouts.</p>
+    <p class="small muted">A <code>&lt;script type="text/markdown"&gt;</code> block (or <code>&lt;vz-md&gt;</code>) renders before anything else, so its headings join the contents and its fences become components: <code>mermaid</code>, <code>chart &lt;type&gt;</code>, <code>table</code>/<code>csv</code>, <code>math</code>, any code language. GitHub alerts become callouts.</p>
 <script type="text/markdown">
 > [!TIP]
 > This block is Markdown. A table below needs no markup at all:
@@ -404,8 +404,8 @@ Footnotes and maths work too: the error rate is $\frac{failed}{orders}$ per hour
 [^src]: Illustrative numbers.
 </script>
 
-    <h2 id="vega"><span class="num">27</span>dk-vega — a Vega-Lite chart that aggregates raw rows itself</h2>
-    <dk-vega height="220">
+    <h2 id="vega"><span class="num">27</span>vz-vega — a Vega-Lite chart that aggregates raw rows itself</h2>
+    <vz-vega height="220">
 <script type="application/json">{ "mark": "bar", "encoding": { "x": { "field": "service", "type": "nominal" }, "y": { "aggregate": "mean", "field": "ms", "type": "quantitative", "title": "mean latency (ms)" }, "color": { "field": "service", "legend": null } } }</script>
 <script type="text/csv">
 service,ms
@@ -415,10 +415,10 @@ payment,780
 payment,860
 email-worker,55
 </script>
-    </dk-vega>
+    </vz-vega>
 
-    <h2 id="cast"><span class="num">28</span>dk-cast — a terminal session that replays</h2>
-    <dk-cast title="Deploy check">
+    <h2 id="cast"><span class="num">28</span>vz-cast — a terminal session that replays</h2>
+    <vz-cast title="Deploy check">
 <script type="text/plain">
 $ kubectl get pods -l app=order-service
 NAME                             READY   STATUS    RESTARTS
@@ -426,11 +426,11 @@ order-service-7d9f8b6c5d-x2k4p   1/1     Running   0
 $ curl -s localhost:8080/health
 {"status":"UP"}
 </script>
-    </dk-cast>
+    </vz-cast>
 
-    <h2 id="cron"><span class="num">29</span>dk-cron — a cron expression in plain English</h2>
-    <p><dk-cron>30 9 * * 1-5</dk-cron></p>
-    <p><dk-cron tz="UTC">50 * * * *</dk-cron></p>
+    <h2 id="cron"><span class="num">29</span>vz-cron — a cron expression in plain English</h2>
+    <p><vz-cron>30 9 * * 1-5</vz-cron></p>
+    <p><vz-cron tz="UTC">50 * * * *</vz-cron></p>
 
     <h2 id="api"><span class="num">30</span>An HTTP API, briefly — a table, each row opens its details</h2>
     <div class="tbl"><table>
@@ -440,30 +440,30 @@ $ curl -s localhost:8080/health
         <tr id="api-get"><td><span class="badge info">GET</span> <code>/orders/{id}</code></td><td>Read one order with its payment state</td></tr>
       </tbody>
     </table></div>
-    <dk-drawer for="#api-create" title="POST /orders" width="460px">
+    <vz-drawer for="#api-create" title="POST /orders" width="460px">
       <p>Request. <code>Idempotency-Key</code> header required.</p>
-      <dk-code lang="json"><script type="text/plain">{ "items": ["sku-12", "sku-40"], "coupon": "TET" }</script></dk-code>
+      <vz-code lang="json"><script type="text/plain">{ "items": ["sku-12", "sku-40"], "coupon": "TET" }</script></vz-code>
       <p>Responses: <span class="badge low">201</span> created · <span class="badge high">409</span> same key, different body.</p>
-    </dk-drawer>
-    <dk-drawer for="#api-get" title="GET /orders/{id}" width="460px">
-      <dk-code lang="json"><script type="text/plain">{ "id": "o-981", "status": "PAID", "total": 412000 }</script></dk-code>
-    </dk-drawer>
+    </vz-drawer>
+    <vz-drawer for="#api-get" title="GET /orders/{id}" width="460px">
+      <vz-code lang="json"><script type="text/plain">{ "id": "o-981", "status": "PAID", "total": 412000 }</script></vz-code>
+    </vz-drawer>
 
-    <h2 id="tour"><span class="num">31</span>dk-tour — a guided walk through the page</h2>
-    <dk-tour>
-      <dk-stop for="#controls" title="Basics">Buttons, KPI tiles and callouts come from shells/base.css.</dk-stop>
-      <dk-stop for="#table" title="Tables">A table from CSV, sortable.</dk-stop>
-      <dk-stop for="#cast" title="Terminal">Commands type themselves.</dk-stop>
-    </dk-tour>
+    <h2 id="tour"><span class="num">31</span>vz-tour — a guided walk through the page</h2>
+    <vz-tour>
+      <vz-stop for="#controls" title="Basics">Buttons, KPI tiles and callouts come from shells/base.css.</vz-stop>
+      <vz-stop for="#table" title="Tables">A table from CSV, sortable.</vz-stop>
+      <vz-stop for="#cast" title="Terminal">Commands type themselves.</vz-stop>
+    </vz-tour>
 
-    <h2 id="drawer"><span class="num">32</span>dk-drawer — details in a side panel, on click</h2>
+    <h2 id="drawer"><span class="num">32</span>vz-drawer — details in a side panel, on click</h2>
     <p>Click a card or a highlighted cell. The panel loads its content when it first opens, so the diagram inside draws at its real size.</p>
     <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))">
       <div class="card" id="dr-checkout"><h4>Checkout</h4><p class="small">cart → payment → order</p></div>
       <div class="card" id="dr-refund"><h4>Refund</h4><p class="small">support → payment provider</p></div>
       <div class="card"><h4>Loyalty points</h4><p class="small">no details yet</p></div>
     </div>
-    <dk-drawer for="#dr-checkout" title="Checkout, end to end">
+    <vz-drawer for="#dr-checkout" title="Checkout, end to end">
       <pre class="mermaid">
 sequenceDiagram
   autonumber
@@ -481,8 +481,8 @@ sequenceDiagram
         <li>Authorization holds the amount; capture happens when the order ships.</li>
         <li>The order is created only after authorization succeeds.</li>
       </ol>
-    </dk-drawer>
-    <dk-drawer for="#dr-refund" title="Refund rules" width="440px">
+    </vz-drawer>
+    <vz-drawer for="#dr-refund" title="Refund rules" width="440px">
       <div class="tbl"><table>
         <thead><tr><th>Case</th><th>Who approves</th><th>Deadline</th></tr></thead>
         <tbody>
@@ -491,60 +491,60 @@ sequenceDiagram
           <tr><td>Changed mind</td><td>Support lead</td><td>7 days</td></tr>
         </tbody>
       </table></div>
-    </dk-drawer>
+    </vz-drawer>
 
     <h2 id="v1-tools"><span class="num">33</span>v1.0 Creative Tools — editorial scenes, studio illustrations, conceptual diagrams, sandbox &amp; state</h2>
     <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));align-items:start">
-      <dk-scene style="clean" layout="strip" cols="2" caption="Editorial parametric characters (hair, glasses, tailored outfits) &amp; auto-measured speech bubbles">
-        <dk-panel title="1 · Before"><dk-actor body="editorial" hair="short" pose="tired" prop="phone" at="50,74" say="Endless feed…"></dk-actor></dk-panel>
-        <dk-panel title="2 · After"><dk-actor body="editorial" hair="bob" glasses pose="celebrate" mood="happy" at="50,74" tone="ok" say="Phone docked at the door!"></dk-actor></dk-panel>
-      </dk-scene>
-      <dk-diagram type="cycle" style="clean" title="Order lifecycle loop">
+      <vz-scene style="clean" layout="strip" cols="2" caption="Editorial parametric characters (hair, glasses, tailored outfits) &amp; auto-measured speech bubbles">
+        <vz-panel title="1 · Before"><vz-actor body="editorial" hair="short" pose="tired" prop="phone" at="50,74" say="Endless feed…"></vz-actor></vz-panel>
+        <vz-panel title="2 · After"><vz-actor body="editorial" hair="bob" glasses pose="celebrate" mood="happy" at="50,74" tone="ok" say="Phone docked at the door!"></vz-actor></vz-panel>
+      </vz-scene>
+      <vz-diagram type="cycle" style="clean" title="Order lifecycle loop">
         <script type="text/plain">
           1. Cart | Customer checks out
           2. Payment | Provider authorizes
           3. Outbox | Event stored atomically
           4. Fulfill | Worker notifies buyer
         </script>
-      </dk-diagram>
+      </vz-diagram>
     </div>
     <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));align-items:stretch;margin:.6rem 0">
-      <dk-illust name="doodle:sitting-reading" tone="accent" height="145" frame="card" caption="Open Doodles (CC0) · sitting-reading"></dk-illust>
-      <dk-illust name="human:standing-5" tone="info" height="145" frame="card" caption="Humaaans (CC0) · standing-5"></dk-illust>
-      <dk-illust name="human:sitting-1" tone="ok" height="145" frame="card" caption="Humaaans (CC0) · sitting-1"></dk-illust>
-      <dk-illust name="spot:pipeline" tone="accent" height="145" frame="card" caption="GitLab Spot (MIT) · pipeline"></dk-illust>
-      <dk-illust name="spot:ai" tone="idea" height="145" frame="card" caption="GitLab Spot (MIT) · ai"></dk-illust>
+      <vz-illust name="doodle:sitting-reading" tone="accent" height="145" frame="card" caption="Open Doodles (CC0) · sitting-reading"></vz-illust>
+      <vz-illust name="human:standing-5" tone="info" height="145" frame="card" caption="Humaaans (CC0) · standing-5"></vz-illust>
+      <vz-illust name="human:sitting-1" tone="ok" height="145" frame="card" caption="Humaaans (CC0) · sitting-1"></vz-illust>
+      <vz-illust name="spot:pipeline" tone="accent" height="145" frame="card" caption="GitLab Spot (MIT) · pipeline"></vz-illust>
+      <vz-illust name="spot:ai" tone="idea" height="145" frame="card" caption="GitLab Spot (MIT) · ai"></vz-illust>
     </div>
-    <dk-state rps="200" latency="50">
-      <dk-slider bind="rps" min="20" max="1000" step="20" unit=" req/s" label="Traffic"></dk-slider>
-      <dk-slider bind="latency" min="10" max="300" step="10" unit=" ms" label="Latency"></dk-slider>
-      <span>In-flight: <dk-out expr="round(rps * latency / 1000, 1)" tone-expr="rps * latency / 1000 > 40 ? 'bad' : 'ok'"></dk-out></span>
-    </dk-state>
-    <dk-preview title="Isolated Live Preview" height="110">
-      <template><div style="padding:10px;border-radius:10px;background:var(--dk-accent-soft);color:var(--dk-accent);font-weight:600">Isolated iframe sandbox — zero CSS bleed!</div></template>
-    </dk-preview>
+    <vz-state rps="200" latency="50">
+      <vz-slider bind="rps" min="20" max="1000" step="20" unit=" req/s" label="Traffic"></vz-slider>
+      <vz-slider bind="latency" min="10" max="300" step="10" unit=" ms" label="Latency"></vz-slider>
+      <span>In-flight: <vz-out expr="round(rps * latency / 1000, 1)" tone-expr="rps * latency / 1000 > 40 ? 'bad' : 'ok'"></vz-out></span>
+    </vz-state>
+    <vz-preview title="Isolated Live Preview" height="110">
+      <template><div style="padding:10px;border-radius:10px;background:var(--vz-accent-soft);color:var(--vz-accent);font-weight:600">Isolated iframe sandbox — zero CSS bleed!</div></template>
+    </vz-preview>
 
-    <h2 id="dev-specs"><span class="num">34</span>Developer &amp; headless primitives — dk-kpi, dk-api, dk-schema, dk-tree, dk-command, dk-callout, dk-cards, dk-steps static</h2>
+    <h2 id="dev-specs"><span class="num">34</span>Developer &amp; headless primitives — vz-kpi, vz-api, vz-schema, vz-tree, vz-command, vz-callout, vz-cards, vz-steps static</h2>
     <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;margin:.35rem 0 .5rem">
       <p style="margin:0">Zero-dependency Swiss hairline specs for metrics, schemas, repo trees, HTTP contracts, synced package commands, headless callouts, card grids, and one-click Markdown export for LLMs.</p>
-      <dk-copy-md label="Copy page as Markdown" compact></dk-copy-md>
+      <vz-copy-md label="Copy page as Markdown" compact></vz-copy-md>
     </div>
-    <dk-kpi>
+    <vz-kpi>
       <script type="text/plain">
         p95 checkout | 42 ms | -98% ok   | 48,310,2840,1920,95,42
         Error rate   | 0.1%  | -6.1pp ok | 0.1,0.4,6.2,3.8,0.2,0.1
         Lost orders  | 0     | 0%        | 0,0,0,0,0,0
       </script>
-    </dk-kpi>
-    <div class="dk-cols-2">
+    </vz-kpi>
+    <div class="vz-cols-2">
       <div>
-        <dk-schema name="sites" badge="Postgres">
+        <vz-schema name="sites" badge="Postgres">
           <script type="text/plain">
             id        varchar(32)  PK   Site identifier
             timezone  text         REQ  IANA timezone name
           </script>
-        </dk-schema>
-        <dk-schema name="group_ticket_session" badge="Postgres">
+        </vz-schema>
+        <vz-schema name="group_ticket_session" badge="Postgres">
           <script type="text/plain">
             id        uuid         PK       Session primary key
             site_id   varchar(32)  IDX,REQ  FK -> sites.id
@@ -552,9 +552,9 @@ sequenceDiagram
             passes    int          =0       Physical sensor count
             mismatch  int          GEN      passes - scans
           </script>
-        </dk-schema>
+        </vz-schema>
       </div>
-      <dk-tree title="docs-kit/">
+      <vz-tree title="vizbox/">
         <script type="text/plain">
           core.js            # Headless runtime *
           page.js            # Instant shells & Markdown fences
@@ -566,9 +566,9 @@ sequenceDiagram
             - legacy.js      # Removed
           !vendor/           # Offline libraries (collapsed)
         </script>
-      </dk-tree>
+      </vz-tree>
     </div>
-    <dk-api>
+    <vz-api>
       <script type="text/plain">
         POST /v1/orders  "Create order"  auth=Bearer  try="https://api.example.com"
         header Idempotency-Key  string!  Unique retry key
@@ -578,23 +578,23 @@ sequenceDiagram
         res 201 { "id": "ord_981", "status": "PAID" }
         res 409 { "error": "idempotency_conflict" }
       </script>
-    </dk-api>
+    </vz-api>
 
-    <dk-command pkg="@tannc26/docs-kit" mode="npx">init demo.html</dk-command>
-    <dk-callout tone="tip" title="Headless callout (works with core.js or page.js)">Admonitions support <code>note</code>, <code>tip</code>, <code>info</code>, <code>warn</code>, <code>danger</code>, and <code>ok</code> tones with crisp icons and optional <code>collapsible</code> disclosure.</dk-callout>
-    <dk-callout tone="warn" title="Collapsible detail note" collapsible>Expandable callouts use native <code>&lt;details&gt;</code> for zero-JS keyboard accessibility and clean print output.</dk-callout>
-    <dk-cards cols="3">
-      <dk-card icon="rocket" title="Zero-Build CDN" badge="core.js">Drop one script tag into Astro, Next.js, VitePress, Tailwind, or raw HTML.</dk-card>
-      <dk-card icon="sparkles" title="Visual Studio" href="portal/builder.html" badge="#s= Share">Edit DSL live, share via URL hash, or copy 2x Retina PNG &amp; standalone SVG.</dk-card>
-      <dk-card icon="terminal" title="CLI &amp; MCP Server" href="index.html" badge="0 deps">Scaffold, live-reload, validate, bake offline HTML, or connect AI coding agents.</dk-card>
-    </dk-cards>
-    <dk-steps static>
-      <section data-title="Scaffold a single-file page"><p>Run <code>npx @tannc26/docs-kit init demo.html --shell doc</code> to create a ready-to-edit document.</p></section>
-      <section data-title="Preview with live reload"><p>Run <code>npx @tannc26/docs-kit dev demo.html</code> to serve locally with offline kit assets and SSE reload.</p></section>
+    <vz-command pkg="vizbox" mode="npx">init demo.html</vz-command>
+    <vz-callout tone="tip" title="Headless callout (works with core.js or page.js)">Admonitions support <code>note</code>, <code>tip</code>, <code>info</code>, <code>warn</code>, <code>danger</code>, and <code>ok</code> tones with crisp icons and optional <code>collapsible</code> disclosure.</vz-callout>
+    <vz-callout tone="warn" title="Collapsible detail note" collapsible>Expandable callouts use native <code>&lt;details&gt;</code> for zero-JS keyboard accessibility and clean print output.</vz-callout>
+    <vz-cards cols="3">
+      <vz-card icon="rocket" title="Zero-Build CDN" badge="core.js">Drop one script tag into Astro, Next.js, VitePress, Tailwind, AI artifacts, or raw HTML.</vz-card>
+      <vz-card icon="sparkles" title="VizBox Visual Studio" href="portal/builder.html" badge="#s= Share">Edit DSL live, share via URL hash, or copy 2x Retina PNG &amp; standalone SVG.</vz-card>
+      <vz-card icon="terminal" title="CLI &amp; MCP Server" href="index.html" badge="0 deps">Scaffold, live-reload, validate, bake offline HTML, or connect AI coding agents.</vz-card>
+    </vz-cards>
+    <vz-steps static>
+      <section data-title="Scaffold a single-file page"><p>Run <code>npx vizbox init demo.html --shell doc</code> to create a ready-to-edit document.</p></section>
+      <section data-title="Preview with live reload"><p>Run <code>npx vizbox dev demo.html</code> to serve locally with offline kit assets and SSE reload.</p></section>
       <section data-title="Bake or export standalone assets"><p>Bake a single zero-CDN HTML file or export Light + Dark SVGs for GitHub READMEs.</p></section>
-    </dk-steps>
+    </vz-steps>
 
     <h2 id="errors"><span class="num">35</span>Errors show inside the page</h2>
-    <dk-json>{ not JSON }</dk-json>
+    <vz-json>{ not JSON }</vz-json>
   </main>
 </div>

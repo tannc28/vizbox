@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * docs-kit zero-dependency MCP Server (stdio JSON-RPC 2.0) & shared pure-Node helpers.
+ * VizBox zero-dependency MCP Server (stdio JSON-RPC 2.0) & shared pure-Node helpers.
  *
  * Launch directly:
  *   node bin/mcp-server.mjs
- *   npx -y @tannc26/docs-kit mcp
+ *   npx -y vizbox mcp
  *
  * Protocol: newline-delimited JSON-RPC 2.0 over stdio (MCP 2025-06-18, negotiating
  * 2025-03-26 / 2024-11-05 for older clients). Strict stdout hygiene: ONLY JSON-RPC
@@ -24,17 +24,18 @@ const __dirname = path.dirname(__filename);
 
 export const KIT_ROOT = path.resolve(__dirname, '..');
 export const VERSION = fs.readFileSync(path.join(KIT_ROOT, 'VERSION'), 'utf8').trim();
-export const CDN_BASE = `https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@${VERSION}`;
-export const STUDIO_BASE = 'https://tannc28.github.io/docs-kit/portal/builder.html';
+export const CDN_BASE = `https://cdn.jsdelivr.net/npm/vizbox@${VERSION}`;
+export const STUDIO_BASE = 'https://tannc28.github.io/vizbox/portal/builder.html';
 
 export const SHELLS = [
+  { id: 'artifact', description: 'Zero-lock-in AI artifact canvas using headless core.js with a clean custom <style> block around <vz-*> widgets' },
+  { id: 'headless', description: 'core.js only — zero global layout CSS, zero TOC, drops cleanly into any site or custom framework' },
   { id: 'doc', description: 'Technical documentation with sticky left TOC, copyable headings, and compact callouts' },
   { id: 'blog', description: 'Single-column editorial essay layout with wide-bleed diagrams and figures' },
   { id: 'magazine', description: 'Editorial article shell with serif headlines, pull quotes, and multi-column grids' },
   { id: 'slides', description: 'Keyboard-navigable presentation deck (split on ---) with grid overview (G)' },
   { id: 'bento', description: 'Modular bento card dashboard layout for showcases and launch pages' },
-  { id: 'headless', description: 'core.js only — zero global layout CSS, zero TOC, drops cleanly into any site' },
-  { id: 'none', description: 'page.js Markdown + <dk-*> widgets with zero shell layout CSS' },
+  { id: 'none', description: 'page.js Markdown + <vz-*> widgets with zero shell layout CSS' },
 ];
 
 export const THEMES = [
@@ -50,6 +51,9 @@ const TOOL_CATEGORIES = ['illustrate', 'flow', 'web', 'interactive', 'data'];
 
 const SUPPORTED_PROTOCOLS = new Set(['2025-06-18', '2025-03-26', '2024-11-05']);
 const DEFAULT_PROTOCOL = '2025-06-18';
+
+const CDN_TAG_RE = /(<(?:script|link)\b[^>]*?\b(?:src|href)\s*=\s*["'])https:\/\/cdn\.jsdelivr\.net\/(?:npm\/vizbox|gh\/tannc28\/vizbox)@[^/"']+\//gi;
+const CDN_PRESENT_RE = /https:\/\/cdn\.jsdelivr\.net\/(?:npm\/vizbox|gh\/tannc28\/vizbox)@/i;
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -103,7 +107,7 @@ function extractSummary(header) {
 
 function extractDefinedTags(raw) {
   const tags = new Set();
-  for (const m of raw.matchAll(/DK\.define\(\s*['"]([a-z0-9-]+)['"]/g)) tags.add(m[1]);
+  for (const m of raw.matchAll(/VZ\.define\(\s*['"]([a-z0-9-]+)['"]/g)) tags.add(m[1]);
   if (!tags.size) {
     for (const m of raw.matchAll(/customElements\.define\(\s*['"]([a-z0-9-]+)['"]/g)) tags.add(m[1]);
   }
@@ -151,11 +155,10 @@ export function listTools({ category = 'all', query = '' } = {}) {
     const header = extractHeaderComment(absJs);
     const raw = fs.existsSync(absJs) ? fs.readFileSync(absJs, 'utf8') : '';
     const defined = extractDefinedTags(raw);
-    const dkAliases = [...new Set([
+    const subTags = [...new Set([
       ...defined.filter(t => t !== entry.tag),
-      ...entry.aliases.filter(a => a.startsWith('dk-') && a !== entry.tag),
+      ...entry.aliases.filter(a => a.startsWith('vz-') && a !== entry.tag),
     ])];
-    const legacyAliases = entry.aliases.filter(a => !a.startsWith('dk-'));
 
     byPath.set(relJs, {
       tag: entry.tag,
@@ -164,8 +167,7 @@ export function listTools({ category = 'all', query = '' } = {}) {
       path: relJs,
       needs: entry.needs,
       eager: entry.eager,
-      subTags: dkAliases,
-      aliases: legacyAliases,
+      subTags,
       _header: header,
     });
   }
@@ -181,7 +183,7 @@ export function listTools({ category = 'all', query = '' } = {}) {
       const absJs = path.join(KIT_ROOT, relJs);
       const raw = fs.readFileSync(absJs, 'utf8');
       const defined = extractDefinedTags(raw);
-      const primary = defined[0] || `dk-${file.replace(/\.js$/, '')}`;
+      const primary = defined[0] || `vz-${file.replace(/\.js$/, '')}`;
       const header = extractHeaderComment(absJs);
       byPath.set(relJs, {
         tag: primary,
@@ -191,7 +193,6 @@ export function listTools({ category = 'all', query = '' } = {}) {
         needs: [],
         eager: true,
         subTags: defined.slice(1),
-        aliases: [],
         _header: header,
       });
     }
@@ -207,7 +208,7 @@ export function listTools({ category = 'all', query = '' } = {}) {
   const q = String(query || '').toLowerCase().trim();
   if (q) {
     items = items.filter(t => {
-      const hay = [t.tag, t.category, t.summary, t.path, ...t.subTags, ...t.aliases, t._header].join(' ').toLowerCase();
+      const hay = [t.tag, t.category, t.summary, t.path, ...t.subTags, t._header].join(' ').toLowerCase();
       return hay.includes(q);
     });
   }
@@ -233,29 +234,29 @@ export function getToolDocs({ tool }) {
   if (norm === 'full' || norm === 'llms-full' || norm === 'llms-full.txt') {
     return { source: 'llms-full.txt', content: fs.readFileSync(path.join(KIT_ROOT, 'llms-full.txt'), 'utf8') };
   }
-  if (norm === 'shells' || norm === 'themes' || norm === 'headless') {
+  if (norm === 'shells' || norm === 'themes' || norm === 'headless' || norm === 'artifact') {
     return { source: 'llms/shells.txt', content: fs.readFileSync(path.join(KIT_ROOT, 'llms', 'shells.txt'), 'utf8') };
   }
   if (TOOL_CATEGORIES.includes(norm)) {
     const p = path.join(KIT_ROOT, 'llms', `${norm}.txt`);
     if (fs.existsSync(p)) return { source: `llms/${norm}.txt`, content: fs.readFileSync(p, 'utf8') };
   }
-  if (norm === 'stamps' || norm === 'dk-stamps' || norm === 'dk_stamps') {
+  if (norm === 'stamps' || norm === 'vz-stamps' || norm === 'vz_stamps') {
     const abs = path.join(KIT_ROOT, 'tools/illustrate/stamps.js');
     const hdr = extractHeaderComment(abs);
-    return { source: 'tools/illustrate/stamps.js', content: `# dk-stamps\n\n\`\`\`text\n${hdr}\n\`\`\`\n` };
+    return { source: 'tools/illustrate/stamps.js', content: `# vz-stamps\n\n\`\`\`text\n${hdr}\n\`\`\`\n` };
   }
 
   // Helpful short aliases
   const shortMap = {
-    cmd: 'dk-command',
-    alert: 'dk-callout',
-    admonition: 'dk-callout',
-    card: 'dk-cards',
-    sketch: 'dk-svg',
-    copy: 'dk-copy-md',
-    markdown: 'dk-copy-md',
-    mermaid: 'dk-seq',
+    cmd: 'vz-command',
+    alert: 'vz-callout',
+    admonition: 'vz-callout',
+    card: 'vz-cards',
+    sketch: 'vz-svg',
+    copy: 'vz-copy-md',
+    markdown: 'vz-copy-md',
+    mermaid: 'vz-seq',
   };
   const lookup = shortMap[norm] || norm;
 
@@ -263,11 +264,10 @@ export function getToolDocs({ tool }) {
   const match = catalog.find(t => {
     const stem = path.basename(t.path, '.js');
     return t.tag === lookup
-      || t.tag === `dk-${lookup}`
+      || t.tag === `vz-${lookup}`
       || stem === lookup
       || t.subTags.includes(lookup)
-      || t.subTags.includes(`dk-${lookup}`)
-      || t.aliases.includes(lookup);
+      || t.subTags.includes(`vz-${lookup}`);
   });
 
   if (!match) {
@@ -286,7 +286,6 @@ export function getToolDocs({ tool }) {
     `- **Eager load**: ${match.eager ? 'yes' : 'no (viewport lazy-loaded)'}`,
   ];
   if (match.subTags.length) sections.push(`- **Related tags**: ${match.subTags.map(t => `\`<${t}>\``).join(', ')}`);
-  if (match.aliases.length) sections.push(`- **Legacy aliases**: ${match.aliases.map(t => `\`<${t}>\``).join(', ')}`);
   sections.push('', '## Reference', '', '```text', header || '(no header documentation)', '```');
 
   // Attach any matching recipe files that demonstrate this tag
@@ -324,11 +323,11 @@ export function getToolDocs({ tool }) {
 export function listIllustrations({ pack = 'all', query = '' } = {}) {
   const items = [];
 
-  // 1. Offline art-pack (46 CC0/MIT SVGs: doodle:*, human:*, spot:*)
+  // 1. Offline art-pack (46 open-licensed SVGs: doodle:*, human:*, spot:*)
   const packPath = path.join(KIT_ROOT, 'tools/illustrate/art-pack.js');
   if (fs.existsSync(packPath)) {
     const raw = fs.readFileSync(packPath, 'utf8');
-    const eqIdx = raw.indexOf('window.DK_ART_PACK');
+    const eqIdx = raw.indexOf('window.VZ_ART_PACK');
     if (eqIdx !== -1) {
       const braceStart = raw.indexOf('{', eqIdx);
       const jsonStr = raw.slice(braceStart).trim().replace(/;\s*$/, '');
@@ -341,7 +340,7 @@ export function listIllustrations({ pack = 'all', query = '' } = {}) {
           pack: p,
           label,
           offline: true,
-          tag: `<dk-illust name="${name}" height="220"></dk-illust>`,
+          tag: `<vz-illust name="${name}" height="220"></vz-illust>`,
           fence: `\`\`\`illust height=220\nname: ${name}\n\`\`\``,
         });
       }
@@ -362,7 +361,7 @@ export function listIllustrations({ pack = 'all', query = '' } = {}) {
           pack: 'flowbite',
           label,
           offline: false,
-          tag: `<dk-illust name="${name}" height="220"></dk-illust>`,
+          tag: `<vz-illust name="${name}" height="220"></vz-illust>`,
           fence: `\`\`\`illust height=220\nname: ${name}\n\`\`\``,
         });
       }
@@ -397,7 +396,7 @@ function defaultStarterMarkdown(title, shell) {
   if (shell === 'slides') {
     return `# ${title}
 
-Visual presentation powered by docs-kit v${VERSION}
+Visual presentation powered by VizBox v${VERSION}
 
 ---
 
@@ -407,7 +406,7 @@ Visual presentation powered by docs-kit v${VERSION}
 zone client "Client" tone=info
   app [device] "Browser" : Zero-build HTML
 zone edge "Runtime" tone=accent
-  core [service] "docs-kit" : Lazy Web Components
+  core [service] "VizBox" : Lazy Web Components
   svg [service] "SVG / PNG" : Standalone export
 
 app -> core : "Load once"
@@ -429,7 +428,7 @@ Lock-in     | 0%    | static SVG ok | 100,60,25,5,0
   if (shell === 'doc') {
     return `# ${title}
 
-> Technical specification scaffolded with docs-kit v${VERSION} (\`data-shell="doc"\`).
+> Technical specification scaffolded with VizBox v${VERSION} (\`data-shell="doc"\`).
 
 ## 1. Overview
 
@@ -468,7 +467,7 @@ response 201:
   if (shell === 'bento') {
     return `# ${title}
 
-A modular bento showcase page built with docs-kit v${VERSION}.
+A modular bento showcase page built with VizBox v${VERSION}.
 
 \`\`\`cards cols=3
 bolt | Zero Build | Single HTML file with lazy-loaded Web Components. | #overview | Fast
@@ -497,7 +496,7 @@ External deps | 0  | pure ESM ok | 80,40,12,2,0
   // blog, magazine, none
   return `# ${title}
 
-An interactive editorial page crafted with **docs-kit v${VERSION}**.
+An interactive editorial page crafted with **VizBox v${VERSION}**.
 
 \`\`\`illust height=220
 name: doodle:sitting-reading
@@ -517,13 +516,13 @@ Pair crisp prose with diagrams, storyboards, and interactive specs without spinn
 
 ## Next Steps
 
-- Edit this Markdown block and save — changes refresh live with \`docs-kit dev\`.
-- Export any diagram to standalone SVG/PNG or bake the entire page offline with \`docs-kit bake\`.
+- Edit this Markdown block and save — changes refresh live with \`vizbox dev\`.
+- Export any diagram to standalone SVG/PNG or bake the entire page offline with \`vizbox bake\`.
 `;
 }
 
 /**
- * Generates a clean single-file HTML5 page using canonical page.js or headless core.js.
+ * Generates a clean single-file HTML5 page using headless core.js (artifact / headless) or page.js shells.
  */
 export function scaffoldPage({
   title = 'Untitled Document',
@@ -552,24 +551,48 @@ export function scaffoldPage({
   }
 
   let baseUrl = CDN_BASE;
-  if (cdn === 'local' || cdn === 'dev') baseUrl = '/__dk_kit';
+  if (cdn === 'local' || cdn === 'dev') baseUrl = '/__vz_kit';
   else if (cdn && cdn !== 'jsdelivr') baseUrl = String(cdn).replace(/\/+$/, '');
 
   let html;
-  if (sh === 'headless') {
+  if (sh === 'artifact') {
     const bodyContent = markdown
       ? markdown
-      : `  <h1>${escHtml(title)}</h1>
-  <p>Headless mode uses <code>core.js</code> only — your site owns 100% of layout, typography, and CSS.</p>
+      : `  <section class="card">
+    <h2>System Flow</h2>
+    <vz-flow route="ortho" caption="Headless widgets drop directly into any custom layout">
+      <script type="text/plain">
+        zone canvas "Custom Artifact Canvas" tone=info
+          layout [user] "Your HTML & CSS" : 100% layout freedom
+        zone vz "VizBox Core" tone=accent
+          widgets [service] "<vz-*> Widgets" : Lazy Web Components
+          export [service] "SVG / PNG" : Standalone zero-lock-in export
+        layout -> widgets : "Compose freely"
+        widgets -> export : "Export cleanly" (ok)
+      </script>
+    </vz-flow>
+  </section>
 
-  <dk-scene style="clean" layout="strip" cols="2" caption="Standalone exportable storyboard">
-    <dk-panel title="1 · Drop in core.js">
-      <dk-actor hair="short" pose="sit-desk" prop="laptop" at="50,70" tone="accent" label="Developer"></dk-actor>
-    </dk-panel>
-    <dk-panel title="2 · Zero CSS conflicts">
-      <dk-actor hair="bob" pose="celebrate" mood="happy" at="50,70" tone="ok" say="Fits right in!"></dk-actor>
-    </dk-panel>
-  </dk-scene>`;
+  <section class="artifact-grid">
+    <div class="card">
+      <h2>Interactive Simulator</h2>
+      <vz-state rps="240" cache="true">
+        <vz-slider bind="rps" min="40" max="800" step="20" unit=" req/s" label="Incoming traffic"></vz-slider>
+        <vz-toggle bind="cache" label="Edge cache enabled"></vz-toggle>
+        <p class="metric-line">Origin load: <vz-out expr="round(cache ? rps * 0.2 : rps)" unit=" req/s" tone-expr="(cache ? rps * 0.2 : rps) > 300 ? 'bad' : 'ok'"></vz-out></p>
+      </vz-state>
+    </div>
+
+    <div class="card">
+      <h2>Key Metrics</h2>
+      <vz-kpi cols="2">
+        <script type="text/plain">
+          Bundle  | 15 KB | zero deps ok | 320,180,90,40,15
+          Lock-in | 0%    | headless ok  | 100,60,25,5,0
+        </script>
+      </vz-kpi>
+    </div>
+  </section>`;
 
     html = `<!doctype html>
 <html lang="en" data-theme="${th}">
@@ -580,7 +603,87 @@ export function scaffoldPage({
 <script src="${baseUrl}/core.js" defer></script>
 <style>
   *, *::before, *::after { box-sizing: border-box; }
-  body { margin: 0; font: 16px/1.7 system-ui, -apple-system, sans-serif; background: var(--dk-bg, #fff); color: var(--dk-ink, #111); }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font: 15px/1.6 var(--vz-sans, system-ui, -apple-system, sans-serif);
+    background: var(--vz-bg, #ffffff);
+    color: var(--vz-ink, #111827);
+  }
+  .artifact {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+    display: grid;
+    gap: 1.5rem;
+  }
+  .artifact-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--vz-line, #e5e7eb);
+  }
+  .artifact-head h1 { margin: 0; font-size: clamp(1.5rem, 3vw, 2rem); letter-spacing: -0.02em; }
+  .artifact-head p { margin: 0.35rem 0 0; color: var(--vz-muted, #6b7280); font-size: 0.95rem; }
+  .artifact-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+    gap: 1.25rem;
+    align-items: start;
+  }
+  .card {
+    background: var(--vz-surface, #f9fafb);
+    border: 1px solid var(--vz-line, #e5e7eb);
+    border-radius: 12px;
+    padding: 1.25rem;
+  }
+  .card h2 { margin: 0 0 0.75rem; font-size: 1rem; }
+  .metric-line { margin: 0.75rem 0 0; font-size: 0.95rem; }
+</style>
+</head>
+<body>
+<main class="artifact">
+  <header class="artifact-head">
+    <div>
+      <h1>${escHtml(title)}</h1>
+      <p>Custom AI artifact powered by VizBox headless <code>core.js</code> — zero CSS lock-in.</p>
+    </div>
+    <button type="button" class="vz-btn" onclick="window.VZ?.cycleTheme()">Switch theme</button>
+  </header>
+
+${bodyContent}
+</main>
+</body>
+</html>
+`;
+  } else if (sh === 'headless') {
+    const bodyContent = markdown
+      ? markdown
+      : `  <h1>${escHtml(title)}</h1>
+  <p>Headless mode uses <code>core.js</code> only — your site owns 100% of layout, typography, and CSS.</p>
+
+  <vz-scene style="clean" layout="strip" cols="2" caption="Standalone exportable storyboard">
+    <vz-panel title="1 · Drop in core.js">
+      <vz-actor hair="short" pose="sit-desk" prop="laptop" at="50,70" tone="accent" label="Developer"></vz-actor>
+    </vz-panel>
+    <vz-panel title="2 · Zero CSS conflicts">
+      <vz-actor hair="bob" pose="celebrate" mood="happy" at="50,70" tone="ok" say="Fits right in!"></vz-actor>
+    </vz-panel>
+  </vz-scene>`;
+
+    html = `<!doctype html>
+<html lang="en" data-theme="${th}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escHtml(title)}</title>
+<script src="${baseUrl}/core.js" defer></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.7 system-ui, -apple-system, sans-serif; background: var(--vz-bg, #fff); color: var(--vz-ink, #111); }
   main { max-width: 780px; margin: 3rem auto; padding: 0 1.5rem; }
 </style>
 </head>
@@ -689,9 +792,11 @@ export function findChrome() {
 }
 
 /**
- * Spawns an ephemeral local HTTP server that mounts docRoot at / and KIT_ROOT at /__dk_kit/.
+ * Spawns an ephemeral local HTTP server that mounts docRoot at / and KIT_ROOT at /__vz_kit/.
+ * When rewriteCdn is true, <script src> and <link href> pointing to the VizBox CDN are rewritten
+ * in-memory to /__vz_kit/ so offline and pre-publish validation/baking/export work seamlessly.
  */
-export async function startEphemeralServer(docRoot) {
+export async function startEphemeralServer(docRoot, { rewriteCdn = false } = {}) {
   const rootResolved = path.resolve(docRoot);
   const kitResolved = path.resolve(KIT_ROOT);
 
@@ -701,9 +806,11 @@ export async function startEphemeralServer(docRoot) {
       let pathname = decodeURIComponent(reqUrl.pathname);
 
       let baseDir = rootResolved;
-      if (pathname === '/__dk_kit' || pathname.startsWith('/__dk_kit/')) {
+      let isKitMount = false;
+      if (pathname === '/__vz_kit' || pathname.startsWith('/__vz_kit/')) {
         baseDir = kitResolved;
-        pathname = pathname.slice('/__dk_kit'.length) || '/';
+        pathname = pathname.slice('/__vz_kit'.length) || '/';
+        isKitMount = true;
       }
 
       const rel = pathname.replace(/^\/+/, '');
@@ -719,6 +826,14 @@ export async function startEphemeralServer(docRoot) {
       if (!fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) {
         res.writeHead(404);
         res.end('Not found');
+        return;
+      }
+
+      const ext = path.extname(filePath).toLowerCase();
+      if (rewriteCdn && !isKitMount && (ext === '.html' || ext === '.htm')) {
+        const html = fs.readFileSync(filePath, 'utf8').replace(CDN_TAG_RE, '$1/__vz_kit/');
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+        res.end(html);
         return;
       }
 
@@ -797,8 +912,8 @@ function checkLocalAssetPath(srcAttr, htmlDir) {
   let resolved;
   if (clean.startsWith('file://')) {
     try { resolved = fileURLToPath(clean); } catch { return { ok: false, reason: `invalid file URL: ${srcAttr}` }; }
-  } else if (clean.startsWith('/__dk_kit/')) {
-    resolved = path.join(KIT_ROOT, clean.slice('/__dk_kit/'.length));
+  } else if (clean.startsWith('/__vz_kit/')) {
+    resolved = path.join(KIT_ROOT, clean.slice('/__vz_kit/'.length));
   } else if (clean.startsWith('/')) {
     resolved = path.join(htmlDir, clean.slice(1));
   } else {
@@ -835,14 +950,21 @@ export async function validateHtml({ file, headless = false, expectErrors = 0 } 
   }
 
   const sourceHtml = fs.readFileSync(absPath, 'utf8');
-  const needsHttp = sourceHtml.includes('/__dk_kit/');
+  const needsHttp = sourceHtml.includes('/__vz_kit/') || CDN_PRESENT_RE.test(sourceHtml);
   let server = null;
   let targetUrl = `${pathToFileURL(absPath).href}?eager`;
 
   try {
     if (needsHttp) {
-      server = await startEphemeralServer(path.dirname(absPath));
-      targetUrl = `${server.origin}/${encodeURIComponent(path.basename(absPath))}?eager`;
+      const kitResolved = path.resolve(KIT_ROOT);
+      let serveRoot = path.dirname(absPath);
+      let relEntry = encodeURIComponent(path.basename(absPath));
+      if (absPath.startsWith(kitResolved + path.sep)) {
+        serveRoot = kitResolved;
+        relEntry = path.relative(kitResolved, absPath).split(path.sep).map(encodeURIComponent).join('/');
+      }
+      server = await startEphemeralServer(serveRoot, { rewriteCdn: true });
+      targetUrl = `${server.origin}/${relEntry}?eager`;
     }
 
     const { dom, log } = await runChromeDumpDom(chrome, targetUrl);
@@ -862,9 +984,9 @@ export async function validateHtml({ file, headless = false, expectErrors = 0 } 
 
     const errs = [];
 
-    // 1. .dk-error / .doc-error blocks
+    // 1. .vz-error blocks
     const errorBlocks = [];
-    for (const m of dom.matchAll(/class="[^"]*\b(?:dk-error|doc-error)\b[^"]*"[^>]*>([^<]*)/g)) {
+    for (const m of dom.matchAll(/class="[^"]*\bvz-error\b[^"]*"[^>]*>([^<]*)/g)) {
       errorBlocks.push(m[1].trim());
     }
     if (errorBlocks.length !== Number(expectErrors || 0)) {
@@ -902,20 +1024,20 @@ export async function validateHtml({ file, headless = false, expectErrors = 0 } 
 
     // 4. Rendered visual & spec widgets check
     const widgetChecks = [
-      ['dk-illust', ['<svg']], ['doc-illust', ['<svg']],
-      ['dk-scene', ['<svg']], ['doc-scene', ['<svg']],
-      ['dk-diagram', ['<svg']], ['doc-diagram', ['<svg']],
-      ['dk-excalidraw', ['<svg']], ['doc-excalidraw', ['<svg']],
-      ['dk-flow', ['class="df-node']], ['doc-flow', ['class="df-node']],
-      ['dk-chart', ['<svg', '<canvas']], ['doc-chart', ['<svg', '<canvas']],
-      ['dk-kpi', ['<svg']], ['doc-kpi', ['<svg']],
-      ['dk-api', ['class="dapi-card"']], ['doc-api', ['class="dapi-card"']],
-      ['dk-tree', ['class="dtree-card"']], ['doc-tree', ['class="dtree-card"']],
-      ['dk-schema', ['class="dsch-card"']], ['doc-schema', ['class="dsch-card"']],
-      ['dk-copy-md', ['class="dk-btn']], ['doc-copy-md', ['class="dk-btn']],
-      ['dk-callout', ['class="', '<details']], ['doc-callout', ['class="', '<details']],
-      ['dk-cards', ['class="', '<dk-card', '<doc-card', '<a ', '<div']], ['doc-cards', ['class="', '<dk-card', '<doc-card', '<a ', '<div']],
-      ['dk-command', ['class="', '<button', '<code']], ['doc-command', ['class="', '<button', '<code']],
+      ['vz-illust', ['<svg']],
+      ['vz-scene', ['<svg']],
+      ['vz-diagram', ['<svg']],
+      ['vz-excalidraw', ['<svg']],
+      ['vz-flow', ['class="df-node']],
+      ['vz-chart', ['<svg', '<canvas']],
+      ['vz-kpi', ['<svg']],
+      ['vz-api', ['class="dapi-card"']],
+      ['vz-tree', ['class="dtree-card"']],
+      ['vz-schema', ['class="dsch-card"']],
+      ['vz-copy-md', ['class="vz-btn']],
+      ['vz-callout', ['class="', '<details']],
+      ['vz-cards', ['class="', '<vz-card', '<a ', '<div']],
+      ['vz-command', ['class="', '<button', '<code']],
     ];
 
     for (const [tag, markers] of widgetChecks) {
@@ -933,13 +1055,13 @@ export async function validateHtml({ file, headless = false, expectErrors = 0 } 
       if (dom.includes('class="toc"') || dom.includes('class="toc-toggle"')) {
         errs.push('headless violation: core.js injected .toc or .toc-toggle');
       }
-      if (dom.includes('data-dk-base-css') || dom.includes('data-dk-shell-css')) {
+      if (dom.includes('data-vz-base-css') || dom.includes('data-vz-shell-css')) {
         errs.push('headless violation: shell CSS was loaded');
       }
     }
 
     const headings = (visibleDom.match(/<h[1-6]\b/gi) || []).length;
-    const widgets = (visibleDom.match(/<(?:dk|doc)-[a-z0-9-]+\b/gi) || []).length;
+    const widgets = (visibleDom.match(/<vz-[a-z0-9-]+\b/gi) || []).length;
     const svgs = (visibleDom.match(/<svg\b/gi) || []).length;
 
     return {
@@ -962,17 +1084,17 @@ function resolveCssPath(href, baseDir, serverOrigin) {
   if (!href) return null;
   const clean = href.split(/[?#]/)[0];
 
-  if (serverOrigin && clean.startsWith(`${serverOrigin}/__dk_kit/`)) {
-    return path.join(KIT_ROOT, decodeURIComponent(clean.slice(`${serverOrigin}/__dk_kit/`.length)));
+  if (serverOrigin && clean.startsWith(`${serverOrigin}/__vz_kit/`)) {
+    return path.join(KIT_ROOT, decodeURIComponent(clean.slice(`${serverOrigin}/__vz_kit/`.length)));
   }
   if (serverOrigin && clean.startsWith(`${serverOrigin}/`)) {
     return path.join(baseDir, decodeURIComponent(clean.slice(serverOrigin.length + 1)));
   }
-  if (clean.startsWith('/__dk_kit/')) {
-    return path.join(KIT_ROOT, decodeURIComponent(clean.slice('/__dk_kit/'.length)));
+  if (clean.startsWith('/__vz_kit/')) {
+    return path.join(KIT_ROOT, decodeURIComponent(clean.slice('/__vz_kit/'.length)));
   }
   // Inline local kit files even when referenced via jsDelivr CDN
-  const cdnMatch = clean.match(/^https:\/\/cdn\.jsdelivr\.net\/(?:npm\/(?:@tannc26\/)?docs-kit|gh\/tannc28\/docs-kit)@[^/]+\/(.+)$/);
+  const cdnMatch = clean.match(/^https:\/\/cdn\.jsdelivr\.net\/(?:npm\/vizbox|gh\/tannc28\/vizbox)@[^/]+\/(.+)$/);
   if (cdnMatch) {
     const candidate = path.join(KIT_ROOT, decodeURIComponent(cdnMatch[1]));
     if (fs.existsSync(candidate)) return candidate;
@@ -1010,7 +1132,7 @@ function inlineStylesheets(html, baseDir, serverOrigin) {
 }
 
 /**
- * Pure-Node port of bin/bake.py: compiles any docs-kit page into a single zero-CDN offline HTML file.
+ * Pure-Node port of bin/bake.py: compiles any VizBox page into a single zero-CDN offline HTML file.
  */
 export async function bakePage({ input, output } = {}) {
   if (!input) throw new Error('Missing required parameter: input');
@@ -1027,14 +1149,23 @@ export async function bakePage({ input, output } = {}) {
     : path.join(path.dirname(src), `${path.basename(src, path.extname(src))}.static.html`);
 
   const sourceHtml = fs.readFileSync(src, 'utf8');
-  const needsHttp = sourceHtml.includes('/__dk_kit/');
+  const needsHttp = sourceHtml.includes('/__vz_kit/') || CDN_PRESENT_RE.test(sourceHtml);
   let server = null;
   let targetUrl = `${pathToFileURL(src).href}?eager`;
+  let baseDir = path.dirname(src);
 
   try {
     if (needsHttp) {
-      server = await startEphemeralServer(path.dirname(src));
-      targetUrl = `${server.origin}/${encodeURIComponent(path.basename(src))}?eager`;
+      const kitResolved = path.resolve(KIT_ROOT);
+      let serveRoot = path.dirname(src);
+      let relEntry = encodeURIComponent(path.basename(src));
+      if (src.startsWith(kitResolved + path.sep)) {
+        serveRoot = kitResolved;
+        relEntry = path.relative(kitResolved, src).split(path.sep).map(encodeURIComponent).join('/');
+      }
+      baseDir = serveRoot;
+      server = await startEphemeralServer(serveRoot, { rewriteCdn: true });
+      targetUrl = `${server.origin}/${relEntry}?eager`;
     }
 
     const { dom, log } = await runChromeDumpDom(chrome, targetUrl);
@@ -1044,11 +1175,11 @@ export async function bakePage({ input, output } = {}) {
 
     let baked = dom;
     // Strip dynamic kit script tags and prefetch links so the baked page has zero runtime / CDN dependency
-    baked = baked.replace(/<script[^>]+src=["'][^"']*(?:core|page|doc|vendor\/|tools\/)[^"']*\.js["'][^>]*><\/script>\s*/gi, '');
+    baked = baked.replace(/<script[^>]+src=["'][^"']*(?:core|page|vendor\/|tools\/)[^"']*\.js["'][^>]*><\/script>\s*/gi, '');
     baked = baked.replace(/<link[^>]+rel=["']prefetch["'][^>]*>\s*/gi, '');
-    baked = baked.replace(/docs-css-wait/g, '');
+    baked = baked.replace(/\bvz-css-wait\b/g, '');
 
-    const { html: inlinedHtml, inlinedStylesheets } = inlineStylesheets(baked, path.dirname(src), server?.origin);
+    const { html: inlinedHtml, inlinedStylesheets } = inlineStylesheets(baked, baseDir, server?.origin);
     fs.mkdirSync(path.dirname(outPath), { recursive: true });
     fs.writeFileSync(outPath, inlinedHtml, 'utf8');
 
@@ -1070,7 +1201,7 @@ export async function bakePage({ input, output } = {}) {
 const MCP_TOOLS = [
   {
     name: 'list_tools',
-    description: 'List all docs-kit <dk-*> web components parsed live from core.js and tool module headers. Filter by category or search query.',
+    description: 'List all VizBox <vz-*> web components parsed live from core.js and tool module headers. Filter by category or search query.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -1081,7 +1212,7 @@ const MCP_TOOLS = [
         },
         query: {
           type: 'string',
-          description: 'Optional case-insensitive search substring (matches tag, summary, aliases, or header).',
+          description: 'Optional case-insensitive search substring (matches tag, summary, subTags, or header).',
         },
       },
       additionalProperties: false,
@@ -1089,13 +1220,13 @@ const MCP_TOOLS = [
   },
   {
     name: 'get_tool_docs',
-    description: 'Get focused documentation and matching recipes for a single docs-kit tool (e.g. "dk-flow", "dk-illust", "dk-callout", "shells", "AGENTS").',
+    description: 'Get focused documentation and matching recipes for a single VizBox tool (e.g. "vz-flow", "vz-illust", "vz-callout", "shells", "AGENTS").',
     inputSchema: {
       type: 'object',
       properties: {
         tool: {
           type: 'string',
-          description: 'Tool tag or short name (e.g. "dk-flow", "flow", "illust", "shells", "AGENTS").',
+          description: 'Tool tag or short name (e.g. "vz-flow", "flow", "illust", "shells", "AGENTS").',
         },
       },
       required: ['tool'],
@@ -1104,7 +1235,7 @@ const MCP_TOOLS = [
   },
   {
     name: 'list_illustrations',
-    description: 'List curated vector illustrations for <dk-illust> (46 offline CC0/MIT SVGs in doodle/human/spot packs + 16 curated Flowbite 3D CDN scenes).',
+    description: 'List curated vector illustrations for <vz-illust> (46 offline open-licensed SVGs in doodle/human/spot packs + 16 curated Flowbite 3D CDN scenes).',
     inputSchema: {
       type: 'object',
       properties: {
@@ -1123,15 +1254,15 @@ const MCP_TOOLS = [
   },
   {
     name: 'scaffold_page',
-    description: 'Generate a clean single-file HTML5 docs-kit page (using page.js shell or headless core.js) and optionally write it to outPath.',
+    description: 'Generate a clean single-file HTML5 VizBox page (custom AI artifact or headless core.js with zero lock-in, or an instant page.js shell) and optionally write it to outPath.',
     inputSchema: {
       type: 'object',
       properties: {
         title: { type: 'string', description: 'HTML document title.' },
         shell: {
           type: 'string',
-          enum: ['doc', 'blog', 'magazine', 'slides', 'bento', 'headless', 'none'],
-          description: 'Page shell layout (default: "blog"). Use "headless" for core.js with 0% layout CSS.',
+          enum: ['artifact', 'headless', 'doc', 'blog', 'magazine', 'slides', 'bento', 'none'],
+          description: 'Layout mode (default: "blog"). Use "artifact" for a clean custom AI artifact canvas on headless core.js, or "headless" to drop <vz-*> widgets into any existing site with 0% layout CSS.',
         },
         theme: {
           type: 'string',
@@ -1145,11 +1276,11 @@ const MCP_TOOLS = [
         },
         markdown: {
           type: 'string',
-          description: 'Optional Markdown body (or raw HTML when shell="headless").',
+          description: 'Optional Markdown body (or raw HTML body when shell="artifact" or shell="headless").',
         },
         cdn: {
           type: 'string',
-          description: 'Asset base: "jsdelivr" (pinned CDN, default), "local" (/__dk_kit for offline dev), or custom base URL.',
+          description: 'Asset base: "jsdelivr" (pinned CDN, default), "local" (/__vz_kit for offline dev), or custom base URL.',
         },
         outPath: {
           type: 'string',
@@ -1196,13 +1327,13 @@ const MCP_TOOLS = [
   },
   {
     name: 'validate_html',
-    description: 'Validate a local docs-kit HTML page using headless Chrome (--dump-dom), checking .dk-error blocks, uncaught JS errors, broken images, rendered widgets, and optional headless isolation.',
+    description: 'Validate a local VizBox HTML page using headless Chrome (--dump-dom), checking .vz-error blocks, uncaught JS errors, broken images, rendered <vz-*> widgets, and optional headless isolation.',
     inputSchema: {
       type: 'object',
       properties: {
         file: { type: 'string', description: 'Path to local HTML file.' },
         headless: { type: 'boolean', description: 'Assert core.js headless isolation (zero .toc or shell CSS).' },
-        expectErrors: { type: 'integer', minimum: 0, description: 'Expected number of .dk-error/.doc-error blocks (default: 0).' },
+        expectErrors: { type: 'integer', minimum: 0, description: 'Expected number of .vz-error blocks (default: 0).' },
       },
       required: ['file'],
       additionalProperties: false,
@@ -1210,7 +1341,7 @@ const MCP_TOOLS = [
   },
   {
     name: 'bake_page',
-    description: 'Compile a local docs-kit HTML page into a single, zero-CDN offline static HTML file with inlined CSS and pre-rendered widgets.',
+    description: 'Compile a local VizBox HTML page into a single, zero-CDN offline static HTML file with inlined CSS and pre-rendered widgets.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -1225,16 +1356,16 @@ const MCP_TOOLS = [
 
 function listResources() {
   const resources = [
-    { uri: 'dk://router', name: 'llms.txt', description: 'Compact docs-kit progressive documentation router', mimeType: 'text/markdown' },
-    { uri: 'dk://guide', name: 'AGENTS.md', description: 'Authoring guide, mode decision tree, and compact DSL rules', mimeType: 'text/markdown' },
-    { uri: 'dk://full', name: 'llms-full.txt', description: 'Complete single-file docs-kit guide and tool reference', mimeType: 'text/markdown' },
+    { uri: 'vz://router', name: 'llms.txt', description: 'Compact VizBox progressive documentation router', mimeType: 'text/markdown' },
+    { uri: 'vz://guide', name: 'AGENTS.md', description: 'Authoring guide, mode decision tree, and compact DSL rules', mimeType: 'text/markdown' },
+    { uri: 'vz://full', name: 'llms-full.txt', description: 'Complete single-file VizBox guide and tool reference', mimeType: 'text/markdown' },
   ];
 
   for (const pack of [...TOOL_CATEGORIES, 'shells']) {
     const p = path.join(KIT_ROOT, 'llms', `${pack}.txt`);
     if (fs.existsSync(p)) {
       resources.push({
-        uri: `dk://pack/${pack}`,
+        uri: `vz://pack/${pack}`,
         name: `llms/${pack}.txt`,
         description: `Focused topic pack for ${pack}`,
         mimeType: 'text/markdown',
@@ -1248,7 +1379,7 @@ function listResources() {
       if (!file.endsWith('.html')) continue;
       const stem = file.replace(/\.html$/, '');
       resources.push({
-        uri: `dk://starters/${stem}`,
+        uri: `vz://starters/${stem}`,
         name: `starters/${file}`,
         description: `Complete starter HTML template (${stem})`,
         mimeType: 'text/html',
@@ -1262,7 +1393,7 @@ function listResources() {
       const full = path.join(recipesDir, file);
       if (!fs.statSync(full).isFile()) continue;
       resources.push({
-        uri: `dk://recipes/${file}`,
+        uri: `vz://recipes/${file}`,
         name: `recipes/${file}`,
         description: `Reusable pattern recipe (${file})`,
         mimeType: file.endsWith('.html') ? 'text/html' : 'text/markdown',
@@ -1289,24 +1420,24 @@ function readResource(uri) {
     return [{ uri: u, mimeType, text: fs.readFileSync(filePath, 'utf8') }];
   };
 
-  if (u === 'dk://router') return readText(path.join(KIT_ROOT, 'llms.txt'), 'text/markdown');
-  if (u === 'dk://guide') return readText(path.join(KIT_ROOT, 'AGENTS.md'), 'text/markdown');
-  if (u === 'dk://full') return readText(path.join(KIT_ROOT, 'llms-full.txt'), 'text/markdown');
+  if (u === 'vz://router') return readText(path.join(KIT_ROOT, 'llms.txt'), 'text/markdown');
+  if (u === 'vz://guide') return readText(path.join(KIT_ROOT, 'AGENTS.md'), 'text/markdown');
+  if (u === 'vz://full') return readText(path.join(KIT_ROOT, 'llms-full.txt'), 'text/markdown');
 
-  if (u.startsWith('dk://pack/')) {
-    const pack = u.slice('dk://pack/'.length).replace(/\.txt$/, '');
+  if (u.startsWith('vz://pack/')) {
+    const pack = u.slice('vz://pack/'.length).replace(/\.txt$/, '');
     const target = safeJoin(path.join(KIT_ROOT, 'llms'), `${pack}.txt`);
     return readText(target, 'text/markdown');
   }
 
-  if (u.startsWith('dk://starters/')) {
-    const name = u.slice('dk://starters/'.length).replace(/\.html$/, '');
+  if (u.startsWith('vz://starters/')) {
+    const name = u.slice('vz://starters/'.length).replace(/\.html$/, '');
     const target = safeJoin(path.join(KIT_ROOT, 'starters'), `${name}.html`);
     return readText(target, 'text/html');
   }
 
-  if (u.startsWith('dk://recipes/')) {
-    const rawName = u.slice('dk://recipes/'.length);
+  if (u.startsWith('vz://recipes/')) {
+    const rawName = u.slice('vz://recipes/'.length);
     const recipesDir = path.join(KIT_ROOT, 'recipes');
     let target = safeJoin(recipesDir, rawName);
     if (target && !fs.existsSync(target)) {
@@ -1324,8 +1455,17 @@ function readResource(uri) {
 
 const MCP_PROMPTS = [
   {
+    name: 'create-artifact',
+    description: 'Author a fast, interactive AI artifact or custom web page using headless VizBox core.js with 100% custom layout/CSS and <vz-*> widgets (zero lock-in).',
+    arguments: [
+      { name: 'topic', description: 'Artifact topic, interactive explorer, or visual concept', required: true },
+      { name: 'theme', description: 'Theme name: light|paper|mono|sepia|dark|blueprint (default: "light")', required: false },
+      { name: 'style', description: 'Visual style: clean (default) or sketch', required: false },
+    ],
+  },
+  {
     name: 'create-doc',
-    description: 'Author a crisp technical specification or engineering design doc as a single docs-kit HTML file.',
+    description: 'Author a crisp technical specification or engineering design doc as a single VizBox HTML file.',
     arguments: [
       { name: 'topic', description: 'Document topic or system name', required: true },
       { name: 'shell', description: 'Shell layout (default: "doc")', required: false },
@@ -1344,7 +1484,7 @@ const MCP_PROMPTS = [
   },
   {
     name: 'create-slides',
-    description: 'Author a keyboard-navigable visual slide deck using docs-kit slides shell.',
+    description: 'Author a keyboard-navigable visual slide deck using the VizBox slides shell.',
     arguments: [
       { name: 'topic', description: 'Presentation title or subject', required: true },
       { name: 'slides', description: 'Approximate number of slides (default: "8")', required: false },
@@ -1356,26 +1496,52 @@ const MCP_PROMPTS = [
 function getPrompt(name, args = {}) {
   const topic = args.topic || 'Untitled Topic';
 
-  if (name === 'create-doc') {
-    const shell = args.shell || 'doc';
+  if (name === 'create-artifact') {
     const theme = args.theme || 'light';
-    const audience = args.audience ? ` targeting ${args.audience}` : '';
+    const style = args.style || 'clean';
     return {
-      description: `Create a docs-kit technical document about "${topic}"`,
+      description: `Create a zero-lock-in VizBox AI artifact about "${topic}"`,
       messages: [
         {
           role: 'user',
           content: {
             type: 'text',
             text: [
-              `Create a single-file HTML technical document about "${topic}"${audience} using docs-kit v${VERSION}.`,
+              `Create a fast, interactive single-file HTML AI artifact about "${topic}" using headless VizBox v${VERSION}.`,
+              '',
+              'Requirements:',
+              `- Use headless core only: \`<script src="${CDN_BASE}/core.js" defer></script>\` with \`data-theme="${theme}"\` (NO \`page.js\` shell lock-in — you own 100% of layout, grids, typography, and custom \`<style>\`).`,
+              '- Start from `scaffold_page` with `shell: "artifact"` or craft a bespoke layout inheriting `--vz-*` CSS tokens (`--vz-bg`, `--vz-surface`, `--vz-ink`, `--vz-muted`, `--vz-line`, `--vz-accent`) so live theme switching via `VZ.cycleTheme()` works seamlessly.',
+              '- Call `list_tools`, `get_tool_docs`, or `list_illustrations` before using any unfamiliar `<vz-*>` component so compact DSL syntax is 100% accurate.',
+              `- Compose focused visual & interactive \`<vz-*>\` widgets (\`<vz-flow>\`, \`<vz-scene style="${style}" body="editorial">\`, \`<vz-diagram style="${style}">\`, \`<vz-illust>\`, \`<vz-state>\` with \`<vz-slider>\`/\`<vz-toggle>\`/\`<vz-out>\`, \`<vz-kpi>\`, \`<vz-chart>\`, \`<vz-cards>\`).`,
+              '- After writing the HTML file, call `validate_html` with `headless: true` to confirm zero `.vz-error` blocks, zero JS errors, and strict headless isolation.',
+            ].join('\n'),
+          },
+        },
+      ],
+    };
+  }
+
+  if (name === 'create-doc') {
+    const shell = args.shell || 'doc';
+    const theme = args.theme || 'light';
+    const audience = args.audience ? ` targeting ${args.audience}` : '';
+    return {
+      description: `Create a VizBox technical document about "${topic}"`,
+      messages: [
+        {
+          role: 'user',
+          content: {
+            type: 'text',
+            text: [
+              `Create a single-file HTML technical document about "${topic}"${audience} using VizBox v${VERSION}.`,
               '',
               'Requirements:',
               `- Use \`<script src="${CDN_BASE}/page.js" data-shell="${shell}" data-density="compact"></script>\` with \`data-theme="${theme}"\`.`,
-              '- Call `get_tool_docs` before using any unfamiliar `<dk-*>` tool so syntax is 100% accurate.',
+              '- Call `get_tool_docs` before using any unfamiliar `<vz-*>` tool so syntax is 100% accurate.',
               '- Include a multi-zone ` ```flow static ortho ` architecture diagram, a ` ```api ` or ` ```schema ` contract block, a ` ```callout ` highlight, and a ` ```kpi ` or comparison table where helpful.',
               '- Keep visual design clean Swiss editorial (`style="clean"`, `body="editorial"`).',
-              '- After writing the HTML file, call `validate_html` to confirm zero `.dk-error` blocks and zero JS errors.',
+              '- After writing the HTML file, call `validate_html` to confirm zero `.vz-error` blocks and zero JS errors.',
             ].join('\n'),
           },
         },
@@ -1387,20 +1553,20 @@ function getPrompt(name, args = {}) {
     const style = args.style || 'clean';
     const theme = args.theme || 'paper';
     return {
-      description: `Create a visual docs-kit explainer about "${topic}"`,
+      description: `Create a visual VizBox explainer about "${topic}"`,
       messages: [
         {
           role: 'user',
           content: {
             type: 'text',
             text: [
-              `Create an engaging visual explainer article about "${topic}" as a single docs-kit v${VERSION} HTML file.`,
+              `Create an engaging visual explainer article about "${topic}" as a single VizBox v${VERSION} HTML file.`,
               '',
               'Requirements:',
               `- Use \`<script src="${CDN_BASE}/page.js" data-shell="blog"></script>\` with \`data-theme="${theme}"\`.`,
-              '- Call `list_illustrations` to pick 1-2 fitting `<dk-illust>` spot/doodle illustrations.',
-              `- Use \`style="${style}"\` with \`body="editorial"\` for any \`<dk-scene>\` storyboard panels and \`<dk-diagram>\` conceptual diagrams (cycle, iceberg, scale, venn, pyramid, or quadrant).`,
-              '- Include at least one interactive reactive explainer (`<dk-state>` with `<dk-slider>` and `<dk-out>`) or `<dk-compare>` where it clarifies trade-offs.',
+              '- Call `list_illustrations` to pick 1-2 fitting `<vz-illust>` spot/doodle illustrations.',
+              `- Use \`style="${style}"\` with \`body="editorial"\` for any \`<vz-scene>\` storyboard panels and \`<vz-diagram>\` conceptual diagrams (cycle, iceberg, scale, venn, pyramid, or quadrant).`,
+              '- Include at least one interactive reactive explainer (`<vz-state>` with `<vz-slider>` and `<vz-out>`) or `<vz-compare>` where it clarifies trade-offs.',
               '- Optionally generate a `studio_url` link so the reader can remix the main diagram live.',
               '- Validate the finished HTML with `validate_html`.',
             ].join('\n'),
@@ -1414,19 +1580,19 @@ function getPrompt(name, args = {}) {
     const slides = args.slides || '8';
     const theme = args.theme || 'light';
     return {
-      description: `Create a docs-kit slide deck about "${topic}"`,
+      description: `Create a VizBox slide deck about "${topic}"`,
       messages: [
         {
           role: 'user',
           content: {
             type: 'text',
             text: [
-              `Create a ${slides}-slide visual presentation deck about "${topic}" as a single docs-kit v${VERSION} HTML file.`,
+              `Create a ${slides}-slide visual presentation deck about "${topic}" as a single VizBox v${VERSION} HTML file.`,
               '',
               'Requirements:',
               `- Use \`<script src="${CDN_BASE}/page.js" data-shell="slides"></script>\` with \`data-theme="${theme}"\`.`,
               '- Separate slides with `---` inside `<script type="text/markdown">`.',
-              '- Keep each slide scannable (max 3-5 bullets or 1 primary visual: `<dk-flow>`, `<dk-diagram>`, `<dk-scene>`, `<dk-illust>`, `<dk-kpi>`, or `<dk-cards>`).',
+              '- Keep each slide scannable (max 3-5 bullets or 1 primary visual: `<vz-flow>`, `<vz-diagram>`, `<vz-scene>`, `<vz-illust>`, `<vz-kpi>`, or `<vz-cards>`).',
               '- Avoid dense walls of text; let visuals carry the narrative.',
               '- Validate the generated file with `validate_html`.',
             ].join('\n'),
@@ -1536,10 +1702,10 @@ async function dispatchMessage(msg) {
             prompts: { listChanged: false },
           },
           serverInfo: {
-            name: 'docs-kit',
+            name: 'vizbox',
             version: VERSION,
           },
-          instructions: 'Zero-build docs-kit MCP server. Discover tools with list_tools, load focused docs with get_tool_docs, browse SVGs with list_illustrations, create pages with scaffold_page, generate Studio links with studio_url, lint with validate_html, and compile offline HTML with bake_page.',
+          instructions: 'Zero-build VizBox MCP server for headless AI artifacts & visual web pages. Discover <vz-*> tools with list_tools, load focused docs with get_tool_docs, browse SVGs with list_illustrations, create artifact/headless/shell pages with scaffold_page, generate Studio links with studio_url, lint with validate_html, and compile offline HTML with bake_page.',
         });
         break;
       }
@@ -1611,7 +1777,7 @@ async function dispatchMessage(msg) {
         sendError(id, -32601, `Method not found: ${method}`);
     }
   } catch (err) {
-    process.stderr.write(`[docs-kit-mcp] internal error handling ${method}: ${err?.stack || err}\n`);
+    process.stderr.write(`[vizbox-mcp] internal error handling ${method}: ${err?.stack || err}\n`);
     sendError(id, -32603, err instanceof Error ? err.message : 'Internal error');
   }
 }
@@ -1636,7 +1802,7 @@ export function runMcpServer() {
       return;
     }
     queue = queue.then(() => dispatchMessage(parsed)).catch(err => {
-      process.stderr.write(`[docs-kit-mcp] dispatch error: ${err?.stack || err}\n`);
+      process.stderr.write(`[vizbox-mcp] dispatch error: ${err?.stack || err}\n`);
     });
   });
 

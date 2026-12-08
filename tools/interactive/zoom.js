@@ -1,8 +1,8 @@
-/* dk-zoom — pan and zoom around a large diagram or image.
-   <dk-zoom [height="340"]> …large content: pre.mermaid, <svg>, <img>, a wide mock… </dk-zoom>
+/* vz-zoom — pan and zoom around a large diagram or image.
+   <vz-zoom [height="340"]> …large content: pre.mermaid, <svg>, <img>, a wide mock… </vz-zoom>
    Drag to pan, Ctrl + wheel or the buttons to zoom, "Reset" to reset. Plain wheel still scrolls the page. */
 (() => {
-  class DocZoom extends HTMLElement {
+  class VzZoom extends HTMLElement {
     async connectedCallback() {
       if (this._ready) return;
       this._ready = true;
@@ -12,10 +12,10 @@
       view.style.height = `${parseInt(this.getAttribute('height'), 10) || 340}px`;
       view.append(stage);
       const bar = Object.assign(document.createElement('div'), { className: 'dz-bar' });
-      bar.innerHTML = DK.button('in', 'plus', DK.t('zoomIn'), { iconOnly: true, sm: true }) + DK.button('out', 'minus', DK.t('zoomOut'), { iconOnly: true, sm: true })
-        + DK.button('reset', 'reset', DK.t('reset'), { sm: true }) + `<span class="dz-hint">${DK.esc(DK.t('zoomHint'))}</span>`;
+      bar.innerHTML = VZ.button('in', 'plus', VZ.t('zoomIn'), { iconOnly: true, sm: true }) + VZ.button('out', 'minus', VZ.t('zoomOut'), { iconOnly: true, sm: true })
+        + VZ.button('reset', 'reset', VZ.t('reset'), { sm: true }) + `<span class="dz-hint">${VZ.esc(VZ.t('zoomHint'))}</span>`;
       this.replaceChildren(bar, view);
-      try { await Docs.lib('panzoom'); } catch (e) { return Docs.fail(this, `doc-zoom: ${e.message}`); }
+      try { await VZ.lib('panzoom'); } catch (e) { return VZ.fail(this, `vz-zoom: ${e.message}`); }
       const pz = Panzoom(stage, { maxScale: 8, minScale: 0.3, step: 0.3, canvas: true });
       // On a narrow screen a wide drawing squeezed to the width is a thin strip with tiny labels: start zoomed in so it
       // fills the view's height, from its top left corner (drag to pan, Reset shows the whole).
@@ -30,7 +30,7 @@
         pz.zoom(k, { animate: false });
       });
       fillHeight();
-      document.addEventListener('docs:rendered', fillHeight);
+      document.addEventListener('vz:rendered', fillHeight);
       view.addEventListener('wheel', e => {
         if (!e.ctrlKey && !e.metaKey) return;
         e.preventDefault();
@@ -45,5 +45,5 @@
     }
   }
 
-  DK.define('dk-zoom', DocZoom, 'doc-zoom');
+  VZ.define('vz-zoom', VzZoom);
 })();

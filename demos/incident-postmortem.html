@@ -8,7 +8,7 @@
 <script type="text/markdown">
 # INC-412 — Checkout p95 Latency Spike & Pool Exhaustion
 
-Postmortem written in Markdown with `data-shell="doc" data-density="compact"` — edge-to-edge on Full HD & 2K screens using side-by-side `.dk-cols-2` blocks so every key metric, diagram, and fix is scannable without scrolling.
+Postmortem written in Markdown with `data-shell="doc" data-density="compact"` — edge-to-edge on Full HD & 2K screens using side-by-side `.vz-cols-2` blocks so every key metric, diagram, and fix is scannable without scrolling.
 
 <div class="kpis">
   <div class="kpi bad"><div class="v">14 min</div><div class="l">Customer-facing impact</div></div>
@@ -36,7 +36,7 @@ pay -> order : "Timeout → retry x3" (bad, dashed, back)
 
 ## 2. Latency Recovery & Root Cause Iceberg
 
-<div class="dk-cols-2">
+<div class="vz-cols-2">
 <div>
 
 ```chart line title="Checkout p95 latency (ms)" height="260"
@@ -62,20 +62,20 @@ below: Sync HTTP call held open DB transaction | Unbounded 3x client retries | M
 
 ## 3. Timeline & Config Fix
 
-<div class="dk-cols-2">
+<div class="vz-cols-2">
 <div>
 
-<dk-timeline>
-  <dk-event time="14:04" tone="warn" title="Deploy v4.18 — Sync fraud check enabled" open>Enabled synchronous fraud webhook inside checkout DB transaction.</dk-event>
-  <dk-event time="14:09" tone="bad" title="Pool saturated — 20/20 DB conns blocked">All Postgres connections stalled waiting on 8s webhook + 3x retries.</dk-event>
-  <dk-event time="14:14" tone="info" title="Mitigation — Flipped to async outbox">Switched feature flag to decouple fraud verification from DB transaction.</dk-event>
-  <dk-event time="14:18" tone="ok" title="Recovered — p95 back to 42 ms">Outbox backlog drained cleanly in 90 seconds with zero lost orders.</dk-event>
-</dk-timeline>
+<vz-timeline>
+  <vz-event time="14:04" tone="warn" title="Deploy v4.18 — Sync fraud check enabled" open>Enabled synchronous fraud webhook inside checkout DB transaction.</vz-event>
+  <vz-event time="14:09" tone="bad" title="Pool saturated — 20/20 DB conns blocked">All Postgres connections stalled waiting on 8s webhook + 3x retries.</vz-event>
+  <vz-event time="14:14" tone="info" title="Mitigation — Flipped to async outbox">Switched feature flag to decouple fraud verification from DB transaction.</vz-event>
+  <vz-event time="14:18" tone="ok" title="Recovered — p95 back to 42 ms">Outbox backlog drained cleanly in 90 seconds with zero lost orders.</vz-event>
+</vz-timeline>
 
 </div>
 <div>
 
-<dk-diff file="order-service.yaml">
+<vz-diff file="order-service.yaml">
 <template data-before>
 checkout:
   fraud-check: sync
@@ -88,7 +88,7 @@ checkout:
   timeout-ms: 2000
   retries: 0
 </template>
-</dk-diff>
+</vz-diff>
 
 </div>
 </div>
@@ -97,8 +97,8 @@ checkout:
 
 | Action | Owner | Target | Status |
 |---|---|---|---|
-| Enforce 2s hard budget on external HTTP calls | Platform Team | Next sprint | <span class="dk-badge low">Done</span> |
-| Add partial index `idx_orders_tenant_pending` | Core DB | Friday | <span class="dk-badge info">In review</span> |
-| Block DB transactions wrapping network I/O in CI | Architecture | Next week | <span class="dk-badge med">Planned</span> |
+| Enforce 2s hard budget on external HTTP calls | Platform Team | Next sprint | <span class="vz-badge low">Done</span> |
+| Add partial index `idx_orders_tenant_pending` | Core DB | Friday | <span class="vz-badge info">In review</span> |
+| Block DB transactions wrapping network I/O in CI | Architecture | Next week | <span class="vz-badge med">Planned</span> |
 </script>
 </html>

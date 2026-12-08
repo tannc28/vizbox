@@ -1,7 +1,7 @@
-@layer dk.components {
-  :is(dk-chart, doc-chart) {
+@layer vz.components {
+  vz-chart {
     display: block; margin: .55rem 0; padding: .65rem .85rem .45rem;
-    border: 1px solid var(--dk-line); border-radius: var(--dk-radius); background: var(--dk-surface-2, var(--dk-bg));
+    border: 1px solid var(--vz-line); border-radius: var(--vz-radius); background: var(--vz-surface-2, var(--vz-bg));
   }
   .dchart-box { width: 100%; }
 }

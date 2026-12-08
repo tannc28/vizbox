@@ -1,115 +1,115 @@
-@layer dk.components {
-  :is(dk-kpi, doc-kpi) {
+@layer vz.components {
+  vz-kpi {
     display: block;
     margin: .55rem 0;
-    font-family: var(--dk-sans);
-    color: var(--dk-ink);
+    font-family: var(--vz-sans);
+    color: var(--vz-ink);
   }
 
   /* Hairline segmented strip using 1px gap trick so multi-row wrapping keeps crisp internal rules */
-  .dkpi-strip {
+  .vzkpi-strip {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
     gap: 1px;
-    background: var(--dk-line);
-    border: 1px solid var(--dk-line);
-    border-radius: var(--dk-radius);
+    background: var(--vz-line);
+    border: 1px solid var(--vz-line);
+    border-radius: var(--vz-radius);
     overflow: hidden;
   }
-  .dkpi-strip.has-cols {
-    grid-template-columns: repeat(var(--dkpi-cols, 3), minmax(0, 1fr));
+  .vzkpi-strip.has-cols {
+    grid-template-columns: repeat(var(--vzkpi-cols, 3), minmax(0, 1fr));
   }
   @media (max-width: 600px) {
-    .dkpi-strip.has-cols { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+    .vzkpi-strip.has-cols { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
   }
 
-  .dkpi-cell {
+  .vzkpi-cell {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     gap: .3rem;
     padding: .52rem .75rem;
-    background: var(--dk-surface);
+    background: var(--vz-surface);
     min-width: 0;
   }
-  :is(dk-kpi, doc-kpi)[compact] .dkpi-cell {
+  vz-kpi[compact] .vzkpi-cell {
     padding: .4rem .6rem;
     gap: .2rem;
   }
 
-  .dkpi-top {
+  .vzkpi-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: .4rem;
     min-width: 0;
   }
-  .dkpi-lbl {
+  .vzkpi-lbl {
     font-size: 11.5px;
     font-weight: 540;
     line-height: 1.25;
-    color: var(--dk-muted);
+    color: var(--vz-muted);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  .dkpi-delta {
+  .vzkpi-delta {
     display: inline-flex;
     align-items: center;
     height: 18px;
     padding: 0 .38rem;
     border-radius: 999px;
-    border: 1px solid var(--dk-line);
-    background: var(--dk-code);
-    color: var(--dk-ink2);
-    font: 620 10.5px/1 var(--dk-mono);
+    border: 1px solid var(--vz-line);
+    background: var(--vz-code);
+    color: var(--vz-ink2);
+    font: 620 10.5px/1 var(--vz-mono);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
     flex: none;
   }
-  .dkpi-delta.t-ok { background: var(--dk-ok-bg); color: var(--dk-ok); border-color: var(--dk-ok-line, var(--dk-line)); }
-  .dkpi-delta.t-warn { background: var(--dk-warn-bg); color: var(--dk-warn); border-color: var(--dk-warn-line, var(--dk-line)); }
-  .dkpi-delta.t-bad { background: var(--dk-bad-bg); color: var(--dk-bad); border-color: var(--dk-bad-line, var(--dk-line)); }
-  .dkpi-delta.t-info { background: var(--dk-info-bg); color: var(--dk-accent); border-color: var(--dk-info-line, var(--dk-line)); }
+  .vzkpi-delta.t-ok { background: var(--vz-ok-bg); color: var(--vz-ok); border-color: var(--vz-ok-line, var(--vz-line)); }
+  .vzkpi-delta.t-warn { background: var(--vz-warn-bg); color: var(--vz-warn); border-color: var(--vz-warn-line, var(--vz-line)); }
+  .vzkpi-delta.t-bad { background: var(--vz-bad-bg); color: var(--vz-bad); border-color: var(--vz-bad-line, var(--vz-line)); }
+  .vzkpi-delta.t-info { background: var(--vz-info-bg); color: var(--vz-accent); border-color: var(--vz-info-line, var(--vz-line)); }
 
-  .dkpi-mid {
+  .vzkpi-mid {
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
     gap: .55rem;
     min-width: 0;
   }
-  .dkpi-val {
+  .vzkpi-val {
     font-size: 1.32rem;
     font-weight: 720;
     line-height: 1.12;
     letter-spacing: -.025em;
     font-variant-numeric: tabular-nums;
-    color: var(--dk-ink);
+    color: var(--vz-ink);
     white-space: nowrap;
   }
-  :is(dk-kpi, doc-kpi)[compact] .dkpi-val { font-size: 1.14rem; }
-  .dkpi-cell.t-bad .dkpi-val { color: var(--dk-bad); }
-  .dkpi-cell.t-warn .dkpi-val { color: var(--dk-warn); }
+  vz-kpi[compact] .vzkpi-val { font-size: 1.14rem; }
+  .vzkpi-cell.t-bad .vzkpi-val { color: var(--vz-bad); }
+  .vzkpi-cell.t-warn .vzkpi-val { color: var(--vz-warn); }
 
-  .dkpi-spark {
+  .vzkpi-spark {
     display: block;
     width: 78px;
     height: 24px;
     flex: none;
     overflow: visible;
-    color: var(--dk-accent);
+    color: var(--vz-accent);
   }
-  .dkpi-spark.t-ok { color: var(--dk-ok); }
-  .dkpi-spark.t-warn { color: var(--dk-warn); }
-  .dkpi-spark.t-bad { color: var(--dk-bad); }
-  .dkpi-spark.t-info { color: var(--dk-accent); }
-  .dkpi-spark.t-muted { color: var(--dk-muted); }
+  .vzkpi-spark.t-ok { color: var(--vz-ok); }
+  .vzkpi-spark.t-warn { color: var(--vz-warn); }
+  .vzkpi-spark.t-bad { color: var(--vz-bad); }
+  .vzkpi-spark.t-info { color: var(--vz-accent); }
+  .vzkpi-spark.t-muted { color: var(--vz-muted); }
 
-  .dkpi-sub {
+  .vzkpi-sub {
     font-size: 11px;
     line-height: 1.3;
-    color: var(--dk-muted);
+    color: var(--vz-muted);
   }
 }

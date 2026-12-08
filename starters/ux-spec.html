@@ -2,13 +2,13 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>UX Spec Starter — User Journey, Interactive States & Mobile Frames</title>
+<title>UX Spec Starter — User Journey, Interactive States &amp; Mobile Frames</title>
 <script src="../page.js" data-shell="doc"></script>
 
 <script type="text/markdown">
 # Group Ticket Audit — UX & Screen Specification
 
-Combines a 3-panel `<dk-scene>` user journey, a zero-JS multi-state `<dk-mock>` (click the state pills in the browser bar!), loading skeletons, and crisp `<dk-device>` mobile frames.
+Combines a 3-panel `<vz-scene>` user journey, a zero-JS multi-state `<vz-mock>` (click the state pills in the browser bar!), loading skeletons, and crisp `<vz-device>` mobile frames.
 
 ## 1. Auditor Journey
 
@@ -23,7 +23,7 @@ Combines a 3-panel `<dk-scene>` user journey, a zero-JS multi-state `<dk-mock>` 
 
 ## 2. Admin Screen Mockup (Switch States Live!)
 
-<dk-mock url="admin.example.com/tickets/group-audit" caption="Click Filled / Empty / Loading states right inside the top bar">
+<vz-mock url="admin.example.com/tickets/group-audit" caption="Click Filled / Empty / Loading states right inside the top bar">
   <section data-state="Filled">
     <div class="mw-shell">
       <aside class="mw-side">
@@ -87,13 +87,13 @@ Combines a 3-panel `<dk-scene>` user journey, a zero-JS multi-state `<dk-mock>` 
       <div class="mw-skel" style="width:72%"></div>
     </div>
   </section>
-</dk-mock>
-<dk-note for="#audit-detail" title="New TO-BE Inspector" tone="new">Shows all captured snapshots alongside QR scan breakdown so staff verify mismatch cause in 10 seconds.</dk-note>
+</vz-mock>
+<vz-note for="#audit-detail" title="New TO-BE Inspector" tone="new">Shows all captured snapshots alongside QR scan breakdown so staff verify mismatch cause in 10 seconds.</vz-note>
 
 ## 3. Mobile Companion Screen
 
 <div class="device-row">
-  <dk-device model="phone" caption="Guard Mobile App · Live Alert">
+  <vz-device model="phone" caption="Guard Mobile App · Live Alert">
     <div class="mm-appbar"><span>Lane Alerts</span><span class="mw-badge bad">1 Open</span></div>
     <div class="mm-chat">
       <div class="mm-msg them"><b>Lane 02</b><br>12 people entered on 10 QR scans (09:14).</div>
@@ -101,7 +101,7 @@ Combines a 3-panel `<dk-scene>` user journey, a zero-JS multi-state `<dk-mock>` 
       <div class="mm-msg them">Snapshot gallery ready (12 frames).</div>
     </div>
     <div class="mm-tabbar" style="margin-top:auto"><span class="on">Alerts</span><span>Patrol</span><span>Profile</span></div>
-  </dk-device>
+  </vz-device>
 </div>
 </script>
 </html>

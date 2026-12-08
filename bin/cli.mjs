@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
- * docs-kit zero-dependency CLI (Node >= 20 ESM).
+ * VizBox zero-dependency CLI (Node >= 20 ESM).
  *
  * Usage:
- *   npx @tannc26/docs-kit <command> [options]
+ *   npx vizbox <command> [options]
  *
  * Commands:
- *   init [file.html]       Scaffold a starter HTML page (page.js shell or headless core.js)
- *   dev [dirOrFile]        Zero-dep live-reload HTTP server with offline /__dk_kit/* mount
+ *   init [file.html]       Scaffold a starter HTML page (artifact/headless core.js or page.js shell)
+ *   dev [dirOrFile]        Zero-dep live-reload HTTP server with offline /__vz_kit/* mount
  *   check <files...>       Headless Chrome DOM, JS, broken-image, widget & isolation linter
  *   bake <in.html>         Compile a page into a single zero-CDN offline HTML file
  *   export-svg <file>      Extract resolved standalone SVGs (and optional 2x PNGs) via Chrome CDP
@@ -83,28 +83,28 @@ function parseArgs(argv, booleanFlags = new Set()) {
 }
 
 function printHelp() {
-  const help = `docs-kit v${VERSION} — Zero-build Web Components CLI & MCP Server
+  const help = `vizbox v${VERSION} — Headless Visual Toolbox CLI & MCP Server
 
 Usage:
-  docs-kit <command> [options]
+  vizbox <command> [options]
 
 Commands:
   init [file.html]        Scaffold a single-file HTML5 page (default: demo.html)
-    --shell <name>        doc | blog | magazine | slides | bento | headless | none (default: blog)
+    --shell <name>        artifact | headless | doc | blog | magazine | slides | bento | none (default: blog)
     --theme <name>        light | paper | mono | sepia | dark | blueprint (default: light)
     --density <name>      compact | default | airy
     --title <text>        HTML document title
-    --local               Reference /__dk_kit/* for 100% offline local dev
+    --local               Reference /__vz_kit/* for 100% offline local dev
     --force               Overwrite destination file if it exists
 
-  dev [dirOrFile]         Start zero-dep static server with SSE live-reload & /__dk_kit/*
+  dev [dirOrFile]         Start zero-dep static server with SSE live-reload & /__vz_kit/*
     --port <number>       HTTP port (default: 4173)
     --host <addr>         Bind host (default: 127.0.0.1)
     --open                Open page in default browser
 
   check <files...>        Validate HTML pages with headless Chrome
     --headless            Assert core.js headless isolation (zero TOC or shell CSS)
-    --expect-errors <n>   Expected .dk-error / .doc-error block count (default: 0)
+    --expect-errors <n>   Expected .vz-error block count (default: 0)
     --json                Output machine-readable JSON
 
   bake <in.html>          Compile page into a standalone zero-CDN offline HTML file
@@ -119,7 +119,7 @@ Commands:
 
   mcp                     Launch the stdio JSON-RPC 2.0 MCP server
 
-  list [kind]             Browse kit catalog (tools | illusts | shells | themes | starters)
+  list [kind]             Browse VizBox catalog (tools | illusts | shells | themes | starters)
     --filter <q>          Case-insensitive search filter
     --category <cat>      Filter tools by category (illustrate|flow|web|interactive|data)
     --pack <pack>         Filter illustrations by pack (doodle|human|spot|flowbite)
@@ -127,7 +127,7 @@ Commands:
 
 Options:
   -h, --help              Show this help message
-  -v, --version           Print docs-kit version (${VERSION})
+  -v, --version           Print vizbox version (${VERSION})
 `;
   process.stdout.write(help);
 }
@@ -156,26 +156,26 @@ function cmdInit(argv) {
   const stem = path.basename(target, path.extname(target));
   const defaultTitle = stem
     .replace(/[-_]+/g, ' ')
-    .replace(/\b\w/g, c => c.toUpperCase()) || 'docs-kit Page';
+    .replace(/\b\w/g, c => c.toUpperCase()) || 'VizBox Page';
   const title = flags.title || defaultTitle;
   const cdn = flags.local ? 'local' : 'jsdelivr';
 
   const result = scaffoldPage({ title, shell, theme, density, cdn, outPath: absOut });
   process.stdout.write(
     `Created ${target} (${result.bytes.toLocaleString()} bytes · shell=${result.shell} · theme=${result.theme} · runtime=${cdn})\n`
-    + `Preview locally:\n  npx @tannc26/docs-kit dev ${target}\n`
+    + `Preview locally:\n  npx vizbox dev ${target}\n`
   );
   return 0;
 }
 
 // ============================================================================
-// Command: dev (Zero-dep HTTP server + SSE live reload + /__dk_kit/*)
+// Command: dev (Zero-dep HTTP server + SSE live reload + /__vz_kit/*)
 // ============================================================================
 
-const LIVE_RELOAD_SNIPPET = `\n<script data-dk-reload>(()=>{const es=new EventSource('/__dk_reload');es.onmessage=e=>{if(e.data==='reload')location.reload();};})();</script>\n`;
+const LIVE_RELOAD_SNIPPET = `\n<script data-vz-reload>(()=>{const es=new EventSource('/__vz_reload');es.onmessage=e=>{if(e.data==='reload')location.reload();};})();</script>\n`;
 
 function injectLiveReload(html) {
-  if (html.includes('data-dk-reload')) return html;
+  if (html.includes('data-vz-reload')) return html;
   if (/<\/body>/i.test(html)) return html.replace(/<\/body>/i, `${LIVE_RELOAD_SNIPPET}</body>`);
   return html + LIVE_RELOAD_SNIPPET;
 }
@@ -200,7 +200,7 @@ function renderDirListing(dirPath, urlPath) {
     const href = `${prefix}${encodeURIComponent(e.name)}${slash}`;
     return `<li><a href="${href}">${e.name}${slash}</a></li>`;
   }).join('\n');
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>docs-kit dev — ${urlPath}</title>
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>vizbox dev — ${urlPath}</title>
 <style>body{font:15px/1.6 system-ui,sans-serif;max-width:720px;margin:2.5rem auto;padding:0 1.25rem;color:#111}
 h1{font-size:1.25rem;border-bottom:1px solid #e5e5e5;padding-bottom:.5rem}ul{padding-left:1.2rem}
 a{color:#1d4ed8;text-decoration:none}a:hover{text-decoration:underline}</style></head>
@@ -236,7 +236,7 @@ async function cmdDev(argv) {
       let pathname = decodeURIComponent(reqUrl.pathname);
 
       // SSE live reload stream
-      if (pathname === '/__dk_reload') {
+      if (pathname === '/__vz_reload') {
         res.writeHead(200, {
           'Content-Type': 'text/event-stream; charset=utf-8',
           'Cache-Control': 'no-cache, no-transform',
@@ -249,19 +249,19 @@ async function cmdDev(argv) {
         return;
       }
 
-      // Redirect root to specified file when started with `docs-kit dev path/to/file.html`
+      // Redirect root to specified file when started with `vizbox dev path/to/file.html`
       if (pathname === '/' && stat.isFile()) {
         res.writeHead(302, { Location: entryPath });
         res.end();
         return;
       }
 
-      // Mount local kit assets at /__dk_kit/*
+      // Mount local kit assets at /__vz_kit/*
       let baseDir = rootDir;
       let isKitMount = false;
-      if (pathname === '/__dk_kit' || pathname.startsWith('/__dk_kit/')) {
+      if (pathname === '/__vz_kit' || pathname.startsWith('/__vz_kit/')) {
         baseDir = kitResolved;
-        pathname = pathname.slice('/__dk_kit'.length) || '/';
+        pathname = pathname.slice('/__vz_kit'.length) || '/';
         isKitMount = true;
       }
 
@@ -344,10 +344,10 @@ async function cmdDev(argv) {
   keepalive.unref();
 
   process.stdout.write(
-    `docs-kit dev v${VERSION}\n`
+    `vizbox dev v${VERSION}\n`
     + `  Local:   ${openUrl}\n`
-    + `  Kit:     ${baseUrl}/__dk_kit/\n`
-    + `  Watch:   ${rootDir} (SSE live reload at /__dk_reload)\n`
+    + `  Kit:     ${baseUrl}/__vz_kit/\n`
+    + `  Watch:   ${rootDir} (SSE live reload at /__vz_reload)\n`
     + `  Press Ctrl+C to stop.\n`
   );
 
@@ -499,7 +499,7 @@ function connectCdp(wsUrl) {
 }
 
 async function launchChromeCdp(chrome) {
-  const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'dk-cdp-'));
+  const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vz-cdp-'));
   const args = [
     '--headless=new',
     '--no-sandbox',
@@ -630,16 +630,16 @@ async function cmdExportSvg(argv) {
   const outArg = flags.o || flags.output || '';
   const inputStem = path.basename(absInput, path.extname(absInput));
 
-  // Wrap Markdown snippets in a temporary HTML page using local /__dk_kit/page.js
+  // Wrap Markdown snippets in a temporary HTML page using local /__vz_kit/page.js
   let tempDir = null;
   let serveRoot;
   let relEntry;
 
   if (path.extname(absInput).toLowerCase() === '.md') {
-    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'dk-md-export-'));
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vz-md-export-'));
     const mdContent = fs.readFileSync(absInput, 'utf8').replace(/<\/script/gi, '<\\/script');
     const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${inputStem}</title>
-<script src="/__dk_kit/page.js" data-shell="none"></script></head>
+<script src="/__vz_kit/page.js" data-shell="none"></script></head>
 <body><script type="text/markdown">\n${mdContent}\n</script></body></html>`;
     const tmpHtml = path.join(tempDir, `${inputStem}.html`);
     fs.writeFileSync(tmpHtml, html, 'utf8');
@@ -656,7 +656,7 @@ async function cmdExportSvg(argv) {
     }
   }
 
-  const server = await startEphemeralServer(serveRoot);
+  const server = await startEphemeralServer(serveRoot, { rewriteCdn: true });
   let session = null;
 
   try {
@@ -676,20 +676,24 @@ async function cmdExportSvg(argv) {
     await cdp.send('Page.navigate', { url: `${server.origin}/${relEntry}?eager` });
     await loadDone;
 
-    // Wait for docs-kit runtime, all lazy tools, Mermaid renders, and fonts
+    // Wait for VizBox runtime (VZ.ready / vz:ready), all lazy tools, Mermaid renders, and fonts
     await evalInPage(cdp, `(async () => {
       const sleep = ms => new Promise(r => setTimeout(r, ms));
       const deadline = Date.now() + 12000;
-      while (Date.now() < deadline) {
-        if (!window.DK || window.DK.ready) break;
-        await sleep(60);
+      if (window.VZ && !window.VZ.ready) {
+        await Promise.race([
+          new Promise(res => document.addEventListener('vz:ready', res, { once: true })),
+          (async () => {
+            while (Date.now() < deadline && !window.VZ.ready) await sleep(60);
+          })(),
+        ]);
       }
-      if (window.DK?.loadAll) {
-        try { await window.DK.loadAll(); } catch {}
+      if (window.VZ?.loadAll) {
+        try { await window.VZ.loadAll(); } catch {}
       }
       let prevCount = -1, stable = 0;
       while (Date.now() < deadline && stable < 4) {
-        const loading = document.querySelectorAll('.dkill-loading').length;
+        const loading = document.querySelectorAll('.vzill-loading').length;
         const svgs = document.querySelectorAll('svg').length;
         if (loading === 0 && svgs === prevCount) stable++;
         else { prevCount = svgs; stable = 0; }
@@ -711,11 +715,19 @@ async function cmdExportSvg(argv) {
 
       await evalInPage(cdp, `(async () => {
         const sleep = ms => new Promise(r => setTimeout(r, ms));
-        if (window.DK?.setTheme) window.DK.setTheme(${JSON.stringify(theme)}, { persist: false, silent: true });
+        if (window.VZ?.setTheme) window.VZ.setTheme(${JSON.stringify(theme)}, { persist: false, silent: true });
         else document.documentElement.dataset.theme = ${JSON.stringify(theme)};
         await sleep(350);
-        if (window.DK?.loadAll) {
-          try { await window.DK.loadAll(); } catch {}
+        if (window.VZ?.loadAll) {
+          try { await window.VZ.loadAll(); } catch {}
+        }
+        const vzBg = getComputedStyle(document.documentElement).getPropertyValue('--vz-bg').trim();
+        if (vzBg && document.body) {
+          const bodyBg = getComputedStyle(document.body).backgroundColor;
+          if (document.body.dataset.vzExportBg === '1' || !bodyBg || bodyBg === 'rgba(0, 0, 0, 0)' || bodyBg === 'transparent') {
+            document.body.dataset.vzExportBg = '1';
+            document.body.style.background = vzBg;
+          }
         }
         await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       })()`);
@@ -724,7 +736,7 @@ async function cmdExportSvg(argv) {
         const selector = ${JSON.stringify(selector)};
         const isSmallIcon = svg => {
           if (svg.classList.contains('ico')) return true;
-          if (svg.closest('.dk-tools-bar, button, .dk-btn, .toc, .dk-slide-bar')) return true;
+          if (svg.closest('.vz-tools-bar, button, .vz-btn, .toc, .vz-slide-bar')) return true;
           const r = svg.getBoundingClientRect();
           return r.width < 24 && r.height < 24;
         };
@@ -745,7 +757,7 @@ async function cmdExportSvg(argv) {
 
         const serialize = svg => {
           const cs = getComputedStyle(svg);
-          let xml = window.DK?.serializeSVG ? window.DK.serializeSVG(svg) : (() => {
+          let xml = window.VZ?.serializeSVG ? window.VZ.serializeSVG(svg) : (() => {
             const clone = svg.cloneNode(true);
             clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
             if (!clone.getAttribute('viewBox')) {
@@ -770,8 +782,7 @@ async function cmdExportSvg(argv) {
           }
         } else {
           const widgetHosts = document.querySelectorAll(
-            'dk-scene, doc-scene, dk-diagram, doc-diagram, dk-illust, doc-illust, dk-svg, doc-svg, '
-            + 'dk-excalidraw, doc-excalidraw, dk-figure, doc-figure, dk-chart, doc-chart, dk-kpi, doc-kpi, pre.mermaid'
+            'vz-scene, vz-diagram, vz-illust, vz-svg, vz-excalidraw, vz-figure, vz-chart, vz-kpi, pre.mermaid'
           );
           const seen = new Set();
           for (const host of widgetHosts) {
@@ -797,7 +808,7 @@ async function cmdExportSvg(argv) {
           if (r.width < 1 || r.height < 1) return;
           const rawTag = host.classList?.contains('mermaid')
             ? 'mermaid'
-            : (host.id || host.tagName.toLowerCase().replace(/^(?:dk|doc)-/, '') || 'graphic');
+            : (host.id || host.tagName.toLowerCase().replace(/^vz-/, '') || 'graphic');
           const tag = rawTag.replace(/[^a-z0-9_-]+/gi, '-').replace(/^-|-$/g, '') || ('graphic-' + (idx + 1));
           const titleAttr = host.getAttribute?.('title') || '';
           const cleanTitle = titleAttr && !/open full screen/i.test(titleAttr) ? titleAttr : '';
@@ -876,7 +887,7 @@ async function cmdExportSvg(argv) {
     }
 
     if (themeArg === 'both') {
-      process.stdout.write('\nGitHub Light/Dark <picture> snippet(s):\n\n');
+      process.stdout.write('\nVizBox GitHub Light/Dark <picture> snippet(s):\n\n');
       for (const entry of exportedByIndex.values()) {
         if (entry.light && entry.dark) {
           process.stdout.write(buildPictureSnippet(entry.light, entry.dark, entry.alt, process.cwd()) + '\n\n');
@@ -941,7 +952,7 @@ function cmdList(argv) {
       process.stdout.write(JSON.stringify(items, null, 2) + '\n');
       return 0;
     }
-    process.stdout.write(`docs-kit tools (${items.length}):\n`);
+    process.stdout.write(`vizbox tools (${items.length}):\n`);
     for (const t of items) {
       process.stdout.write(`  ${pad(`<${t.tag}>`, 18)} ${pad(t.category, 13)} ${t.summary}\n`);
     }
@@ -954,7 +965,7 @@ function cmdList(argv) {
       process.stdout.write(JSON.stringify(res, null, 2) + '\n');
       return 0;
     }
-    process.stdout.write(`docs-kit illustrations (${res.count} / ${res.total}):\n`);
+    process.stdout.write(`vizbox illustrations (${res.count} / ${res.total}):\n`);
     for (const i of res.items) {
       const origin = i.offline ? 'offline' : 'cdn';
       process.stdout.write(`  ${pad(i.name, 38)} ${pad(i.pack, 10)} ${pad(origin, 9)} ${i.label}\n`);
@@ -969,7 +980,7 @@ function cmdList(argv) {
       process.stdout.write(JSON.stringify(items, null, 2) + '\n');
       return 0;
     }
-    process.stdout.write(`docs-kit shells (${items.length}):\n`);
+    process.stdout.write(`vizbox shells (${items.length}):\n`);
     for (const s of items) process.stdout.write(`  ${pad(s.id, 12)} ${s.description}\n`);
     return 0;
   }
@@ -981,7 +992,7 @@ function cmdList(argv) {
       process.stdout.write(JSON.stringify(items, null, 2) + '\n');
       return 0;
     }
-    process.stdout.write(`docs-kit themes (${items.length}):\n`);
+    process.stdout.write(`vizbox themes (${items.length}):\n`);
     for (const t of items) process.stdout.write(`  ${pad(t.id, 12)} ${t.description}\n`);
     return 0;
   }
@@ -992,7 +1003,7 @@ function cmdList(argv) {
       process.stdout.write(JSON.stringify(items, null, 2) + '\n');
       return 0;
     }
-    process.stdout.write(`docs-kit starters (${items.length}):\n`);
+    process.stdout.write(`vizbox starters (${items.length}):\n`);
     for (const s of items) process.stdout.write(`  ${pad(s.name, 16)} ${pad(s.shell, 11)} ${s.title}\n`);
     return 0;
   }
@@ -1043,7 +1054,7 @@ async function main() {
         process.exit(cmdList(rest));
         break;
       default:
-        process.stderr.write(`Unknown command: ${cmd}\nRun "docs-kit --help" for usage.\n`);
+        process.stderr.write(`Unknown command: ${cmd}\nRun "vizbox --help" for usage.\n`);
         process.exit(1);
     }
   } catch (err) {

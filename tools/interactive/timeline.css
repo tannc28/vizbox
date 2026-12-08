@@ -1,43 +1,43 @@
-@layer dk.components {
-:is(dk-timeline,doc-timeline){--rail:.5rem;display:block;position:relative;margin: .55rem 0;padding-left:1.8rem}
-:is(dk-timeline,doc-timeline)::before{content:"";position:absolute;left:var(--rail);top:.5rem;bottom:.5rem;width:2px;background:var(--dk-line)}
-.dtl-event{--tone:var(--dk-muted);display:block;position:relative;padding:0 0 1.2rem;transition:opacity .45s ease,transform .45s ease}
+@layer vz.components {
+vz-timeline{--rail:.5rem;display:block;position:relative;margin: .55rem 0;padding-left:1.8rem}
+vz-timeline::before{content:"";position:absolute;left:var(--rail);top:.5rem;bottom:.5rem;width:2px;background:var(--vz-line)}
+.dtl-event{--tone:var(--vz-muted);display:block;position:relative;padding:0 0 1.2rem;transition:opacity .45s ease,transform .45s ease}
 .dtl-event:last-child{padding-bottom:0}
-.dtl-event::before{content:"";position:absolute;left:calc(var(--rail) + 1px - 1.8rem);top:.42rem;width:.9rem;height:.9rem;transform:translateX(-50%);border-radius:50%;background:var(--dk-surface);border:3px solid var(--tone);box-sizing:border-box}
-.dtl-event.tone-ok{--tone:var(--dk-ok)}
-.dtl-event.tone-warn{--tone:var(--dk-warn)}
-.dtl-event.tone-bad{--tone:var(--dk-bad)}
-.dtl-event.tone-info{--tone:var(--dk-accent2)}
+.dtl-event::before{content:"";position:absolute;left:calc(var(--rail) + 1px - 1.8rem);top:.42rem;width:.9rem;height:.9rem;transform:translateX(-50%);border-radius:50%;background:var(--vz-surface);border:3px solid var(--tone);box-sizing:border-box}
+.dtl-event.tone-ok{--tone:var(--vz-ok)}
+.dtl-event.tone-warn{--tone:var(--vz-warn)}
+.dtl-event.tone-bad{--tone:var(--vz-bad)}
+.dtl-event.tone-info{--tone:var(--vz-accent2)}
 .dtl-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:.15rem .6rem}
-.dtl-time{font:600 12.5px var(--dk-mono);color:var(--tone)}
+.dtl-time{font:600 12.5px var(--vz-mono);color:var(--tone)}
 .dtl-title{font-weight:650}
-.dtl-body{color:var(--dk-ink2);font-size:14.5px}
+.dtl-body{color:var(--vz-ink2);font-size:14.5px}
 .dtl-body>:first-child{margin-top:.15rem}
 .dtl-body>:last-child{margin-bottom:0}
 .dtl-event.dtl-wait{opacity:0;transform:translateY(12px)}
-:is(dk-timeline,doc-timeline)[horizontal]{display:flex;gap:1rem;overflow-x:auto;padding:1.6rem 0 .4rem}
-:is(dk-timeline,doc-timeline)[horizontal]::before{left:0;right:0;top:2.02rem;bottom:auto;width:auto;height:2px}
-:is(dk-timeline,doc-timeline)[horizontal] .dtl-event{flex:0 0 min(16rem,80%);padding:1.2rem 0 0}
-:is(dk-timeline,doc-timeline)[horizontal] .dtl-event::before{left:.45rem;top:0}
+vz-timeline[horizontal]{display:flex;gap:1rem;overflow-x:auto;padding:1.6rem 0 .4rem}
+vz-timeline[horizontal]::before{left:0;right:0;top:2.02rem;bottom:auto;width:auto;height:2px}
+vz-timeline[horizontal] .dtl-event{flex:0 0 min(16rem,80%);padding:1.2rem 0 0}
+vz-timeline[horizontal] .dtl-event::before{left:.45rem;top:0}
 /* Compact: one line per event, details open in place. */
-:is(dk-timeline,doc-timeline).dtl-compact .dtl-event{padding:0 0 .1rem}
-:is(dk-timeline,doc-timeline).dtl-compact .dtl-event::before{top:.66rem}
+vz-timeline.dtl-compact .dtl-event{padding:0 0 .1rem}
+vz-timeline.dtl-compact .dtl-event::before{top:.66rem}
 .dtl-compact .dtl-head{flex-wrap:nowrap;gap:.6rem;padding:.3rem .5rem;margin-left:-.5rem;border-radius:8px}
 .dtl-compact button.dtl-head{all:unset;box-sizing:border-box;display:flex;align-items:baseline;gap:.6rem;width:calc(100% + .5rem);
   padding:.3rem .5rem;margin-left:-.5rem;border-radius:8px;cursor:pointer}
-.dtl-compact button.dtl-head:hover{background:color-mix(in srgb, var(--dk-accent) 8%, transparent)}
-.dtl-compact button.dtl-head:focus-visible{outline:2px solid var(--dk-accent2);outline-offset:1px}
+.dtl-compact button.dtl-head:hover{background:color-mix(in srgb, var(--vz-accent) 8%, transparent)}
+.dtl-compact button.dtl-head:focus-visible{outline:2px solid var(--vz-accent2);outline-offset:1px}
 .dtl-compact .dtl-time{flex:none;min-width:4.2rem}
 .dtl-compact .dtl-title{flex:0 1 auto;min-width:0;font-weight:600}
 .dtl-compact button.dtl-head::after{content:"";flex:none;align-self:center;width:.42rem;height:.42rem;margin:0 .2rem 0 .15rem;
-  border-right:2px solid var(--dk-muted);border-bottom:2px solid var(--dk-muted);transform:translateY(-25%) rotate(45deg);transition:transform .15s}
+  border-right:2px solid var(--vz-muted);border-bottom:2px solid var(--vz-muted);transform:translateY(-25%) rotate(45deg);transition:transform .15s}
 .dtl-compact .dtl-open > button.dtl-head::after{transform:translateY(15%) rotate(-135deg)}
 .dtl-compact .dtl-body{padding:.1rem .5rem .7rem calc(4.2rem + .6rem)}
 @media (max-width:560px){.dtl-compact .dtl-time{min-width:3.4rem}.dtl-compact .dtl-body{padding-left:calc(3.4rem + .6rem)}}
 /* expanded uses the same time column, so both kinds line their titles up */
-:is(dk-timeline,doc-timeline):not([horizontal]):not(.dtl-compact) .dtl-head{flex-wrap:nowrap;gap:.6rem}
-:is(dk-timeline,doc-timeline):not([horizontal]):not(.dtl-compact) .dtl-time{flex:none;min-width:4.2rem}
-:is(dk-timeline,doc-timeline):not([horizontal]):not(.dtl-compact) .dtl-title{min-width:0}
+vz-timeline:not([horizontal]):not(.dtl-compact) .dtl-head{flex-wrap:nowrap;gap:.6rem}
+vz-timeline:not([horizontal]):not(.dtl-compact) .dtl-time{flex:none;min-width:4.2rem}
+vz-timeline:not([horizontal]):not(.dtl-compact) .dtl-title{min-width:0}
 @media (prefers-reduced-motion:reduce){.dtl-event{transition:none}.dtl-event.dtl-wait{opacity:1;transform:none}.dtl-compact button.dtl-head::after{transition:none}}
 @media print{.dtl-event.dtl-wait{opacity:1;transform:none}.dtl-compact .dtl-body[hidden]{display:block}}
 }

@@ -1,19 +1,19 @@
-# Contributing to docs-kit
+# Contributing to VizBox
 
-Thank you for your interest in contributing to `docs-kit`!
+Thank you for your interest in contributing to **VizBox** (`vizbox`)!
 
-`docs-kit` is intentionally built as a **zero-build, zero-`node_modules` browser runtime** with a **zero-dependency Node.js CLI & MCP server**. Keeping the core small, lazy-loaded, headless-safe, and easy to inspect without bundlers is our north star.
+VizBox is intentionally built as a **zero-build, zero-`node_modules` headless visual toolbox** with a **zero-dependency Node.js CLI & MCP server**. Keeping the core small, lazy-loaded, headless-safe, and free of CSS lock-in — so both humans and AI agents can build fast interactive artifacts and custom web pages without fighting a framework — is our north star.
 
 ## Design Principles
 
 1. **Zero build step for the runtime**: `core.js`, `page.js`, `tokens/`, `shells/`, and `tools/` are plain browser ES/CSS loaded directly via `<script>` and `<link>`.
-2. **Strict headless isolation (`@layer dk.*`)**:
-   - `tokens/core.css` and every `tools/*/*.css` file MUST wrap all rules inside `@layer dk.tokens` or `@layer dk.components` and MUST NOT style bare host elements (`body`, `h1`-`h6`, `p`, `table`, `input`, etc.).
-   - Host-site CSS (Tailwind, Astro, Next.js, custom blogs) must always win without `!important`.
+2. **Strict headless isolation (`@layer vz.*`)**:
+   - `tokens/core.css` and every `tools/*/*.css` file MUST wrap all rules inside `@layer vz.tokens` or `@layer vz.components` and MUST NOT style bare host elements (`body`, `h1`-`h6`, `p`, `table`, `input`, etc.).
+   - Host-site CSS (Tailwind, Astro, Next.js, bespoke AI artifact layouts, or plain CSS) must always win without `!important`.
 3. **Zero external npm dependencies**: `bin/cli.mjs` and `bin/mcp-server.mjs` use only built-in Node.js `>= 20` modules (`node:fs`, `node:http`, `node:zlib`, etc.).
 4. **English-only kit source**: All UI chrome, comments, docs, demos, starters, and recipes in the repository must be written strictly in English (enforced in CI by `python3 bin/verify.py --kit`).
 5. **Accessible & print-safe by default**: Maintain WCAG AA contrast (`>= 4.5:1`), keyboard navigation, `:focus-visible` rings, `prefers-reduced-motion` guards, and clean `@media print` output across all 6 built-in themes (`light`, `paper`, `mono`, `sepia`, `dark`, `blueprint`).
-6. **Permissive licensing only**: Any vendored library or illustration asset must use an OSI-permissive, CC0, or OFL license and be pinned with SHA-256 hashes in `vendor/manifest.json` and documented in `THIRD_PARTY_LICENSES.md`.
+6. **Permissive licensing only (Apache-2.0)**: VizBox is licensed under the [Apache License 2.0](LICENSE). All contributions are submitted under Section 5 of Apache-2.0. Any vendored library or illustration asset must use an OSI-permissive, CC0, or OFL license, be pinned with SHA-256 hashes in `vendor/manifest.json`, and be documented in `THIRD_PARTY_LICENSES.md`.
 
 ## Prerequisites
 
@@ -26,8 +26,8 @@ Thank you for your interest in contributing to `docs-kit`!
 Clone the repository and start a local preview server — no `npm install` needed:
 
 ```bash
-git clone https://github.com/tannc28/docs-kit.git
-cd docs-kit
+git clone https://github.com/tannc28/vizbox.git
+cd vizbox
 
 # Option A: zero-dep live-reload dev server (recommended)
 node bin/cli.mjs dev --port 4173
@@ -38,7 +38,7 @@ python3 -m http.server 8765
 
 Key pages to inspect while developing:
 
-- `index.html` — Public Toolbox Portal (all 51 tools, live theme & accent switcher, illustration browser)
+- `index.html` — Public Toolbox Portal (all 51 `<vz-*>` tools, live theme & accent switcher, illustration browser)
 - `portal/builder.html` — Shareable Visual Studio Playground (`#s=` links, SVG/2x PNG export)
 - `gallery.html` — Live integration showcase of every component
 - `starters/headless-blog.html` & `demos/custom-portfolio.html` — Headless CSS isolation tests
@@ -56,7 +56,7 @@ python3 bin/verify.py --kit
 python3 bin/vendor-fetch.py
 
 # 3. Parse-check all runtime, tool, CLI, and MCP JavaScript files
-for f in core.js page.js doc.js bin/cli.mjs bin/mcp-server.mjs tools/*/*.js; do node --check "$f"; done
+for f in core.js page.js bin/cli.mjs bin/mcp-server.mjs tools/*/*.js; do node --check "$f"; done
 
 # 4. Run unit & CLI/MCP integration tests
 node --test tests/*.test.mjs
@@ -83,25 +83,25 @@ claude plugin validate plugin --strict
 
 ## How to Contribute
 
-### Adding a New `<dk-*>` Tool
+### Adding a New `<vz-*>` Tool
 
 1. Create `tools/<group>/<name>.js` and `tools/<group>/<name>.css` (`group` is one of `illustrate`, `flow`, `web`, `interactive`, `data`).
-2. Start `<name>.js` with a structured block comment (`/* dk-<name> — ... */`) documenting attributes, DSL syntax, and examples — `bin/build-llms.py` reads this header automatically to generate `llms/<group>.txt` and `llms-full.txt`.
-3. Wrap **all** rules in `<name>.css` inside `@layer dk.components { ... }`. Include `@media print` and `@media (prefers-reduced-motion: reduce)` handling where relevant.
-4. Register the element via `DK.define('dk-<name>', ClassName, 'doc-<name>')` and add it to `BUILTIN_TOOLS` in `core.js`.
+2. Start `<name>.js` with a structured block comment (`/* vz-<name> — ... */`) documenting attributes, DSL syntax, and examples — `bin/build-llms.py` reads this header automatically to generate `llms/<group>.txt` and `llms-full.txt`.
+3. Wrap **all** rules in `<name>.css` inside `@layer vz.components { ... }`. Include `@media print` and `@media (prefers-reduced-motion: reduce)` handling where relevant.
+4. Register the element via `VZ.define('vz-<name>', ClassName)` and add it to `BUILTIN_TOOLS` in `core.js`.
 5. If the tool supports a Markdown fence, wire it in `page.js` (`renderFence`) and add Markdown serialization in `tools/interactive/copy-md.js`.
 6. Add TypeScript definitions in `types/index.d.ts`, live examples in `gallery.html` and `index.html`, assertions in `bin/check.py` / `bin/gallery-check.sh`, and unit tests in `tests/tools.test.mjs`.
-7. Run `python3 bin/build-llms.py` so `llms.txt`, `llms/*.txt`, `llms-full.txt`, and `plugin/skills/docs-kit/*` stay in sync.
+7. Run `python3 bin/build-llms.py` so `llms.txt`, `llms/*.txt`, `llms-full.txt`, and `plugin/skills/vizbox/*` stay in sync.
 
 ### Adding Character Stamps or Props
 
-- Add clean vector builders to `PROPS` or character layers in `tools/illustrate/stamps.js`, using `--dk-scene-*` tokens so characters remain crisp across Light, Dark, and Blueprint themes.
-- For project-specific stamps without modifying core, users can register custom stamps at runtime with `DK.registerStamp(name, fn)`.
+- Add clean vector builders to `PROPS` or character layers in `tools/illustrate/stamps.js`, using `--vz-scene-*` tokens so characters remain crisp across Light, Dark, and Blueprint themes.
+- For project-specific stamps without modifying core, users can register custom stamps at runtime with `VZ.registerStamp(name, fn)`.
 
 ### Adding a Built-In Theme
 
-- Define `:root[data-theme="<name>"]` inside `@layer dk.tokens` in `tokens/core.css`.
-- Verify every foreground/background pair meets WCAG AA (`>= 4.5:1`), especially `--dk-muted` on `--dk-bg`, `--dk-surface`, and `--dk-code`, and `--dk-on-accent` on `--dk-accent`.
+- Define `:root[data-theme="<name>"]` inside `@layer vz.tokens` in `tokens/core.css`.
+- Verify every foreground/background pair meets WCAG AA (`>= 4.5:1`), especially `--vz-muted` on `--vz-bg`, `--vz-surface`, and `--vz-code`, and `--vz-on-accent` on `--vz-accent`.
 - Add the theme name to `CONFIG.themes` in `core.js`, `AGENTS.md`, and `bin/build-llms.py`.
 
 ## Pull Request Process

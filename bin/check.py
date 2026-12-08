@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""DOM + Visual Linter for docs-kit pages using headless Chrome.
+"""DOM + Visual Linter for VizBox pages using headless Chrome.
 
   python3 bin/check.py page1.html page2.html ...
   python3 bin/check.py --headless starters/headless-blog.html
 
 Checks:
-  1. Zero .dk-error / .doc-error blocks rendered into the page
+  1. Zero .vz-error blocks rendered into the page
   2. Zero uncaught JavaScript errors
   3. Zero broken images (missing/empty <img src>, missing/corrupt local image files, invalid data: URIs, or load errors)
-  4. All rendered visual & headless widgets (<dk-illust>, <dk-scene>, <dk-diagram>, <dk-flow>, <dk-chart>, <dk-excalidraw>, <dk-kpi>, <dk-api>, <dk-tree>, <dk-schema>, <dk-copy-md>, <dk-callout>, <dk-cards>, <dk-command>) have expected rendered output
-  5. Optional --headless check: confirms core.js injected ZERO .toc, ZERO .toc-toggle, ZERO shell CSS
+  4. All rendered visual & headless widgets (<vz-illust>, <vz-scene>, <vz-diagram>, <vz-flow>, <vz-chart>, <vz-excalidraw>, <vz-kpi>, <vz-api>, <vz-tree>, <vz-schema>, <vz-copy-md>, <vz-callout>, <vz-cards>, <vz-command>) have expected rendered output
+  5. Optional --headless check: confirms core.js injected ZERO .toc, ZERO .toc-toggle, ZERO shell CSS (data-vz-base-css / data-vz-shell-css)
   6. Optional --expect-errors N (e.g. gallery.html has 1 intentional error block)
 """
 import argparse, base64, os, pathlib, re, shutil, subprocess, sys, urllib.parse
@@ -81,7 +81,7 @@ def check_page(chrome, page_path, expect_errors=0, headless_check=False):
     dom, log = proc.stdout, proc.stderr
     errs = []
 
-    err_blocks = re.findall(r'class="[^"]*\b(?:dk-error|doc-error)\b[^"]*"[^>]*>([^<]*)', dom)
+    err_blocks = re.findall(r'class="[^"]*\bvz-error\b[^"]*"[^>]*>([^<]*)', dom)
     if len(err_blocks) != expect_errors:
         errs.append(f"expected {expect_errors} error block(s), found {len(err_blocks)}: {err_blocks}")
 
@@ -114,20 +114,20 @@ def check_page(chrome, page_path, expect_errors=0, headless_check=False):
 
     # Verify visual, spec, and headless UI widgets actually rendered expected markup
     for tag, marker in [
-        ("dk-illust", "<svg"), ("doc-illust", "<svg"),
-        ("dk-scene", "<svg"), ("doc-scene", "<svg"),
-        ("dk-diagram", "<svg"), ("doc-diagram", "<svg"),
-        ("dk-excalidraw", "<svg"), ("doc-excalidraw", "<svg"),
-        ("dk-flow", 'class="df-node'), ("doc-flow", 'class="df-node'),
-        ("dk-chart", "<svg"), ("doc-chart", "<svg"),
-        ("dk-kpi", "<svg"), ("doc-kpi", "<svg"),
-        ("dk-api", 'class="dapi-card"'), ("doc-api", 'class="dapi-card"'),
-        ("dk-tree", 'class="dtree-card"'), ("doc-tree", 'class="dtree-card"'),
-        ("dk-schema", 'class="dsch-card"'), ("doc-schema", 'class="dsch-card"'),
-        ("dk-copy-md", 'class="dk-btn'), ("doc-copy-md", 'class="dk-btn'),
-        ("dk-callout", 'class="dkco-head"'), ("doc-callout", 'class="dkco-head"'),
-        ("dk-cards", 'class="dkcd-card'), ("doc-cards", 'class="dkcd-card'),
-        ("dk-command", 'class="dkcmd-card"'), ("doc-command", 'class="dkcmd-card"'),
+        ("vz-illust", "<svg"),
+        ("vz-scene", "<svg"),
+        ("vz-diagram", "<svg"),
+        ("vz-excalidraw", "<svg"),
+        ("vz-flow", 'class="df-node'),
+        ("vz-chart", "<svg"),
+        ("vz-kpi", "<svg"),
+        ("vz-api", 'class="dapi-card"'),
+        ("vz-tree", 'class="dtree-card"'),
+        ("vz-schema", 'class="dsch-card"'),
+        ("vz-copy-md", 'class="vz-btn'),
+        ("vz-callout", 'class="vzco-head"'),
+        ("vz-cards", 'class="vzcd-card'),
+        ("vz-command", 'class="vzcmd-card"'),
     ]:
         for m in re.finditer(rf"<{tag}\b[^>]*>(.*?)</{tag}>", visible_dom, re.S):
             if marker not in m.group(1):
@@ -136,7 +136,7 @@ def check_page(chrome, page_path, expect_errors=0, headless_check=False):
     if headless_check:
         if 'class="toc"' in dom or 'class="toc-toggle"' in dom:
             errs.append("headless violation: core.js injected .toc or .toc-toggle")
-        if 'data-dk-base-css' in dom or 'data-dk-shell-css' in dom:
+        if 'data-vz-base-css' in dom or 'data-vz-shell-css' in dom:
             errs.append("headless violation: shell CSS was loaded")
 
     return errs

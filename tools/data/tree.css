@@ -1,14 +1,14 @@
-@layer dk.components {
-  :is(dk-tree, doc-tree) {
+@layer vz.components {
+  vz-tree {
     display: block;
     margin: .55rem 0;
-    font-family: var(--dk-sans);
-    color: var(--dk-ink);
+    font-family: var(--vz-sans);
+    color: var(--vz-ink);
   }
   .dtree-card {
-    border: 1px solid var(--dk-line);
-    border-radius: var(--dk-radius);
-    background: var(--dk-surface);
+    border: 1px solid var(--vz-line);
+    border-radius: var(--vz-radius);
+    background: var(--vz-surface);
     overflow: hidden;
   }
 
@@ -18,15 +18,15 @@
     justify-content: space-between;
     gap: .5rem;
     padding: .3rem .6rem;
-    border-bottom: 1px solid var(--dk-line);
-    background: color-mix(in srgb, var(--dk-surface) 75%, var(--dk-bg));
+    border-bottom: 1px solid var(--vz-line);
+    background: color-mix(in srgb, var(--vz-surface) 75%, var(--vz-bg));
   }
   .dtree-title {
     display: inline-flex;
     align-items: center;
     gap: .35rem;
-    font: 600 12px/1.2 var(--dk-mono);
-    color: var(--dk-ink2);
+    font: 600 12px/1.2 var(--vz-mono);
+    color: var(--vz-ink2);
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -36,24 +36,24 @@
 
   .dtree-body {
     padding: .35rem .45rem;
-    background: var(--dk-bg);
+    background: var(--vz-bg);
     overflow-x: auto;
   }
 
   /* Reset native <details> so shells/base.css card styling never leaks */
-  :is(dk-tree, doc-tree) details.dtree-dir {
+  vz-tree details.dtree-dir {
     margin: 0;
     border: 0;
     border-radius: 0;
     background: transparent;
   }
-  :is(dk-tree, doc-tree) details.dtree-dir > summary.dtree-dir-row {
+  vz-tree details.dtree-dir > summary.dtree-dir-row {
     list-style: none;
     font-weight: 540;
     cursor: pointer;
   }
-  :is(dk-tree, doc-tree) details.dtree-dir > summary.dtree-dir-row:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--dk-ring); }
-  :is(dk-tree, doc-tree) details.dtree-dir > summary.dtree-dir-row::-webkit-details-marker { display: none; }
+  vz-tree details.dtree-dir > summary.dtree-dir-row:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--vz-ring); }
+  vz-tree details.dtree-dir > summary.dtree-dir-row::-webkit-details-marker { display: none; }
 
   .dtree-dir > .dtree-dir-row .dtree-ico.is-dir-open { display: none; }
   .dtree-dir[open] > .dtree-dir-row .dtree-ico.is-dir { display: none; }
@@ -66,7 +66,7 @@
     height: 14px;
     flex: none;
     font-size: 10px;
-    color: var(--dk-muted);
+    color: var(--vz-muted);
     transition: transform .14s;
   }
   .dtree-caret.is-empty { opacity: 0; }
@@ -81,12 +81,12 @@
     min-height: 24px;
     padding: .14rem .42rem;
     border-radius: 5px;
-    font: 12.5px/1.4 var(--dk-mono);
-    color: var(--dk-ink);
+    font: 12.5px/1.4 var(--vz-mono);
+    color: var(--vz-ink);
     white-space: nowrap;
     transition: background .1s;
   }
-  .dtree-row:hover { background: var(--dk-hover); }
+  .dtree-row:hover { background: var(--vz-hover); }
 
   .dtree-btn {
     appearance: none;
@@ -96,36 +96,36 @@
     text-align: left;
     cursor: pointer;
   }
-  .dtree-btn:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--dk-ring); }
+  .dtree-btn:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--vz-ring); }
   .dtree-btn.is-active {
-    background: var(--dk-accent-soft);
-    color: var(--dk-accent);
+    background: var(--vz-accent-soft);
+    color: var(--vz-accent);
   }
 
   .dtree-kids {
     margin-left: .68rem;
     padding-left: .52rem;
-    border-left: 1px solid var(--dk-line);
+    border-left: 1px solid var(--vz-line);
   }
 
   .dtree-ico {
     width: 14px;
     height: 14px;
     flex: none;
-    color: var(--dk-muted);
+    color: var(--vz-muted);
   }
-  .dtree-ico.is-dir, .dtree-ico.is-dir-open { color: var(--dk-accent); }
-  .dtree-ico.is-code { color: var(--dk-accent2); }
-  .dtree-ico.is-data { color: var(--dk-warn); }
+  .dtree-ico.is-dir, .dtree-ico.is-dir-open { color: var(--vz-accent); }
+  .dtree-ico.is-code { color: var(--vz-accent2); }
+  .dtree-ico.is-data { color: var(--vz-warn); }
 
   .dtree-name { font-weight: 500; }
-  .dtree-dir-row .dtree-name { font-weight: 600; color: var(--dk-ink); }
+  .dtree-dir-row .dtree-name { font-weight: 600; color: var(--vz-ink); }
 
   .dtree-note {
     margin-left: auto;
     padding-left: 1.1rem;
-    font: 400 11.5px/1.3 var(--dk-sans);
-    color: var(--dk-muted);
+    font: 400 11.5px/1.3 var(--vz-sans);
+    color: var(--vz-muted);
     overflow: hidden;
     text-overflow: ellipsis;
   }
@@ -138,30 +138,30 @@
     height: 14px;
     flex: none;
     border-radius: 3px;
-    font: 700 11px/1 var(--dk-mono);
+    font: 700 11px/1 var(--vz-mono);
   }
-  .dtree-mark.m-add { background: var(--dk-ok-bg); color: var(--dk-ok); }
-  .dtree-mark.m-del { background: var(--dk-bad-bg); color: var(--dk-bad); }
-  .dtree-mark.m-focus { background: var(--dk-accent-soft); color: var(--dk-accent); }
+  .dtree-mark.m-add { background: var(--vz-ok-bg); color: var(--vz-ok); }
+  .dtree-mark.m-del { background: var(--vz-bad-bg); color: var(--vz-bad); }
+  .dtree-mark.m-focus { background: var(--vz-accent-soft); color: var(--vz-accent); }
 
   .dtree-row.is-add,
   .dtree-dir.is-add > .dtree-dir-row {
-    background: color-mix(in srgb, var(--dk-ok-bg) 82%, transparent);
+    background: color-mix(in srgb, var(--vz-ok-bg) 82%, transparent);
   }
-  .dtree-row.is-add .dtree-name { color: var(--dk-ok); }
+  .dtree-row.is-add .dtree-name { color: var(--vz-ok); }
 
   .dtree-row.is-del,
   .dtree-dir.is-del > .dtree-dir-row {
-    background: color-mix(in srgb, var(--dk-bad-bg) 82%, transparent);
+    background: color-mix(in srgb, var(--vz-bad-bg) 82%, transparent);
     opacity: .84;
   }
-  .dtree-row.is-del .dtree-name { color: var(--dk-bad); text-decoration: line-through; }
+  .dtree-row.is-del .dtree-name { color: var(--vz-bad); text-decoration: line-through; }
 
   .dtree-row.is-focus,
   .dtree-dir.is-focus > .dtree-dir-row {
-    background: var(--dk-accent-soft);
-    box-shadow: inset 2px 0 0 var(--dk-accent);
+    background: var(--vz-accent-soft);
+    box-shadow: inset 2px 0 0 var(--vz-accent);
   }
-  .dtree-row.is-focus .dtree-name { color: var(--dk-accent); font-weight: 640; }
+  .dtree-row.is-focus .dtree-name { color: var(--vz-accent); font-weight: 640; }
   @media print { .dtree-ctrls { display: none !important; } }
 }

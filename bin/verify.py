@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Check ~/Docs docs or the docs-kit repository itself (--kit).
+"""Check ~/Docs pages or the VizBox repository itself (--kit).
 
   verify.py [file-or-dir ...]     check ~/Docs naming, links and ASCII ids
-  verify.py --kit                 check that the kit itself is English-only (no Vietnamese letters)
+  verify.py --kit                 check that VizBox source files are strictly English-only (no Vietnamese letters)
 """
 import pathlib, re, sys
 
@@ -39,7 +39,7 @@ def check(f):
         errs.append("missing <title> in the first 8KB")
     raw = s
     s = re.sub(r"(<(script|style)\b[^>]*>).*?(</\2>)", r"\1\3", s, flags=re.S | re.I)
-    for ref in re.findall(r'<(?!doc-json\b|dk-json\b)[a-z][\w-]*\b[^>]*?\b(?:href|src)="([^"#:?]+)"', s):
+    for ref in re.findall(r'<(?!vz-json\b)[a-z][\w-]*\b[^>]*?\b(?:href|src)="([^"#:?]+)"', s):
         if not (f.parent / ref).exists():
             errs.append(f"broken relative link: {ref}")
     for tag in re.findall(r"<script\b(?=[^>]*\bdata-(?:before|after)\b)[^>]*>", raw):
@@ -59,25 +59,40 @@ VI = re.compile(r"[\u00c0-\u00c3\u00c8-\u00ca\u00cc\u00cd\u00d2-\u00d5\u00d9\u00
                 r"\u01a0\u01a1\u01af\u01b0\u1ea0-\u1ef9]")
 
 def check_kit():
-    files = [
-        KIT / "core.js", KIT / "page.js", KIT / "doc.js", KIT / "doc.css", KIT / "index.html", KIT / "gallery.html",
+    candidates = [
+        KIT / "core.js", KIT / "page.js", KIT / "index.html", KIT / "gallery.html",
+        KIT / "LICENSE", KIT / "NOTICE", KIT / "README.md", KIT / "AGENTS.md",
+        KIT / "CHANGELOG.md", KIT / "CONTRIBUTING.md", KIT / "SECURITY.md", KIT / "THIRD_PARTY_LICENSES.md",
+        KIT / "package.json", KIT / "types" / "index.d.ts",
+        KIT / "bin" / "cli.mjs", KIT / "bin" / "mcp-server.mjs",
+        KIT / ".claude-plugin" / "marketplace.json",
+        KIT / "plugin" / ".claude-plugin" / "plugin.json",
+        KIT / "plugin" / ".mcp.json",
         *sorted((KIT / "tokens").glob("*.css")),
         *sorted((KIT / "shells").glob("*.css")),
         *sorted(p for p in (KIT / "tools").rglob("*") if p.is_file() and p.suffix in {".js", ".css"}),
         *sorted(p for p in (KIT / "bin").iterdir() if p.is_file()),
         *sorted(p for p in (KIT / "demos").glob("*.html")),
         *sorted(p for p in (KIT / "starters").glob("*.html")),
+        *sorted(p for p in (KIT / "examples").glob("*.html")),
         *sorted(p for p in (KIT / "recipes").glob("*.*")),
         *sorted(p for p in (KIT / "portal").glob("*") if p.is_file()),
+        *sorted(p for p in (KIT / "tests").glob("*.mjs")),
+        *sorted(p for p in (KIT / "assets").glob("*.svg")),
     ]
+    seen = set()
+    files = []
+    for f in candidates:
+        if f not in seen and f.exists():
+            seen.add(f)
+            files.append(f)
+
     bad = 0
     for f in files:
-        if not f.exists():
-            continue
         for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
             if VI.search(line):
                 bad += 1
-                print(f"FAIL {f.relative_to(KIT)}:{n}: Vietnamese text in the kit: {line.strip()[:100]}")
+                print(f"FAIL {f.relative_to(KIT)}:{n}: Vietnamese text in VizBox: {line.strip()[:100]}")
     print(f"kit: {len(files)} files, {bad} Vietnamese lines")
     sys.exit(1 if bad else 0)
 

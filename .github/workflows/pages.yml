@@ -1,4 +1,4 @@
-# Build & deploy the GitHub Pages Toolbox Web & Live CDN Showcase after CI publishes the latest version to npm + jsDelivr.
+# Build & deploy the VizBox GitHub Pages Toolbox & Live CDN Showcase after CI publishes the latest version to npm + jsDelivr.
 name: pages
 
 on:
@@ -26,7 +26,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Build GitHub Pages site wired to latest jsDelivr CDN
+      - name: Build VizBox GitHub Pages site wired to latest jsDelivr CDN
         run: python3 bin/build-pages.py -o _site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

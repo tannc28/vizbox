@@ -1,28 +1,28 @@
-# docs-kit v1.0.0 — System Flows, Swimlanes, Diagrams & Arrows
+# VizBox v1.0.0 — System Flows, Swimlanes, Diagrams & Arrows
 
-## dk-arrow
+## vz-arrow
 
 ```text
-dk-arrow — curved, elbow or straight arrow between any two elements; supports container scoping and printing.
-<dk-arrow from="#a" to="#b" [label="Kafka"] [tone="ok|warn|bad|info|accent"] [route="curve|elbow|straight"]
-  [from-side="auto|top|right|bottom|left"] [to-side="auto|top|right|bottom|left"] [scope="#box"] [dashed] [flow]></dk-arrow>
+vz-arrow — curved, elbow or straight arrow between any two elements; supports container scoping and printing.
+<vz-arrow from="#a" to="#b" [label="Kafka"] [tone="ok|warn|bad|info|accent"] [route="curve|elbow|straight"]
+  [from-side="auto|top|right|bottom|left"] [to-side="auto|top|right|bottom|left"] [scope="#box"] [dashed] [flow]></vz-arrow>
 Draws inside the closest [data-arrow-scope] (or `scope` container) so arrows stay aligned inside scrollable panels,
 drawers and modals; falls back to document overlay when connecting across containers. Visible in print!
 ```
 
-## dk-flow
+## vz-flow
 
 ```text
-dk-flow — static-first & interactive system/process flow with zones (swimlanes), smart routing, real arrowheads & icons.
+vz-flow — static-first & interactive system/process flow with zones (swimlanes), smart routing, real arrowheads & icons.
 HTML form:
-  <dk-flow [interactive] [cols="4"] [route="curve|ortho"] [style="clean|sketch"] [caption="…"]>
-    <dk-zone title="Edge Site" tone="info">
-      <dk-node key="web" title="Web App" icon="globe" tone="info">Browser client</dk-node>
-    </dk-zone>
-    <dk-node key="api" title="Order API" icon="server" tone="accent">Validates & saves</dk-node>
-    <dk-hop from="web" to="api" label="POST /orders" tone="accent">Payload & auth header.</dk-hop>
-    <dk-hop from="api" to="web" label="Cancel" tone="bad" dashed back>Compensation loop.</dk-hop>
-  </dk-flow>
+  <vz-flow [interactive] [cols="4"] [route="curve|ortho"] [style="clean|sketch"] [caption="…"]>
+    <vz-zone title="Edge Site" tone="info">
+      <vz-node key="web" title="Web App" icon="globe" tone="info">Browser client</vz-node>
+    </vz-zone>
+    <vz-node key="api" title="Order API" icon="server" tone="accent">Validates & saves</vz-node>
+    <vz-hop from="web" to="api" label="POST /orders" tone="accent">Payload & auth header.</vz-hop>
+    <vz-hop from="api" to="web" label="Cancel" tone="bad" dashed back>Compensation loop.</vz-hop>
+  </vz-flow>
 Markdown fence (```flow static ortho):
   zone edge "Edge Site" tone=info
     web [user] "Web App" : Browser client
@@ -30,29 +30,28 @@ Markdown fence (```flow static ortho):
   web -> api : "1. POST /orders"
   api -> web : "Cancel" (bad, dashed, back)
 Static mode shows every directed arrow + numbered badge pill immediately and lets readers toggle step-by-step walkthrough.
-Legacy <doc-flow> starts in interactive walkthrough mode automatically.
 ```
 
-## dk-graph
+## vz-graph
 
 ```text
-dk-graph — auto-laid-out architecture & dependency graph with compound clusters (Cytoscape + dagre).
-<dk-graph height="340" [direction="LR|TB"]>
+vz-graph — auto-laid-out architecture & dependency graph with compound clusters (Cytoscape + dagre).
+<vz-graph height="340" [direction="LR|TB"]>
   <script type="application/json">{
     "groups": [{ "id": "edge", "label": "Edge Site" }],
     "nodes": [{ "id": "api", "label": "API", "group": "service", "parent": "edge", "note": "…" }],
     "edges": [{ "from": "api", "to": "db", "label": "SQL", "dashed": true }]
   }</script>
-</dk-graph>
+</vz-graph>
 Supports compound clusters (`groups` + node `parent`), live theme updates, click-to-inspect notes.
 ```
 
-## dk-seq
+## vz-seq
 
 ```text
-dk-seq — Mermaid sequence diagram that plays message by message; updates live on theme change.
-<dk-seq [autoplay] [interval="2.5"] [caption="…"] [sketch]>
+vz-seq — Mermaid sequence diagram that plays message by message; updates live on theme change.
+<vz-seq [autoplay] [interval="2.5"] [caption="…"] [sketch]>
   participant API as order-service
   Web->>API: POST /orders
-</dk-seq>
+</vz-seq>
 ```

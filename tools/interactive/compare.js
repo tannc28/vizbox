@@ -1,24 +1,24 @@
-/* dk-compare — two things side by side, or one over the other with a drag slider.
-   <doc-compare labels="Before|After" [mode="slider"] [start="50"]> <div>…A…</div> <div>…B…</div> </doc-compare>
+/* vz-compare — two things side by side, or one over the other with a drag slider.
+   <vz-compare labels="Before|After" [mode="slider"] [start="50"]> <div>…A…</div> <div>…B…</div> </vz-compare>
    side (default): two labelled columns, stacked on narrow screens — code, config, text, tables.
    slider: B lies over A; drag the handle (or ← → when focused) to reveal — two same-size screens or images. */
 (() => {
   const make = (tag, className, html = '') => Object.assign(document.createElement(tag), { className, innerHTML: html });
 
-  class DocCompare extends HTMLElement {
+  class VzCompare extends HTMLElement {
     connectedCallback() {
       if (this._ready) return;
       this._ready = true;
       const kids = [...this.children];
-      if (kids.length !== 2) return Docs.fail(this, `doc-compare: needs exactly two children, got ${kids.length}`);
+      if (kids.length !== 2) return VZ.fail(this, `vz-compare: needs exactly two children, got ${kids.length}`);
       const [a, b] = kids;
-      const [la = Docs.t('before'), lb = Docs.t('after')] = (this.getAttribute('labels') || '').split('|').filter(Boolean);
+      const [la = VZ.t('before'), lb = VZ.t('after')] = (this.getAttribute('labels') || '').split('|').filter(Boolean);
       this.getAttribute('mode') === 'slider' ? this.slider(a, b, la, lb) : this.side(a, b, la, lb);
     }
 
     side(a, b, la, lb) {
       const col = (el, label, cls) => {
-        const c = make('div', `dc-col ${cls}`, `<div class="dc-label">${Docs.esc(label)}</div>`);
+        const c = make('div', `dc-col ${cls}`, `<div class="dc-label">${VZ.esc(label)}</div>`);
         c.append(el);
         return c;
       };
@@ -38,10 +38,10 @@
       const set = () => wrap.style.setProperty('--pos', `${range.value}%`);
       range.addEventListener('input', set);
       set();
-      wrap.append(base, top, make('div', 'dc-handle'), range, make('div', 'dc-tags', `<span>${Docs.esc(la)}</span><span>${Docs.esc(lb)}</span>`));
+      wrap.append(base, top, make('div', 'dc-handle'), range, make('div', 'dc-tags', `<span>${VZ.esc(la)}</span><span>${VZ.esc(lb)}</span>`));
       this.replaceChildren(wrap);
     }
   }
 
-  DK.define('dk-compare', DocCompare, 'doc-compare');
+  VZ.define('vz-compare', VzCompare);
 })();

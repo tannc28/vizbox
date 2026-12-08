@@ -1,6 +1,6 @@
-# Conceptual Diagrams (`<dk-diagram>`)
+# Conceptual Diagrams (`<vz-diagram>`)
 
-Seven ready-made editorial diagrams in clean or hand-drawn `sketch` style. Works in both Markdown fences (` ```diagram `) and raw HTML (`<dk-diagram>`).
+Seven ready-made editorial diagrams in clean or hand-drawn `sketch` style. Works in both Markdown fences (` ```diagram `) and raw HTML (`<vz-diagram>`).
 
 ## Cycle Loop
 
@@ -45,28 +45,28 @@ items:
 ## Pyramid, Funnel, Venn & Scale
 
 ```html
-<dk-diagram type="pyramid" style="sketch">
+<vz-diagram type="pyramid" style="sketch">
   E2E visual check | Slowest, highest confidence
   Integration tests | Real boundaries
   Unit tests | Fast pure logic
-</dk-diagram>
+</vz-diagram>
 
-<dk-diagram type="funnel" style="clean">
+<vz-diagram type="funnel" style="clean">
   Visited portal | 10000
   Copied snippet | 3200
   Exported SVG | 980
   Embedded core.js | 420
-</dk-diagram>
+</vz-diagram>
 
-<dk-diagram type="venn" style="sketch">
+<vz-diagram type="venn" style="sketch">
   Authors | Zero lock-in
   AI Agents | Compact DSL
   Readers | Crisp visuals
-  center: docs-kit v1
-</dk-diagram>
+  center: vizbox v1
+</vz-diagram>
 
-<dk-diagram type="scale" style="sketch" tilt="left">
+<vz-diagram type="scale" style="sketch" tilt="left">
   left: Runtime flexibility | Theme sync, live sandboxes
   right: Static HTML bake | Zero JS, offline archive
-</dk-diagram>
+</vz-diagram>
 ```

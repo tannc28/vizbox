@@ -1,11 +1,11 @@
 blank_issues_enabled: false
 contact_links:
   - name: Live Toolbox & Playground
-    url: https://tannc28.github.io/docs-kit/
-    about: Browse all 51 components, 6 live themes, and copy-paste snippets.
+    url: https://tannc28.github.io/vizbox/
+    about: Browse all 51 <vz-*> components, 6 live themes, and copy-paste snippets.
   - name: Visual Studio Builder
-    url: https://tannc28.github.io/docs-kit/portal/builder.html
+    url: https://tannc28.github.io/vizbox/portal/builder.html
     about: Build shareable scenes, illustrations, diagrams, flows, and API cards in your browser.
   - name: Report a Security Vulnerability
-    url: https://github.com/tannc28/docs-kit/security/advisories/new
+    url: https://github.com/tannc28/vizbox/security/advisories/new
     about: Privately disclose security issues via GitHub Security Advisories.

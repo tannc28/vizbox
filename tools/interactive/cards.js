@@ -1,8 +1,8 @@
-/* dk-cards — responsive headless feature, quickstart, and navigation card grid (<dk-cards> + <dk-card>).
+/* vz-cards — responsive headless feature, quickstart, and navigation card grid (<vz-cards> + <vz-card>).
    HTML form:
-     <dk-cards cols="3">
-       <dk-card icon="zap" title="Headless Core" badge="15 KB" href="#start">Drop one script tag into any HTML page.</dk-card>
-     </dk-cards>
+     <vz-cards cols="3">
+       <vz-card icon="zap" title="Headless Core" badge="15 KB" href="#start">Drop one script tag into any HTML page.</vz-card>
+     </vz-cards>
    Compact DSL form (or Markdown ```cards cols=3 fence):
      icon | Title | Description | href | badge
      zap | Headless Core | Drop one script tag into any HTML page. | #start | 15 KB
@@ -37,14 +37,14 @@
   function iconBody(name) {
     const key = String(name || '').trim().toLowerCase();
     if (!key) return '';
-    return CARD_ICONS[key] || (typeof DK !== 'undefined' && DK.icons?.[key]) || (typeof window !== 'undefined' && window.DK_ICONS?.[key]) || '';
+    return CARD_ICONS[key] || (typeof VZ !== 'undefined' && VZ.icons?.[key]) || (typeof window !== 'undefined' && window.VZ_ICONS?.[key]) || '';
   }
 
   function svgFor(body) {
     return `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
   }
 
-  // Pure DSL parser: `icon | Title | Description | href | badge` (exported as DK.parseCardsDSL)
+  // Pure DSL parser: `icon | Title | Description | href | badge` (exported as VZ.parseCardsDSL)
   function parseCardsDSL(text) {
     const items = [];
     for (const rawLine of String(text || '').replace(/\r\n?/g, '\n').split('\n')) {
@@ -77,14 +77,14 @@
     return items;
   }
 
-  class DkCard extends HTMLElement {}
+  class VzCard extends HTMLElement {}
 
-  class DkCards extends HTMLElement {
+  class VzCards extends HTMLElement {
     connectedCallback() {
       if (this._ready) return;
       this._ready = true;
 
-      const cardEls = [...this.children].filter(c => /^(DK|DOC)-CARD$/i.test(c.tagName));
+      const cardEls = [...this.children].filter(c => c.tagName === 'VZ-CARD');
       let items = [];
       if (cardEls.length) {
         items = cardEls.map(el => ({
@@ -97,36 +97,36 @@
           description: (el.textContent || '').replace(/\s+/g, ' ').trim(),
         }));
       } else {
-        const raw = DK.payload(this).text;
+        const raw = VZ.payload(this).text;
         this._raw = raw;
         items = parseCardsDSL(raw);
       }
 
-      if (!items.length) return DK.fail(this, 'dk-cards: needs <dk-card> children or pipe-delimited card rows');
+      if (!items.length) return VZ.fail(this, 'vz-cards: needs <vz-card> children or pipe-delimited card rows');
       this._items = items.map(it => ({
         icon: it.icon, title: it.title, badge: it.badge, href: it.href, desc: it.description,
       }));
 
       const grid = document.createElement('div');
-      grid.className = 'dkcd-grid';
+      grid.className = 'vzcd-grid';
       const missingIcons = [];
 
       items.forEach(it => {
         const isLink = Boolean(it.href);
         const isExt = it.external || /^https?:\/\//i.test(it.href);
         const card = document.createElement(isLink ? 'a' : 'div');
-        card.className = `dkcd-card${isLink ? ' is-link' : ''}`;
+        card.className = `vzcd-card${isLink ? ' is-link' : ''}`;
         if (isLink) {
           card.href = it.href;
           if (isExt) { card.target = '_blank'; card.rel = 'noopener noreferrer'; }
         }
 
         const head = document.createElement('div');
-        head.className = 'dkcd-head';
+        head.className = 'vzcd-head';
 
         if (it.icon) {
           const ico = document.createElement('span');
-          ico.className = 'dkcd-ico';
+          ico.className = 'vzcd-ico';
           ico.setAttribute('aria-hidden', 'true');
           const body = iconBody(it.icon);
           if (body) {
@@ -142,23 +142,23 @@
 
         if (it.title) {
           const title = document.createElement('span');
-          title.className = 'dkcd-title';
+          title.className = 'vzcd-title';
           title.textContent = it.title;
           head.append(title);
         }
 
         if (it.badge) {
           const badge = document.createElement('span');
-          badge.className = 'dkcd-badge';
+          badge.className = 'vzcd-badge';
           badge.textContent = it.badge;
           head.append(badge);
         }
 
         if (isLink) {
           const arr = document.createElement('span');
-          arr.className = 'dkcd-arrow';
+          arr.className = 'vzcd-arrow';
           arr.setAttribute('aria-hidden', 'true');
-          arr.innerHTML = isExt && typeof DK.icon === 'function' ? DK.icon('external') : '→';
+          arr.innerHTML = isExt && typeof VZ.icon === 'function' ? VZ.icon('external') : '→';
           head.append(arr);
         }
 
@@ -166,12 +166,12 @@
 
         if (it.htmlNodes && it.htmlNodes.some(n => n.nodeType === 1 || (n.nodeValue || '').trim())) {
           const desc = document.createElement('div');
-          desc.className = 'dkcd-desc';
+          desc.className = 'vzcd-desc';
           desc.append(...it.htmlNodes);
           card.append(desc);
         } else if (it.description) {
           const desc = document.createElement('p');
-          desc.className = 'dkcd-desc';
+          desc.className = 'vzcd-desc';
           desc.textContent = it.description;
           card.append(desc);
         }
@@ -182,8 +182,8 @@
       this.replaceChildren(grid);
 
       // Hydrate any non-builtin Lucide icon names lazily without delaying first paint
-      if (missingIcons.length && typeof DK.lib === 'function') {
-        DK.lib('iconsPack').then(() => {
+      if (missingIcons.length && typeof VZ.lib === 'function') {
+        VZ.lib('iconsPack').then(() => {
           missingIcons.forEach(el => {
             const body = iconBody(el.dataset.icon);
             if (body) el.innerHTML = svgFor(body);
@@ -194,7 +194,7 @@
     }
   }
 
-  DK.parseCardsDSL = parseCardsDSL;
-  DK.define('dk-cards', DkCards, 'doc-cards');
-  DK.define('dk-card', DkCard, 'doc-card');
+  VZ.parseCardsDSL = parseCardsDSL;
+  VZ.define('vz-cards', VzCards);
+  VZ.define('vz-card', VzCard);
 })();

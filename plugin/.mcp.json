@@ -1,10 +1,10 @@
 {
   "mcpServers": {
-    "docs-kit": {
+    "vizbox": {
       "command": "npx",
       "args": [
         "-y",
-        "@tannc26/docs-kit",
+        "vizbox",
         "mcp"
       ]
     }

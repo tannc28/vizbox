@@ -1,26 +1,26 @@
-/* dk-seq — Mermaid sequence diagram that plays message by message; updates live on theme change.
-   <dk-seq [autoplay] [interval="2.5"] [caption="…"] [sketch]>
+/* vz-seq — Mermaid sequence diagram that plays message by message; updates live on theme change.
+   <vz-seq [autoplay] [interval="2.5"] [caption="…"] [sketch]>
      participant API as order-service
      Web->>API: POST /orders
-   </dk-seq> */
+   </vz-seq> */
 (() => {
   let uid = 0;
 
-  class DkSeq extends HTMLElement {
+  class VzSeq extends HTMLElement {
     async connectedCallback() {
       if (this._ready) {
-        if (this._onTheme) document.addEventListener('dk:theme', this._onTheme);
+        if (this._onTheme) document.addEventListener('vz:theme', this._onTheme);
         return;
       }
       this._ready = true;
-      const body = DK.payload(this).text.split('\n').map(l => l.trim()).filter(Boolean).join('\n');
+      const body = VZ.payload(this).text.split('\n').map(l => l.trim()).filter(Boolean).join('\n');
       this._code = /^sequenceDiagram\b/.test(body) ? body : `sequenceDiagram\n${body}`;
       this._caption = (this.getAttribute('caption') || '').trim();
-      this.innerHTML = `<div class="dseq-stage"><span class="muted small">${DK.esc(DK.t('drawing'))}</span></div>`;
+      this.innerHTML = `<div class="dseq-stage"><span class="muted small">${VZ.esc(VZ.t('drawing'))}</span></div>`;
       this._stage = this.querySelector('.dseq-stage');
       await this._render(true);
       this._onTheme = () => this._render(false);
-      document.addEventListener('dk:theme', this._onTheme);
+      document.addEventListener('vz:theme', this._onTheme);
     }
 
     async _render(first) {
@@ -28,11 +28,11 @@
       const look = this.hasAttribute('sketch') || this.getAttribute('style') === 'sketch' ? 'handDrawn' : 'classic';
       let svg;
       try {
-        const mermaid = await DK.mermaid({ look });
+        const mermaid = await VZ.mermaid({ look });
         ({ svg } = await mermaid.render(id, this._code));
       } catch (e) {
         document.getElementById('d' + id)?.remove();
-        return DK.fail(this, `dk-seq: ${e.message || e}`);
+        return VZ.fail(this, `vz-seq: ${e.message || e}`);
       }
       this._stage.innerHTML = svg;
       const texts = [...this._stage.querySelectorAll('text.messageText')];
@@ -44,7 +44,7 @@
         return;
       }
 
-      this.player = DK.player({ all: true });
+      this.player = VZ.player({ all: true });
       const bar = this.player.el;
       this._stage.after(bar);
       this.tabIndex = 0;
@@ -68,7 +68,7 @@
     disconnectedCallback() {
       clearInterval(this.timer);
       this.timer = null;
-      if (this._onTheme) document.removeEventListener('dk:theme', this._onTheme);
+      if (this._onTheme) document.removeEventListener('vz:theme', this._onTheme);
     }
     cur() { return this.k >= this.msgs.length ? -1 : this.k; }
     show(k) {
@@ -77,13 +77,13 @@
         el.classList.toggle('dseq-future', k < n && j > k);
         el.classList.toggle('dseq-now', j === k);
       }));
-      const txt = this.player.el.querySelector('.dk-text');
+      const txt = this.player.el.querySelector('.vz-text');
       if (k >= 0 && k < n) {
         this.player.at(k, n);
         this.player.text(this.msgs[k].label);
         if (txt) txt.title = this.msgs[k].label;
       } else {
-        const idle = this._caption || DK.t('seqIdle', { n });
+        const idle = this._caption || VZ.t('seqIdle', { n });
         this.player.whole(n);
         this.player.text(idle);
         if (txt) txt.title = idle;
@@ -99,5 +99,5 @@
     }
     stop() { clearInterval(this.timer); this.timer = null; this.player?.playing(false); }
   }
-  DK.define('dk-seq', DkSeq, 'doc-seq');
+  VZ.define('vz-seq', VzSeq);
 })();

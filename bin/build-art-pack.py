@@ -4,7 +4,7 @@
 Sources & Licenses:
   - Open Doodles by Pablo Stanley (CC0 Public Domain) via lunahq/react-open-doodles (MIT)
   - Humaaans by Pablo Stanley (CC0 Public Domain) via jzarca01/react-humaaans (MIT)
-  - GitLab Pajamas Illustrations by GitLab Inc. (MIT License) via @gitlab/svgs@3.175.0
+  - GitLab Pajamas Illustrations by GitLab Inc. (MIT) via @gitlab/svgs@3.175.0
 """
 import json
 import re
@@ -88,32 +88,32 @@ JSX_ATTR_MAP = {
 }
 
 COLOR_MAP = {
-    '{ink}': '"var(--dk-ill-ink)"',
-    '{accent}': '"var(--dk-ill-accent)"',
-    '{skinColor}': '"var(--dk-ill-skin)"',
-    '{darken(skinColor)}': '"var(--dk-ill-skin-dark)"',
-    '{hairColor}': '"var(--dk-ill-hair)"',
-    '{darken(hairColor)}': '"var(--dk-ill-hair)"',
-    '{coatColor}': '"var(--dk-ill-accent)"',
-    '{darken(coatColor)}': '"var(--dk-ill-accent-dark)"',
-    '{shirtColor}': '"var(--dk-ill-shirt)"',
-    '{darken(shirtColor)}': '"var(--dk-ill-shirt-dark)"',
-    '{pantColor}': '"var(--dk-ill-pant)"',
-    '{darken(pantColor)}': '"var(--dk-ill-pant-dark)"',
-    '{shoeColor}': '"var(--dk-ill-shoe)"',
-    '{darken(shoeColor)}': '"var(--dk-ill-shoe-dark)"',
-    '{objectColor}': '"var(--dk-ill-obj)"',
-    '{darken(objectColor)}': '"var(--dk-ill-obj-dark)"',
-    '{hatColor}': '"var(--dk-ill-accent)"',
-    '{darken(hatColor)}': '"var(--dk-ill-accent-dark)"',
-    '{wheelchairColor}': '"var(--dk-ill-obj)"',
-    '{darken(wheelchairColor)}': '"var(--dk-ill-obj-dark)"',
-    '{backgroundColor}': '"var(--dk-ill-bg)"',
+    '{ink}': '"var(--vz-ill-ink)"',
+    '{accent}': '"var(--vz-ill-accent)"',
+    '{skinColor}': '"var(--vz-ill-skin)"',
+    '{darken(skinColor)}': '"var(--vz-ill-skin-dark)"',
+    '{hairColor}': '"var(--vz-ill-hair)"',
+    '{darken(hairColor)}': '"var(--vz-ill-hair)"',
+    '{coatColor}': '"var(--vz-ill-accent)"',
+    '{darken(coatColor)}': '"var(--vz-ill-accent-dark)"',
+    '{shirtColor}': '"var(--vz-ill-shirt)"',
+    '{darken(shirtColor)}': '"var(--vz-ill-shirt-dark)"',
+    '{pantColor}': '"var(--vz-ill-pant)"',
+    '{darken(pantColor)}': '"var(--vz-ill-pant-dark)"',
+    '{shoeColor}': '"var(--vz-ill-shoe)"',
+    '{darken(shoeColor)}': '"var(--vz-ill-shoe-dark)"',
+    '{objectColor}': '"var(--vz-ill-obj)"',
+    '{darken(objectColor)}': '"var(--vz-ill-obj-dark)"',
+    '{hatColor}': '"var(--vz-ill-accent)"',
+    '{darken(hatColor)}': '"var(--vz-ill-accent-dark)"',
+    '{wheelchairColor}': '"var(--vz-ill-obj)"',
+    '{darken(wheelchairColor)}': '"var(--vz-ill-obj-dark)"',
+    '{backgroundColor}': '"var(--vz-ill-bg)"',
 }
 
 
 def fetch(url: str) -> str:
-    req = urllib.request.Request(url, headers={'User-Agent': 'docs-kit-art-pack'})
+    req = urllib.request.Request(url, headers={'User-Agent': 'vizbox-art-pack'})
     with urllib.request.urlopen(req, timeout=20) as resp:
         return resp.read().decode('utf-8', 'replace')
 
@@ -149,8 +149,8 @@ def extract_jsx_svg(src: str) -> tuple[str, str]:
     for k, v in COLOR_MAP.items():
         body = body.replace(k, v)
     # Catch any darken(color, ...) variant or remaining *Color prop
-    body = re.sub(r'\{darken\(([a-zA-Z]+)(?:,\s*[^)]+)?\)\}', lambda mm: COLOR_MAP.get(f'{{darken({mm.group(1)})}}', '"var(--dk-ill-accent-dark)"'), body)
-    body = re.sub(r'\{[a-zA-Z]+Color\}', '"var(--dk-ill-obj)"', body)
+    body = re.sub(r'\{darken\(([a-zA-Z]+)(?:,\s*[^)]+)?\)\}', lambda mm: COLOR_MAP.get(f'{{darken({mm.group(1)})}}', '"var(--vz-ill-accent-dark)"'), body)
+    body = re.sub(r'\{[a-zA-Z]+Color\}', '"var(--vz-ill-obj)"', body)
     for k, v in JSX_ATTR_MAP.items():
         body = body.replace(k, v)
 
@@ -233,15 +233,15 @@ def main():
         meta.append((key, len(body)))
 
     js = (
-        f'/* dk-art-pack — Curated offline vector illustration library for <dk-illust> ({len(items)} SVGs).\n'
-        '   Lazy-loaded ONLY when <dk-illust> is present on a page.\n'
+        f'/* vz-art-pack — Curated offline vector illustration library for <vz-illust> ({len(items)} SVGs).\n'
+        '   Lazy-loaded ONLY when <vz-illust> is present on a page.\n'
         '   Licenses:\n'
         '     - doodle:*  Open Doodles by Pablo Stanley (CC0 Public Domain)\n'
         '     - human:*   Humaaans by Pablo Stanley (CC0 Public Domain)\n'
-        '     - spot:*    GitLab Pajamas Illustrations by GitLab Inc. (MIT License)\n'
+        '     - spot:*    GitLab Pajamas Illustrations by GitLab Inc. (MIT)\n'
         '   Regenerate with: python3 bin/build-art-pack.py\n'
         '*/\n'
-        'window.DK_ART_PACK = ' + json.dumps(items, separators=(',', ':'), ensure_ascii=True) + ';\n'
+        'window.VZ_ART_PACK = ' + json.dumps(items, separators=(',', ':'), ensure_ascii=True) + ';\n'
     )
     OUT.write_text(js, encoding='utf-8')
     total_kb = len(js.encode('utf-8')) / 1024

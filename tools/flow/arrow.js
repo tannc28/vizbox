@@ -1,6 +1,6 @@
-/* dk-arrow — curved, elbow or straight arrow between any two elements; supports container scoping and printing.
-   <dk-arrow from="#a" to="#b" [label="Kafka"] [tone="ok|warn|bad|info|accent"] [route="curve|elbow|straight"]
-     [from-side="auto|top|right|bottom|left"] [to-side="auto|top|right|bottom|left"] [scope="#box"] [dashed] [flow]></dk-arrow>
+/* vz-arrow — curved, elbow or straight arrow between any two elements; supports container scoping and printing.
+   <vz-arrow from="#a" to="#b" [label="Kafka"] [tone="ok|warn|bad|info|accent"] [route="curve|elbow|straight"]
+     [from-side="auto|top|right|bottom|left"] [to-side="auto|top|right|bottom|left"] [scope="#box"] [dashed] [flow]></vz-arrow>
    Draws inside the closest [data-arrow-scope] (or `scope` container) so arrows stay aligned inside scrollable panels,
    drawers and modals; falls back to document overlay when connecting across containers. Visible in print! */
 (() => {
@@ -43,8 +43,7 @@
   function bindGlobal() {
     if (globalBound) return; globalBound = true;
     addEventListener('resize', schedule);
-    document.addEventListener('docs:rendered', schedule);
-    document.addEventListener('dk:rendered', schedule);
+    document.addEventListener('vz:rendered', schedule);
     document.addEventListener('click', () => setTimeout(schedule, 60));
     new ResizeObserver(schedule).observe(document.body);
   }
@@ -65,7 +64,7 @@
     left: [b.l, b.cy, -1, 0], right: [b.r, b.cy, 1, 0], top: [b.cx, b.t, 0, -1], bottom: [b.cx, b.b, 0, 1],
   }[side]);
 
-  class DkArrow extends HTMLElement {
+  class VzArrow extends HTMLElement {
     connectedCallback() {
       bindGlobal();
       this.g ||= document.createElementNS(NS, 'g');
@@ -77,7 +76,7 @@
     _resolveScope(from, to) {
       const sel = this.getAttribute('scope');
       if (sel) { try { const s = document.querySelector(sel); if (s) return s; } catch {} }
-      const s1 = from?.closest('[data-arrow-scope], .dd-body, .dk-slide');
+      const s1 = from?.closest('[data-arrow-scope], .dd-body, .vz-slide');
       if (s1 && s1.contains(to)) return s1;
       return document.body;
     }
@@ -128,9 +127,9 @@
       const cls = ['darr-path', `darr-tone-${tone}`, this.hasAttribute('dashed') ? 'darr-dashed' : '', this.hasAttribute('flow') ? 'darr-flow' : ''].join(' ');
       const label = this.getAttribute('label');
       this.g.innerHTML = `<path d="${d}" class="${cls}" marker-end="url(#${layer.id}-${tone})"/>`
-        + (label ? `<text x="${mid[0]}" y="${mid[1] - 6}" text-anchor="middle" class="darr-label">${DK.esc(label)}</text>` : '');
+        + (label ? `<text x="${mid[0]}" y="${mid[1] - 6}" text-anchor="middle" class="darr-label">${VZ.esc(label)}</text>` : '');
     }
   }
 
-  DK.define('dk-arrow', DkArrow, 'doc-arrow');
+  VZ.define('vz-arrow', VzArrow);
 })();

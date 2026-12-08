@@ -1,7 +1,7 @@
-/* dk-callout — headless admonition / callout box with semantic tone, crisp icon, and optional collapsible <details>.
-   <dk-callout tone="note|tip|info|warn|danger|ok" [title="…"] [collapsible] [open]>
+/* vz-callout — headless admonition / callout box with semantic tone, crisp icon, and optional collapsible <details>.
+   <vz-callout tone="note|tip|info|warn|danger|ok" [title="…"] [collapsible] [open]>
      Body HTML or Markdown-rendered content.
-   </dk-callout>
+   </vz-callout>
    In Markdown: ```callout warn title="Careful" (or GFM alerts > [!NOTE], > [!TIP], > [!IMPORTANT], > [!WARNING], > [!CAUTION]).
    Optional DSL inside <script type="text/plain"> supports tone:, title:, collapsible:, open:, or [!TIP] Title header lines.
    Works 100% standalone in headless core.js mode with zero external dependencies. */
@@ -23,7 +23,7 @@
     risk:      { tone: 'danger', label: 'Caution',   icon: 'callout-danger' },
   };
 
-  // Lucide ISC icon paths registered into DK.icons so DK.icon() renders them with zero extra fetches
+  // Lucide ISC icon paths registered into VZ.icons so VZ.icon() renders them with zero extra fetches
   const CALLOUT_ICONS = {
     'callout-note':   '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
     'callout-info':   '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
@@ -33,15 +33,15 @@
     'callout-danger': '<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>',
   };
 
-  if (typeof DK !== 'undefined' && typeof DK.registerIcon === 'function') {
+  if (typeof VZ !== 'undefined' && typeof VZ.registerIcon === 'function') {
     for (const [k, v] of Object.entries(CALLOUT_ICONS)) {
-      if (!DK.icons?.[k]) DK.registerIcon(k, v);
+      if (!VZ.icons?.[k]) VZ.registerIcon(k, v);
     }
   }
 
   function renderIcon(name) {
-    if (typeof DK !== 'undefined' && typeof DK.icon === 'function' && (DK.icons?.[name] || CALLOUT_ICONS[name])) {
-      return DK.icon(name);
+    if (typeof VZ !== 'undefined' && typeof VZ.icon === 'function' && (VZ.icons?.[name] || CALLOUT_ICONS[name])) {
+      return VZ.icon(name);
     }
     const body = CALLOUT_ICONS[name] || CALLOUT_ICONS['callout-note'];
     return `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
@@ -53,7 +53,7 @@
   }
 
   function formatInline(str) {
-    let s = DK.esc(str);
+    let s = VZ.esc(str);
     s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
     s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
     s = s.replace(/\*([^*]+)\*/g, '<em>$1</em>');
@@ -61,10 +61,10 @@
     return s;
   }
 
-  // Pure DSL parser (exported as DK.parseCalloutDSL)
+  // Pure DSL parser (exported as VZ.parseCalloutDSL)
   function parseCalloutDSL(text, opts = {}) {
-    const raw = typeof DK !== 'undefined' && typeof DK.dedent === 'function'
-      ? DK.dedent(String(text || ''))
+    const raw = typeof VZ !== 'undefined' && typeof VZ.dedent === 'function'
+      ? VZ.dedent(String(text || ''))
       : String(text || '').trim();
     const lines = raw.replace(/\r\n?/g, '\n').split('\n');
     let toneRaw = opts.tone || '';
@@ -118,7 +118,7 @@
     };
   }
 
-  class DkCallout extends HTMLElement {
+  class VzCallout extends HTMLElement {
     connectedCallback() {
       if (this._ready) return;
       this._ready = true;
@@ -135,7 +135,7 @@
       let spec;
       let bodyNodes = null;
       if (script) {
-        const raw = DK.dedent(script.textContent || '');
+        const raw = VZ.dedent(script.textContent || '');
         this._raw = raw;
         spec = parseCalloutDSL(raw, attrOpts);
       } else {
@@ -153,12 +153,12 @@
       }
 
       this.dataset.tone = spec.tone;
-      const headInner = `<span class="dkco-ico" aria-hidden="true">${renderIcon(spec.icon)}</span>`
-        + `<span class="dkco-title">${DK.esc(spec.title)}</span>`
-        + (spec.collapsible ? '<span class="dkco-chev" aria-hidden="true">▸</span>' : '');
+      const headInner = `<span class="vzco-ico" aria-hidden="true">${renderIcon(spec.icon)}</span>`
+        + `<span class="vzco-title">${VZ.esc(spec.title)}</span>`
+        + (spec.collapsible ? '<span class="vzco-chev" aria-hidden="true">▸</span>' : '');
 
       const body = document.createElement('div');
-      body.className = 'dkco-body';
+      body.className = 'vzco-body';
       if (bodyNodes) {
         body.append(...bodyNodes);
       } else if (spec.paragraphs.length) {
@@ -167,23 +167,23 @@
 
       if (spec.collapsible) {
         const det = document.createElement('details');
-        det.className = 'dkco-details';
+        det.className = 'vzco-details';
         if (spec.open) det.open = true;
         const sum = document.createElement('summary');
-        sum.className = 'dkco-head';
+        sum.className = 'vzco-head';
         sum.innerHTML = headInner;
         det.append(sum, body);
         this.replaceChildren(det);
       } else {
         this.setAttribute('role', 'note');
         const head = document.createElement('div');
-        head.className = 'dkco-head';
+        head.className = 'vzco-head';
         head.innerHTML = headInner;
         this.replaceChildren(head, body);
       }
     }
   }
 
-  DK.parseCalloutDSL = parseCalloutDSL;
-  DK.define('dk-callout', DkCallout, 'doc-callout');
+  VZ.parseCalloutDSL = parseCalloutDSL;
+  VZ.define('vz-callout', VzCallout);
 })();

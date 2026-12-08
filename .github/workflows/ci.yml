@@ -1,7 +1,6 @@
-# Every push and pull request: check the kit.
+# Every push and pull request: check VizBox.
 # A push to main that passes and carries a new VERSION: tag v<VERSION>, publish a GitHub release, publish to npm,
-# and warm jsDelivr so the kit is served at https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@<VERSION>/core.js
-# (and page.js / doc.js).
+# and warm jsDelivr so VizBox is served at https://cdn.jsdelivr.net/npm/vizbox@<VERSION>/core.js (and page.js).
 name: ci
 
 on:
@@ -31,9 +30,9 @@ jobs:
         run: python3 bin/vendor-fetch.py
 
       - name: JavaScript parses
-        run: for f in core.js page.js doc.js tools/*/*.js; do node --check "$f"; done
+        run: for f in core.js page.js bin/cli.mjs bin/mcp-server.mjs tools/*/*.js; do node --check "$f"; done
 
-      - name: Pure logic unit tests pass
+      - name: Unit and CLI/MCP tests pass
         run: node --test tests/*.test.mjs
 
       - name: The assistant reference (llms.txt, llms/*.txt, llms-full.txt) matches the code
@@ -49,8 +48,8 @@ jobs:
 
       - name: GitHub Pages CDN builder and static HTML baker work
         run: |
-          python3 bin/build-pages.py -o /tmp/dk-site
-          grep -q "cdn.jsdelivr.net/npm/@tannc26/docs-kit@" /tmp/dk-site/index.html
+          python3 bin/build-pages.py -o /tmp/vz-site
+          grep -q "cdn.jsdelivr.net/npm/vizbox@" /tmp/vz-site/index.html
           python3 bin/bake.py starters/blog.html -o /tmp/baked-blog.html
           test -s /tmp/baked-blog.html
           grep -q "<svg" /tmp/baked-blog.html
@@ -61,8 +60,8 @@ jobs:
           claude plugin validate . --strict
           claude plugin validate plugin --strict
 
-      - name: docs-kit-check passes on the example pages
-        run: for f in examples/*.html; do plugin/bin/docs-kit-check "$f"; done
+      - name: vizbox-check passes on the example pages
+        run: for f in examples/*.html; do plugin/bin/vizbox-check "$f"; done
 
   release:
     needs: check
@@ -91,8 +90,8 @@ jobs:
             echo "released=false" >> "$GITHUB_OUTPUT"
             echo "$version is already released; bump VERSION to publish a new one." >> "$GITHUB_STEP_SUMMARY"
           else
-            (cd plugin/skills && zip -qr "$RUNNER_TEMP/docs-kit-skill.zip" docs-kit)
-            gh release create "$version" "$RUNNER_TEMP/docs-kit-skill.zip" --target "$GITHUB_SHA" --title "$version" --generate-notes
+            (cd plugin/skills && zip -qr "$RUNNER_TEMP/vizbox-skill.zip" vizbox)
+            gh release create "$version" "$RUNNER_TEMP/vizbox-skill.zip" --target "$GITHUB_SHA" --title "$version" --generate-notes
             echo "released=true" >> "$GITHUB_OUTPUT"
           fi
 
@@ -101,17 +100,17 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           version="$(cat VERSION)"
-          if npm view "@tannc26/docs-kit@$version" version > /dev/null 2>&1; then
-            echo "@tannc26/docs-kit@$version is already on npm." >> "$GITHUB_STEP_SUMMARY"
+          if npm view "vizbox@$version" version > /dev/null 2>&1; then
+            echo "vizbox@$version is already on npm." >> "$GITHUB_STEP_SUMMARY"
           else
             npm publish --provenance --access public
             # A new version takes minutes to reach the registry's public document, and
             # jsDelivr caches any 404 it serves meanwhile, so the next step must not ask for files before then.
             for i in $(seq 1 45); do
-              npm view "@tannc26/docs-kit@$version" version > /dev/null 2>&1 && break
+              npm view "vizbox@$version" version > /dev/null 2>&1 && break
               sleep 20
             done
-            echo "Published @tannc26/docs-kit@$version to npm." >> "$GITHUB_STEP_SUMMARY"
+            echo "Published vizbox@$version to npm." >> "$GITHUB_STEP_SUMMARY"
           fi
 
       - name: Warm jsDelivr and print the URLs
@@ -119,17 +118,17 @@ jobs:
         env:
           VERSION: ${{ steps.tag.outputs.version }}
         run: |
-          base="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@${VERSION#v}"
+          base="https://cdn.jsdelivr.net/npm/vizbox@${VERSION#v}"
           # purge first: a file requested before the version existed would otherwise keep a cached 404
-          for f in core.js page.js doc.js doc.css tokens/core.css tools/web/mock.css llms.txt llms-full.txt AGENTS.md; do
-            curl -fsS -o /dev/null "https://purge.jsdelivr.net/npm/@tannc26/docs-kit@${VERSION#v}/$f" || true
+          for f in core.js page.js tokens/core.css tools/web/mock.css llms.txt llms-full.txt AGENTS.md; do
+            curl -fsS -o /dev/null "https://purge.jsdelivr.net/npm/vizbox@${VERSION#v}/$f" || true
             curl -fsS --retry 6 --retry-delay 10 --retry-all-errors -o /dev/null "$base/$f"
           done
           {
             echo "### Released ${VERSION}"
             echo '```html'
-            echo "<!-- Headless toolbox (custom blog / portfolio / app) -->"
-            echo "<script src=\"$base/core.js\"></script>"
+            echo "<!-- Headless toolbox (AI artifacts / custom blog / portfolio / app) -->"
+            echo "<script src=\"$base/core.js\" defer></script>"
             echo "<!-- Instant page shell (doc / blog / magazine / slides / bento) -->"
             echo "<script src=\"$base/page.js\" data-shell=\"blog\"></script>"
             echo '```'

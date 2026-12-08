@@ -1,15 +1,15 @@
 {
-  "name": "docs-kit",
-  "description": "docs-kit: one-tag HTML documentation pages for people and AI assistants.",
+  "name": "vizbox",
+  "description": "VizBox: headless visual toolbox for fast AI artifacts, interactive docs, and creative web pages.",
   "owner": {
     "name": "tannc28",
     "url": "https://github.com/tannc28"
   },
   "plugins": [
     {
-      "name": "docs-kit",
+      "name": "vizbox",
       "source": "./plugin",
-      "description": "Write documentation pages, reports and explainers as one HTML file: Markdown in, diagrams, charts, tables, terminal replays and API references out."
+      "description": "Build fast interactive AI artifacts, visual docs, explainers, and custom HTML pages with 51 zero-build <vz-*> web components (diagrams, illustrations, flows, charts, tables, sandboxes, API cards) and zero CSS lock-in."
     }
   ]
 }

@@ -1,4 +1,4 @@
-@layer dk.components {
-  :is(dk-mark, doc-mark) { display: inline; }
-  :is(dk-mark, doc-mark)[type=highlight], :is(dk-mark, doc-mark):not([type]) { position: relative; z-index: 0; }
+@layer vz.components {
+  vz-mark { display: inline; }
+  vz-mark[type=highlight], vz-mark:not([type]) { position: relative; z-index: 0; }
 }

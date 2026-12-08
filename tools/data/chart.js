@@ -1,8 +1,8 @@
-/* dk-chart — interactive chart from CSV + type or any Apache ECharts option; updates live on theme changes.
-   <dk-chart type="bar|hbar|line|area|scatter|pie|donut" [stack] [title="…"] [height="250"] [exportable]>
+/* vz-chart — interactive chart from CSV + type or any Apache ECharts option; updates live on theme changes.
+   <vz-chart type="bar|hbar|line|area|scatter|pie|donut" [stack] [title="…"] [height="250"] [exportable]>
      <script type="text/csv">Hour,Orders,Failed\n08,40,1\n09,96,2</script>
-   </dk-chart>
-   Also accepts full ECharts JSON options (or <script type="text/x-echarts">). Supports live re-render on dk:theme
+   </vz-chart>
+   Also accepts full ECharts JSON options (or <script type="text/x-echarts">). Supports live re-render on vz:theme
    and reactive updates via el.setData(rows) / el.setOption(opt). */
 (() => {
   const num = v => { const n = parseFloat(String(v).replace(/[\s,%]/g, '')); return Number.isFinite(n) ? n : null; };
@@ -10,14 +10,14 @@
   function shortOption(type, rows, el) {
     const [head, ...body] = rows;
     const title = el.getAttribute('title');
-    const ink = DK.token('--dk-ink') || '#111110';
-    const muted = DK.token('--dk-muted') || '#767670';
-    const line = DK.token('--dk-line') || '#e7e7e3';
-    const bg = DK.token('--dk-bg') || '#ffffff';
+    const ink = VZ.token('--vz-ink') || '#111110';
+    const muted = VZ.token('--vz-muted') || '#767670';
+    const line = VZ.token('--vz-line') || '#e7e7e3';
+    const bg = VZ.token('--vz-bg') || '#ffffff';
     const base = {
       tooltip: {
         trigger: type === 'pie' || type === 'donut' ? 'item' : 'axis',
-        backgroundColor: DK.token('--dk-surface-2') || bg,
+        backgroundColor: VZ.token('--vz-surface-2') || bg,
         borderColor: line,
         borderWidth: 1,
         textStyle: { color: ink, fontSize: 12.5 },
@@ -83,53 +83,53 @@
     };
   }
 
-  class DkChart extends HTMLElement {
+  class VzChart extends HTMLElement {
     async connectedCallback() {
       if (this._ready) return;
       this._ready = true;
       const type = this.getAttribute('type');
       this._type = type;
       try {
-        if (type) this._rows = await DK.rows(this);
+        if (type) this._rows = await VZ.rows(this);
         else {
-          const { text, type: mime } = DK.payload(this);
+          const { text, type: mime } = VZ.payload(this);
           this._rawOpt = mime === 'text/x-echarts' ? new Function(`return (${text});`)() : JSON.parse(text);
         }
       } catch (e) {
-        return DK.fail(this, `dk-chart: cannot read ${type ? 'data' : 'option'} — ${e.message}`);
+        return VZ.fail(this, `vz-chart: cannot read ${type ? 'data' : 'option'} — ${e.message}`);
       }
       this._box = Object.assign(document.createElement('div'), { className: 'dchart-box' });
       this._box.style.height = `${parseInt(this.getAttribute('height'), 10) || 215}px`;
       this.replaceChildren(this._box);
       try {
-        await DK.lib('echarts');
+        await VZ.lib('echarts');
         this._mount();
         this._ro = new ResizeObserver(() => this.chart?.resize());
         this._ro.observe(this._box);
         this._onTheme = () => this._mount();
-        document.addEventListener('dk:theme', this._onTheme);
+        document.addEventListener('vz:theme', this._onTheme);
         if (this.hasAttribute('exportable')) {
-          DK.attachExportBar(this, () => this._box.querySelector('svg'), { filename: 'chart.svg', lightbox: false });
+          VZ.attachExportBar(this, () => this._box.querySelector('svg'), { filename: 'chart.svg', lightbox: false });
         }
-      } catch (e) { DK.fail(this, `dk-chart: ${e.message}`); }
+      } catch (e) { VZ.fail(this, `vz-chart: ${e.message}`); }
     }
 
     disconnectedCallback() {
       this._ro?.disconnect();
-      if (this._onTheme) document.removeEventListener('dk:theme', this._onTheme);
+      if (this._onTheme) document.removeEventListener('vz:theme', this._onTheme);
       this.chart?.dispose();
     }
 
     _mount() {
       this.chart?.dispose();
-      const chart = echarts.init(this._box, DK.isDark() ? 'dark' : null, { renderer: 'svg' });
-      const palette = ['--dk-accent', '--dk-accent2', '--dk-warn', '--dk-bad', '--dk-idea', '--dk-ok', '--dk-muted'].map(n => DK.token(n)).filter(Boolean);
+      const chart = echarts.init(this._box, VZ.isDark() ? 'dark' : null, { renderer: 'svg' });
+      const palette = ['--vz-accent', '--vz-accent2', '--vz-warn', '--vz-bad', '--vz-idea', '--vz-ok', '--vz-muted'].map(n => VZ.token(n)).filter(Boolean);
       const option = this._type && this._rows ? shortOption(this._type, this._rows, this) : this._rawOpt;
       const opt = {
         backgroundColor: 'transparent',
-        textStyle: { fontFamily: DK.token('--dk-sans') || 'sans-serif' },
+        textStyle: { fontFamily: VZ.token('--vz-sans') || 'sans-serif' },
         color: palette,
-        ...(DK.config.echarts || {}),
+        ...(VZ.config.echarts || {}),
         ...option,
       };
       if (opt.legend && !Array.isArray(opt.legend) && opt.legend.top === undefined && opt.legend.bottom === undefined) {
@@ -146,5 +146,5 @@
       if (this.chart) this._mount();
     }
   }
-  DK.define('dk-chart', DkChart, 'doc-chart');
+  VZ.define('vz-chart', VzChart);
 })();

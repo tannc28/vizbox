@@ -1,11 +1,11 @@
-/* dk-mock — expressive Web & Mobile UI mockup frame with zero-JS State Switcher (Filled / Empty / Error / AS-IS / TO-BE).
-   <dk-mock [url="app.example.com/orders"] [style="clean|wireframe"] [caption="…"]>
+/* vz-mock — expressive Web & Mobile UI mockup frame with zero-JS State Switcher (Filled / Empty / Error / AS-IS / TO-BE).
+   <vz-mock [url="app.example.com/orders"] [style="clean|wireframe"] [caption="…"]>
      <section data-state="Filled">…any .mw-* or HTML UI…</section>
      <section data-state="Empty"><div class="mw-empty">No orders yet.</div></section>
-   </dk-mock>
+   </vz-mock>
    Without <section data-state>, wraps its inner HTML directly in the clean mockup chrome. */
 (() => {
-  class DkMock extends HTMLElement {
+  class VzMock extends HTMLElement {
     connectedCallback() {
       if (this._ready) return;
       this._ready = true;
@@ -18,32 +18,32 @@
       shell.className = `mock-web${style === 'wireframe' ? ' mw-wire' : ''}`;
 
       const chrome = document.createElement('div');
-      chrome.className = 'dkmk-chrome';
-      chrome.innerHTML = `<span class="dkmk-dots"><i></i><i></i><i></i></span>`
-        + (url ? `<span class="dkmk-url">${DK.esc(url)}</span>` : '<span class="dkmk-sp"></span>');
+      chrome.className = 'vzmk-chrome';
+      chrome.innerHTML = `<span class="vzmk-dots"><i></i><i></i><i></i></span>`
+        + (url ? `<span class="vzmk-url">${VZ.esc(url)}</span>` : '<span class="vzmk-sp"></span>');
 
       const body = document.createElement('div');
-      body.className = 'dkmk-body';
+      body.className = 'vzmk-body';
 
       if (states.length) {
         const tabs = document.createElement('div');
-        tabs.className = 'dkmk-states';
+        tabs.className = 'vzmk-states';
         tabs.setAttribute('role', 'tablist');
         const btns = states.map((s, i) => {
           const b = document.createElement('button');
-          b.type = 'button'; b.className = 'dkmk-st'; b.textContent = s.dataset.state;
+          b.type = 'button'; b.className = 'vzmk-st'; b.textContent = s.dataset.state;
           b.setAttribute('role', 'tab'); b.dataset.i = i;
           tabs.append(b);
-          s.classList.add('dkmk-pane');
+          s.classList.add('vzmk-pane');
           body.append(s);
           return b;
         });
         const select = idx => {
           btns.forEach((b, k) => { b.classList.toggle('on', k === idx); b.setAttribute('aria-selected', String(k === idx)); });
           states.forEach((s, k) => { s.hidden = k !== idx; });
-          document.dispatchEvent(new Event('dk:rendered'));
+          document.dispatchEvent(new Event('vz:rendered'));
         };
-        tabs.addEventListener('click', e => { const b = e.target.closest('.dkmk-st'); if (b) select(+b.dataset.i); });
+        tabs.addEventListener('click', e => { const b = e.target.closest('.vzmk-st'); if (b) select(+b.dataset.i); });
         chrome.append(tabs);
         select(0);
       } else {
@@ -56,5 +56,5 @@
       this.replaceChildren(...parts);
     }
   }
-  DK.define('dk-mock', DkMock, 'doc-mock');
+  VZ.define('vz-mock', VzMock);
 })();

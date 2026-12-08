@@ -1,8 +1,8 @@
 {
-  "name": "@tannc26/docs-kit",
+  "name": "vizbox",
   "version": "1.0.0",
-  "description": "51 zero-build CDN web components for interactive docs, editorial illustrations, multi-zone flows, API contracts, live sandboxes, charts, and multi-shell single-file HTML pages — plus a zero-dep CLI and MCP server.",
-  "license": "MIT",
+  "description": "Headless visual toolbox for web pages & fast AI artifacts — 51 zero-build <vz-*> web components (editorial illustrations, storyboards, multi-zone flows, API contracts, live sandboxes, charts, sparklines), 5 opt-in page shells, zero-dep CLI & MCP server.",
+  "license": "Apache-2.0",
   "author": "Tan Nguyen",
   "engines": {
     "node": ">=20"
@@ -10,7 +10,7 @@
   "main": "./core.js",
   "types": "./types/index.d.ts",
   "bin": {
-    "docs-kit": "./bin/cli.mjs"
+    "vizbox": "./bin/cli.mjs"
   },
   "exports": {
     ".": {
@@ -22,14 +22,15 @@
       "default": "./core.js"
     },
     "./page.js": "./page.js",
-    "./doc.js": "./doc.js",
     "./tokens/core.css": "./tokens/core.css",
     "./llms.txt": "./llms.txt",
     "./llms-full.txt": "./llms-full.txt",
     "./package.json": "./package.json"
   },
   "keywords": [
-    "documentation",
+    "vizbox",
+    "ai-artifacts",
+    "headless",
     "web-components",
     "zero-build",
     "cdn",
@@ -53,17 +54,18 @@
     "llm",
     "ai"
   ],
-  "homepage": "https://tannc28.github.io/docs-kit/",
+  "homepage": "https://tannc28.github.io/vizbox/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/tannc28/docs-kit.git"
+    "url": "git+https://github.com/tannc28/vizbox.git"
   },
   "bugs": {
-    "url": "https://github.com/tannc28/docs-kit/issues"
+    "url": "https://github.com/tannc28/vizbox/issues"
   },
   "jsdelivr": "core.js",
   "files": [
     "LICENSE",
+    "NOTICE",
     "THIRD_PARTY_LICENSES.md",
     "CHANGELOG.md",
     "README.md",
@@ -76,8 +78,6 @@
     "gallery.html",
     "core.js",
     "page.js",
-    "doc.js",
-    "doc.css",
     "types/",
     "assets/",
     "bin/cli.mjs",

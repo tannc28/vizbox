@@ -1,30 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 430" width="1080" height="430" role="img" aria-label="docs-kit: 8 lines of Markdown DSL rendered into interactive multi-zone flows, HTTP API cards, sparkline KPIs, and editorial vector graphics">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 430" width="1080" height="430" role="img" aria-label="VizBox v1.0.0: 10 lines of HTML or Markdown DSL rendered into interactive multi-zone flows, HTTP API cards, sparkline KPIs, and editorial vector graphics">
   <defs>
     <style>
       .sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
       .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; }
     </style>
-    <pattern id="dk-dots-light" width="20" height="20" patternUnits="userSpaceOnUse">
+    <pattern id="vz-dots-light" width="20" height="20" patternUnits="userSpaceOnUse">
       <circle cx="1.5" cy="1.5" r="1" fill="#e2e2dc"/>
     </pattern>
-    <linearGradient id="dk-spark-light" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="vz-spark-light" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="#15803d" stop-opacity="0.22"/>
       <stop offset="100%" stop-color="#15803d" stop-opacity="0.01"/>
     </linearGradient>
-    <marker id="dk-arr-accent-l" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+    <marker id="vz-arr-accent-l" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
       <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#1d4ed8"/>
     </marker>
-    <marker id="dk-arr-ok-l" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+    <marker id="vz-arr-ok-l" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
       <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#15803d"/>
     </marker>
-    <filter id="dk-card-sh-l" x="-4%" y="-6%" width="108%" height="118%">
+    <filter id="vz-card-sh-l" x="-4%" y="-6%" width="108%" height="118%">
       <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#111110" flood-opacity="0.05"/>
     </filter>
   </defs>
 
   <!-- Outer Studio Frame -->
   <rect x="1" y="1" width="1078" height="428" rx="14" fill="#ffffff" stroke="#e5e5e0" stroke-width="1.5"/>
-  <rect x="2" y="48" width="1076" height="379" rx="12" fill="url(#dk-dots-light)" opacity="0.55"/>
+  <rect x="2" y="48" width="1076" height="379" rx="12" fill="url(#vz-dots-light)" opacity="0.55"/>
 
   <!-- Top Chrome Bar -->
   <path d="M 15 1 H 1065 Q 1079 1 1079 15 V 48 H 1 V 15 Q 1 1 15 1 Z" fill="#f8f8f7"/>
@@ -32,28 +32,28 @@
   <circle cx="24" cy="24.5" r="5" fill="#e5e5df" stroke="#d4d4ce" stroke-width="1"/>
   <circle cx="40" cy="24.5" r="5" fill="#e5e5df" stroke="#d4d4ce" stroke-width="1"/>
   <circle cx="56" cy="24.5" r="5" fill="#e5e5df" stroke="#d4d4ce" stroke-width="1"/>
-  <text x="76" y="29" class="sans" font-size="13" font-weight="700" fill="#111110" letter-spacing="-0.01em">docs-kit</text>
-  <text x="134" y="29" class="sans" font-size="12" fill="#5e5e58">v1.0.0 · Zero-build CDN Web Components</text>
+  <text x="76" y="29" class="sans" font-size="13" font-weight="700" fill="#111110" letter-spacing="-0.01em">vizbox</text>
+  <text x="126" y="29" class="sans" font-size="12" fill="#5e5e58">v1.0.0 · Headless Visual Toolbox for Web &amp; AI Artifacts</text>
 
   <!-- Top Right Spec Pills -->
-  <g transform="translate(658, 13)">
-    <rect x="0" y="0" width="96" height="22" rx="11" fill="#f3f7ff" stroke="#c4d8fd"/>
-    <text x="48" y="14.5" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#1d4ed8">51 tools</text>
-    <rect x="104" y="0" width="92" height="22" rx="11" fill="#f2fbf5" stroke="#bbf7d0"/>
-    <text x="150" y="14.5" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#15803d">0 build</text>
-    <rect x="204" y="0" width="110" height="22" rx="11" fill="#ffffff" stroke="#e2e2dc"/>
-    <text x="259" y="14.5" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#464642">@layer safe</text>
-    <rect x="322" y="0" width="80" height="22" rx="11" fill="#f7f4ff" stroke="#ddd2fe"/>
-    <text x="362" y="14.5" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6d28d9">CLI + MCP</text>
+  <g transform="translate(664, 13)">
+    <rect x="0" y="0" width="82" height="22" rx="11" fill="#f3f7ff" stroke="#c4d8fd"/>
+    <text x="41" y="14.5" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#1d4ed8">51 tools</text>
+    <rect x="90" y="0" width="96" height="22" rx="11" fill="#ffffff" stroke="#e2e2dc"/>
+    <text x="138" y="14.5" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#464642">@layer vz</text>
+    <rect x="194" y="0" width="90" height="22" rx="11" fill="#f7f4ff" stroke="#ddd2fe"/>
+    <text x="239" y="14.5" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#6d28d9">CLI + MCP</text>
+    <rect x="292" y="0" width="104" height="22" rx="11" fill="#f2fbf5" stroke="#bbf7d0"/>
+    <text x="344" y="14.5" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#15803d">Apache-2.0</text>
   </g>
 
   <!-- LEFT PANE: 10-line DSL Source -->
-  <g transform="translate(24, 68)" filter="url(#dk-card-sh-l)">
+  <g transform="translate(24, 68)" filter="url(#vz-card-sh-l)">
     <rect x="0" y="0" width="414" height="338" rx="10" fill="#ffffff" stroke="#e4e4de" stroke-width="1"/>
     <rect x="0" y="0" width="414" height="34" rx="10" fill="#f8f8f7"/>
     <rect x="0" y="24" width="414" height="10" fill="#f8f8f7"/>
     <line x1="0" y1="34" x2="414" y2="34" stroke="#e7e7e3"/>
-    <text x="14" y="21.5" class="mono" font-size="11" font-weight="600" fill="#464642">checkout.html</text>
+    <text x="14" y="21.5" class="mono" font-size="11" font-weight="600" fill="#464642">artifact.html</text>
     <rect x="318" y="8" width="84" height="18" rx="9" fill="#f3f7ff" stroke="#c4d8fd"/>
     <text x="360" y="20.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#1d4ed8">Plain HTML/MD</text>
 
@@ -75,8 +75,8 @@
 
     <!-- Code lines -->
     <g class="mono" font-size="11.2">
-      <text x="48" y="60"><tspan fill="#6d28d9">&lt;script</tspan><tspan fill="#1d4ed8"> src</tspan><tspan fill="#5e5e58">=</tspan><tspan fill="#15803d">".../docs-kit@1.0.0/core.js"</tspan><tspan fill="#6d28d9">&gt;&lt;/script&gt;</tspan></text>
-      <text x="48" y="82" fill="#9a9a92">&lt;!-- Drop into any HTML, Astro, Next, or Ghost --&gt;</text>
+      <text x="48" y="60"><tspan fill="#6d28d9">&lt;script</tspan><tspan fill="#1d4ed8"> src</tspan><tspan fill="#5e5e58">=</tspan><tspan fill="#15803d">".../vizbox@1.0.0/core.js"</tspan><tspan fill="#6d28d9">&gt;&lt;/script&gt;</tspan></text>
+      <text x="48" y="82" fill="#9a9a92">&lt;!-- Full CSS freedom · drop into any layout --&gt;</text>
       <text x="48" y="104"><tspan fill="#b45309">```flow</tspan><tspan fill="#464642"> static ortho</tspan></text>
       <text x="48" y="126"><tspan fill="#1d4ed8" font-weight="600">zone</tspan><tspan fill="#111110"> edge </tspan><tspan fill="#15803d">"Edge"</tspan><tspan fill="#5e5e58"> tone=info</tspan></text>
       <text x="48" y="148"><tspan fill="#111110">  web </tspan><tspan fill="#6d28d9">[user]</tspan><tspan fill="#15803d"> "Client"</tspan><tspan fill="#5e5e58"> : Checkout UI</tspan></text>
@@ -90,20 +90,20 @@
 
     <!-- Bottom footer inside editor -->
     <line x1="0" y1="304" x2="414" y2="304" stroke="#eeeeea"/>
-    <text x="14" y="324" class="sans" font-size="11" fill="#5e5e58">No bundler · No node_modules · Works offline over file://</text>
+    <text x="14" y="324" class="sans" font-size="11" fill="#5e5e58">0% CSS lock-in · Zero bundler · Works offline over file://</text>
   </g>
 
   <!-- CENTER BRIDGE ARROW -->
   <g transform="translate(444, 218)">
-    <line x1="0" y1="16" x2="36" y2="16" stroke="#1d4ed8" stroke-width="2" marker-end="url(#dk-arr-accent-l)"/>
+    <line x1="0" y1="16" x2="36" y2="16" stroke="#1d4ed8" stroke-width="2" marker-end="url(#vz-arr-accent-l)"/>
     <rect x="-2" y="-10" width="44" height="19" rx="9.5" fill="#1d4ed8"/>
     <text x="20" y="3" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#ffffff">1 tag</text>
   </g>
 
-  <!-- RIGHT PANE TOP: Rendered <dk-flow> Multi-zone Architecture -->
-  <g transform="translate(492, 68)" filter="url(#dk-card-sh-l)">
+  <!-- RIGHT PANE TOP: Rendered <vz-flow> Multi-zone Architecture -->
+  <g transform="translate(492, 68)" filter="url(#vz-card-sh-l)">
     <rect x="0" y="0" width="564" height="196" rx="10" fill="#ffffff" stroke="#e4e4de" stroke-width="1"/>
-    <text x="16" y="23" class="sans" font-size="11" font-weight="700" fill="#5e5e58" letter-spacing="0.04em">RENDERED &lt;DK-FLOW&gt; · LIVE THEME &amp; EXPORT</text>
+    <text x="16" y="23" class="sans" font-size="11" font-weight="700" fill="#5e5e58" letter-spacing="0.04em">RENDERED &lt;VZ-FLOW&gt; · LIVE THEME &amp; EXPORT</text>
     <!-- Hover toolbar preview -->
     <g transform="translate(422, 9)">
       <rect x="0" y="0" width="42" height="20" rx="5" fill="#f8f8f7" stroke="#e2e2dc"/>
@@ -143,18 +143,18 @@
     <text x="414" y="121" class="sans" font-size="10.8" fill="#5e5e58">orders + outbox</text>
 
     <!-- Arrow 1: Client -> order-api -->
-    <line x1="154" y1="103" x2="223" y2="103" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#dk-arr-accent-l)"/>
+    <line x1="154" y1="103" x2="223" y2="103" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#vz-arr-accent-l)"/>
     <rect x="148" y="143" width="108" height="20" rx="10" fill="#f3f7ff" stroke="#c4d8fd"/>
     <text x="202" y="156.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#1d4ed8">1. POST /orders</text>
 
     <!-- Arrow 2: order-api -> Postgres -->
-    <line x1="360" y1="103" x2="399" y2="103" stroke="#15803d" stroke-width="1.8" marker-end="url(#dk-arr-ok-l)"/>
+    <line x1="360" y1="103" x2="399" y2="103" stroke="#15803d" stroke-width="1.8" marker-end="url(#vz-arr-ok-l)"/>
     <rect x="334" y="143" width="104" height="20" rx="10" fill="#f2fbf5" stroke="#bbf7d0"/>
     <text x="386" y="156.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#15803d">2. INSERT tx</text>
   </g>
 
-  <!-- RIGHT PANE BOTTOM-LEFT: <dk-api> Contract Preview -->
-  <g transform="translate(492, 278)" filter="url(#dk-card-sh-l)">
+  <!-- RIGHT PANE BOTTOM-LEFT: <vz-api> Contract Preview -->
+  <g transform="translate(492, 278)" filter="url(#vz-card-sh-l)">
     <rect x="0" y="0" width="276" height="128" rx="10" fill="#ffffff" stroke="#e4e4de" stroke-width="1"/>
     <rect x="12" y="12" width="42" height="20" rx="5" fill="#f2fbf5" stroke="#bbf7d0"/>
     <text x="33" y="25.5" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#15803d">POST</text>
@@ -165,11 +165,11 @@
     <rect x="12" y="51" width="252" height="44" rx="6" fill="#f4f4f1"/>
     <text x="20" y="68" class="mono" font-size="10.2" fill="#111110">{ <tspan fill="#1d4ed8">"id"</tspan>: <tspan fill="#15803d">"ord_981"</tspan>,</text>
     <text x="20" y="84" class="mono" font-size="10.2" fill="#111110">  <tspan fill="#1d4ed8">"status"</tspan>: <tspan fill="#15803d">"PAID"</tspan> }</text>
-    <text x="12" y="114" class="sans" font-size="10.5" font-weight="600" fill="#5e5e58">&lt;dk-api&gt; · params, status tabs &amp; live Try</text>
+    <text x="12" y="114" class="sans" font-size="10.5" font-weight="600" fill="#5e5e58">&lt;vz-api&gt; · params, status tabs &amp; live Try</text>
   </g>
 
-  <!-- RIGHT PANE BOTTOM-RIGHT: <dk-kpi> Sparkline + Editorial Art -->
-  <g transform="translate(780, 278)" filter="url(#dk-card-sh-l)">
+  <!-- RIGHT PANE BOTTOM-RIGHT: <vz-kpi> Sparkline + Editorial Art -->
+  <g transform="translate(780, 278)" filter="url(#vz-card-sh-l)">
     <rect x="0" y="0" width="276" height="128" rx="10" fill="#ffffff" stroke="#e4e4de" stroke-width="1"/>
     <!-- KPI Metric -->
     <text x="14" y="24" class="sans" font-size="10.5" font-weight="600" fill="#5e5e58">p95 checkout</text>
@@ -177,7 +177,7 @@
     <rect x="92" y="33" width="54" height="19" rx="9.5" fill="#f2fbf5" stroke="#bbf7d0"/>
     <text x="119" y="46" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#15803d">-98%</text>
     <!-- Sparkline -->
-    <path d="M 14 96 L 38 92 L 62 66 L 86 73 L 110 89 L 134 94 L 154 95 L 154 102 L 14 102 Z" fill="url(#dk-spark-light)"/>
+    <path d="M 14 96 L 38 92 L 62 66 L 86 73 L 110 89 L 134 94 L 154 95 L 154 102 L 14 102 Z" fill="url(#vz-spark-light)"/>
     <polyline points="14,96 38,92 62,66 86,73 110,89 134,94 154,95" fill="none" stroke="#15803d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
     <circle cx="154" cy="95" r="3" fill="#15803d"/>
 
@@ -203,6 +203,6 @@
       <line x1="35" y1="70" x2="34" y2="82" stroke="#334155" stroke-width="4.5" stroke-linecap="round"/>
       <line x1="45" y1="70" x2="46" y2="82" stroke="#334155" stroke-width="4.5" stroke-linecap="round"/>
     </g>
-    <text x="14" y="116" class="sans" font-size="10.5" font-weight="600" fill="#5e5e58">&lt;dk-kpi&gt; + &lt;dk-scene&gt; / &lt;dk-illust&gt;</text>
+    <text x="14" y="116" class="sans" font-size="10.5" font-weight="600" fill="#5e5e58">&lt;vz-kpi&gt; + &lt;vz-scene&gt; / &lt;vz-illust&gt;</text>
   </g>
 </svg>

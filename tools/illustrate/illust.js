@@ -1,14 +1,14 @@
-/* dk-illust — Studio-grade vector illustration library (46 offline CC0/MIT SVGs + 300+ on-demand CDN scenes).
+/* vz-illust — Studio-grade vector illustration library (46 offline CC0/MIT SVGs + 300+ on-demand CDN scenes).
    Attrs: name="doodle:coffee | human:standing-5 | spot:pipeline | flowbite:woman-working-servers | gitlab:empty-state/empty-ai-catalog-md"
           tone="accent|info|ok|warn|bad|idea|muted" height="210" align="center|left|right"
           caption="..." frame="card|none" (default frameless) flip exportable="true|false"
    Packs:
      - doodle:*   12 offline Open Doodles editorial ink-and-accent scenes (CC0 Public Domain)
      - human:*    12 offline Humaaans flat editorial human figures (CC0 Public Domain)
-     - spot:*     22 offline GitLab Pajamas technical spot illustrations (MIT License)
+     - spot:*     22 offline GitLab Pajamas technical spot illustrations (MIT)
      - flowbite:* 54 on-demand Flowbite 3D product scenes via jsDelivr (MIT, auto Light/Dark)
      - gitlab:*   253 on-demand GitLab Pajamas SVGs via jsDelivr (MIT, CSS-variable native)
-   API: DK.listIllusts(), DK.registerIllust(name, { vb, svg, pack, label }). */
+   API: VZ.listIllusts(), VZ.registerIllust(name, { vb, svg, pack, label }). */
 (() => {
   const NS = 'http://www.w3.org/2000/svg';
   const GITLAB_VER = '3.175.0';
@@ -30,7 +30,7 @@
     ['flowbite:password-lock-key',           'Zero-trust lock'],
     ['flowbite:woman-laptop-chart',          'Metrics review'],
     ['flowbite:man-adjusting-settings',      'System config'],
-    ['flowbite:document-folders',            'Docs archive'],
+    ['flowbite:document-folders',            'Document archive'],
     ['flowbite:credit-card-payment-receipt', 'Checkout & billing'],
     ['flowbite:woman-map',                   'Location & geo'],
   ];
@@ -39,7 +39,7 @@
   let UID = 0;
 
   function isDarkTheme() {
-    return typeof DK.isDark === 'function' ? DK.isDark() : false;
+    return typeof VZ.isDark === 'function' ? VZ.isDark() : false;
   }
 
   function parseIllustText(raw) {
@@ -119,19 +119,19 @@
   }
 
   // Global custom registry + discovery helper
-  DK.illusts = DK.illusts || new Map();
-  DK.registerIllust = (name, def) => {
+  VZ.illusts = VZ.illusts || new Map();
+  VZ.registerIllust = (name, def) => {
     if (!name || !def) return;
-    DK.illusts.set(name, def);
+    VZ.illusts.set(name, def);
   };
-  DK.listIllusts = () => {
-    const pack = window.DK_ART_PACK || {};
+  VZ.listIllusts = () => {
+    const pack = window.VZ_ART_PACK || {};
     const out = [];
-    for (const [name, item] of DK.illusts.entries()) {
+    for (const [name, item] of VZ.illusts.entries()) {
       out.push({ name, pack: item.pack || 'custom', label: item.label || name, offline: true });
     }
     for (const [name, item] of Object.entries(pack)) {
-      if (!DK.illusts.has(name)) {
+      if (!VZ.illusts.has(name)) {
         out.push({ name, pack: item.pack, label: item.label || name, offline: true });
       }
     }
@@ -140,9 +140,9 @@
     }
     return out;
   };
-  DK.parseIllustDSL = parseIllustText;
+  VZ.parseIllustDSL = parseIllustText;
 
-  class DkIllust extends HTMLElement {
+  class VzIllust extends HTMLElement {
     static get observedAttributes() { return ['name', 'tone', 'height', 'caption', 'align', 'frame', 'flip']; }
 
     connectedCallback() {
@@ -163,12 +163,12 @@
         const name = (this.getAttribute('name') || '').trim();
         if (name.startsWith('flowbite:')) this._render();
       };
-      document.addEventListener('dk:theme', this._onTheme);
+      document.addEventListener('vz:theme', this._onTheme);
       this._render();
     }
 
     disconnectedCallback() {
-      if (this._onTheme) { document.removeEventListener('dk:theme', this._onTheme); this._onTheme = null; }
+      if (this._onTheme) { document.removeEventListener('vz:theme', this._onTheme); this._onTheme = null; }
     }
 
     attributeChangedCallback() {
@@ -181,30 +181,30 @@
       const seq = (this._seq = (this._seq || 0) + 1);
       const rawName = (this.getAttribute('name') || '').trim();
       if (!rawName) {
-        DK.fail(this, 'dk-illust: missing name attribute (e.g. name="doodle:coffee", "human:standing-5", "spot:pipeline", or "flowbite:woman-working-servers").');
+        VZ.fail(this, 'vz-illust: missing name attribute (e.g. name="doodle:coffee", "human:standing-5", "spot:pipeline", or "flowbite:woman-working-servers").');
         return;
       }
 
       const h = this.getAttribute('height');
-      if (h) this.style.setProperty('--dk-ill-h', /^\d+$/.test(h) ? `${h}px` : h);
-      else this.style.removeProperty('--dk-ill-h');
+      if (h) this.style.setProperty('--vz-ill-h', /^\d+$/.test(h) ? `${h}px` : h);
+      else this.style.removeProperty('--vz-ill-h');
 
       // Ensure bundled art-pack is loaded
-      if (!window.DK_ART_PACK) {
-        try { await DK.lib('artPack'); } catch {}
+      if (!window.VZ_ART_PACK) {
+        try { await VZ.lib('artPack'); } catch {}
       }
       if (seq !== this._seq) return;
 
       // Normalize shorthand names: "coffee" -> "doodle:coffee" if found, or direct match
-      const pack = window.DK_ART_PACK || {};
+      const pack = window.VZ_ART_PACK || {};
       let key = rawName;
-      if (!DK.illusts.has(key) && !pack[key]) {
+      if (!VZ.illusts.has(key) && !pack[key]) {
         for (const pfx of ['doodle:', 'human:', 'spot:']) {
           if (pack[pfx + rawName]) { key = pfx + rawName; break; }
         }
       }
 
-      const localDef = DK.illusts.get(key) || pack[key];
+      const localDef = VZ.illusts.get(key) || pack[key];
       if (localDef) {
         const inner = String(localDef.svg || '').replace(/__ID__/g, this._uid);
         this._mountSvg(localDef.vb || '0 0 400 300', inner, localDef.label || key, key);
@@ -215,21 +215,21 @@
       let remoteUrl = null;
       if (key.startsWith('flowbite:')) {
         const slug = key.slice('flowbite:'.length).replace(/\.svg$/i, '').replace(/[^a-z0-9-]/gi, '');
-        if (!slug) { DK.fail(this, `dk-illust: invalid flowbite name "${rawName}"`); return; }
+        if (!slug) { VZ.fail(this, `vz-illust: invalid flowbite name "${rawName}"`); return; }
         const mode = isDarkTheme() ? 'dark' : 'light';
         remoteUrl = `${FLOWBITE_CDN}/${mode}/${slug}.svg`;
       } else if (key.startsWith('gitlab:')) {
         const rel = key.slice('gitlab:'.length).replace(/^\/+/, '').replace(/\.svg$/i, '');
-        if (!/^[a-z0-9/_-]+$/i.test(rel)) { DK.fail(this, `dk-illust: invalid gitlab path "${rawName}"`); return; }
+        if (!/^[a-z0-9/_-]+$/i.test(rel)) { VZ.fail(this, `vz-illust: invalid gitlab path "${rawName}"`); return; }
         remoteUrl = `${GITLAB_CDN}/${rel}.svg`;
       }
 
       if (!remoteUrl) {
-        DK.fail(this, `dk-illust: unknown illustration "${rawName}". Try doodle:coffee, human:standing-5, spot:pipeline, or flowbite:woman-working-servers.`);
+        VZ.fail(this, `vz-illust: unknown illustration "${rawName}". Try doodle:coffee, human:standing-5, spot:pipeline, or flowbite:woman-working-servers.`);
         return;
       }
 
-      this.innerHTML = `<div class="dkill-wrap"><div class="dkill-loading">Loading ${DK.esc(key)}...</div></div>`;
+      this.innerHTML = `<div class="vzill-wrap"><div class="vzill-loading">Loading ${VZ.esc(key)}...</div></div>`;
       try {
         const text = await fetchRemoteSvg(remoteUrl);
         if (seq !== this._seq) return;
@@ -238,20 +238,20 @@
         this._mountSvg(parsed.vb, parsed.inner, key, key);
       } catch (err) {
         if (seq !== this._seq) return;
-        DK.fail(this, `dk-illust: failed to load "${key}" (${err.message})`);
+        VZ.fail(this, `vz-illust: failed to load "${key}" (${err.message})`);
       }
     }
 
     _mountSvg(vb, inner, label, key) {
       this.innerHTML = '';
       const wrap = document.createElement('div');
-      wrap.className = 'dkill-wrap';
+      wrap.className = 'vzill-wrap';
 
       const stage = document.createElement('div');
-      stage.className = 'dkill-stage';
+      stage.className = 'vzill-stage';
 
       const svg = document.createElementNS(NS, 'svg');
-      svg.setAttribute('class', 'dkill-svg');
+      svg.setAttribute('class', 'vzill-svg');
       svg.setAttribute('viewBox', vb);
       svg.setAttribute('fill', 'none');
       svg.setAttribute('role', 'img');
@@ -263,13 +263,13 @@
 
       if (this.getAttribute('exportable') !== 'false') {
         const slug = key.replace(/[^a-z0-9_-]+/gi, '-').replace(/^-|-$/g, '') || 'illustration';
-        DK.attachExportBar(wrap, () => svg, { filename: `${slug}.svg`, lightbox: true });
+        VZ.attachExportBar(wrap, () => svg, { filename: `${slug}.svg`, lightbox: true });
       }
 
       const cap = this.getAttribute('caption');
       if (cap) {
         const c = document.createElement('div');
-        c.className = 'dkill-cap';
+        c.className = 'vzill-cap';
         c.textContent = cap;
         wrap.append(c);
       }
@@ -278,5 +278,5 @@
     }
   }
 
-  DK.define('dk-illust', DkIllust, 'doc-illust');
+  VZ.define('vz-illust', VzIllust);
 })();

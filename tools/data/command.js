@@ -1,18 +1,18 @@
-/* dk-command — synced multi-package-manager / multi-CLI command bar with 1-click Copy and localStorage sync.
-   Package manager form (auto-generates npm | pnpm | yarn | bun, synced via localStorage['dk:pm'] + dk:pm event):
-     <dk-command pkg="@tannc26/docs-kit" mode="npx|add|dev|run">init demo.html</dk-command>
+/* vz-command — synced multi-package-manager / multi-CLI command bar with 1-click Copy and localStorage sync.
+   Package manager form (auto-generates npm | pnpm | yarn | bun, synced via localStorage['vz:pm'] + vz:pm event):
+     <vz-command pkg="vizbox" mode="npx|add|dev|run">init demo.html</vz-command>
    Custom rows form (or Markdown ```cmd fence):
-     <dk-command>
+     <vz-command>
        <script type="text/plain">
-         npm  | npx @tannc26/docs-kit init
-         brew | brew install docs-kit
+         npm  | npx vizbox init
+         brew | brew install vizbox
        </script>
-     </dk-command>
+     </vz-command>
    Supports ArrowLeft/ArrowRight/Home/End keyboard navigation and zero external dependencies. */
 (() => {
-  const STORE_KEY = 'dk:pm';
+  const STORE_KEY = 'vz:pm';
   const PM_ORDER = ['npm', 'pnpm', 'yarn', 'bun'];
-  const ICO_TERM = '<svg class="dkcmd-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>';
+  const ICO_TERM = '<svg class="vzcmd-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>';
 
   const slug = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'cmd';
 
@@ -53,7 +53,7 @@
       .map(k => ({ id: k, label: k, cmd: map[k] }));
   }
 
-  // Pure DSL parser (exported as DK.parseCommandDSL)
+  // Pure DSL parser (exported as VZ.parseCommandDSL)
   function parseCommandDSL(text, opts = {}) {
     const raw = String(text || '').replace(/\r\n?/g, '\n');
     const lines = raw.split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#') && !l.startsWith('//'));
@@ -95,49 +95,49 @@
 
   let uid = 0;
 
-  class DkCommand extends HTMLElement {
+  class VzCommand extends HTMLElement {
     connectedCallback() {
       if (this._ready) return;
       this._ready = true;
 
       const script = this.querySelector(':scope > script');
-      const rawText = DK.dedent(script ? script.textContent : this.textContent);
+      const rawText = VZ.dedent(script ? script.textContent : this.textContent);
       const pkg = (this.getAttribute('pkg') || '').trim();
       const mode = (this.getAttribute('mode') || '').trim();
       const managers = this.getAttribute('managers') || '';
       const items = parseCommandDSL(rawText, { pkg, mode, managers });
-      if (!items.length) return DK.fail(this, 'dk-command: needs pkg="…" or "label | command" rows');
+      if (!items.length) return VZ.fail(this, 'vz-command: needs pkg="…" or "label | command" rows');
 
       if (!pkg && script && rawText.includes('|')) this._raw = rawText;
       this._items = items;
-      this._uid = `dkcmd-${++uid}`;
+      this._uid = `vzcmd-${++uid}`;
       this._sync = this.getAttribute('sync') !== 'off';
 
       const tabsHtml = items.length > 1
-        ? `<div class="dkcmd-tabs" role="tablist" aria-label="Command variant">`
+        ? `<div class="vzcmd-tabs" role="tablist" aria-label="Command variant">`
           + items.map((it, i) =>
-              `<button type="button" class="dkcmd-tab${i === 0 ? ' on' : ''}" role="tab" id="${this._uid}-t${i}" aria-controls="${this._uid}-p" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-i="${i}">${DK.esc(it.label)}</button>`
+              `<button type="button" class="vzcmd-tab${i === 0 ? ' on' : ''}" role="tab" id="${this._uid}-t${i}" aria-controls="${this._uid}-p" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-i="${i}">${VZ.esc(it.label)}</button>`
             ).join('')
           + `</div>`
-        : `<span class="dkcmd-single">${DK.esc(items[0].label)}</span>`;
+        : `<span class="vzcmd-single">${VZ.esc(items[0].label)}</span>`;
 
-      const copyBtnHtml = typeof DK.button === 'function'
-        ? DK.button('copy', 'copy', DK.t('copy'), { sm: true, cls: 'dkcmd-copy' })
-        : `<button type="button" class="dk-btn sm dkcmd-copy" data-a="copy">Copy</button>`;
+      const copyBtnHtml = typeof VZ.button === 'function'
+        ? VZ.button('copy', 'copy', VZ.t('copy'), { sm: true, cls: 'vzcmd-copy' })
+        : `<button type="button" class="vz-btn sm vzcmd-copy" data-a="copy">Copy</button>`;
 
-      this.innerHTML = `<div class="dkcmd-card">`
-        + `<div class="dkcmd-bar">${ICO_TERM}${tabsHtml}<span class="dkcmd-sp"></span>${copyBtnHtml}</div>`
-        + `<div class="dkcmd-body" role="tabpanel" id="${this._uid}-p" aria-labelledby="${this._uid}-t0">`
-        + `<span class="dkcmd-prompt" aria-hidden="true">$</span>`
-        + `<code class="dkcmd-code"></code>`
+      this.innerHTML = `<div class="vzcmd-card">`
+        + `<div class="vzcmd-bar">${ICO_TERM}${tabsHtml}<span class="vzcmd-sp"></span>${copyBtnHtml}</div>`
+        + `<div class="vzcmd-body" role="tabpanel" id="${this._uid}-p" aria-labelledby="${this._uid}-t0">`
+        + `<span class="vzcmd-prompt" aria-hidden="true">$</span>`
+        + `<code class="vzcmd-code"></code>`
         + `</div></div>`;
 
-      this._tabs = [...this.querySelectorAll('.dkcmd-tab')];
-      this._codeEl = this.querySelector('.dkcmd-code');
-      this._panelEl = this.querySelector('.dkcmd-body');
-      this._copyBtn = this.querySelector('.dkcmd-copy');
+      this._tabs = [...this.querySelectorAll('.vzcmd-tab')];
+      this._codeEl = this.querySelector('.vzcmd-code');
+      this._panelEl = this.querySelector('.vzcmd-body');
+      this._copyBtn = this.querySelector('.vzcmd-copy');
 
-      // Initial selection from localStorage['dk:pm'] if matching
+      // Initial selection from localStorage['vz:pm'] if matching
       let initial = 0;
       if (this._sync && items.length > 1) {
         try {
@@ -150,13 +150,13 @@
       }
       this.select(initial, { broadcast: false });
 
-      this.querySelector('.dkcmd-tabs')?.addEventListener('click', e => {
-        const b = e.target.closest('.dkcmd-tab');
+      this.querySelector('.vzcmd-tabs')?.addEventListener('click', e => {
+        const b = e.target.closest('.vzcmd-tab');
         if (b) this.select(+b.dataset.i, { broadcast: true });
       });
 
-      this.querySelector('.dkcmd-tabs')?.addEventListener('keydown', e => {
-        if (!e.target.closest('.dkcmd-tab') || !this._tabs.length) return;
+      this.querySelector('.vzcmd-tabs')?.addEventListener('keydown', e => {
+        if (!e.target.closest('.vzcmd-tab') || !this._tabs.length) return;
         let next = null;
         if (e.key === 'ArrowRight') next = (this.current + 1) % this._tabs.length;
         else if (e.key === 'ArrowLeft') next = (this.current - 1 + this._tabs.length) % this._tabs.length;
@@ -172,8 +172,8 @@
       this._copyBtn?.addEventListener('click', async () => {
         const item = this._items[this.current];
         if (!item) return;
-        const ok = await DK.copy(item.cmd);
-        DK.toast(ok ? DK.t('copied', { what: item.label }) : DK.t('copyFailed'));
+        const ok = await VZ.copy(item.cmd);
+        VZ.toast(ok ? VZ.t('copied', { what: item.label }) : VZ.t('copyFailed'));
         if (!ok) return;
         this._copyBtn.classList.add('is-copied');
         const lbl = this._copyBtn.querySelector('span');
@@ -181,7 +181,7 @@
         clearTimeout(copyTimer);
         copyTimer = setTimeout(() => {
           this._copyBtn?.classList.remove('is-copied');
-          if (lbl) lbl.textContent = DK.t('copy');
+          if (lbl) lbl.textContent = VZ.t('copy');
         }, 1600);
       });
 
@@ -196,13 +196,13 @@
           const idx = this._indexFor(e.newValue);
           if (idx >= 0 && idx !== this.current) this.select(idx, { broadcast: false });
         };
-        document.addEventListener('dk:pm', this._onSync);
+        document.addEventListener('vz:pm', this._onSync);
         window.addEventListener('storage', this._onStorage);
       }
     }
 
     disconnectedCallback() {
-      if (this._onSync) document.removeEventListener('dk:pm', this._onSync);
+      if (this._onSync) document.removeEventListener('vz:pm', this._onSync);
       if (this._onStorage) window.removeEventListener('storage', this._onStorage);
     }
 
@@ -229,11 +229,11 @@
         if (!document.documentElement.hasAttribute('data-no-persist')) {
           try { localStorage.setItem(STORE_KEY, item.id); } catch {}
         }
-        document.dispatchEvent(new CustomEvent('dk:pm', { detail: { pm: item.id, source: this } }));
+        document.dispatchEvent(new CustomEvent('vz:pm', { detail: { pm: item.id, source: this } }));
       }
     }
   }
 
-  DK.parseCommandDSL = parseCommandDSL;
-  DK.define('dk-command', DkCommand, 'doc-command');
+  VZ.parseCommandDSL = parseCommandDSL;
+  VZ.define('vz-command', VzCommand);
 })();

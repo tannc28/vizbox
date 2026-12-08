@@ -1,6 +1,6 @@
-@layer dk.components {
-  :is(dk-steps, doc-steps) { display: block; margin: .55rem 0; border: 1px solid var(--dk-line); border-radius: var(--dk-radius); background: var(--dk-surface); outline: none; box-shadow: var(--dk-elev); overflow: hidden; font-family: var(--dk-sans); }
-  :is(dk-steps, doc-steps):focus-visible { box-shadow: 0 0 0 3px var(--dk-ring); }
+@layer vz.components {
+  vz-steps { display: block; margin: .55rem 0; border: 1px solid var(--vz-line); border-radius: var(--vz-radius); background: var(--vz-surface); outline: none; box-shadow: var(--vz-elev); overflow: hidden; font-family: var(--vz-sans); }
+  vz-steps:focus-visible { box-shadow: 0 0 0 3px var(--vz-ring); }
   .ds-stage { padding: .55rem .85rem; min-height: 0; font-size: 13.5px; line-height: 1.5; }
   .ds-step { display: none; }
   .ds-step.on { display: block; animation: ds-in .2s ease; }
@@ -8,8 +8,8 @@
   .ds-step > :last-child { margin-bottom: 0; }
   @keyframes ds-in { from { opacity: 0; transform: translateX(6px); } to { opacity: 1; transform: none; } }
 
-  /* Static vertical numbered guide mode (<dk-steps static>) */
-  :is(dk-steps, doc-steps).is-static {
+  /* Static vertical numbered guide mode (<vz-steps static>) */
+  vz-steps.is-static {
     margin: .75rem 0;
     border: 0;
     border-radius: 0;
@@ -21,9 +21,9 @@
     margin-bottom: .6rem;
     font-size: 12px;
     font-weight: 560;
-    color: var(--dk-muted);
+    color: var(--vz-muted);
   }
-  :is(dk-steps, doc-steps).is-static ol.ds-list {
+  vz-steps.is-static ol.ds-list {
     list-style: none;
     margin: 0;
     padding: 0;
@@ -44,7 +44,7 @@
     top: 30px;
     bottom: 4px;
     width: 1px;
-    background: var(--dk-line);
+    background: var(--vz-line);
   }
   .ds-num {
     display: inline-grid;
@@ -52,10 +52,10 @@
     width: 26px;
     height: 26px;
     border-radius: 999px;
-    border: 1px solid color-mix(in srgb, var(--dk-accent) 30%, var(--dk-line));
-    background: var(--dk-accent-soft);
-    color: var(--dk-accent);
-    font: 660 12px/1 var(--dk-mono);
+    border: 1px solid color-mix(in srgb, var(--vz-accent) 30%, var(--vz-line));
+    background: var(--vz-accent-soft);
+    color: var(--vz-accent);
+    font: 660 12px/1 var(--vz-mono);
     font-variant-numeric: tabular-nums;
     margin-top: .05rem;
   }
@@ -64,13 +64,13 @@
     font-size: 14.5px;
     font-weight: 640;
     line-height: 1.38;
-    color: var(--dk-ink);
+    color: var(--vz-ink);
     margin-bottom: .32rem;
   }
   .ds-body {
     font-size: 13.5px;
     line-height: 1.55;
-    color: var(--dk-ink2);
+    color: var(--vz-ink2);
   }
   .ds-body > :first-child { margin-top: 0; }
   .ds-body > :last-child { margin-bottom: 0; }

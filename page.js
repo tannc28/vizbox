@@ -1,15 +1,15 @@
-/* docs-kit v1.0 — Full Instant Page Runtime (page.js).
+/* VizBox v1.0 — Full Instant Page Runtime (page.js).
    Turns Markdown or plain HTML into a finished page with an opt-in Shell:
-     <script src="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/page.js" data-shell="blog"></script>
+     <script src="https://cdn.jsdelivr.net/npm/vizbox@1.0.0/page.js" data-shell="blog"></script>
    Shells: doc (default) | blog | magazine | slides | bento | none.
    Opt-outs on <html> or <script>: data-chrome="full|minimal|none", data-no-autolayout, data-no-autotable, data-no-persist. */
 (() => {
-  if (window.__DK_PAGE_LOADED) return;
-  window.__DK_PAGE_LOADED = true;
-  window.__DK_PAGE_BOOT = true;
+  if (window.__VZ_PAGE_LOADED) return;
+  window.__VZ_PAGE_LOADED = true;
+  window.__VZ_PAGE_BOOT = true;
 
   const SCRIPT = document.currentScript;
-  const BASE = (SCRIPT?.src || '').replace(/\/(page|doc)\.js(\?.*)?$/, '');
+  const BASE = (SCRIPT?.src || '').replace(/\/page\.js(\?.*)?$/, '');
   const root = document.documentElement;
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -17,24 +17,23 @@
   const shellName = (
     SCRIPT?.dataset.shell
     || root.dataset.shell
-    || (window.DK_CONFIG || window.DOCS_CONFIG || {}).shell
-    || window.__DK_DEFAULT_SHELL
+    || (window.VZ_CONFIG || {}).shell
     || 'doc'
   ).toLowerCase();
 
   const chromeMode = (
     SCRIPT?.dataset.chrome
     || root.dataset.chrome
-    || (window.DK_CONFIG || window.DOCS_CONFIG || {}).chrome
+    || (window.VZ_CONFIG || {}).chrome
     || 'full'
   ).toLowerCase();
 
   const hasFlag = name => SCRIPT?.hasAttribute(name) || root.hasAttribute(name);
-  const density = SCRIPT?.dataset.density || root.dataset.density || (window.DK_CONFIG || window.DOCS_CONFIG || {}).density;
+  const density = SCRIPT?.dataset.density || root.dataset.density || (window.VZ_CONFIG || {}).density;
   if (density && !root.dataset.density) root.dataset.density = density;
   else if (!root.dataset.density) {
     try {
-      const savedDensity = localStorage.getItem('dk:density');
+      const savedDensity = localStorage.getItem('vz:density');
       if (savedDensity && savedDensity !== 'default') root.dataset.density = savedDensity;
     } catch {}
   }
@@ -52,12 +51,12 @@
     { id: 'default', label: 'Default' },
     { id: 'airy', label: 'Airy' },
   ];
-  const TOC_EXCLUDE = '.uc, .card, details, .footnotes, .sr-only, dk-tabs, doc-tabs, dk-steps, doc-steps, dk-drawer, doc-drawer, dk-device, doc-device, dk-mock, doc-mock, .mock-web, dk-preview, doc-preview, dk-scrolly, doc-scrolly';
+  const TOC_EXCLUDE = '.uc, .card, details, .footnotes, .sr-only, vz-tabs, vz-steps, vz-drawer, vz-device, vz-mock, .mock-web, vz-preview, vz-scrolly';
 
   // Restore saved theme before paint (unless page explicitly set data-theme)
   if (!root.dataset.theme) {
     try {
-      const saved = localStorage.getItem('dk:theme') || localStorage.getItem('docs:theme');
+      const saved = localStorage.getItem('vz:theme');
       if (saved) root.dataset.theme = saved;
     } catch {}
   }
@@ -75,11 +74,11 @@
   }
 
   if (shellName !== 'none' && BASE) {
-    const hide = Object.assign(document.createElement('style'), { textContent: 'html.docs-css-wait{visibility:hidden}' });
-    root.classList.add('docs-css-wait');
+    const hide = Object.assign(document.createElement('style'), { textContent: 'html.vz-css-wait{visibility:hidden}' });
+    root.classList.add('vz-css-wait');
     (document.head || root).append(hide);
-    attachCss(`${BASE}/tokens/core.css`, 'data-dk-core-css');
-    attachCss(`${BASE}/shells/base.css`, 'data-dk-base-css');
+    attachCss(`${BASE}/tokens/core.css`, 'data-vz-core-css');
+    attachCss(`${BASE}/shells/base.css`, 'data-vz-base-css');
     const shellCss = {
       doc: 'shells/doc.css',
       blog: 'shells/blog.css',
@@ -87,28 +86,28 @@
       slides: 'shells/slides.css',
       bento: 'shells/bento.css',
     }[shellName];
-    if (shellCss) attachCss(`${BASE}/${shellCss}`, 'data-dk-shell-css');
-    // Editorial classes work inside doc & blog shells too if used
-    if (shellName === 'doc') attachCss(`${BASE}/shells/magazine.css`, 'data-dk-ed-css');
-    // Legacy .mock-web support
-    attachCss(`${BASE}/tools/web/mock.css`, 'data-dk-mock-css');
-    const show = () => root.classList.remove('docs-css-wait');
+    if (shellCss) attachCss(`${BASE}/${shellCss}`, 'data-vz-shell-css');
+    // Editorial classes work inside doc shell too if used
+    if (shellName === 'doc') attachCss(`${BASE}/shells/magazine.css`, 'data-vz-ed-css');
+    // Mockup web frame support
+    attachCss(`${BASE}/tools/web/mock.css`, 'data-vz-mock-css');
+    const show = () => root.classList.remove('vz-css-wait');
     Promise.all(cssWait).then(show);
     setTimeout(show, 3500);
   }
 
   // Ensure core.js is loaded first
   function ensureCore() {
-    if (window.DK?._core) return Promise.resolve(window.DK);
+    if (window.VZ?._core) return Promise.resolve(window.VZ);
     return new Promise((ok, err) => {
       const s = Object.assign(document.createElement('script'), { src: `${BASE}/core.js` });
-      s.onload = () => ok(window.DK);
+      s.onload = () => ok(window.VZ);
       s.onerror = () => err(new Error('cannot load core.js'));
       (document.head || root).append(s);
     });
   }
 
-  const STORE_KEY = 'docs:' + location.pathname;
+  const STORE_KEY = 'vz:' + location.pathname;
   const store = {
     load() { try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch { return {}; } },
     save(v) { try { localStorage.setItem(STORE_KEY, JSON.stringify(v)); } catch {} },
@@ -119,102 +118,102 @@
   const FENCE_ATTR = /^([a-z][a-z0-9-]*)=("[^"]*"|\S+)$/;
   const scriptText = txt => txt.replace(/<\/script/gi, '<\\/script');
 
-  function renderFence(DK, { text, lang }) {
+  function renderFence(VZ, { text, lang }) {
     const tokens = (lang || '').trim().match(/[^\s"=]+="[^"]*"|\S+/g) || [];
     const [kindRaw = '', ...args] = tokens;
     const kind = kindRaw.toLowerCase();
     const attrs = args.filter(a => FENCE_ATTR.test(a)).map(a => {
       const [, k, v] = a.match(FENCE_ATTR);
-      return ` ${k}="${DK.esc(v.replace(/^"|"$/g, ''))}"`;
+      return ` ${k}="${VZ.esc(v.replace(/^"|"$/g, ''))}"`;
     }).join('');
     const flags = args.filter(a => !a.includes('='));
     const bare = flags[0] || '';
 
     // 1. User-registered custom fence wins
-    if (DK.fences.has(kind)) {
-      const out = DK.fences.get(kind)({ text, lang, kind, flags, attrs, args });
+    if (VZ.fences.has(kind)) {
+      const out = VZ.fences.get(kind)({ text, lang, kind, flags, attrs, args });
       if (out !== false && out != null) return out;
     }
 
-    // 2. Built-in v1.0 fences
+    // 2. Built-in v1.0 fences (canonical <vz-*> widgets only)
     if (kind === 'mermaid') {
       const extra = [];
       if (flags.includes('sketch') || flags.includes('handdrawn')) extra.push('data-look="handDrawn"');
       if (flags.includes('elk')) extra.push('data-layout="elk"');
       if (flags.includes('flow')) extra.push('data-flow');
-      return `<pre class="mermaid"${extra.length ? ' ' + extra.join(' ') : ''}${attrs}>${DK.esc(text)}</pre>`;
+      return `<pre class="mermaid"${extra.length ? ' ' + extra.join(' ') : ''}${attrs}>${VZ.esc(text)}</pre>`;
     }
     if (kind === 'scene') {
       const style = flags.find(f => ['sketch', 'clean', 'minimal'].includes(f));
       const layout = flags.find(f => ['strip', 'stage'].includes(f));
       const exp = flags.includes('exportable') ? ' exportable' : '';
-      return `<dk-scene${style ? ` style="${style}"` : ''}${layout ? ` layout="${layout}"` : ''}${exp}${attrs}><script type="text/plain">${scriptText(text)}</script></dk-scene>`;
+      return `<vz-scene${style ? ` style="${style}"` : ''}${layout ? ` layout="${layout}"` : ''}${exp}${attrs}><script type="text/plain">${scriptText(text)}</script></vz-scene>`;
     }
     if (kind === 'diagram') {
       const type = flags.find(f => !['sketch', 'clean', 'exportable'].includes(f)) || 'cycle';
       const style = flags.find(f => ['sketch', 'clean'].includes(f));
       const exp = flags.includes('exportable') ? ' exportable' : '';
-      return `<dk-diagram type="${DK.esc(type)}"${style ? ` style="${style}"` : ''}${exp}${attrs}><script type="text/plain">${scriptText(text)}</script></dk-diagram>`;
+      return `<vz-diagram type="${VZ.esc(type)}"${style ? ` style="${style}"` : ''}${exp}${attrs}><script type="text/plain">${scriptText(text)}</script></vz-diagram>`;
     }
     if (kind === 'flow') {
       const mode = flags.find(f => ['static', 'interactive'].includes(f));
       const route = flags.find(f => ['ortho', 'curve'].includes(f));
       const style = flags.find(f => ['sketch', 'clean'].includes(f));
-      return `<dk-flow${mode === 'interactive' ? ' interactive' : ''}${route ? ` route="${route}"` : ''}${style ? ` style="${style}"` : ''}${attrs}><script type="text/plain">${scriptText(text)}</script></dk-flow>`;
+      return `<vz-flow${mode === 'interactive' ? ' interactive' : ''}${route ? ` route="${route}"` : ''}${style ? ` style="${style}"` : ''}${attrs}><script type="text/plain">${scriptText(text)}</script></vz-flow>`;
     }
     if (kind === 'excalidraw') {
-      return `<dk-excalidraw${attrs}><script type="application/json">${scriptText(text)}</script></dk-excalidraw>`;
+      return `<vz-excalidraw${attrs}><script type="application/json">${scriptText(text)}</script></vz-excalidraw>`;
     }
     if (kind === 'preview' || kind === 'demo' || kind === 'sandbox') {
       const ed = flags.includes('editable') ? ' editable' : '';
-      return `<dk-preview${ed}${attrs}><template>${text}</template></dk-preview>`;
+      return `<vz-preview${ed}${attrs}><template>${text}</template></vz-preview>`;
     }
-    if (kind === 'math') return `<dk-math display>${DK.esc(text)}</dk-math>`;
+    if (kind === 'math') return `<vz-math display>${VZ.esc(text)}</vz-math>`;
     if (kind === 'chart') {
-      return bare ? `<dk-chart type="${DK.esc(bare)}"${flags.includes('stack') ? ' stack' : ''}${attrs}><script type="text/csv">${scriptText(text)}</script></dk-chart>`
-        : `<dk-chart${attrs}><script type="application/json">${scriptText(text)}</script></dk-chart>`;
+      return bare ? `<vz-chart type="${VZ.esc(bare)}"${flags.includes('stack') ? ' stack' : ''}${attrs}><script type="text/csv">${scriptText(text)}</script></vz-chart>`
+        : `<vz-chart${attrs}><script type="application/json">${scriptText(text)}</script></vz-chart>`;
     }
-    if (kind === 'vega-lite' || kind === 'vega') return `<dk-vega${attrs}><script type="application/json">${scriptText(text)}</script></dk-vega>`;
-    if (kind === 'cast' || kind === 'terminal') return `<dk-cast${attrs}><script type="text/plain">${scriptText(text)}</script></dk-cast>`;
-    if (kind === 'cron') return text.split('\n').filter(l => l.trim()).map(l => `<p><dk-cron>${DK.esc(l.trim())}</dk-cron></p>`).join('');
+    if (kind === 'vega-lite' || kind === 'vega') return `<vz-vega${attrs}><script type="application/json">${scriptText(text)}</script></vz-vega>`;
+    if (kind === 'cast' || kind === 'terminal') return `<vz-cast${attrs}><script type="text/plain">${scriptText(text)}</script></vz-cast>`;
+    if (kind === 'cron') return text.split('\n').filter(l => l.trim()).map(l => `<p><vz-cron>${VZ.esc(l.trim())}</vz-cron></p>`).join('');
     if (kind === 'table' || kind === 'csv' || kind === 'tsv') {
-      return `<dk-table${attrs}><script type="${kind === 'tsv' ? 'text/tab-separated-values' : 'text/csv'}">${scriptText(text)}</script></dk-table>`;
+      return `<vz-table${attrs}><script type="${kind === 'tsv' ? 'text/tab-separated-values' : 'text/csv'}">${scriptText(text)}</script></vz-table>`;
     }
     if (kind === 'api') {
-      return `<dk-api${attrs}><script type="text/plain">${scriptText(text)}</script></dk-api>`;
+      return `<vz-api${attrs}><script type="text/plain">${scriptText(text)}</script></vz-api>`;
     }
     if (kind === 'tree') {
-      return `<dk-tree${flags.includes('collapsed') ? ' collapsed' : ''}${attrs}><script type="text/plain">${scriptText(text)}</script></dk-tree>`;
+      return `<vz-tree${flags.includes('collapsed') ? ' collapsed' : ''}${attrs}><script type="text/plain">${scriptText(text)}</script></vz-tree>`;
     }
     if (kind === 'schema') {
-      return `<dk-schema${attrs}><script type="text/plain">${scriptText(text)}</script></dk-schema>`;
+      return `<vz-schema${attrs}><script type="text/plain">${scriptText(text)}</script></vz-schema>`;
     }
     if (kind === 'kpi') {
-      return `<dk-kpi${flags.includes('compact') ? ' compact' : ''}${attrs}><script type="text/plain">${scriptText(text)}</script></dk-kpi>`;
+      return `<vz-kpi${flags.includes('compact') ? ' compact' : ''}${attrs}><script type="text/plain">${scriptText(text)}</script></vz-kpi>`;
     }
     if (kind === 'illust') {
-      return `<dk-illust${attrs}>${DK.esc(text)}</dk-illust>`;
+      return `<vz-illust${attrs}>${VZ.esc(text)}</vz-illust>`;
     }
     if (kind === 'callout') {
       const tone = !/\btone=/.test(attrs) ? flags.find(f => ['note', 'tip', 'info', 'warn', 'warning', 'danger', 'caution', 'risk', 'ok', 'success', 'important'].includes(f.toLowerCase())) : '';
       const coll = flags.includes('collapsible') ? ' collapsible' : '';
       const open = flags.includes('open') ? ' open' : '';
-      return `<dk-callout${tone ? ` tone="${DK.esc(tone.toLowerCase())}"` : ''}${coll}${open}${attrs}><script type="text/plain">${scriptText(text)}</script></dk-callout>`;
+      return `<vz-callout${tone ? ` tone="${VZ.esc(tone.toLowerCase())}"` : ''}${coll}${open}${attrs}><script type="text/plain">${scriptText(text)}</script></vz-callout>`;
     }
     if (kind === 'cards') {
       const cols = !/\bcols=/.test(attrs) ? flags.find(f => /^[1-6]$/.test(f)) : '';
-      return `<dk-cards${cols ? ` cols="${cols}"` : ''}${attrs}><script type="text/plain">${scriptText(text)}</script></dk-cards>`;
+      return `<vz-cards${cols ? ` cols="${cols}"` : ''}${attrs}><script type="text/plain">${scriptText(text)}</script></vz-cards>`;
     }
     if (kind === 'cmd' || kind === 'command') {
       const mode = !/\bmode=/.test(attrs) ? flags.find(f => ['npx', 'add', 'dev', 'run', 'exec', 'install'].includes(f.toLowerCase())) : '';
-      return `<dk-command${mode ? ` mode="${DK.esc(mode.toLowerCase())}"` : ''}${attrs}><script type="text/plain">${scriptText(text)}</script></dk-command>`;
+      return `<vz-command${mode ? ` mode="${VZ.esc(mode.toLowerCase())}"` : ''}${attrs}><script type="text/plain">${scriptText(text)}</script></vz-command>`;
     }
-    if (kind) return `<dk-code lang="${DK.esc(kind)}"${attrs}><script type="text/plain">${scriptText(text)}</script></dk-code>`;
+    if (kind) return `<vz-code lang="${VZ.esc(kind)}"${attrs}><script type="text/plain">${scriptText(text)}</script></vz-code>`;
     return false;
   }
 
   const ALERTS = { NOTE: 'note', TIP: 'tip', IMPORTANT: 'info', WARNING: 'warn', CAUTION: 'danger' };
-  function convertAlerts(DK, box) {
+  function convertAlerts(VZ, box) {
     $$('blockquote', box).forEach(q => {
       const p = q.firstElementChild;
       const m = p?.tagName === 'P' && p.innerHTML.match(/^\s*\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*(<br\s*\/?>)?/i);
@@ -222,9 +221,9 @@
       const kind = m[1].toUpperCase();
       p.innerHTML = p.innerHTML.slice(m[0].length);
       if (!p.innerHTML.trim()) p.remove();
-      const c = document.createElement('dk-callout');
+      const c = document.createElement('vz-callout');
       c.setAttribute('tone', ALERTS[kind]);
-      c.setAttribute('title', DK.t('alert.' + kind.toLowerCase()));
+      c.setAttribute('title', VZ.t('alert.' + kind.toLowerCase()));
       c.append(...q.childNodes);
       q.replaceWith(c);
     });
@@ -232,45 +231,45 @@
 
   const sourceOf = el => [...el.childNodes].map(n => n.nodeType === 3 ? n.textContent : n.nodeType === 1 ? n.outerHTML : '').join('');
 
-  async function renderMarkdown(DK) {
-    const blocks = $$('dk-md, doc-md, script[type="text/markdown"]').filter(el =>
-      el.tagName === 'DK-MD' || el.tagName === 'DOC-MD' || !el.parentElement?.matches('dk-md, doc-md'));
+  async function renderMarkdown(VZ) {
+    const blocks = $$('vz-md, script[type="text/markdown"]').filter(el =>
+      el.tagName === 'VZ-MD' || !el.parentElement?.matches('vz-md'));
     if (!blocks.length) return;
     const rawList = blocks.map(el => {
-      const inner = (el.tagName === 'DK-MD' || el.tagName === 'DOC-MD') ? el.querySelector(':scope > script[type="text/markdown"]') : el;
-      return DK.dedent(inner ? inner.textContent : sourceOf(el));
+      const inner = el.tagName === 'VZ-MD' ? el.querySelector(':scope > script[type="text/markdown"]') : el;
+      return VZ.dedent(inner ? inner.textContent : sourceOf(el));
     });
-    // Snapshot raw Markdown before replacement for <dk-copy-md> / DK.toMarkdown()
-    if (!window.__DK_RAW_MD && !$('h1') && rawList.some(s => s.trim())) {
-      window.__DK_RAW_MD = rawList.join('\n\n');
+    // Snapshot raw Markdown before replacement for <vz-copy-md> / VZ.toMarkdown()
+    if (!window.__VZ_RAW_MD && !$('h1') && rawList.some(s => s.trim())) {
+      window.__VZ_RAW_MD = rawList.join('\n\n');
     }
     const all = rawList.join('\n');
     const useFootnotes = /\[\^[^\]]+\]/.test(all), useMath = /\$[^\s$]/.test(all);
     try {
-      await Promise.all([DK.lib('marked'), useFootnotes && DK.lib('footnote'), useMath && DK.lib('mdmath')]);
+      await Promise.all([VZ.lib('marked'), useFootnotes && VZ.lib('footnote'), useMath && VZ.lib('mdmath')]);
     } catch (e) {
-      blocks.forEach(b => b.replaceWith(Object.assign(document.createElement('div'), { className: 'dk-error doc-error', textContent: `markdown: ${e.message}` })));
+      blocks.forEach(b => b.replaceWith(Object.assign(document.createElement('div'), { className: 'vz-error', textContent: `markdown: ${e.message}` })));
       return;
     }
-    const md = new marked.Marked({ gfm: true, renderer: { code: tok => renderFence(DK, tok) } });
+    const md = new marked.Marked({ gfm: true, renderer: { code: tok => renderFence(VZ, tok) } });
     if (useFootnotes) md.use(markedFootnote());
     if (useMath) md.use(markedKatex({ throwOnError: false, nonStandard: false }));
     const bodyStart = document.body.firstChild;
     blocks.forEach((el, idx) => {
       const box = document.createElement('div');
-      box.className = 'doc-md';
-      box._dkRawMd = rawList[idx];
+      box.className = 'vz-md';
+      box._vzRawMd = rawList[idx];
       box.innerHTML = md.parse(rawList[idx]);
-      convertAlerts(DK, box);
+      convertAlerts(VZ, box);
       if (el.closest('head')) { document.body.insertBefore(box, bodyStart); el.remove(); }
       else el.replaceWith(box);
     });
   }
 
   // ---------- Shell Layouts ----------
-  function ensureId(DK, h) {
+  function ensureId(VZ, h) {
     if (h.id) return h.id;
-    const base = DK.slug(h.textContent);
+    const base = VZ.slug(h.textContent);
     let id = base;
     for (let n = 2; document.getElementById(id); n++) id = `${base}-${n}`;
     h.id = id;
@@ -279,10 +278,10 @@
 
   function wrapHeader(main) {
     const first = main.firstElementChild;
-    const h1 = first?.classList.contains('doc-md') ? first.firstElementChild : first;
-    if (h1?.tagName === 'H1' && !$('.doc-head', main)) {
+    const h1 = first?.classList.contains('vz-md') ? first.firstElementChild : first;
+    if (h1?.tagName === 'H1' && !$('.vz-head', main)) {
       const head = document.createElement('header');
-      head.className = 'doc-head';
+      head.className = 'vz-head';
       h1.before(head);
       head.append(h1);
       const p = head.nextElementSibling;
@@ -296,10 +295,10 @@
     });
   }
 
-  function addFloatTools(DK, { progress = true } = {}) {
+  function addFloatTools(VZ, { progress = true } = {}) {
     if (chromeMode === 'none') return;
     if (progress) {
-      const bar = Object.assign(document.createElement('div'), { className: 'dk-progress', innerHTML: '<i></i>' });
+      const bar = Object.assign(document.createElement('div'), { className: 'vz-progress', innerHTML: '<i></i>' });
       document.body.append(bar);
       const fill = bar.firstChild;
       const upd = () => {
@@ -311,11 +310,11 @@
       upd();
     }
     const pill = document.createElement('div');
-    pill.className = 'dk-float-tools';
-    pill.innerHTML = `<button class="dk-btn icon sm" type="button" data-action="palette" aria-label="Quick jump" title="Quick jump (⌘K)">${DK.icon('search')}</button>`
-      + `<button class="dk-btn icon sm" type="button" data-action="copy-md" aria-label="Copy as Markdown" title="Copy page as Markdown">${DK.icon('copy')}</button>`
-      + `<button class="dk-btn icon sm" type="button" data-action="theme" aria-label="${DK.esc(DK.t('themeButton'))}" title="${DK.esc(DK.t('themeButton'))}">${DK.icon('sun')}</button>`
-      + `<button class="dk-btn icon sm" type="button" data-action="print" aria-label="${DK.esc(DK.t('printButton'))}" title="${DK.esc(DK.t('printButton'))}">${DK.icon('printer')}</button>`;
+    pill.className = 'vz-float-tools';
+    pill.innerHTML = `<button class="vz-btn icon sm" type="button" data-action="palette" aria-label="Quick jump" title="Quick jump (⌘K)">${VZ.icon('search')}</button>`
+      + `<button class="vz-btn icon sm" type="button" data-action="copy-md" aria-label="Copy as Markdown" title="Copy page as Markdown">${VZ.icon('copy')}</button>`
+      + `<button class="vz-btn icon sm" type="button" data-action="theme" aria-label="${VZ.esc(VZ.t('themeButton'))}" title="${VZ.esc(VZ.t('themeButton'))}">${VZ.icon('sun')}</button>`
+      + `<button class="vz-btn icon sm" type="button" data-action="print" aria-label="${VZ.esc(VZ.t('printButton'))}" title="${VZ.esc(VZ.t('printButton'))}">${VZ.icon('printer')}</button>`;
     document.body.append(pill);
   }
 
@@ -328,7 +327,7 @@
     return { numText, label };
   }
 
-  function buildDocShell(DK) {
+  function buildDocShell(VZ) {
     if (hasFlag('data-no-autolayout') || chromeMode === 'none') return;
     if (!$('.page')) {
       let main = $('main');
@@ -338,19 +337,23 @@
       else { main = document.createElement('main'); moveBodyInto(main); document.body.prepend(page); }
       const aside = document.createElement('aside');
       aside.className = 'toc';
-      aside.innerHTML = `<p class="toc-title">${DK.esc(DK.t('toc'))}</p><nav></nav><div class="tools"></div>`;
+      aside.innerHTML = `<p class="toc-title">${VZ.esc(VZ.t('toc'))}</p><nav></nav><div class="tools"></div>`;
       page.append(aside, main);
       wrapHeader(main);
     }
-    buildToc(DK);
+    buildToc(VZ);
   }
 
-  function buildToc(DK) {
+  function buildToc(VZ) {
     const main = $('main'), toc = $('.toc nav');
     if (!main || !toc || chromeMode === 'none') return;
     const panel = toc.closest('.toc');
     const page = panel.closest('.page') || document.body;
-    panel.setAttribute('aria-label', DK.t('toc'));
+    panel.setAttribute('aria-label', VZ.t('toc'));
+
+    try {
+      if (localStorage.getItem('vz:toc') === 'collapsed') page.classList.add('toc-collapsed');
+    } catch {}
 
     const hs = $$('h2, h3', main).filter(h => !h.closest(TOC_EXCLUDE));
 
@@ -361,7 +364,7 @@
       head.className = 'toc-head';
       const row = document.createElement('div');
       row.className = 'toc-head-row';
-      const title = panel.querySelector(':scope > .toc-title') || Object.assign(document.createElement('p'), { className: 'toc-title', textContent: DK.t('toc') });
+      const title = panel.querySelector(':scope > .toc-title') || Object.assign(document.createElement('p'), { className: 'toc-title', textContent: VZ.t('toc') });
       row.append(title);
       if (hs.length >= 6) {
         const countBadge = Object.assign(document.createElement('span'), { className: 'toc-count', textContent: String(hs.length) });
@@ -398,13 +401,13 @@
     }
 
     hs.forEach(h => {
-      const id = ensureId(DK, h);
+      const id = ensureId(VZ, h);
       const { numText, label } = headingParts(h);
       const a = document.createElement('a');
       a.href = '#' + id;
       a.className = h.tagName === 'H3' ? 'l3' : 'l2';
       a.title = numText ? `${numText} ${label}` : label;
-      a.innerHTML = (numText ? `<span class="toc-num">${DK.esc(numText)}</span> ` : '') + `<span class="toc-lbl">${DK.esc(label)}</span>`;
+      a.innerHTML = (numText ? `<span class="toc-num">${VZ.esc(numText)}</span> ` : '') + `<span class="toc-lbl">${VZ.esc(label)}</span>`;
       toc.append(a);
       if (!h.querySelector(':scope > .anchor')) {
         const link = document.createElement('a');
@@ -427,8 +430,8 @@
     const countBadge = head.querySelector('.toc-count');
     if (filterInput) {
       const applyFilter = () => {
-        const q = DK.norm(filterInput.value.trim());
-        const show = links.map(a => !q || DK.norm(a.textContent).includes(q));
+        const q = VZ.norm(filterInput.value.trim());
+        const show = links.map(a => !q || VZ.norm(a.textContent).includes(q));
         if (q) {
           let lastL2 = -1;
           links.forEach((a, idx) => {
@@ -462,10 +465,10 @@
     const footRow = document.createElement('div');
     footRow.className = 'toc-foot-row';
     const themeOpts = THEMES.map(th => `<option value="${th.id}">${th.label}</option>`).join('');
-    footRow.innerHTML = `<label class="toc-theme-wrap" title="${DK.esc(DK.t('themeButton'))}">${DK.icon('sun')}`
-      + `<select class="toc-theme" aria-label="${DK.esc(DK.t('themeButton'))}">${themeOpts}</select></label>`
+    footRow.innerHTML = `<label class="toc-theme-wrap" title="${VZ.esc(VZ.t('themeButton'))}">${VZ.icon('sun')}`
+      + `<select class="toc-theme" aria-label="${VZ.esc(VZ.t('themeButton'))}">${themeOpts}</select></label>`
       + `<button class="toc-tool toc-kbd" type="button" data-action="copy-md" aria-label="Copy as Markdown" title="Copy page as Markdown">MD</button>`
-      + `<button class="toc-tool icon" type="button" data-action="print" aria-label="${DK.esc(DK.t('printButton'))}" title="${DK.esc(DK.t('printButton'))}">${DK.icon('printer')}</button>`
+      + `<button class="toc-tool icon" type="button" data-action="print" aria-label="${VZ.esc(VZ.t('printButton'))}" title="${VZ.esc(VZ.t('printButton'))}">${VZ.icon('printer')}</button>`
       + `<button class="toc-tool toc-kbd" type="button" data-action="palette" aria-label="Quick jump" title="Quick jump (⌘K)">⌘K</button>`;
     foot.append(footRow);
     if (extras.length) {
@@ -479,18 +482,18 @@
 
     const themeSel = foot.querySelector('.toc-theme');
     const syncThemeSel = () => {
-      const cur = DK.theme();
+      const cur = VZ.theme();
       if (![...themeSel.options].some(o => o.value === cur)) {
         themeSel.add(new Option(cur.charAt(0).toUpperCase() + cur.slice(1), cur));
       }
       themeSel.value = cur;
     };
     syncThemeSel();
-    themeSel.addEventListener('change', () => DK.setTheme(themeSel.value));
-    document.addEventListener('dk:theme', syncThemeSel);
+    themeSel.addEventListener('change', () => VZ.setTheme(themeSel.value));
+    document.addEventListener('vz:theme', syncThemeSel);
 
     const btn = document.createElement('button');
-    btn.className = 'toc-toggle'; btn.type = 'button'; btn.innerHTML = `${DK.icon('menu')}<span>${DK.esc(DK.t('toc'))}</span>`;
+    btn.className = 'toc-toggle'; btn.type = 'button'; btn.innerHTML = `${VZ.icon('menu')}<span>${VZ.esc(VZ.t('toc'))}</span>`;
     btn.setAttribute('aria-expanded', 'false');
     document.body.append(btn);
 
@@ -564,27 +567,27 @@
     }, { passive: true });
     addEventListener('resize', scheduleSpy, { passive: true });
     addEventListener('hashchange', scheduleSpy);
-    document.addEventListener('dk:rendered', scheduleSpy);
+    document.addEventListener('vz:rendered', scheduleSpy);
     updateActive();
   }
 
-  function buildArticleShell(DK, cls) {
+  function buildArticleShell(VZ, cls) {
     if (!hasFlag('data-no-autolayout')) {
       let main = $('main');
       if (!main) { main = document.createElement('main'); moveBodyInto(main); document.body.prepend(main); }
       main.classList.add(cls);
       wrapHeader(main);
     }
-    addFloatTools(DK, { progress: cls !== 'dk-bento-page' });
+    addFloatTools(VZ, { progress: cls !== 'vz-bento-page' });
   }
 
-  function buildSlidesShell(DK) {
-    const md = $('.doc-md');
+  function buildSlidesShell(VZ) {
+    const md = $('.vz-md');
     const source = md || $('main') || document.body;
     const kids = [...source.childNodes].filter(n => !(n.nodeType === 1 && n.matches('script, style, template, link')));
     const slides = [];
     let cur = null;
-    const pushSlide = () => { cur = document.createElement('section'); cur.className = 'dk-slide'; slides.push(cur); };
+    const pushSlide = () => { cur = document.createElement('section'); cur.className = 'vz-slide'; slides.push(cur); };
     for (const node of kids) {
       if (node.nodeType === 3 && !node.textContent.trim()) continue;
       if (node.nodeType === 1 && node.tagName === 'HR') { cur = null; continue; }
@@ -594,35 +597,35 @@
     }
     if (!slides.length) return;
     const deck = document.createElement('div');
-    deck.className = 'dk-deck';
+    deck.className = 'vz-deck';
     slides.forEach((s, idx) => { s.dataset.slide = idx + 1; deck.append(s); });
     if (md) md.replaceWith(deck); else document.body.prepend(deck);
-    document.body.classList.add('dk-slides-mode');
+    document.body.classList.add('vz-slides-mode');
 
     let i = Math.max(0, Math.min(slides.length - 1, (parseInt(location.hash.replace('#s', ''), 10) || 1) - 1));
     const bar = document.createElement('div');
-    bar.className = 'dk-slide-bar';
-    bar.innerHTML = DK.button('prev', 'prev', DK.t('prev'), { iconOnly: true, sm: true })
-      + DK.button('next', 'next', DK.t('next'), { iconOnly: true, sm: true })
-      + `<span class="dk-slide-num"></span><div class="dk-track"><i></i></div><span class="sp"></span>`
-      + `<button class="dk-btn sm" type="button" data-action="palette" aria-label="Quick jump" title="Quick jump (⌘K)">⌘K</button>`
-      + DK.button('grid', 'grid', DK.t('slidesGrid'), { iconOnly: true, sm: true })
-      + `<button class="dk-btn icon sm" type="button" data-action="theme" aria-label="${DK.esc(DK.t('themeButton'))}" title="${DK.esc(DK.t('themeButton'))}">${DK.icon('sun')}</button>`
-      + `<button class="dk-btn icon sm" type="button" data-action="print" aria-label="${DK.esc(DK.t('printButton'))}" title="${DK.esc(DK.t('printButton'))}">${DK.icon('printer')}</button>`;
+    bar.className = 'vz-slide-bar';
+    bar.innerHTML = VZ.button('prev', 'prev', VZ.t('prev'), { iconOnly: true, sm: true })
+      + VZ.button('next', 'next', VZ.t('next'), { iconOnly: true, sm: true })
+      + `<span class="vz-slide-num"></span><div class="vz-track"><i></i></div><span class="sp"></span>`
+      + `<button class="vz-btn sm" type="button" data-action="palette" aria-label="Quick jump" title="Quick jump (⌘K)">⌘K</button>`
+      + VZ.button('grid', 'grid', VZ.t('slidesGrid'), { iconOnly: true, sm: true })
+      + `<button class="vz-btn icon sm" type="button" data-action="theme" aria-label="${VZ.esc(VZ.t('themeButton'))}" title="${VZ.esc(VZ.t('themeButton'))}">${VZ.icon('sun')}</button>`
+      + `<button class="vz-btn icon sm" type="button" data-action="print" aria-label="${VZ.esc(VZ.t('printButton'))}" title="${VZ.esc(VZ.t('printButton'))}">${VZ.icon('printer')}</button>`;
     document.body.append(bar);
 
     const go = idx => {
       i = Math.max(0, Math.min(slides.length - 1, idx));
       slides.forEach((s, k) => s.classList.toggle('active', k === i));
-      bar.querySelector('.dk-slide-num').textContent = DK.t('slideOf', { i: i + 1, n: slides.length });
-      bar.querySelector('.dk-track i').style.width = `${((i + 1) / slides.length) * 100}%`;
+      bar.querySelector('.vz-slide-num').textContent = VZ.t('slideOf', { i: i + 1, n: slides.length });
+      bar.querySelector('.vz-track i').style.width = `${((i + 1) / slides.length) * 100}%`;
       try { history.replaceState(null, '', `#s${i + 1}`); } catch {}
-      document.dispatchEvent(new Event('dk:rendered'));
+      document.dispatchEvent(new Event('vz:rendered'));
     };
-    deck._dkGo = go;
-    const toggleGrid = () => document.body.classList.toggle('dk-slides-grid');
+    deck._vzGo = go;
+    const toggleGrid = () => document.body.classList.toggle('vz-slide-grid');
     slides.forEach((s, idx) => s.addEventListener('click', () => {
-      if (document.body.classList.contains('dk-slides-grid')) { document.body.classList.remove('dk-slides-grid'); go(idx); }
+      if (document.body.classList.contains('vz-slide-grid')) { document.body.classList.remove('vz-slide-grid'); go(idx); }
     }));
     bar.addEventListener('click', e => {
       const a = e.target.closest('[data-a]')?.dataset.a;
@@ -659,8 +662,8 @@
 
   function wrapTables(rootEl = document) {
     if (hasFlag('data-no-autotable') || shellName === 'none') return;
-    $$('main table, .dk-deck table', rootEl).forEach(table => {
-      if (table.classList.length || table.closest('.tbl, .wide, .mock-web, dk-mock, doc-mock, pre, [data-no-wrap], dk-diff, doc-diff, dk-code, doc-code, dk-json, doc-json, dk-table, doc-table')) return;
+    $$('main table, .vz-deck table', rootEl).forEach(table => {
+      if (table.classList.length || table.closest('.tbl, .wide, .mock-web, vz-mock, pre, [data-no-wrap], vz-diff, vz-code, vz-json, vz-table')) return;
       const box = document.createElement('div');
       box.className = (table.rows[0]?.cells.length || 0) > 5 ? 'wide' : 'tbl';
       table.before(box); box.append(table);
@@ -697,7 +700,7 @@
     });
   }
 
-  function wideTables(DK, rootEl = document) {
+  function wideTables(VZ, rootEl = document) {
     $$('.wide', rootEl).forEach(box => {
       if (box.dataset.wideReady) return;
       box.dataset.wideReady = '1';
@@ -730,13 +733,13 @@
         requestAnimationFrame(freeze);
       };
       const bar = document.createElement('div'); bar.className = 'wide-bar';
-      const search = Object.assign(document.createElement('input'), { type: 'search', placeholder: DK.t('filterRows') });
+      const search = Object.assign(document.createElement('input'), { type: 'search', placeholder: VZ.t('filterRows') });
       const count = document.createElement('span');
       const dataRows = allRows.filter(full);
-      const updateCount = () => { count.textContent = DK.t('rows', { shown: dataRows.filter(r => !r.hidden).length, total: dataRows.length }); };
+      const updateCount = () => { count.textContent = VZ.t('rows', { shown: dataRows.filter(r => !r.hidden).length, total: dataRows.length }); };
       search.addEventListener('input', () => {
-        const q = DK.norm(search.value.trim());
-        dataRows.forEach(r => { r.hidden = !!q && !DK.norm(r.textContent + ' ' + $$('textarea', r).map(t => t.value).join(' ')).includes(q); });
+        const q = VZ.norm(search.value.trim());
+        dataRows.forEach(r => { r.hidden = !!q && !VZ.norm(r.textContent + ' ' + $$('textarea', r).map(t => t.value).join(' ')).includes(q); });
         allRows.forEach((r, i) => {
           if (full(r)) return;
           let j = i + 1, any = false;
@@ -748,14 +751,14 @@
       bar.append(search, count);
       [...new Set(cols.map(c => c.group).filter(Boolean))].forEach(g => {
         const label = cols.find(c => c.group === g && c.label)?.label || g;
-        const b = Object.assign(document.createElement('button'), { className: 'dk-btn btn sm', type: 'button', innerHTML: `${DK.icon('eyeOff')}<span>${DK.esc(DK.t('hideGroup', { label }))}</span>` });
+        const b = Object.assign(document.createElement('button'), { className: 'vz-btn sm', type: 'button', innerHTML: `${VZ.icon('eyeOff')}<span>${VZ.esc(VZ.t('hideGroup', { label }))}</span>` });
         b.addEventListener('click', () => { hiddenGroups.has(g) ? hiddenGroups.delete(g) : hiddenGroups.add(g); b.setAttribute('aria-pressed', String(hiddenGroups.has(g))); layout(); });
         bar.append(b);
       });
       const sp = document.createElement('span'); sp.className = 'sp';
-      const mk = (ico, label, fn, iconOnly) => { const w = document.createElement('div'); w.innerHTML = DK.button('', ico, label, { iconOnly, sm: true }); const b = w.firstChild; b.removeAttribute('data-a'); b.addEventListener('click', fn); return b; };
-      const expand = mk('expand', DK.t('expandHeight'), () => { const on = box.classList.toggle('expanded'); expand.setAttribute('aria-pressed', String(on)); });
-      bar.append(sp, mk('left', DK.t('scrollLeft'), () => scroll.scrollBy({ left: -scroll.clientWidth * 0.6, behavior: 'smooth' }), true), mk('right', DK.t('scrollRight'), () => scroll.scrollBy({ left: scroll.clientWidth * 0.6, behavior: 'smooth' }), true), expand);
+      const mk = (ico, label, fn, iconOnly) => { const w = document.createElement('div'); w.innerHTML = VZ.button('', ico, label, { iconOnly, sm: true }); const b = w.firstChild; b.removeAttribute('data-a'); b.addEventListener('click', fn); return b; };
+      const expand = mk('expand', VZ.t('expandHeight'), () => { const on = box.classList.toggle('expanded'); expand.setAttribute('aria-pressed', String(on)); });
+      bar.append(sp, mk('left', VZ.t('scrollLeft'), () => scroll.scrollBy({ left: -scroll.clientWidth * 0.6, behavior: 'smooth' }), true), mk('right', VZ.t('scrollRight'), () => scroll.scrollBy({ left: scroll.clientWidth * 0.6, behavior: 'smooth' }), true), expand);
       box.prepend(bar);
       scroll.addEventListener('scroll', () => box.classList.toggle('scrolled-x', scroll.scrollLeft > 0), { passive: true });
       new ResizeObserver(() => requestAnimationFrame(freeze)).observe(scroll);
@@ -765,7 +768,7 @@
 
   function setupFilters() {
     $$('.filters[data-target]').forEach(bar => {
-      const items = $$(bar.dataset.target), btns = $$('.btn[data-filter], .dk-btn[data-filter]', bar);
+      const items = $$(bar.dataset.target), btns = $$('.btn[data-filter], .vz-btn[data-filter]', bar);
       const apply = f => {
         btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filter === f)));
         items.forEach(el => { el.classList.toggle('is-hidden', f !== 'all' && !(el.dataset.tags || '').split(/\s+/).includes(f)); });
@@ -820,7 +823,7 @@
   function setupReveal() {
     const els = $$('[data-reveal]');
     if (!els.length) return;
-    root.classList.add('docs-js');
+    root.classList.add('vz-js');
     const io = new IntersectionObserver(es => es.forEach(e => {
       if (!e.isIntersecting) return;
       e.target.classList.add('revealed'); io.unobserve(e.target);
@@ -828,10 +831,10 @@
     els.forEach(el => { if (/^\d+$/.test(el.dataset.reveal)) el.style.transitionDelay = el.dataset.reveal + 'ms'; io.observe(el); });
   }
 
-  async function setupCountUp(DK) {
-    const tiles = $$('.kpis[data-count] .kpi .v, .dk-kpis[data-count] .dk-kpi .v');
+  async function setupCountUp(VZ) {
+    const tiles = $$('.kpis[data-count] .kpi .v, .vz-kpis[data-count] .vz-kpi .v');
     if (!tiles.length || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    try { await DK.lib('countup'); } catch { return; }
+    try { await VZ.lib('countup'); } catch { return; }
     const map = new Map();
     tiles.forEach(el => {
       const m = el.textContent.trim().match(/^(\D*?)(\d(?:[\d\s,.]*\d)?)(.*)$/);
@@ -852,67 +855,67 @@
     map.forEach((_, el) => io.observe(el));
   }
 
-  function setDensity(DK, mode) {
+  function setDensity(VZ, mode) {
     if (mode === 'default') delete root.dataset.density;
     else root.dataset.density = mode;
-    try { localStorage.setItem('dk:density', mode); } catch {}
-    DK.toast(`Density: ${mode}`);
+    try { localStorage.setItem('vz:density', mode); } catch {}
+    VZ.toast(`Density: ${mode}`);
   }
 
-  async function runPrint(DK) {
-    await DK.loadAll();
+  async function runPrint(VZ) {
+    await VZ.loadAll();
     await new Promise(r => setTimeout(r, 800));
     window.print();
   }
 
-  async function runCopyMd(DK, btn = null) {
+  async function runCopyMd(VZ, btn = null) {
     try {
-      await DK.use('dk-copy-md');
+      await VZ.use('vz-copy-md');
       const target = btn?.dataset?.target
         ? $(btn.dataset.target)
         : ($('main') || $('.page') || document.body);
-      const md = DK.toMarkdown(target);
-      if (!md.trim()) { DK.toast(DK.t('copyFailed')); return false; }
-      const ok = await DK.copy(md);
-      DK.toast(ok ? DK.t('copied', { what: 'Markdown' }) : DK.t('copyFailed'));
+      const md = VZ.toMarkdown(target);
+      if (!md.trim()) { VZ.toast(VZ.t('copyFailed')); return false; }
+      const ok = await VZ.copy(md);
+      VZ.toast(ok ? VZ.t('copied', { what: 'Markdown' }) : VZ.t('copyFailed'));
       if (ok && btn) {
-        if (!btn._dkOrigHtml) btn._dkOrigHtml = btn.innerHTML;
-        btn.innerHTML = btn.classList.contains('icon') ? DK.icon('check') : 'Copied';
-        clearTimeout(btn._dkCopyTimer);
-        btn._dkCopyTimer = setTimeout(() => { btn.innerHTML = btn._dkOrigHtml; }, 1600);
+        if (!btn._vzOrigHtml) btn._vzOrigHtml = btn.innerHTML;
+        btn.innerHTML = btn.classList.contains('icon') ? VZ.icon('check') : 'Copied';
+        clearTimeout(btn._vzCopyTimer);
+        btn._vzCopyTimer = setTimeout(() => { btn.innerHTML = btn._vzOrigHtml; }, 1600);
       }
       return ok;
     } catch (e) {
-      console.error('[dk] copy-md', e);
-      DK.toast(DK.t('copyFailed'));
+      console.error('[vz] copy-md', e);
+      VZ.toast(VZ.t('copyFailed'));
       return false;
     }
   }
 
   // ---------- Lightweight Quick-Jump Command Palette (Cmd/Ctrl+K) ----------
-  function setupPalette(DK) {
+  function setupPalette(VZ) {
     if (chromeMode === 'none' || shellName === 'none') return () => {};
     let dlg = null;
 
     const collectItems = () => {
       const items = [];
-      const deck = $('.dk-deck');
+      const deck = $('.vz-deck');
       const scope = deck || $('main') || document.body;
-      const sel = deck ? '.dk-slide h1, .dk-slide h2' : 'h2, h3';
+      const sel = deck ? '.vz-slide h1, .vz-slide h2' : 'h2, h3';
       $$(sel, scope).filter(h => !h.closest(TOC_EXCLUDE)).forEach(h => {
-        const id = ensureId(DK, h);
+        const id = ensureId(VZ, h);
         const { numText, label } = headingParts(h);
         const text = numText ? `${numText} ${label}` : label;
-        const slide = h.closest('.dk-slide');
+        const slide = h.closest('.vz-slide');
         items.push({
           group: deck ? 'Slides' : 'Sections',
           tag: slide ? `S${slide.dataset.slide}` : h.tagName,
           label: text,
           search: `${text} section heading jump`,
           run: () => {
-            if (slide && deck?._dkGo) {
-              document.body.classList.remove('dk-slides-grid');
-              deck._dkGo((parseInt(slide.dataset.slide, 10) || 1) - 1);
+            if (slide && deck?._vzGo) {
+              document.body.classList.remove('vz-slide-grid');
+              deck._vzGo((parseInt(slide.dataset.slide, 10) || 1) - 1);
             } else {
               const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
               h.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
@@ -922,7 +925,7 @@
         });
       });
 
-      const curTheme = DK.theme();
+      const curTheme = VZ.theme();
       THEMES.forEach(th => {
         items.push({
           group: 'Themes',
@@ -930,7 +933,7 @@
           label: `Theme: ${th.label}`,
           meta: curTheme === th.id ? 'active' : '',
           search: `theme ${th.id} ${th.label} color mode`,
-          run: () => DK.setTheme(th.id),
+          run: () => VZ.setTheme(th.id),
         });
       });
 
@@ -942,7 +945,7 @@
           label: `Density: ${d.label}`,
           meta: curDensity === d.id ? 'active' : '',
           search: `density spacing layout ${d.id} ${d.label}`,
-          run: () => setDensity(DK, d.id),
+          run: () => setDensity(VZ, d.id),
         });
       });
 
@@ -953,7 +956,10 @@
           tag: 'TOC',
           label: page.classList.contains('toc-collapsed') ? 'Show contents sidebar' : 'Collapse contents sidebar',
           search: 'toggle sidebar contents toc collapse expand',
-          run: () => page.classList.toggle('toc-collapsed'),
+          run: () => {
+            const collapsed = page.classList.toggle('toc-collapsed');
+            try { localStorage.setItem('vz:toc', collapsed ? 'collapsed' : 'open'); } catch {}
+          },
         });
       }
       items.push({
@@ -961,14 +967,14 @@
         tag: 'MD',
         label: 'Copy page as Markdown',
         search: 'copy markdown md llm export raw',
-        run: () => runCopyMd(DK),
+        run: () => runCopyMd(VZ),
       });
       items.push({
         group: 'Actions',
         tag: 'PDF',
         label: 'Print / Save PDF',
         search: 'print pdf export page',
-        run: () => runPrint(DK),
+        run: () => runPrint(VZ),
       });
       return items;
     };
@@ -977,21 +983,21 @@
       if (dlg?.open) { dlg.close(); return; }
       const all = collectItems();
       dlg = document.createElement('dialog');
-      dlg.className = 'dk-cmd';
+      dlg.className = 'vz-cmd';
       dlg.setAttribute('aria-label', 'Quick jump');
-      dlg.innerHTML = `<div class="dk-cmd-head">${DK.icon('search')}`
-        + '<input type="text" class="dk-cmd-input" role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="dk-cmd-list" aria-label="Jump to section, theme, density, or command" placeholder="Jump to section, theme, density, or print..." autocomplete="off" spellcheck="false">'
-        + '<button type="button" class="dk-cmd-esc" aria-label="Close">ESC</button></div>'
-        + '<div class="dk-cmd-list" id="dk-cmd-list" role="listbox" aria-label="Quick jump results"></div>'
-        + '<div class="dk-cmd-foot"><span><kbd>↑</kbd><kbd>↓</kbd> navigate</span><span><kbd>↵</kbd> select</span><span><kbd>esc</kbd> close</span></div>';
-      const input = dlg.querySelector('.dk-cmd-input');
-      const list = dlg.querySelector('.dk-cmd-list');
+      dlg.innerHTML = `<div class="vz-cmd-head">${VZ.icon('search')}`
+        + '<input type="text" class="vz-cmd-input" role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="vz-cmd-list" aria-label="Jump to section, theme, density, or command" placeholder="Jump to section, theme, density, or print..." autocomplete="off" spellcheck="false">'
+        + '<button type="button" class="vz-cmd-esc" aria-label="Close">ESC</button></div>'
+        + '<div class="vz-cmd-list" id="vz-cmd-list" role="listbox" aria-label="Quick jump results"></div>'
+        + '<div class="vz-cmd-foot"><span><kbd>↑</kbd><kbd>↓</kbd> navigate</span><span><kbd>↵</kbd> select</span><span><kbd>esc</kbd> close</span></div>';
+      const input = dlg.querySelector('.vz-cmd-input');
+      const list = dlg.querySelector('.vz-cmd-list');
       let shown = [], active = 0;
 
       const setActive = idx => {
         if (!shown.length) { input.removeAttribute('aria-activedescendant'); return; }
         active = ((idx % shown.length) + shown.length) % shown.length;
-        const btns = $$('.dk-cmd-item', list);
+        const btns = $$('.vz-cmd-item', list);
         btns.forEach((b, k) => {
           const on = k === active;
           b.classList.toggle('on', on);
@@ -1004,30 +1010,30 @@
       };
 
       const render = () => {
-        const q = DK.norm(input.value.trim());
-        shown = q ? all.filter(it => DK.norm(`${it.label} ${it.group} ${it.search}`).includes(q)) : all;
+        const q = VZ.norm(input.value.trim());
+        shown = q ? all.filter(it => VZ.norm(`${it.label} ${it.group} ${it.search}`).includes(q)) : all;
         active = 0;
         if (!shown.length) {
           input.removeAttribute('aria-activedescendant');
-          list.innerHTML = '<div class="dk-cmd-empty">No matching sections or commands</div>';
+          list.innerHTML = '<div class="vz-cmd-empty">No matching sections or commands</div>';
           return;
         }
         let html = '', curGroup = '';
         shown.forEach((it, idx) => {
           if (it.group !== curGroup) {
             curGroup = it.group;
-            html += `<div class="dk-cmd-group" role="presentation">${DK.esc(curGroup)}</div>`;
+            html += `<div class="vz-cmd-group" role="presentation">${VZ.esc(curGroup)}</div>`;
           }
           const badge = it.swatch
-            ? `<span class="dk-cmd-swatch" style="background:${it.swatch.bg};--sw-a:${it.swatch.accent}" aria-hidden="true"></span>`
-            : `<span class="dk-cmd-tag" aria-hidden="true">${DK.esc(it.tag || '#')}</span>`;
-          html += `<button type="button" id="dk-cmd-opt-${idx}" class="dk-cmd-item${idx === 0 ? ' on' : ''}" role="option" aria-selected="${idx === 0}" data-idx="${idx}">`
-            + `${badge}<span class="dk-cmd-lbl">${DK.esc(it.label)}</span>`
-            + (it.meta ? `<span class="dk-cmd-meta">${DK.esc(it.meta)}</span>` : '')
+            ? `<span class="vz-cmd-swatch" style="background:${it.swatch.bg};--sw-a:${it.swatch.accent}" aria-hidden="true"></span>`
+            : `<span class="vz-cmd-tag" aria-hidden="true">${VZ.esc(it.tag || '#')}</span>`;
+          html += `<button type="button" id="vz-cmd-opt-${idx}" class="vz-cmd-item${idx === 0 ? ' on' : ''}" role="option" aria-selected="${idx === 0}" data-idx="${idx}">`
+            + `${badge}<span class="vz-cmd-lbl">${VZ.esc(it.label)}</span>`
+            + (it.meta ? `<span class="vz-cmd-meta">${VZ.esc(it.meta)}</span>` : '')
             + '</button>';
         });
         list.innerHTML = html;
-        input.setAttribute('aria-activedescendant', 'dk-cmd-opt-0');
+        input.setAttribute('aria-activedescendant', 'vz-cmd-opt-0');
       };
 
       const runActive = () => {
@@ -1044,16 +1050,16 @@
         else if (e.key === 'Enter') { e.preventDefault(); runActive(); }
       });
       list.addEventListener('mouseover', e => {
-        const b = e.target.closest('.dk-cmd-item');
+        const b = e.target.closest('.vz-cmd-item');
         if (b) setActive(+b.dataset.idx);
       });
       list.addEventListener('click', e => {
-        const b = e.target.closest('.dk-cmd-item');
+        const b = e.target.closest('.vz-cmd-item');
         if (!b) return;
         active = +b.dataset.idx;
         runActive();
       });
-      dlg.querySelector('.dk-cmd-esc').addEventListener('click', () => dlg.close());
+      dlg.querySelector('.vz-cmd-esc').addEventListener('click', () => dlg.close());
       dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
       dlg.addEventListener('close', () => { dlg?.remove(); dlg = null; });
 
@@ -1069,17 +1075,17 @@
         open();
       }
     });
-    DK.openPalette = open;
+    VZ.openPalette = open;
     return open;
   }
 
-  function setupActions(DK, openPalette) {
+  function setupActions(VZ, openPalette) {
     document.addEventListener('click', async e => {
       const b = e.target.closest('[data-action]'); if (!b) return;
       const a = b.dataset.action;
-      if (a === 'theme') DK.cycleTheme();
-      if (a === 'print') await runPrint(DK);
-      if (a === 'copy-md') { e.preventDefault(); await runCopyMd(DK, b); }
+      if (a === 'theme') VZ.cycleTheme();
+      if (a === 'print') await runPrint(VZ);
+      if (a === 'copy-md') { e.preventDefault(); await runCopyMd(VZ, b); }
       if (a === 'palette') openPalette?.();
       if (a === 'toc-collapse') {
         const page = b.closest('.page') || $('.page');
@@ -1089,48 +1095,49 @@
           $('.toc-toggle')?.setAttribute('aria-expanded', 'false');
         } else {
           page.classList.add('toc-collapsed');
+          try { localStorage.setItem('vz:toc', 'collapsed'); } catch {}
         }
       }
       if (a === 'toc-expand') {
         const page = b.closest('.page') || $('.page');
         page?.classList.remove('toc-collapsed');
+        try { localStorage.setItem('vz:toc', 'open'); } catch {}
       }
-      if (a === 'export') DK.toast(DK.t(await DK.copy(exportMarkdown()) ? 'feedbackCopied' : 'copyFailed'));
+      if (a === 'export') VZ.toast(VZ.t(await VZ.copy(exportMarkdown()) ? 'feedbackCopied' : 'copyFailed'));
       if (a === 'reset') {
         store.save({});
         $$('.decision input, .checklist input, [data-persist] input').forEach(x => { x.checked = false; });
         $$('.decision textarea, textarea.note, [data-persist] textarea').forEach(x => { x.value = ''; });
-        DK.toast(DK.t('cleared'));
+        VZ.toast(VZ.t('cleared'));
       }
     });
   }
 
   async function initPage() {
-    const DK = await ensureCore();
-    DK.exportMarkdown = exportMarkdown;
-    DK.enhance = rootEl => { wrapTables(rootEl); sortableTables(rootEl); wideTables(DK, rootEl); };
+    const VZ = await ensureCore();
+    VZ.exportMarkdown = exportMarkdown;
+    VZ.enhance = rootEl => { wrapTables(rootEl); sortableTables(rootEl); wideTables(VZ, rootEl); };
 
-    await renderMarkdown(DK);
-    if (shellName === 'doc') buildDocShell(DK);
-    else if (shellName === 'blog') buildArticleShell(DK, 'dk-blog');
-    else if (shellName === 'magazine') buildArticleShell(DK, 'dk-magazine');
-    else if (shellName === 'bento') buildArticleShell(DK, 'dk-bento-page');
-    else if (shellName === 'slides') buildSlidesShell(DK);
+    await renderMarkdown(VZ);
+    if (shellName === 'doc') buildDocShell(VZ);
+    else if (shellName === 'blog') buildArticleShell(VZ, 'vz-blog');
+    else if (shellName === 'magazine') buildArticleShell(VZ, 'vz-magazine');
+    else if (shellName === 'bento') buildArticleShell(VZ, 'vz-bento-page');
+    else if (shellName === 'slides') buildSlidesShell(VZ);
 
-    DK.enhance(document);
+    VZ.enhance(document);
     setupFilters();
     setupPersistence();
-    const openPalette = setupPalette(DK);
-    setupActions(DK, openPalette);
+    const openPalette = setupPalette(VZ);
+    setupActions(VZ, openPalette);
     setupReveal();
-    $$('input[type=range]').forEach(DK.rangeFill);
-    document.addEventListener('input', e => { if (e.target.matches?.('input[type=range]')) DK.rangeFill(e.target); });
+    $$('input[type=range]').forEach(VZ.rangeFill);
+    document.addEventListener('input', e => { if (e.target.matches?.('input[type=range]')) VZ.rangeFill(e.target); });
 
-    await DK.scan(document);
-    setupCountUp(DK);
-    DK.ready = true;
-    document.dispatchEvent(new Event('dk:ready'));
-    document.dispatchEvent(new Event('docs:ready'));
+    await VZ.scan(document);
+    setupCountUp(VZ);
+    VZ.ready = true;
+    document.dispatchEvent(new Event('vz:ready'));
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initPage);

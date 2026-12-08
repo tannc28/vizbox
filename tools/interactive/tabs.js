@@ -1,17 +1,17 @@
-/* dk-tabs — several views in one place, one tab each, with optional cross-group localStorage sync.
-   <dk-tabs [selected="0"] [sync="pkg"]> <section data-tab="Overview">…</section> <section data-tab="SQL">…</section> </dk-tabs>
+/* vz-tabs — several views in one place, one tab each, with optional cross-group localStorage sync.
+   <vz-tabs [selected="0"] [sync="pkg"]> <section data-tab="Overview">…</section> <section data-tab="SQL">…</section> </vz-tabs>
    Inactive panels are moved off-screen instead of display:none, because Mermaid and the wide table
    measure their content while drawing and would lay out wrongly inside a hidden element.
-   Pass sync="key" to synchronize matching tab labels across multiple <dk-tabs sync="key"> groups (and persist via localStorage). */
+   Pass sync="key" to synchronize matching tab labels across multiple <vz-tabs sync="key"> groups (and persist via localStorage). */
 (() => {
   let uid = 0;
 
-  class DocTabs extends HTMLElement {
+  class VzTabs extends HTMLElement {
     connectedCallback() {
       if (this._ready) return;
       this._ready = true;
       const panels = [...this.children].filter(c => c.tagName === 'SECTION');
-      if (!panels.length) return DK.fail(this, 'dk-tabs: needs <section data-tab="…"> children');
+      if (!panels.length) return VZ.fail(this, 'vz-tabs: needs <section data-tab="…"> children');
       const id = `dtab${++uid}`;
       const list = Object.assign(document.createElement('div'), { className: 'dt-list' });
       list.setAttribute('role', 'tablist');
@@ -45,7 +45,7 @@
       let initial = Math.min(Math.max(0, parseInt(this.getAttribute('selected'), 10) || 0), panels.length - 1);
       if (this._syncKey) {
         try {
-          const saved = localStorage.getItem(`dk:tabs:${this._syncKey}`);
+          const saved = localStorage.getItem(`vz:tabs:${this._syncKey}`);
           if (saved != null) {
             const idx = this._indexForValue(saved);
             if (idx >= 0) initial = idx;
@@ -57,18 +57,18 @@
           if (idx >= 0 && idx !== this.current) this.select(idx, { broadcast: false });
         };
         this._onStorage = e => {
-          if (e.key !== `dk:tabs:${this._syncKey}` || e.newValue == null) return;
+          if (e.key !== `vz:tabs:${this._syncKey}` || e.newValue == null) return;
           const idx = this._indexForValue(e.newValue);
           if (idx >= 0 && idx !== this.current) this.select(idx, { broadcast: false });
         };
-        document.addEventListener('dk:tabs-sync', this._onSync);
+        document.addEventListener('vz:tabs-sync', this._onSync);
         window.addEventListener('storage', this._onStorage);
       }
       this.select(initial, { broadcast: false });
     }
 
     disconnectedCallback() {
-      if (this._onSync) document.removeEventListener('dk:tabs-sync', this._onSync);
+      if (this._onSync) document.removeEventListener('vz:tabs-sync', this._onSync);
       if (this._onStorage) window.removeEventListener('storage', this._onStorage);
     }
 
@@ -97,12 +97,12 @@
       if (broadcast && this._syncKey) {
         const value = this._valueAt(i);
         if (!document.documentElement.hasAttribute('data-no-persist')) {
-          try { localStorage.setItem(`dk:tabs:${this._syncKey}`, value); } catch {}
+          try { localStorage.setItem(`vz:tabs:${this._syncKey}`, value); } catch {}
         }
-        document.dispatchEvent(new CustomEvent('dk:tabs-sync', { detail: { key: this._syncKey, value, source: this } }));
+        document.dispatchEvent(new CustomEvent('vz:tabs-sync', { detail: { key: this._syncKey, value, source: this } }));
       }
     }
   }
 
-  DK.define('dk-tabs', DocTabs, 'doc-tabs');
+  VZ.define('vz-tabs', VzTabs);
 })();

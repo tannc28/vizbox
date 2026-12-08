@@ -1,35 +1,35 @@
-@layer dk.components {
-  :is(dk-table, doc-table) { display: block; margin: .55rem 0; font-family: var(--dk-sans); color: var(--dk-ink); }
-  :is(dk-table, doc-table) > .tbl { margin: 0; overflow-x: auto; }
-  :is(dk-table, doc-table) > .wide { margin: 0; }
-  :is(dk-table, doc-table) > .wide:not(:has(.wide-scroll)) {
-    border: 1px solid var(--dk-line); border-radius: var(--dk-radius);
-    background: var(--dk-bg); overflow-x: auto;
+@layer vz.components {
+  vz-table { display: block; margin: .55rem 0; font-family: var(--vz-sans); color: var(--vz-ink); }
+  vz-table > .tbl { margin: 0; overflow-x: auto; }
+  vz-table > .wide { margin: 0; }
+  vz-table > .wide:not(:has(.wide-scroll)) {
+    border: 1px solid var(--vz-line); border-radius: var(--vz-radius);
+    background: var(--vz-bg); overflow-x: auto;
   }
-  :is(dk-table, doc-table) > :is(.tbl, .wide) > table {
+  vz-table > :is(.tbl, .wide) > table {
     border-collapse: collapse; width: 100%; font-size: 13px; line-height: 1.48;
-    font-variant-numeric: tabular-nums; color: var(--dk-ink2);
+    font-variant-numeric: tabular-nums; color: var(--vz-ink2);
   }
-  :is(dk-table, doc-table) > :is(.tbl, .wide) > table :is(th, td) {
+  vz-table > :is(.tbl, .wide) > table :is(th, td) {
     padding: .36rem .6rem; text-align: left; vertical-align: middle;
-    border-bottom: 1px solid var(--dk-line);
+    border-bottom: 1px solid var(--vz-line);
   }
-  :is(dk-table, doc-table) > .tbl > table :is(th, td):first-child { padding-left: .2rem; }
-  :is(dk-table, doc-table) > .tbl > table :is(th, td):last-child { padding-right: .2rem; }
-  :is(dk-table, doc-table) > :is(.tbl, .wide) > table th {
-    font-size: 12px; font-weight: 580; color: var(--dk-muted); background: transparent;
-    border-bottom: 1.5px solid var(--dk-line-strong); white-space: nowrap;
+  vz-table > .tbl > table :is(th, td):first-child { padding-left: .2rem; }
+  vz-table > .tbl > table :is(th, td):last-child { padding-right: .2rem; }
+  vz-table > :is(.tbl, .wide) > table th {
+    font-size: 12px; font-weight: 580; color: var(--vz-muted); background: transparent;
+    border-bottom: 1.5px solid var(--vz-line-strong); white-space: nowrap;
   }
-  :is(dk-table, doc-table) > .wide > table th { background: var(--dk-surface); color: var(--dk-ink2); }
-  :is(dk-table, doc-table) > .wide > table :is(th, td) { padding: .44rem .65rem; border-right: 1px solid var(--dk-line); }
-  :is(dk-table, doc-table) > .wide > table :is(th, td):last-child { border-right: 0; }
-  :is(dk-table, doc-table) > :is(.tbl, .wide) > table tbody tr { transition: background .1s; }
-  :is(dk-table, doc-table) > :is(.tbl, .wide) > table tbody tr:hover { background: var(--dk-surface); }
-  :is(dk-table, doc-table) > :is(.tbl, .wide) > table :is(td, th).num { text-align: right; font-variant-numeric: tabular-nums; }
-  :is(dk-table, doc-table) > :is(.tbl, .wide) > table[data-sortable] th { cursor: pointer; user-select: none; }
-  :is(dk-table, doc-table) > :is(.tbl, .wide) > table[data-sortable] th:hover { color: var(--dk-ink); }
-  :is(dk-table, doc-table) > :is(.tbl, .wide) > table[data-sortable] th:focus-visible { outline: 2px solid var(--dk-accent); outline-offset: -2px; color: var(--dk-ink); }
-  :is(dk-table, doc-table) > :is(.tbl, .wide) > table[data-sortable] th[aria-sort="ascending"]::after { content: " ↑"; color: var(--dk-accent); }
-  :is(dk-table, doc-table) > :is(.tbl, .wide) > table[data-sortable] th[aria-sort="descending"]::after { content: " ↓"; color: var(--dk-accent); }
-  :is(dk-table, doc-table) caption { caption-side: top; text-align: left; padding: .48rem .65rem; font-size: 12.5px; font-weight: 560; color: var(--dk-ink2); }
+  vz-table > .wide > table th { background: var(--vz-surface); color: var(--vz-ink2); }
+  vz-table > .wide > table :is(th, td) { padding: .44rem .65rem; border-right: 1px solid var(--vz-line); }
+  vz-table > .wide > table :is(th, td):last-child { border-right: 0; }
+  vz-table > :is(.tbl, .wide) > table tbody tr { transition: background .1s; }
+  vz-table > :is(.tbl, .wide) > table tbody tr:hover { background: var(--vz-surface); }
+  vz-table > :is(.tbl, .wide) > table :is(td, th).num { text-align: right; font-variant-numeric: tabular-nums; }
+  vz-table > :is(.tbl, .wide) > table[data-sortable] th { cursor: pointer; user-select: none; }
+  vz-table > :is(.tbl, .wide) > table[data-sortable] th:hover { color: var(--vz-ink); }
+  vz-table > :is(.tbl, .wide) > table[data-sortable] th:focus-visible { outline: 2px solid var(--vz-accent); outline-offset: -2px; color: var(--vz-ink); }
+  vz-table > :is(.tbl, .wide) > table[data-sortable] th[aria-sort="ascending"]::after { content: " ↑"; color: var(--vz-accent); }
+  vz-table > :is(.tbl, .wide) > table[data-sortable] th[aria-sort="descending"]::after { content: " ↓"; color: var(--vz-accent); }
+  vz-table caption { caption-side: top; text-align: left; padding: .48rem .65rem; font-size: 12.5px; font-weight: 560; color: var(--vz-ink2); }
 }

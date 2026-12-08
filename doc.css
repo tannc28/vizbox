@@ -1,8 +1,0 @@
-/* docs-kit v1.0 — Compatibility Stylesheet (doc.css).
-   Composes layered tokens + base prose + doc & editorial shells + mock-web primitives.
-   Every rule sits inside @layer dk.* so custom user CSS ALWAYS overrides without !important. */
-@import url("tokens/core.css");
-@import url("shells/base.css");
-@import url("shells/doc.css");
-@import url("shells/magazine.css");
-@import url("tools/web/mock.css");

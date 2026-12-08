@@ -1,5 +1,5 @@
 name: Bug Report
-description: Report a rendering issue, runtime error, accessibility bug, or CLI/MCP defect in docs-kit.
+description: Report a rendering issue, runtime error, accessibility bug, or CLI/MCP defect in VizBox.
 title: "[Bug]: "
 labels: ["bug"]
 body:
@@ -30,11 +30,10 @@ body:
     attributes:
       label: Entry point / surface
       options:
-        - Headless (core.js)
-        - Instant Page (page.js)
-        - Classic Doc (doc.js)
-        - CLI (npx @tannc26/docs-kit)
-        - MCP Server (docs-kit mcp)
+        - Headless / Custom AI Artifact (core.js)
+        - Instant Page Shell (page.js)
+        - CLI (npx vizbox)
+        - MCP Server (vizbox mcp)
         - Public Portal / Visual Studio (index.html / portal/builder.html)
         - Static Baker (bake)
         - Other
@@ -60,8 +59,8 @@ body:
     id: environment
     attributes:
       label: Environment
-      description: docs-kit version, browser/OS, or Node.js version.
-      placeholder: "e.g. docs-kit 1.0.0, Chrome 134 on macOS 15, Node v24.x"
+      description: VizBox version, browser/OS, or Node.js version.
+      placeholder: "e.g. vizbox 1.0.0, Chrome 134 on macOS 15, Node v24.x"
     validations:
       required: true
 
@@ -69,4 +68,4 @@ body:
     id: screenshots
     attributes:
       label: Screenshots or console output (optional)
-      description: Paste screenshots, DevTools errors, or `docs-kit check` output.
+      description: Paste screenshots, DevTools errors, or `npx vizbox check` output.

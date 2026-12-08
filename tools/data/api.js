@@ -1,5 +1,5 @@
-/* dk-api — compact interactive HTTP endpoint contract card with Copy cURL/fetch and optional Try panel.
-   <dk-api [method="POST"] [path="/v1/orders"] [summary="Create order"] [auth="Bearer"] [try="https://api.example.com"]>
+/* vz-api — compact interactive HTTP endpoint contract card with Copy cURL/fetch and optional Try panel.
+   <vz-api [method="POST"] [path="/v1/orders"] [summary="Create order"] [auth="Bearer"] [try="https://api.example.com"]>
      <script type="text/plain">
        POST /v1/orders  "Create order"  auth=Bearer  try="https://api.example.com"
        header Idempotency-Key  string!  Unique retry key
@@ -9,7 +9,7 @@
        res 201 { "id": "ord_981", "status": "PAID" }
        res 409 { "error": "idempotency_conflict" }
      </script>
-   </dk-api>
+   </vz-api>
    In Markdown: ```api fence. Supports header/path/query/cookie/body params, string!/int=1 types, nested .field rows,
    status response tabs, 1-click Copy cURL/fetch() switcher, and optional native fetch() Try panel. Reuses hljs. */
 (() => {
@@ -27,7 +27,7 @@
   const SVG_LOCK = '<svg class="dapi-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
   const SVG_PLAY = '<svg class="dapi-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>';
 
-  // ---------- Pure DSL Parser (exported as DK.parseApiDSL) ----------
+  // ---------- Pure DSL Parser (exported as VZ.parseApiDSL) ----------
   function parseHeaderAttrs(str) {
     const out = { summary: '', auth: '', tryUrl: '', base: '', deprecated: false };
     let rest = String(str || '').trim();
@@ -394,15 +394,15 @@
   }
 
   function formatPathHtml(path) {
-    return DK.esc(path).replace(/(\{[^}]+\}|:[A-Za-z_][\w-]*)/g, '<span class="dapi-pparam">$1</span>');
+    return VZ.esc(path).replace(/(\{[^}]+\}|:[A-Za-z_][\w-]*)/g, '<span class="dapi-pparam">$1</span>');
   }
 
   function renderParamRow(p) {
-    const nameHtml = `<span class="dapi-name">${p.depth > 0 ? '<span class="dapi-dot">.</span>' : ''}${DK.esc(p.name)}</span>`;
-    const typeHtml = `<span class="dapi-type">${DK.esc(p.type)}</span>`;
+    const nameHtml = `<span class="dapi-name">${p.depth > 0 ? '<span class="dapi-dot">.</span>' : ''}${VZ.esc(p.name)}</span>`;
+    const typeHtml = `<span class="dapi-type">${VZ.esc(p.type)}</span>`;
     const reqHtml = p.required ? '<span class="dapi-pill is-req">req</span>' : '';
-    const defHtml = p.default !== null ? `<span class="dapi-pill is-def">=${DK.esc(p.default)}</span>` : '';
-    const descHtml = p.description ? `<span class="dapi-desc">${DK.esc(p.description)}</span>` : '';
+    const defHtml = p.default !== null ? `<span class="dapi-pill is-def">=${VZ.esc(p.default)}</span>` : '';
+    const descHtml = p.description ? `<span class="dapi-desc">${VZ.esc(p.description)}</span>` : '';
     const rowInner = `<div class="dapi-prow">${nameHtml}${typeHtml}${reqHtml}${defHtml}${descHtml}</div>`;
     if (p.children && p.children.length) {
       return `<details class="dapi-nested" open><summary class="dapi-nsum">${rowInner}</summary>`
@@ -411,12 +411,12 @@
     return rowInner;
   }
 
-  class DkApi extends HTMLElement {
+  class VzApi extends HTMLElement {
     async connectedCallback() {
       if (this._ready) return;
       this._ready = true;
       let raw = '';
-      try { raw = DK.payload(this).text; } catch (e) { return DK.fail(this, `dk-api: ${e.message}`); }
+      try { raw = VZ.payload(this).text; } catch (e) { return VZ.fail(this, `vz-api: ${e.message}`); }
       this._raw = raw;
 
       const spec = parseApiDSL(raw);
@@ -446,19 +446,19 @@
       // Header bar
       const head = `<div class="dapi-head">`
         + `<div class="dapi-ep">`
-        + `<span class="dapi-method m-${DK.esc(spec.method.toLowerCase())}">${DK.esc(spec.method)}</span>`
+        + `<span class="dapi-method m-${VZ.esc(spec.method.toLowerCase())}">${VZ.esc(spec.method)}</span>`
         + `<code class="dapi-path">${formatPathHtml(spec.path)}</code>`
-        + (spec.summary ? `<span class="dapi-summary">${DK.esc(spec.summary)}</span>` : '')
+        + (spec.summary ? `<span class="dapi-summary">${VZ.esc(spec.summary)}</span>` : '')
         + (spec.deprecated ? '<span class="dapi-pill is-bad">deprecated</span>' : '')
         + `</div>`
         + `<div class="dapi-actions">`
-        + (spec.auth ? `<span class="dapi-auth" title="Authentication">${SVG_LOCK}<span>${DK.esc(spec.auth)}</span></span>` : '')
+        + (spec.auth ? `<span class="dapi-auth" title="Authentication">${SVG_LOCK}<span>${VZ.esc(spec.auth)}</span></span>` : '')
         + `<div class="dapi-seg" role="group" aria-label="Snippet format">`
         + `<button type="button" class="dapi-seg-btn on" data-fmt="curl" aria-pressed="true">cURL</button>`
         + `<button type="button" class="dapi-seg-btn" data-fmt="fetch" aria-pressed="false">fetch</button>`
         + `</div>`
-        + DK.button('copy-req', 'copy', DK.t('copy'), { sm: true, cls: 'dapi-copy-btn' })
-        + (canTry ? `<button type="button" class="dk-btn sm dapi-try-btn" data-a="toggle-try" aria-expanded="false">${SVG_PLAY}<span>Try</span></button>` : '')
+        + VZ.button('copy-req', 'copy', VZ.t('copy'), { sm: true, cls: 'dapi-copy-btn' })
+        + (canTry ? `<button type="button" class="vz-btn sm dapi-try-btn" data-a="toggle-try" aria-expanded="false">${SVG_PLAY}<span>Try</span></button>` : '')
         + `</div></div>`;
 
       // Left column: parameters
@@ -488,10 +488,10 @@
         + tabs.map((tb, idx) =>
             `<button type="button" class="dapi-rtab${idx === 0 ? ' on' : ''}" role="tab" aria-selected="${idx === 0}" tabindex="${idx === 0 ? 0 : -1}" data-tab="${idx}">`
             + (tb.id.startsWith('res-') ? `<i class="dapi-dot-s t-${tb.tone}" aria-hidden="true"></i>` : '')
-            + `<span>${DK.esc(tb.label)}</span></button>`
+            + `<span>${VZ.esc(tb.label)}</span></button>`
           ).join('')
         + `<span class="dapi-sp"></span>`
-        + DK.button('copy-tab', 'copy', DK.t('copy'), { iconOnly: true, sm: true, cls: 'dapi-tab-copy' })
+        + VZ.button('copy-tab', 'copy', VZ.t('copy'), { iconOnly: true, sm: true, cls: 'dapi-tab-copy' })
         + `</div>`
         + `<div class="dapi-codewrap" role="tabpanel"><pre class="dapi-pre"><code class="dapi-code"></code></pre></div>`
         + `</div>`;
@@ -501,19 +501,19 @@
       const tryHtml = canTry
         ? `<div class="dapi-try" hidden>`
           + `<div class="dapi-try-bar">`
-          + `<span class="dapi-method m-${DK.esc(spec.method.toLowerCase())}">${DK.esc(spec.method)}</span>`
-          + `<input type="url" class="dapi-try-url" value="${DK.esc(buildUrl(spec))}" aria-label="Request URL" spellcheck="false">`
-          + `<button type="button" class="dk-btn sm primary" data-a="send-try">Send</button>`
+          + `<span class="dapi-method m-${VZ.esc(spec.method.toLowerCase())}">${VZ.esc(spec.method)}</span>`
+          + `<input type="url" class="dapi-try-url" value="${VZ.esc(buildUrl(spec))}" aria-label="Request URL" spellcheck="false">`
+          + `<button type="button" class="vz-btn sm primary" data-a="send-try">Send</button>`
           + `</div>`
           + (tryHeaders.length
             ? `<div class="dapi-try-hdrs">` + tryHeaders.map(([k, v], idx) =>
-                `<label class="dapi-try-hrow"><span class="dapi-try-hk">${DK.esc(k)}</span>`
-                + `<input type="text" class="dapi-try-hv" data-hidx="${idx}" data-hkey="${DK.esc(k)}" value="${DK.esc(v)}" spellcheck="false"></label>`
+                `<label class="dapi-try-hrow"><span class="dapi-try-hk">${VZ.esc(k)}</span>`
+                + `<input type="text" class="dapi-try-hv" data-hidx="${idx}" data-hkey="${VZ.esc(k)}" value="${VZ.esc(v)}" spellcheck="false"></label>`
               ).join('') + `</div>`
             : '')
           + (['POST', 'PUT', 'PATCH'].includes(spec.method) || sampleBody
             ? `<div class="dapi-try-body"><div class="dapi-sec-lbl">Request Body</div>`
-              + `<textarea class="dapi-try-ta" rows="4" spellcheck="false">${DK.esc(sampleBody || '{}')}</textarea></div>`
+              + `<textarea class="dapi-try-ta" rows="4" spellcheck="false">${VZ.esc(sampleBody || '{}')}</textarea></div>`
             : '')
           + `<div class="dapi-try-out" hidden></div>`
           + `</div>`
@@ -540,7 +540,7 @@
         codeEl.textContent = tb.code;
         if (tb.lang && tb.lang !== 'text') {
           try {
-            const [known] = await Promise.all([DK.hljsLang(tb.lang), DK.hljsTheme()]);
+            const [known] = await Promise.all([VZ.hljsLang(tb.lang), VZ.hljsTheme()]);
             if (known && activeTab === idx) {
               codeEl.innerHTML = hljs.highlight(tb.code, { language: tb.lang, ignoreIllegals: true }).value;
             }
@@ -588,13 +588,13 @@
         const act = e.target.closest('[data-a]')?.dataset.a;
         if (act === 'copy-req') {
           const txt = this._copyMode === 'fetch' ? fetchText : curlText;
-          const ok = await DK.copy(txt);
-          DK.toast(ok ? DK.t('copied', { what: this._copyMode === 'fetch' ? 'fetch()' : 'cURL' }) : DK.t('copyFailed'));
+          const ok = await VZ.copy(txt);
+          VZ.toast(ok ? VZ.t('copied', { what: this._copyMode === 'fetch' ? 'fetch()' : 'cURL' }) : VZ.t('copyFailed'));
         } else if (act === 'copy-tab') {
           const tb = tabs[activeTab];
           if (!tb) return;
-          const ok = await DK.copy(tb.code);
-          DK.toast(ok ? DK.t('copied', { what: tb.label }) : DK.t('copyFailed'));
+          const ok = await VZ.copy(tb.code);
+          VZ.toast(ok ? VZ.t('copied', { what: tb.label }) : VZ.t('copyFailed'));
         } else if (act === 'toggle-try') {
           const panel = this.querySelector('.dapi-try');
           const btn = this.querySelector('.dapi-try-btn');
@@ -639,25 +639,25 @@
         let isJson = false;
         try { pretty = JSON.stringify(JSON.parse(text), null, 2); isJson = true; } catch {}
         const tone = statusTone(resp.status);
-        out.innerHTML = `<div class="dapi-try-meta"><span class="dapi-pill is-${tone}">${resp.status} ${DK.esc(resp.statusText || '')}</span>`
+        out.innerHTML = `<div class="dapi-try-meta"><span class="dapi-pill is-${tone}">${resp.status} ${VZ.esc(resp.statusText || '')}</span>`
           + `<span class="dapi-try-ms">${ms} ms</span></div>`
-          + `<pre class="dapi-pre dapi-try-pre"><code class="dapi-code">${DK.esc(pretty || '(empty body)')}</code></pre>`;
+          + `<pre class="dapi-pre dapi-try-pre"><code class="dapi-code">${VZ.esc(pretty || '(empty body)')}</code></pre>`;
         if (isJson) {
           try {
-            const [known] = await Promise.all([DK.hljsLang('json'), DK.hljsTheme()]);
+            const [known] = await Promise.all([VZ.hljsLang('json'), VZ.hljsTheme()]);
             if (known) out.querySelector('code').innerHTML = hljs.highlight(pretty, { language: 'json', ignoreIllegals: true }).value;
           } catch {}
         }
       } catch (err) {
         const ms = Math.round(performance.now() - t0);
         out.innerHTML = `<div class="dapi-try-meta"><span class="dapi-pill is-bad">Error</span><span class="dapi-try-ms">${ms} ms</span></div>`
-          + `<div class="dapi-try-err">${DK.esc(err.message || 'Network or CORS error')}</div>`;
+          + `<div class="dapi-try-err">${VZ.esc(err.message || 'Network or CORS error')}</div>`;
       } finally {
         if (sendBtn) sendBtn.disabled = false;
       }
     }
   }
 
-  DK.parseApiDSL = parseApiDSL;
-  DK.define('dk-api', DkApi, 'doc-api');
+  VZ.parseApiDSL = parseApiDSL;
+  VZ.define('vz-api', VzApi);
 })();

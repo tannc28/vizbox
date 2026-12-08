@@ -1,19 +1,19 @@
-/* dk-timeline — a timeline of events, compact by default.
-   <doc-timeline [expanded] [horizontal]>
-     <doc-event time="08:24" tone="ok|warn|bad|info" title="First entry" [open]>Details, HTML allowed.</doc-event>
-   </doc-timeline>
+/* vz-timeline — a timeline of events, compact by default.
+   <vz-timeline [expanded] [horizontal]>
+     <vz-event time="08:24" tone="ok|warn|bad|info" title="First entry" [open]>Details, HTML allowed.</vz-event>
+   </vz-timeline>
    Compact (default): one line per event — dot, time, title — so the whole sequence reads at a glance; an event with
    details gets a chevron and opens them in place on click (Enter/Space). `open` starts one event opened.
    `expanded` shows every event's details at once, fading in as they scroll into view. `horizontal` lays the events
    out sideways as cards (details always shown) and scrolls. */
 (() => {
   let seq = 0;
-  class DocTimeline extends HTMLElement {
+  class VzTimeline extends HTMLElement {
     connectedCallback() {
       if (this._ready) return;
       this._ready = true;
-      const events = [...this.children].filter(c => /^(?:DK|DOC)-EVENT$/.test(c.tagName));
-      if (!events.length) return Docs.fail(this, 'doc-timeline: needs <doc-event> children');
+      const events = [...this.children].filter(c => c.tagName === 'VZ-EVENT');
+      if (!events.length) return VZ.fail(this, 'vz-timeline: needs <vz-event> children');
       const horizontal = this.hasAttribute('horizontal');
       const compact = !horizontal && !this.hasAttribute('expanded');
       this.classList.toggle('dtl-compact', compact);
@@ -25,7 +25,7 @@
         const toggles = compact && hasBody;
         const head = document.createElement(toggles ? 'button' : 'div');
         head.className = 'dtl-head';
-        head.innerHTML = `<span class="dtl-time">${Docs.esc(ev.getAttribute('time') || ev.getAttribute('date') || '')}</span><span class="dtl-title">${Docs.esc(ev.getAttribute('title') || '')}</span>`;
+        head.innerHTML = `<span class="dtl-time">${VZ.esc(ev.getAttribute('time') || ev.getAttribute('date') || '')}</span><span class="dtl-title">${VZ.esc(ev.getAttribute('title') || '')}</span>`;
         if (toggles) {
           const open = ev.hasAttribute('open');
           Object.assign(head, { type: 'button' });
@@ -59,5 +59,5 @@
     }
   }
 
-  DK.define('dk-timeline', DocTimeline, 'doc-timeline');
+  VZ.define('vz-timeline', VzTimeline);
 })();

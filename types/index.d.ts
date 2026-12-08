@@ -1,25 +1,26 @@
 /**
- * TypeScript definitions for @tannc26/docs-kit v1.0
+ * TypeScript definitions for vizbox v1.0.0
  *
+ * Headless Visual Toolbox for Fast AI Artifacts & Creative Web Pages.
  * Covers:
- *   - window.DK / window.Docs runtime API & DKConfig
- *   - All tool extension hooks, exporters (exportSVG / exportPNG), and DSL parsers
- *   - HTMLElementTagNameMap & JSX.IntrinsicElements for all 51+ <dk-*> web components
+ *   - window.VZ runtime API & VZConfig
+ *   - All tool extension hooks, exporters (serializeSVG / exportSVG / exportPNG), and DSL parsers
+ *   - HTMLElementTagNameMap & JSX.IntrinsicElements for all 51+ <vz-*> web components & child tags
  */
 
-export type DKTheme = 'light' | 'paper' | 'mono' | 'sepia' | 'dark' | 'blueprint' | (string & {});
-export type DKShell = 'doc' | 'blog' | 'magazine' | 'slides' | 'bento' | 'none' | (string & {});
-export type DKDensity = 'compact' | 'default' | 'airy';
-export type DKTone = 'accent' | 'info' | 'ok' | 'warn' | 'bad' | 'danger' | 'idea' | 'muted' | 'note' | 'tip' | 'neutral';
-export type DKVisualStyle = 'clean' | 'sketch';
-export type DKBodyStyle = 'editorial' | 'flat' | 'bean' | 'stick';
+export type VZTheme = 'light' | 'paper' | 'mono' | 'sepia' | 'dark' | 'blueprint' | (string & {});
+export type VZShell = 'artifact' | 'headless' | 'doc' | 'blog' | 'magazine' | 'slides' | 'bento' | 'none' | (string & {});
+export type VZDensity = 'compact' | 'default' | 'airy';
+export type VZTone = 'accent' | 'info' | 'ok' | 'warn' | 'bad' | 'danger' | 'idea' | 'muted' | 'note' | 'tip' | 'neutral';
+export type VZVisualStyle = 'clean' | 'sketch';
+export type VZBodyStyle = 'editorial' | 'flat' | 'bean' | 'stick';
 
-export interface DKConfig {
-  theme?: DKTheme | null;
-  themes?: DKTheme[];
-  shell?: DKShell;
+export interface VZConfig {
+  theme?: VZTheme | null;
+  themes?: VZTheme[];
+  shell?: VZShell;
   chrome?: 'full' | 'minimal' | 'none';
-  density?: DKDensity;
+  density?: VZDensity;
   mermaid?: Record<string, unknown>;
   echarts?: Record<string, unknown>;
   rough?: Record<string, unknown>;
@@ -27,7 +28,7 @@ export interface DKConfig {
   eager?: boolean;
 }
 
-export interface DKToolSpec {
+export interface VZToolSpec {
   path: string;
   needs?: string[];
   eager?: boolean;
@@ -35,19 +36,19 @@ export interface DKToolSpec {
   aliases?: string[];
 }
 
-export interface DKLibSpec {
+export interface VZLibSpec {
   js?: string[];
   css?: string[];
   needs?: string[];
 }
 
-export interface DKButtonOptions {
+export interface VZButtonOptions {
   iconOnly?: boolean;
   cls?: string;
   sm?: boolean;
 }
 
-export interface DKPlayerHandle {
+export interface VZPlayerHandle {
   el: HTMLDivElement;
   at(index: number, total: number): void;
   whole(total: number): void;
@@ -55,98 +56,98 @@ export interface DKPlayerHandle {
   playing(isPlaying: boolean): void;
 }
 
-export interface DKStepperHandle {
+export interface VZStepperHandle {
   el: HTMLDivElement;
   at(index: number): void;
 }
 
-export interface DKPayloadResult {
+export interface VZPayloadResult {
   text: string;
   type: string;
   holder: Element | null;
 }
 
-export interface DKExportSVGOptions {
+export interface VZExportSVGOptions {
   filename?: string;
   mode?: 'copy' | 'download';
 }
 
-export interface DKExportPNGOptions {
+export interface VZExportPNGOptions {
   filename?: string;
   scale?: number;
   mode?: 'copy' | 'download';
   bg?: string;
 }
 
-export interface DKAttachExportBarOptions {
+export interface VZAttachExportBarOptions {
   filename?: string;
   lightbox?: boolean;
 }
 
-export interface DKLightboxOptions {
+export interface VZLightboxOptions {
   node?: Element | null;
   exportable?: boolean;
   filename?: string;
   keepFlow?: boolean;
 }
 
-export interface DKIllustDef {
+export interface VZIllustDef {
   vb: string;
   svg: string;
   pack?: string;
   label?: string;
 }
 
-export interface DKIllustItem {
+export interface VZIllustItem {
   name: string;
   pack: string;
   label: string;
   offline: boolean;
 }
 
-export type DKFenceRenderer = (code: string, meta: string, lang: string) => string;
-export type DKStampRenderer = (
+export type VZFenceRenderer = (code: string, meta: string, lang: string) => string;
+export type VZStampRenderer = (
   el: (tag: string, attrs?: Record<string, string | number>, text?: string) => SVGElement,
   opts?: Record<string, unknown>,
 ) => SVGElement | SVGElement[] | string;
-export type DKDiagramRenderer = (
+export type VZDiagramRenderer = (
   svg: SVGSVGElement,
   data: unknown,
   opts: Record<string, unknown>,
 ) => void;
 
-export interface DKRuntime {
+export interface VZRuntime {
   readonly _core: boolean;
   readonly version: string;
   readonly base: string;
   readonly shared: string;
-  readonly config: DKConfig;
+  readonly config: VZConfig;
   ready: boolean;
 
-  stamps: Map<string, DKStampRenderer | string>;
-  diagrams: Map<string, DKDiagramRenderer>;
-  fences: Map<string, DKFenceRenderer>;
+  stamps: Map<string, VZStampRenderer | string>;
+  diagrams: Map<string, VZDiagramRenderer>;
+  fences: Map<string, VZFenceRenderer>;
   shells: Record<string, string>;
   icons: Record<string, string>;
-  illusts?: Map<string, DKIllustDef>;
+  illusts?: Map<string, VZIllustDef>;
 
-  configure(opts?: DKConfig): DKRuntime;
+  configure(opts?: VZConfig): VZRuntime;
   define(tag: string, ctor: CustomElementConstructor, ...aliases: string[]): void;
-  registerTool(tag: string, spec: DKToolSpec): void;
-  registerLib(name: string, spec: DKLibSpec): void;
-  registerFence(lang: string, fn: DKFenceRenderer): DKRuntime;
-  registerIcon(name: string, svgInner: string): DKRuntime;
-  registerStamp(name: string, fnOrSvg: DKStampRenderer | string): DKRuntime;
-  registerDiagram(type: string, fn: DKDiagramRenderer): DKRuntime;
-  registerShell(name: string, cssPath: string): DKRuntime;
+  registerTool(tag: string, spec: VZToolSpec): void;
+  registerLib(name: string, spec: VZLibSpec): void;
+  registerFence(lang: string, fn: VZFenceRenderer): VZRuntime;
+  registerIcon(name: string, svgInner: string): VZRuntime;
+  registerStamp(name: string, fnOrSvg: VZStampRenderer | string): VZRuntime;
+  registerDiagram(type: string, fn: VZDiagramRenderer): VZRuntime;
+  registerShell(name: string, cssPath: string): VZRuntime;
   registerTheme(name: string, vars: Record<string, string>): void;
-  registerIllust?(name: string, def: DKIllustDef): void;
-  listIllusts?(): DKIllustItem[];
+  registerIllust?(name: string, def: VZIllustDef): void;
+  listIllusts?(): VZIllustItem[];
 
-  theme(): DKTheme;
+  theme(): VZTheme;
   isDark(): boolean;
-  setTheme(name: DKTheme, opts?: { persist?: boolean; silent?: boolean }): void;
-  cycleTheme(order?: DKTheme[]): void;
+  setTheme(name: VZTheme, opts?: { persist?: boolean; silent?: boolean }): void;
+  cycleTheme(order?: VZTheme[]): void;
   token(name: string, el?: Element): string;
 
   esc(value: unknown): string;
@@ -159,9 +160,9 @@ export interface DKRuntime {
 
   t(key: string, vars?: Record<string, string | number>): string;
   icon(name: string): string;
-  button(action: string, iconName: string, label: string, opts?: DKButtonOptions): string;
-  player(opts?: { all?: boolean }): DKPlayerHandle;
-  stepper(labels: string[]): DKStepperHandle;
+  button(action: string, iconName: string, label: string, opts?: VZButtonOptions): string;
+  player(opts?: { all?: boolean }): VZPlayerHandle;
+  stepper(labels: string[]): VZStepperHandle;
   rangeFill(range: HTMLInputElement): void;
 
   loadScript(src: string): Promise<void>;
@@ -171,18 +172,18 @@ export interface DKRuntime {
   hljsLang(lang: string): Promise<boolean>;
   hljsTheme(): Promise<void>;
 
-  payload(el: Element): DKPayloadResult;
+  payload(el: Element): VZPayloadResult;
   rows(el: Element): Promise<string[][]>;
 
   serializeSVG(svgEl: SVGElement): string;
-  exportSVG(svgEl: SVGElement | null, opts?: DKExportSVGOptions): Promise<string | undefined>;
-  exportPNG?(svgEl: SVGElement | null, opts?: DKExportPNGOptions): Promise<Blob | undefined>;
+  exportSVG(svgEl: SVGElement | null, opts?: VZExportSVGOptions): Promise<string | undefined>;
+  exportPNG(svgEl: SVGElement | null, opts?: VZExportPNGOptions): Promise<Blob | undefined>;
   attachExportBar(
     container: Element,
     getSvg: () => SVGElement | null,
-    opts?: DKAttachExportBarOptions,
+    opts?: VZAttachExportBarOptions,
   ): HTMLDivElement;
-  openLightbox(triggerEl: Element, opts?: DKLightboxOptions): void;
+  openLightbox(triggerEl: Element, opts?: VZLightboxOptions): void;
 
   mermaid(opts?: { look?: 'classic' | 'handDrawn'; layout?: string }): Promise<unknown>;
   drawMermaid(nodes: Iterable<Element>, opts?: { force?: boolean }): Promise<void>;
@@ -191,7 +192,7 @@ export interface DKRuntime {
   loadAll(): Promise<unknown[]>;
   enhance(root?: ParentNode): void;
   exportMarkdown(root?: ParentNode): string;
-  toMarkdown?(root?: ParentNode): string;
+  toMarkdown?(root?: ParentNode, opts?: { ignoreRaw?: boolean }): string;
 
   // Pure DSL parsers & safe expression evaluator exposed by tool modules
   evalExpr?(expr: string, scope: Record<string, unknown>): unknown;
@@ -206,14 +207,14 @@ export interface DKRuntime {
   parseKpiDSL?(text: string): unknown[];
   parseCalloutDSL?(text: string): Record<string, unknown>;
   parseCardsDSL?(text: string): unknown[];
-  parseCommandDSL?(text: string): Array<{ label: string; command: string }>;
+  parseCommandDSL?(text: string, opts?: Record<string, unknown>): Array<{ id?: string; label: string; cmd?: string; command?: string }>;
 }
 
 // ============================================================================
-// Web Component Element & JSX Attribute Definitions (all 51+ <dk-*> tags)
+// Web Component Element & JSX Attribute Definitions (all 51+ <vz-*> tags)
 // ============================================================================
 
-export interface DKBaseAttributes {
+export interface VZBaseAttributes {
   id?: string;
   class?: string;
   className?: string;
@@ -228,9 +229,9 @@ export interface DKBaseAttributes {
   [attr: `aria-${string}`]: unknown;
 }
 
-export interface DKIllustAttributes extends DKBaseAttributes {
+export interface VZIllustAttributes extends VZBaseAttributes {
   name?: string;
-  tone?: DKTone;
+  tone?: VZTone;
   height?: number | string;
   align?: 'left' | 'center' | 'right';
   caption?: string;
@@ -239,10 +240,10 @@ export interface DKIllustAttributes extends DKBaseAttributes {
   exportable?: boolean | 'true' | 'false';
 }
 
-export interface DKSceneAttributes extends DKBaseAttributes {
-  style?: DKVisualStyle | (string & {});
-  body?: DKBodyStyle;
-  backdrop?: 'none' | 'dots' | 'grid';
+export interface VZSceneAttributes extends VZBaseAttributes {
+  style?: VZVisualStyle | (string & {});
+  body?: VZBodyStyle;
+  backdrop?: 'none' | 'dots' | 'grid' | 'paper';
   layout?: 'strip' | 'stage';
   cols?: number | string;
   height?: number | string;
@@ -250,13 +251,13 @@ export interface DKSceneAttributes extends DKBaseAttributes {
   exportable?: boolean | 'true' | 'false';
 }
 
-export interface DKPanelAttributes extends DKBaseAttributes {
+export interface VZPanelAttributes extends VZBaseAttributes {
   title?: string;
   cols?: number | string;
 }
 
-export interface DKActorAttributes extends DKBaseAttributes {
-  body?: DKBodyStyle;
+export interface VZActorAttributes extends VZBaseAttributes {
+  body?: VZBodyStyle;
   hair?: 'short' | 'bob' | 'part' | 'wave' | 'bun' | 'cap' | 'none';
   glasses?: boolean | string;
   pose?: string;
@@ -264,7 +265,7 @@ export interface DKActorAttributes extends DKBaseAttributes {
   prop?: string;
   fx?: string;
   at?: string;
-  tone?: DKTone;
+  tone?: VZTone;
   say?: string;
   think?: string;
   label?: string;
@@ -272,82 +273,115 @@ export interface DKActorAttributes extends DKBaseAttributes {
   scale?: number | string;
 }
 
-export interface DKPropAttributes extends DKBaseAttributes {
+export interface VZPropAttributes extends VZBaseAttributes {
   kind?: string;
   fov?: 'right' | 'left' | 'down' | 'up';
   at?: string;
-  tone?: DKTone;
+  tone?: VZTone;
   label?: string;
   scale?: number | string;
 }
 
-export interface DKLinkAttributes extends DKBaseAttributes {
+export interface VZZoneAttributes extends VZBaseAttributes {
+  key?: string;
+  title?: string;
+  label?: string;
+  at?: string;
+  tone?: VZTone;
+}
+
+export interface VZLinkAttributes extends VZBaseAttributes {
   from?: string;
   to?: string;
   curve?: 'up' | 'down' | 'straight';
-  tone?: DKTone;
+  tone?: VZTone;
   dashed?: boolean | string;
+  both?: boolean | string;
   label?: string;
 }
 
-export interface DKDiagramAttributes extends DKBaseAttributes {
+export interface VZDiagramAttributes extends VZBaseAttributes {
   type?: 'cycle' | 'iceberg' | 'quadrant' | 'pyramid' | 'funnel' | 'venn' | 'scale' | (string & {});
-  style?: DKVisualStyle | (string & {});
+  style?: VZVisualStyle | (string & {});
   title?: string;
   caption?: string;
   exportable?: boolean | 'true' | 'false';
 }
 
-export interface DKSvgAttributes extends DKBaseAttributes {
+export interface VZSvgAttributes extends VZBaseAttributes {
   sketch?: boolean | string;
-  style?: DKVisualStyle | (string & {});
+  style?: VZVisualStyle | (string & {});
+  roughness?: number | string;
+  'fill-style'?: 'hachure' | 'solid' | 'zigzag' | 'dots' | (string & {});
+  dark?: 'adaptive' | 'dim' | 'paper' | 'invert' | 'none';
+  'no-zoom'?: boolean | string;
   caption?: string;
   exportable?: boolean | 'true' | 'false';
 }
 
-export interface DKExcalidrawAttributes extends DKBaseAttributes {
+export interface VZExcalidrawAttributes extends VZBaseAttributes {
   src?: string;
   caption?: string;
   exportable?: boolean | 'true' | 'false';
 }
 
-export interface DKFigureAttributes extends DKBaseAttributes {
+export interface VZFigureAttributes extends VZBaseAttributes {
   caption?: string;
   dark?: 'dim' | 'paper' | 'invert' | 'none';
   exportable?: boolean | 'true' | 'false';
 }
 
-export interface DKFlowAttributes extends DKBaseAttributes {
+export interface VZFlowAttributes extends VZBaseAttributes {
   route?: 'ortho' | 'curve' | 'straight';
-  style?: DKVisualStyle | (string & {});
+  style?: VZVisualStyle | (string & {});
   static?: boolean | string;
+  interactive?: boolean | string;
+  cols?: number | string;
   caption?: string;
   src?: string;
 }
 
-export interface DKArrowAttributes extends DKBaseAttributes {
+export interface VZNodeAttributes extends VZBaseAttributes {
+  key?: string;
+  title?: string;
+  kind?: 'user' | 'service' | 'db' | 'queue' | 'device' | 'external' | (string & {});
+  icon?: string;
+  tone?: VZTone;
+  at?: string;
+}
+
+export interface VZHopAttributes extends VZBaseAttributes {
+  from?: string;
+  to?: string;
+  label?: string;
+  tone?: VZTone;
+  dashed?: boolean | string;
+  back?: boolean | string;
+}
+
+export interface VZArrowAttributes extends VZBaseAttributes {
   from?: string;
   to?: string;
   route?: 'curve' | 'elbow' | 'straight';
   label?: string;
-  tone?: DKTone;
+  tone?: VZTone;
   dashed?: boolean | string;
   scope?: string;
 }
 
-export interface DKSeqAttributes extends DKBaseAttributes {
+export interface VZSeqAttributes extends VZBaseAttributes {
   caption?: string;
   src?: string;
 }
 
-export interface DKGraphAttributes extends DKBaseAttributes {
+export interface VZGraphAttributes extends VZBaseAttributes {
   height?: number | string;
   layout?: string;
   src?: string;
   caption?: string;
 }
 
-export interface DKPreviewAttributes extends DKBaseAttributes {
+export interface VZPreviewAttributes extends VZBaseAttributes {
   title?: string;
   editable?: boolean | string;
   height?: number | string;
@@ -355,7 +389,7 @@ export interface DKPreviewAttributes extends DKBaseAttributes {
   src?: string;
 }
 
-export interface DKMockAttributes extends DKBaseAttributes {
+export interface VZMockAttributes extends VZBaseAttributes {
   url?: string;
   title?: string;
   wireframe?: boolean | string;
@@ -363,7 +397,7 @@ export interface DKMockAttributes extends DKBaseAttributes {
   state?: string;
 }
 
-export interface DKDeviceAttributes extends DKBaseAttributes {
+export interface VZDeviceAttributes extends VZBaseAttributes {
   kind?: 'phone' | 'tablet' | 'laptop' | 'browser';
   title?: string;
   url?: string;
@@ -371,12 +405,14 @@ export interface DKDeviceAttributes extends DKBaseAttributes {
   dark?: boolean | string;
 }
 
-export interface DKStateAttributes extends DKBaseAttributes {
+export interface VZStateAttributes extends VZBaseAttributes {
   init?: string;
   src?: string;
+  [stateVar: string]: unknown;
 }
 
-export interface DKSliderAttributes extends DKBaseAttributes {
+export interface VZSliderAttributes extends VZBaseAttributes {
+  bind?: string;
   name?: string;
   label?: string;
   min?: number | string;
@@ -386,122 +422,161 @@ export interface DKSliderAttributes extends DKBaseAttributes {
   unit?: string;
 }
 
-export interface DKToggleAttributes extends DKBaseAttributes {
+export interface VZToggleAttributes extends VZBaseAttributes {
+  bind?: string;
   name?: string;
   label?: string;
   checked?: boolean | string;
 }
 
-export interface DKSelectAttributes extends DKBaseAttributes {
+export interface VZSelectAttributes extends VZBaseAttributes {
+  bind?: string;
   name?: string;
   label?: string;
   options?: string;
   value?: string;
 }
 
-export interface DKOutAttributes extends DKBaseAttributes {
+export interface VZOutAttributes extends VZBaseAttributes {
   expr?: string;
+  bind?: string;
+  'tone-expr'?: string;
   format?: string;
   unit?: string;
-  prefix?: string;
-  suffix?: string;
 }
 
-export interface DKSidenoteAttributes extends DKBaseAttributes {
+export interface VZSidenoteAttributes extends VZBaseAttributes {
   label?: string;
   open?: boolean | string;
 }
 
-export interface DKVideoAttributes extends DKBaseAttributes {
+export interface VZVideoAttributes extends VZBaseAttributes {
   src?: string;
   title?: string;
   poster?: string;
   ratio?: string;
 }
 
-export interface DKTabsAttributes extends DKBaseAttributes {
+export interface VZTabsAttributes extends VZBaseAttributes {
   sync?: string;
   active?: number | string;
 }
 
-export interface DKCompareAttributes extends DKBaseAttributes {
+export interface VZCompareAttributes extends VZBaseAttributes {
   mode?: 'side' | 'slider';
   before?: string;
   after?: string;
   split?: number | string;
 }
 
-export interface DKDrawerAttributes extends DKBaseAttributes {
+export interface VZDrawerAttributes extends VZBaseAttributes {
   for?: string;
   title?: string;
   side?: 'right' | 'left';
   width?: number | string;
 }
 
-export interface DKPeekAttributes extends DKBaseAttributes {
+export interface VZPeekAttributes extends VZBaseAttributes {
   title?: string;
   label?: string;
-  tone?: DKTone;
+  tone?: VZTone;
   open?: boolean | string;
 }
 
-export interface DKNoteAttributes extends DKBaseAttributes {
+export interface VZNoteAttributes extends VZBaseAttributes {
   for?: string;
   label?: string;
-  tone?: DKTone;
+  tone?: VZTone;
   side?: 'top' | 'right' | 'bottom' | 'left';
 }
 
-export interface DKMarkAttributes extends DKBaseAttributes {
+export interface VZPinAttributes extends VZBaseAttributes {
+  x?: number | string;
+  y?: number | string;
+  at?: string;
+  label?: string;
+  tone?: VZTone;
+}
+
+export interface VZMarkAttributes extends VZBaseAttributes {
   type?: 'highlight' | 'underline' | 'box' | 'circle' | 'strike-through' | 'crossed-off' | 'bracket';
   color?: string;
-  tone?: DKTone;
+  tone?: VZTone;
   animate?: boolean | string;
 }
 
-export interface DKTermAttributes extends DKBaseAttributes {
+export interface VZTermAttributes extends VZBaseAttributes {
   def?: string;
   name?: string;
 }
 
-export interface DKGlossaryAttributes extends DKBaseAttributes {
+export interface VZGlossaryAttributes extends VZBaseAttributes {
   title?: string;
   empty?: string;
 }
 
-export interface DKTimelineAttributes extends DKBaseAttributes {
+export interface VZTimelineAttributes extends VZBaseAttributes {
   compact?: boolean | string;
   layout?: 'vertical' | 'horizontal';
 }
 
-export interface DKStepsAttributes extends DKBaseAttributes {
+export interface VZEventAttributes extends VZBaseAttributes {
+  time?: string;
+  date?: string;
+  title?: string;
+  tone?: VZTone;
+  badge?: string;
+}
+
+export interface VZStepsAttributes extends VZBaseAttributes {
   static?: boolean | string;
   autoplay?: boolean | string;
   interval?: number | string;
   active?: number | string;
 }
 
-export interface DKScrollyAttributes extends DKBaseAttributes {
+export interface VZStepAttributes extends VZBaseAttributes {
+  title?: string;
+  label?: string;
+  tone?: VZTone;
+}
+
+export interface VZScrollyAttributes extends VZBaseAttributes {
   sticky?: 'left' | 'right';
   offset?: number | string;
 }
 
-export interface DKTourAttributes extends DKBaseAttributes {
+export interface VZChapterAttributes extends VZBaseAttributes {
+  title?: string;
+  visual?: string;
+  target?: string;
+}
+
+export interface VZTourAttributes extends VZBaseAttributes {
   label?: string;
 }
 
-export interface DKZoomAttributes extends DKBaseAttributes {
+export interface VZStopAttributes extends VZBaseAttributes {
+  for?: string;
+  target?: string;
+  title?: string;
+  side?: 'top' | 'right' | 'bottom' | 'left';
+}
+
+export interface VZZoomAttributes extends VZBaseAttributes {
   min?: number | string;
   max?: number | string;
   height?: number | string;
 }
 
-export interface DKCopyMdAttributes extends DKBaseAttributes {
+export interface VZCopyMdAttributes extends VZBaseAttributes {
   label?: string;
   target?: string;
+  compact?: boolean | string;
+  size?: 'sm' | 'md';
 }
 
-export interface DKCalloutAttributes extends DKBaseAttributes {
+export interface VZCalloutAttributes extends VZBaseAttributes {
   tone?: 'note' | 'tip' | 'info' | 'warn' | 'danger' | 'ok';
   title?: string;
   collapsible?: boolean | string;
@@ -509,21 +584,21 @@ export interface DKCalloutAttributes extends DKBaseAttributes {
   icon?: string;
 }
 
-export interface DKCardsAttributes extends DKBaseAttributes {
+export interface VZCardsAttributes extends VZBaseAttributes {
   cols?: number | string;
   compact?: boolean | string;
 }
 
-export interface DKCardAttributes extends DKBaseAttributes {
+export interface VZCardAttributes extends VZBaseAttributes {
   icon?: string;
   title?: string;
   badge?: string;
   href?: string;
   target?: string;
-  tone?: DKTone;
+  tone?: VZTone;
 }
 
-export interface DKChartAttributes extends DKBaseAttributes {
+export interface VZChartAttributes extends VZBaseAttributes {
   type?: 'line' | 'bar' | 'hbar' | 'area' | 'pie' | 'donut' | 'scatter' | (string & {});
   height?: number | string;
   title?: string;
@@ -533,7 +608,7 @@ export interface DKChartAttributes extends DKBaseAttributes {
   y?: string;
 }
 
-export interface DKTableAttributes extends DKBaseAttributes {
+export interface VZTableAttributes extends VZBaseAttributes {
   src?: string;
   sortable?: boolean | string;
   filter?: boolean | string;
@@ -542,7 +617,7 @@ export interface DKTableAttributes extends DKBaseAttributes {
   caption?: string;
 }
 
-export interface DKCodeAttributes extends DKBaseAttributes {
+export interface VZCodeAttributes extends VZBaseAttributes {
   lang?: string;
   file?: string;
   title?: string;
@@ -554,7 +629,7 @@ export interface DKCodeAttributes extends DKBaseAttributes {
   copy?: boolean | string;
 }
 
-export interface DKApiAttributes extends DKBaseAttributes {
+export interface VZApiAttributes extends VZBaseAttributes {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' | 'HEAD' | 'OPTIONS' | (string & {});
   path?: string;
   base?: string;
@@ -562,47 +637,47 @@ export interface DKApiAttributes extends DKBaseAttributes {
   src?: string;
 }
 
-export interface DKTreeAttributes extends DKBaseAttributes {
+export interface VZTreeAttributes extends VZBaseAttributes {
   title?: string;
   open?: boolean | string;
   src?: string;
 }
 
-export interface DKSchemaAttributes extends DKBaseAttributes {
+export interface VZSchemaAttributes extends VZBaseAttributes {
   title?: string;
   kind?: 'table' | 'type' | 'interface' | 'json' | (string & {});
   src?: string;
 }
 
-export interface DKKpiAttributes extends DKBaseAttributes {
+export interface VZKpiAttributes extends VZBaseAttributes {
   cols?: number | string;
   compact?: boolean | string;
   src?: string;
 }
 
-export interface DKDiffAttributes extends DKBaseAttributes {
+export interface VZDiffAttributes extends VZBaseAttributes {
   file?: string;
   mode?: 'side' | 'unified';
   lang?: string;
 }
 
-export interface DKJsonAttributes extends DKBaseAttributes {
+export interface VZJsonAttributes extends VZBaseAttributes {
   open?: number | string;
   depth?: number | string;
   title?: string;
   src?: string;
 }
 
-export interface DKMathAttributes extends DKBaseAttributes {
+export interface VZMathAttributes extends VZBaseAttributes {
   display?: boolean | string;
   block?: boolean | string;
 }
 
-export interface DKCronAttributes extends DKBaseAttributes {
+export interface VZCronAttributes extends VZBaseAttributes {
   expr?: string;
 }
 
-export interface DKCastAttributes extends DKBaseAttributes {
+export interface VZCastAttributes extends VZBaseAttributes {
   src?: string;
   cols?: number | string;
   rows?: number | string;
@@ -612,13 +687,13 @@ export interface DKCastAttributes extends DKBaseAttributes {
   loop?: boolean | string;
 }
 
-export interface DKVegaAttributes extends DKBaseAttributes {
+export interface VZVegaAttributes extends VZBaseAttributes {
   height?: number | string;
   src?: string;
   renderer?: 'svg' | 'canvas';
 }
 
-export interface DKMapAttributes extends DKBaseAttributes {
+export interface VZMapAttributes extends VZBaseAttributes {
   height?: number | string;
   basemap?: string;
   center?: string;
@@ -627,14 +702,22 @@ export interface DKMapAttributes extends DKBaseAttributes {
   tour?: boolean | string;
 }
 
-export interface DKIconAttributes extends DKBaseAttributes {
+export interface VZViewAttributes extends VZBaseAttributes {
+  center?: string;
+  zoom?: number | string;
+  pitch?: number | string;
+  bearing?: number | string;
+  title?: string;
+}
+
+export interface VZIconAttributes extends VZBaseAttributes {
   name?: string;
   size?: number | string;
   color?: string;
   'stroke-width'?: number | string;
 }
 
-export interface DKCommandAttributes extends DKBaseAttributes {
+export interface VZCommandAttributes extends VZBaseAttributes {
   pkg?: string;
   mode?: 'npx' | 'add' | 'dev' | 'run' | 'global' | (string & {});
   sync?: string;
@@ -642,132 +725,107 @@ export interface DKCommandAttributes extends DKBaseAttributes {
   title?: string;
 }
 
-export interface DKIntrinsicElements {
-  // Illustrate
-  'dk-illust': DKIllustAttributes;
-  'dk-scene': DKSceneAttributes;
-  'dk-panel': DKPanelAttributes;
-  'dk-actor': DKActorAttributes;
-  'dk-prop': DKPropAttributes;
-  'dk-link': DKLinkAttributes;
-  'dk-diagram': DKDiagramAttributes;
-  'dk-svg': DKSvgAttributes;
-  'dk-sketch': DKSvgAttributes;
-  'dk-excalidraw': DKExcalidrawAttributes;
-  'dk-figure': DKFigureAttributes;
-
-  // Flow
-  'dk-flow': DKFlowAttributes;
-  'dk-arrow': DKArrowAttributes;
-  'dk-seq': DKSeqAttributes;
-  'dk-graph': DKGraphAttributes;
-
-  // Web
-  'dk-preview': DKPreviewAttributes;
-  'dk-mock': DKMockAttributes;
-  'dk-device': DKDeviceAttributes;
-
-  // Interactive
-  'dk-state': DKStateAttributes;
-  'dk-slider': DKSliderAttributes;
-  'dk-toggle': DKToggleAttributes;
-  'dk-select': DKSelectAttributes;
-  'dk-out': DKOutAttributes;
-  'dk-sidenote': DKSidenoteAttributes;
-  'dk-video': DKVideoAttributes;
-  'dk-tabs': DKTabsAttributes;
-  'dk-compare': DKCompareAttributes;
-  'dk-drawer': DKDrawerAttributes;
-  'dk-peek': DKPeekAttributes;
-  'dk-note': DKNoteAttributes;
-  'dk-mark': DKMarkAttributes;
-  'dk-term': DKTermAttributes;
-  'dk-glossary': DKGlossaryAttributes;
-  'dk-timeline': DKTimelineAttributes;
-  'dk-steps': DKStepsAttributes;
-  'dk-scrolly': DKScrollyAttributes;
-  'dk-tour': DKTourAttributes;
-  'dk-zoom': DKZoomAttributes;
-  'dk-copy-md': DKCopyMdAttributes;
-  'dk-callout': DKCalloutAttributes;
-  'dk-cards': DKCardsAttributes;
-  'dk-card': DKCardAttributes;
-
-  // Data
-  'dk-chart': DKChartAttributes;
-  'dk-table': DKTableAttributes;
-  'dk-code': DKCodeAttributes;
-  'dk-api': DKApiAttributes;
-  'dk-tree': DKTreeAttributes;
-  'dk-schema': DKSchemaAttributes;
-  'dk-kpi': DKKpiAttributes;
-  'dk-diff': DKDiffAttributes;
-  'dk-json': DKJsonAttributes;
-  'dk-math': DKMathAttributes;
-  'dk-cron': DKCronAttributes;
-  'dk-cast': DKCastAttributes;
-  'dk-vega': DKVegaAttributes;
-  'dk-map': DKMapAttributes;
-  'dk-icon': DKIconAttributes;
-  'dk-command': DKCommandAttributes;
-
-  // Legacy <doc-*> aliases
-  'doc-illust': DKIllustAttributes;
-  'doc-scene': DKSceneAttributes;
-  'doc-diagram': DKDiagramAttributes;
-  'doc-svg': DKSvgAttributes;
-  'doc-sketch': DKSvgAttributes;
-  'doc-excalidraw': DKExcalidrawAttributes;
-  'doc-figure': DKFigureAttributes;
-  'doc-flow': DKFlowAttributes;
-  'doc-arrow': DKArrowAttributes;
-  'doc-seq': DKSeqAttributes;
-  'doc-graph': DKGraphAttributes;
-  'doc-preview': DKPreviewAttributes;
-  'doc-mock': DKMockAttributes;
-  'doc-device': DKDeviceAttributes;
-  'doc-sidenote': DKSidenoteAttributes;
-  'doc-video': DKVideoAttributes;
-  'doc-tabs': DKTabsAttributes;
-  'doc-compare': DKCompareAttributes;
-  'doc-drawer': DKDrawerAttributes;
-  'doc-peek': DKPeekAttributes;
-  'doc-note': DKNoteAttributes;
-  'doc-mark': DKMarkAttributes;
-  'doc-term': DKTermAttributes;
-  'doc-glossary': DKGlossaryAttributes;
-  'doc-timeline': DKTimelineAttributes;
-  'doc-steps': DKStepsAttributes;
-  'doc-scrolly': DKScrollyAttributes;
-  'doc-tour': DKTourAttributes;
-  'doc-zoom': DKZoomAttributes;
-  'doc-copy-md': DKCopyMdAttributes;
-  'doc-callout': DKCalloutAttributes;
-  'doc-cards': DKCardsAttributes;
-  'doc-card': DKCardAttributes;
-  'doc-chart': DKChartAttributes;
-  'doc-table': DKTableAttributes;
-  'doc-code': DKCodeAttributes;
-  'doc-api': DKApiAttributes;
-  'doc-tree': DKTreeAttributes;
-  'doc-schema': DKSchemaAttributes;
-  'doc-kpi': DKKpiAttributes;
-  'doc-diff': DKDiffAttributes;
-  'doc-json': DKJsonAttributes;
-  'doc-math': DKMathAttributes;
-  'doc-cron': DKCronAttributes;
-  'doc-cast': DKCastAttributes;
-  'doc-vega': DKVegaAttributes;
-  'doc-map': DKMapAttributes;
-  'doc-icon': DKIconAttributes;
-  'doc-command': DKCommandAttributes;
+export interface VZMdAttributes extends VZBaseAttributes {
+  src?: string;
 }
 
-export interface DkIllustElement extends HTMLElement {
+export interface VZIntrinsicElements {
+  // Illustrate
+  'vz-illust': VZIllustAttributes;
+  'vz-scene': VZSceneAttributes;
+  'vz-panel': VZPanelAttributes;
+  'vz-actor': VZActorAttributes;
+  'vz-prop': VZPropAttributes;
+  'vz-zone': VZZoneAttributes;
+  'vz-link': VZLinkAttributes;
+  'vz-diagram': VZDiagramAttributes;
+  'vz-svg': VZSvgAttributes;
+  'vz-excalidraw': VZExcalidrawAttributes;
+  'vz-figure': VZFigureAttributes;
+
+  // Flow
+  'vz-flow': VZFlowAttributes;
+  'vz-node': VZNodeAttributes;
+  'vz-hop': VZHopAttributes;
+  'vz-arrow': VZArrowAttributes;
+  'vz-seq': VZSeqAttributes;
+  'vz-graph': VZGraphAttributes;
+
+  // Web
+  'vz-preview': VZPreviewAttributes;
+  'vz-mock': VZMockAttributes;
+  'vz-device': VZDeviceAttributes;
+
+  // Interactive
+  'vz-state': VZStateAttributes;
+  'vz-slider': VZSliderAttributes;
+  'vz-toggle': VZToggleAttributes;
+  'vz-select': VZSelectAttributes;
+  'vz-out': VZOutAttributes;
+  'vz-sidenote': VZSidenoteAttributes;
+  'vz-video': VZVideoAttributes;
+  'vz-tabs': VZTabsAttributes;
+  'vz-compare': VZCompareAttributes;
+  'vz-drawer': VZDrawerAttributes;
+  'vz-peek': VZPeekAttributes;
+  'vz-note': VZNoteAttributes;
+  'vz-pin': VZPinAttributes;
+  'vz-mark': VZMarkAttributes;
+  'vz-term': VZTermAttributes;
+  'vz-glossary': VZGlossaryAttributes;
+  'vz-timeline': VZTimelineAttributes;
+  'vz-event': VZEventAttributes;
+  'vz-steps': VZStepsAttributes;
+  'vz-step': VZStepAttributes;
+  'vz-scrolly': VZScrollyAttributes;
+  'vz-chapter': VZChapterAttributes;
+  'vz-tour': VZTourAttributes;
+  'vz-stop': VZStopAttributes;
+  'vz-zoom': VZZoomAttributes;
+  'vz-copy-md': VZCopyMdAttributes;
+  'vz-callout': VZCalloutAttributes;
+  'vz-cards': VZCardsAttributes;
+  'vz-card': VZCardAttributes;
+
+  // Data
+  'vz-chart': VZChartAttributes;
+  'vz-table': VZTableAttributes;
+  'vz-code': VZCodeAttributes;
+  'vz-api': VZApiAttributes;
+  'vz-tree': VZTreeAttributes;
+  'vz-schema': VZSchemaAttributes;
+  'vz-kpi': VZKpiAttributes;
+  'vz-diff': VZDiffAttributes;
+  'vz-json': VZJsonAttributes;
+  'vz-math': VZMathAttributes;
+  'vz-cron': VZCronAttributes;
+  'vz-cast': VZCastAttributes;
+  'vz-vega': VZVegaAttributes;
+  'vz-map': VZMapAttributes;
+  'vz-view': VZViewAttributes;
+  'vz-icon': VZIconAttributes;
+  'vz-command': VZCommandAttributes;
+
+  // Markdown container
+  'vz-md': VZMdAttributes;
+}
+
+export interface VzIllustElement extends HTMLElement {
   toSVG(): SVGSVGElement | null;
 }
 
-export interface DkDrawerElement extends HTMLElement {
+export interface VzSvgElement extends HTMLElement {
+  toSVG(): SVGSVGElement | null;
+}
+
+export interface VzStateElement extends HTMLElement {
+  values: Record<string, unknown>;
+  get(key: string): unknown;
+  set(key: string, value: unknown): void;
+  subscribe(fn: (values: Record<string, unknown>, changed?: string) => void): () => void;
+}
+
+export interface VzDrawerElement extends HTMLElement {
   readonly isOpen: boolean;
   open(): void;
   close(): void;
@@ -775,76 +833,86 @@ export interface DkDrawerElement extends HTMLElement {
 
 declare global {
   interface Window {
-    DK: DKRuntime;
-    Docs: DKRuntime;
-    DK_CONFIG?: DKConfig;
-    DOCS_CONFIG?: DKConfig;
-    DK_ART_PACK?: Record<string, DKIllustDef>;
-    DK_ICONS?: Record<string, string>;
+    VZ: VZRuntime;
+    VZ_CONFIG?: VZConfig;
+    VZ_STAMPS?: Record<string, VZStampRenderer | string>;
+    VZ_ICONS?: Record<string, string>;
+    VZ_ART_PACK?: Record<string, VZIllustDef>;
+    __VZ_RAW_MD?: string;
+    __VZ_PAGE_BOOT?: boolean;
   }
 
   interface HTMLElementTagNameMap {
-    'dk-illust': DkIllustElement;
-    'dk-scene': HTMLElement;
-    'dk-panel': HTMLElement;
-    'dk-actor': HTMLElement;
-    'dk-prop': HTMLElement;
-    'dk-link': HTMLElement;
-    'dk-diagram': HTMLElement;
-    'dk-svg': HTMLElement;
-    'dk-sketch': HTMLElement;
-    'dk-excalidraw': HTMLElement;
-    'dk-figure': HTMLElement;
-    'dk-flow': HTMLElement;
-    'dk-arrow': HTMLElement;
-    'dk-seq': HTMLElement;
-    'dk-graph': HTMLElement;
-    'dk-preview': HTMLElement;
-    'dk-mock': HTMLElement;
-    'dk-device': HTMLElement;
-    'dk-state': HTMLElement;
-    'dk-slider': HTMLElement;
-    'dk-toggle': HTMLElement;
-    'dk-select': HTMLElement;
-    'dk-out': HTMLElement;
-    'dk-sidenote': HTMLElement;
-    'dk-video': HTMLElement;
-    'dk-tabs': HTMLElement;
-    'dk-compare': HTMLElement;
-    'dk-drawer': DkDrawerElement;
-    'dk-peek': HTMLElement;
-    'dk-note': HTMLElement;
-    'dk-mark': HTMLElement;
-    'dk-term': HTMLElement;
-    'dk-glossary': HTMLElement;
-    'dk-timeline': HTMLElement;
-    'dk-steps': HTMLElement;
-    'dk-scrolly': HTMLElement;
-    'dk-tour': HTMLElement;
-    'dk-zoom': HTMLElement;
-    'dk-copy-md': HTMLElement;
-    'dk-callout': HTMLElement;
-    'dk-cards': HTMLElement;
-    'dk-card': HTMLElement;
-    'dk-chart': HTMLElement;
-    'dk-table': HTMLElement;
-    'dk-code': HTMLElement;
-    'dk-api': HTMLElement;
-    'dk-tree': HTMLElement;
-    'dk-schema': HTMLElement;
-    'dk-kpi': HTMLElement;
-    'dk-diff': HTMLElement;
-    'dk-json': HTMLElement;
-    'dk-math': HTMLElement;
-    'dk-cron': HTMLElement;
-    'dk-cast': HTMLElement;
-    'dk-vega': HTMLElement;
-    'dk-map': HTMLElement;
-    'dk-icon': HTMLElement;
-    'dk-command': HTMLElement;
+    'vz-illust': VzIllustElement;
+    'vz-scene': HTMLElement;
+    'vz-panel': HTMLElement;
+    'vz-actor': HTMLElement;
+    'vz-prop': HTMLElement;
+    'vz-zone': HTMLElement;
+    'vz-link': HTMLElement;
+    'vz-diagram': HTMLElement;
+    'vz-svg': VzSvgElement;
+    'vz-excalidraw': HTMLElement;
+    'vz-figure': HTMLElement;
+    'vz-flow': HTMLElement;
+    'vz-node': HTMLElement;
+    'vz-hop': HTMLElement;
+    'vz-arrow': HTMLElement;
+    'vz-seq': HTMLElement;
+    'vz-graph': HTMLElement;
+    'vz-preview': HTMLElement;
+    'vz-mock': HTMLElement;
+    'vz-device': HTMLElement;
+    'vz-state': VzStateElement;
+    'vz-slider': HTMLElement;
+    'vz-toggle': HTMLElement;
+    'vz-select': HTMLElement;
+    'vz-out': HTMLElement;
+    'vz-sidenote': HTMLElement;
+    'vz-video': HTMLElement;
+    'vz-tabs': HTMLElement;
+    'vz-compare': HTMLElement;
+    'vz-drawer': VzDrawerElement;
+    'vz-peek': HTMLElement;
+    'vz-note': HTMLElement;
+    'vz-pin': HTMLElement;
+    'vz-mark': HTMLElement;
+    'vz-term': HTMLElement;
+    'vz-glossary': HTMLElement;
+    'vz-timeline': HTMLElement;
+    'vz-event': HTMLElement;
+    'vz-steps': HTMLElement;
+    'vz-step': HTMLElement;
+    'vz-scrolly': HTMLElement;
+    'vz-chapter': HTMLElement;
+    'vz-tour': HTMLElement;
+    'vz-stop': HTMLElement;
+    'vz-zoom': HTMLElement;
+    'vz-copy-md': HTMLElement;
+    'vz-callout': HTMLElement;
+    'vz-cards': HTMLElement;
+    'vz-card': HTMLElement;
+    'vz-chart': HTMLElement;
+    'vz-table': HTMLElement;
+    'vz-code': HTMLElement;
+    'vz-api': HTMLElement;
+    'vz-tree': HTMLElement;
+    'vz-schema': HTMLElement;
+    'vz-kpi': HTMLElement;
+    'vz-diff': HTMLElement;
+    'vz-json': HTMLElement;
+    'vz-math': HTMLElement;
+    'vz-cron': HTMLElement;
+    'vz-cast': HTMLElement;
+    'vz-vega': HTMLElement;
+    'vz-map': HTMLElement;
+    'vz-view': HTMLElement;
+    'vz-icon': HTMLElement;
+    'vz-command': HTMLElement;
+    'vz-md': HTMLElement;
   }
 
   namespace JSX {
-    interface IntrinsicElements extends DKIntrinsicElements {}
+    interface IntrinsicElements extends VZIntrinsicElements {}
   }
 }

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>docs-kit v1.0 — Creative Visual &amp; Interactive Web Toolbox</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%231d4ed8'/%3E%3Ctext x='12' y='16.5' text-anchor='middle' font-family='ui-monospace,monospace' font-size='12' font-weight='700' fill='%23ffffff'%3Edk%3C/text%3E%3C/svg%3E">
+<title>vizbox v1.0 — Headless Visual Toolbox for Web Pages &amp; AI Artifacts</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%231d4ed8'/%3E%3Ctext x='12' y='16.5' text-anchor='middle' font-family='ui-monospace,monospace' font-size='12' font-weight='700' fill='%23ffffff'%3Evz%3C/text%3E%3C/svg%3E">
 <script src="core.js" defer></script>
 <link rel="stylesheet" href="tools/web/mock.css">
 <style>
@@ -12,45 +12,45 @@
   [hidden] { display: none !important; }
   html, body {
     margin: 0; padding: 0;
-    font-family: var(--dk-sans, system-ui, sans-serif);
+    font-family: var(--vz-sans, system-ui, sans-serif);
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     -webkit-font-smoothing: antialiased;
-    background: var(--dk-bg); color: var(--dk-ink); font-size: 13.5px; line-height: 1.48;
+    background: var(--vz-bg); color: var(--vz-ink); font-size: 13.5px; line-height: 1.48;
   }
-  a { color: var(--dk-accent); text-decoration: none; }
+  a { color: var(--vz-accent); text-decoration: none; }
   a:hover { text-decoration: underline; }
-  a.dk-btn, a.dk-btn:hover { text-decoration: none; }
-  a.dk-btn.primary, a.dk-btn.primary:hover { color: var(--dk-on-accent); }
-  code { font-family: var(--dk-mono); font-size: 11.5px; background: var(--dk-code); color: var(--dk-ink); padding: .06rem .32rem; border-radius: 5px; border: 1px solid var(--dk-line); }
+  a.vz-btn, a.vz-btn:hover { text-decoration: none; }
+  a.vz-btn.primary, a.vz-btn.primary:hover { color: var(--vz-on-accent); }
+  code { font-family: var(--vz-mono); font-size: 11.5px; background: var(--vz-code); color: var(--vz-ink); padding: .06rem .32rem; border-radius: 5px; border: 1px solid var(--vz-line); }
 
   /* 46px Crisp Swiss Command Bar */
   .tb-bar {
     position: sticky; top: 0; z-index: 40; min-height: 46px; height: auto;
     display: flex; flex-wrap: wrap; align-items: center; gap: .42rem .5rem; padding: .35rem .9rem;
-    background: color-mix(in srgb, var(--dk-bg) 92%, transparent);
-    backdrop-filter: blur(10px); border-bottom: 1px solid var(--dk-line);
+    background: color-mix(in srgb, var(--vz-bg) 92%, transparent);
+    backdrop-filter: blur(10px); border-bottom: 1px solid var(--vz-line);
   }
-  .tb-brand { display: flex; align-items: center; gap: .42rem; font-weight: 720; font-size: 14px; letter-spacing: -.025em; white-space: nowrap; color: var(--dk-ink); }
-  .tb-mark { width: 18px; height: 18px; border-radius: 5px; background: var(--dk-accent); color: var(--dk-on-accent); display: grid; place-items: center; font: 750 11px/1 var(--dk-mono); }
-  .tb-ver { font: 600 10.5px var(--dk-mono); padding: .1rem .38rem; border-radius: 5px; background: var(--dk-surface); color: var(--dk-muted); border: 1px solid var(--dk-line); }
+  .tb-brand { display: flex; align-items: center; gap: .42rem; font-weight: 720; font-size: 14px; letter-spacing: -.025em; white-space: nowrap; color: var(--vz-ink); }
+  .tb-mark { width: 18px; height: 18px; border-radius: 5px; background: var(--vz-accent); color: var(--vz-on-accent); display: grid; place-items: center; font: 750 11px/1 var(--vz-mono); }
+  .tb-ver { font: 600 10.5px var(--vz-mono); padding: .1rem .38rem; border-radius: 5px; background: var(--vz-surface); color: var(--vz-muted); border: 1px solid var(--vz-line); }
   .tb-search {
     flex: 1 1 180px; min-width: 0; max-width: 320px; height: 28px; padding: 0 .65rem 0 1.8rem;
-    font: 12.5px var(--dk-sans); color: var(--dk-ink); border: 1px solid var(--dk-line); border-radius: 6px;
-    background: var(--dk-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23767670' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E") no-repeat .52rem 50%/13px;
+    font: 12.5px var(--vz-sans); color: var(--vz-ink); border: 1px solid var(--vz-line); border-radius: 6px;
+    background: var(--vz-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23767670' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E") no-repeat .52rem 50%/13px;
   }
-  .tb-search:focus { outline: none; background-color: var(--dk-bg); border-color: var(--dk-accent); box-shadow: 0 0 0 3px var(--dk-ring); }
+  .tb-search:focus { outline: none; background-color: var(--vz-bg); border-color: var(--vz-accent); box-shadow: 0 0 0 3px var(--vz-ring); }
   .tb-cdn-group { display: flex; align-items: center; gap: 4px; }
   .tb-sp { flex: 1; }
   .tb-swatches { display: flex; align-items: center; gap: 5px; }
-  .tb-swatches button { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--dk-bg); box-shadow: 0 0 0 1px var(--dk-line-strong); cursor: pointer; padding: 0; transition: transform .1s, box-shadow .12s; }
+  .tb-swatches button { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--vz-bg); box-shadow: 0 0 0 1px var(--vz-line-strong); cursor: pointer; padding: 0; transition: transform .1s, box-shadow .12s; }
   .tb-swatches button:hover { transform: scale(1.15); }
-  .tb-swatches button.on { box-shadow: 0 0 0 2px var(--dk-bg), 0 0 0 3.5px var(--dk-accent); transform: scale(1.1); }
-  .tb-swatches button:focus-visible { outline: 2px solid var(--dk-accent); outline-offset: 2px; }
-  .tb-themes { display: flex; background: var(--dk-surface); border: 1px solid var(--dk-line); padding: 2px; border-radius: 7px; gap: 1px; }
-  .tb-themes button { border: 0; background: transparent; color: var(--dk-muted); padding: .18rem .44rem; border-radius: 5px; font: 560 11px var(--dk-sans); cursor: pointer; white-space: nowrap; }
-  .tb-themes button:hover { color: var(--dk-ink); }
-  .tb-themes button:focus-visible { outline: 2px solid var(--dk-accent); outline-offset: 1px; }
-  .tb-themes button.on { background: var(--dk-bg); color: var(--dk-ink); font-weight: 620; box-shadow: var(--dk-elev); }
+  .tb-swatches button.on { box-shadow: 0 0 0 2px var(--vz-bg), 0 0 0 3.5px var(--vz-accent); transform: scale(1.1); }
+  .tb-swatches button:focus-visible { outline: 2px solid var(--vz-accent); outline-offset: 2px; }
+  .tb-themes { display: flex; background: var(--vz-surface); border: 1px solid var(--vz-line); padding: 2px; border-radius: 7px; gap: 1px; }
+  .tb-themes button { border: 0; background: transparent; color: var(--vz-muted); padding: .18rem .44rem; border-radius: 5px; font: 560 11px var(--vz-sans); cursor: pointer; white-space: nowrap; }
+  .tb-themes button:hover { color: var(--vz-ink); }
+  .tb-themes button:focus-visible { outline: 2px solid var(--vz-accent); outline-offset: 1px; }
+  .tb-themes button.on { background: var(--vz-bg); color: var(--vz-ink); font-weight: 620; box-shadow: var(--vz-elev); }
 
   /* Full-width 2-Column App Shell */
   .tb-app { display: grid; grid-template-columns: 228px minmax(0, 1fr); min-height: calc(100vh - 46px); }
@@ -65,16 +65,16 @@
     .tb-themes { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
     .tb-themes button { padding: .18rem .38rem; font-size: 10.5px; }
     .tb-app { grid-template-columns: 1fr; }
-    .tb-nav { position: static !important; height: auto !important; border-right: 0 !important; border-bottom: 1px solid var(--dk-line); padding: .5rem .7rem; gap: .45rem; overflow: visible; }
+    .tb-nav { position: static !important; height: auto !important; border-right: 0 !important; border-bottom: 1px solid var(--vz-line); padding: .5rem .7rem; gap: .45rem; overflow: visible; }
     .tb-nav-tools .tb-sec-h { display: none; }
     .tb-cat-list { flex-direction: row; flex-wrap: nowrap; overflow-x: auto; gap: .3rem; padding-bottom: 2px; scrollbar-width: none; }
-    .tb-cat { width: auto; flex: 0 0 auto; white-space: nowrap; gap: .35rem; padding: .24rem .55rem; border: 1px solid var(--dk-line); background: var(--dk-bg); }
-    .tb-nav-more { border-top: 1px solid var(--dk-line); padding-top: .38rem; }
-    .tb-more-sum { display: flex; align-items: center; justify-content: space-between; cursor: pointer; font: 600 12px var(--dk-sans); color: var(--dk-ink2); padding: .16rem .25rem; list-style: none; user-select: none; border-radius: 5px; }
+    .tb-cat { width: auto; flex: 0 0 auto; white-space: nowrap; gap: .35rem; padding: .24rem .55rem; border: 1px solid var(--vz-line); background: var(--vz-bg); }
+    .tb-nav-more { border-top: 1px solid var(--vz-line); padding-top: .38rem; }
+    .tb-more-sum { display: flex; align-items: center; justify-content: space-between; cursor: pointer; font: 600 12px var(--vz-sans); color: var(--vz-ink2); padding: .16rem .25rem; list-style: none; user-select: none; border-radius: 5px; }
     .tb-more-sum::-webkit-details-marker { display: none; }
-    .tb-more-sum::after { content: '▸'; font-size: 11px; color: var(--dk-muted); transition: transform .15s; }
+    .tb-more-sum::after { content: '▸'; font-size: 11px; color: var(--vz-muted); transition: transform .15s; }
     .tb-nav-more[open] .tb-more-sum::after { transform: rotate(90deg); }
-    .tb-more-sum:focus-visible { outline: 2px solid var(--dk-accent); outline-offset: 2px; }
+    .tb-more-sum:focus-visible { outline: 2px solid var(--vz-accent); outline-offset: 2px; }
     .tb-nav-more[open] .tb-more-body { margin-top: .55rem; }
     .tb-cdn-group, .tb-swatches { display: none; }
   }
@@ -82,32 +82,32 @@
   /* Left Dense Directory Sidebar (Swiss Studio Rail) */
   .tb-nav {
     position: sticky; top: 46px; height: calc(100vh - 46px); overflow-y: auto; scrollbar-width: thin;
-    border-right: 1px solid var(--dk-line); background: var(--dk-surface);
+    border-right: 1px solid var(--vz-line); background: var(--vz-surface);
     padding: .75rem .6rem 1.5rem; display: flex; flex-direction: column; gap: .95rem;
   }
-  .tb-sec-h { font: 620 11.5px var(--dk-sans); color: var(--dk-ink); letter-spacing: -.005em; padding: 0 .45rem; margin-bottom: .25rem; }
+  .tb-sec-h { font: 620 11.5px var(--vz-sans); color: var(--vz-ink); letter-spacing: -.005em; padding: 0 .45rem; margin-bottom: .25rem; }
   .tb-cat-list, .tb-link-list { display: flex; flex-direction: column; gap: 1px; }
   .tb-cat {
     display: flex; align-items: center; justify-content: space-between; width: 100%;
     padding: .28rem .5rem; border: 0; border-radius: 6px; background: transparent;
-    color: var(--dk-ink2); font: 520 12.5px var(--dk-sans); cursor: pointer; text-align: left;
+    color: var(--vz-ink2); font: 520 12.5px var(--vz-sans); cursor: pointer; text-align: left;
     transition: background .1s, color .1s;
   }
-  .tb-cat:hover { background: var(--dk-hover); color: var(--dk-ink); }
-  .tb-cat.on { background: var(--dk-accent-soft); color: var(--dk-accent); font-weight: 620; }
-  .tb-cat span { font: 560 11px var(--dk-mono); opacity: .72; }
+  .tb-cat:hover { background: var(--vz-hover); color: var(--vz-ink); }
+  .tb-cat.on { background: var(--vz-accent-soft); color: var(--vz-accent); font-weight: 620; }
+  .tb-cat span { font: 560 11px var(--vz-mono); opacity: .72; }
   .tb-slink {
     display: flex; align-items: center; justify-content: space-between; gap: .35rem;
-    padding: .24rem .5rem; border-radius: 6px; color: var(--dk-ink2); font-size: 12px;
+    padding: .24rem .5rem; border-radius: 6px; color: var(--vz-ink2); font-size: 12px;
   }
-  .tb-slink:hover { background: var(--dk-hover); color: var(--dk-ink); text-decoration: none; }
-  .tb-slink b { font-weight: 560; color: var(--dk-ink); }
-  .tb-tag { font: 560 10px var(--dk-mono); padding: .04rem .34rem; border-radius: 4px; background: var(--dk-bg); color: var(--dk-muted); border: 1px solid var(--dk-line); }
-  .tb-tag.hi { background: var(--dk-accent-soft); color: var(--dk-accent); border-color: color-mix(in srgb, var(--dk-accent) 25%, transparent); }
-  .tb-ai-row { display: flex; align-items: center; justify-content: space-between; gap: .3rem; padding: .2rem .45rem; border-radius: 6px; font-size: 11.5px; color: var(--dk-ink2); }
-  .tb-ai-row:hover { background: var(--dk-hover); }
-  .tb-ai-row button { border: 1px solid var(--dk-line); background: var(--dk-bg); color: var(--dk-ink2); border-radius: 5px; padding: .08rem .38rem; font: 560 10.5px var(--dk-sans); cursor: pointer; }
-  .tb-ai-row button:hover { border-color: var(--dk-accent); color: var(--dk-accent); }
+  .tb-slink:hover { background: var(--vz-hover); color: var(--vz-ink); text-decoration: none; }
+  .tb-slink b { font-weight: 560; color: var(--vz-ink); }
+  .tb-tag { font: 560 10px var(--vz-mono); padding: .04rem .34rem; border-radius: 4px; background: var(--vz-bg); color: var(--vz-muted); border: 1px solid var(--vz-line); }
+  .tb-tag.hi { background: var(--vz-accent-soft); color: var(--vz-accent); border-color: color-mix(in srgb, var(--vz-accent) 25%, transparent); }
+  .tb-ai-row { display: flex; align-items: center; justify-content: space-between; gap: .3rem; padding: .2rem .45rem; border-radius: 6px; font-size: 11.5px; color: var(--vz-ink2); }
+  .tb-ai-row:hover { background: var(--vz-hover); }
+  .tb-ai-row button { border: 1px solid var(--vz-line); background: var(--vz-bg); color: var(--vz-ink2); border-radius: 5px; padding: .08rem .38rem; font: 560 10.5px var(--vz-sans); cursor: pointer; }
+  .tb-ai-row button:hover { border-color: var(--vz-accent); color: var(--vz-accent); }
 
   /* Right Dense Workbench (100% full-width fluid across Laptop, Full HD & 2K!) */
   .tb-main { padding: .85rem clamp(14px, 1.6vw, 28px) 2.5rem; display: flex; flex-direction: column; gap: .85rem; min-width: 0; width: 100%; }
@@ -118,11 +118,11 @@
   @media (max-width: 680px) { .tb-quick { grid-template-columns: 1fr; } }
   .tb-qcard {
     display: flex; align-items: center; gap: .65rem; padding: .52rem .75rem;
-    background: var(--dk-surface); border: 1px solid var(--dk-line); border-radius: var(--dk-radius); min-width: 0;
+    background: var(--vz-surface); border: 1px solid var(--vz-line); border-radius: var(--vz-radius); min-width: 0;
   }
   .tb-qcard > div { flex: 1; min-width: 0; }
-  .tb-qcard strong { display: block; font-size: 12.5px; font-weight: 620; color: var(--dk-ink); line-height: 1.25; }
-  .tb-qcard span { display: block; font-size: 11.5px; color: var(--dk-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+  .tb-qcard strong { display: block; font-size: 12.5px; font-weight: 620; color: var(--vz-ink); line-height: 1.25; }
+  .tb-qcard span { display: block; font-size: 11.5px; color: var(--vz-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
 
   /* Fluid Live Visual Grid: 2 cols on 1280–1759px, 3 cols on Full HD / 2K (>= 1760px)! */
   .tb-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; align-items: start; }
@@ -132,7 +132,7 @@
   }
   @media (max-width: 1080px) { .tb-grid { grid-template-columns: 1fr; } }
   .tb-card {
-    background: var(--dk-bg); border: 1px solid var(--dk-line); border-radius: var(--dk-radius);
+    background: var(--vz-bg); border: 1px solid var(--vz-line); border-radius: var(--vz-radius);
     overflow: hidden; min-width: 0;
   }
   .tb-card.span-2 { grid-column: span 2; }
@@ -145,57 +145,57 @@
   }
   .tb-ill-tile {
     display: flex; flex-direction: column; align-items: center; gap: .25rem; width: 100%;
-    padding: .5rem .48rem .44rem; border: 1px solid var(--dk-line); border-radius: 6px;
-    background: var(--dk-surface); cursor: pointer; transition: border-color .12s, background .12s;
+    padding: .5rem .48rem .44rem; border: 1px solid var(--vz-line); border-radius: 6px;
+    background: var(--vz-surface); cursor: pointer; transition: border-color .12s, background .12s;
     font: inherit; color: inherit; text-align: left; appearance: none;
   }
-  .tb-ill-tile:hover { border-color: var(--dk-accent); background: var(--dk-bg); }
-  .tb-ill-tile:focus-visible { outline: 2px solid var(--dk-accent); outline-offset: 2px; }
-  .tb-ill-tile dk-illust { margin: 0; pointer-events: none; }
-  .tb-ill-meta { display: flex; flex-direction: column; align-items: flex-start; width: 100%; gap: 1px; font-size: 11px; color: var(--dk-ink2); padding-top: .28rem; border-top: 1px solid var(--dk-line); min-width: 0; }
-  .tb-ill-meta span { font-weight: 600; color: var(--dk-ink); line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-  .tb-ill-meta code { font-size: 10px; padding: 0; border: 0; background: transparent; color: var(--dk-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; display: block; }
+  .tb-ill-tile:hover { border-color: var(--vz-accent); background: var(--vz-bg); }
+  .tb-ill-tile:focus-visible { outline: 2px solid var(--vz-accent); outline-offset: 2px; }
+  .tb-ill-tile vz-illust { margin: 0; pointer-events: none; }
+  .tb-ill-meta { display: flex; flex-direction: column; align-items: flex-start; width: 100%; gap: 1px; font-size: 11px; color: var(--vz-ink2); padding-top: .28rem; border-top: 1px solid var(--vz-line); min-width: 0; }
+  .tb-ill-meta span { font-weight: 600; color: var(--vz-ink); line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .tb-ill-meta code { font-size: 10px; padding: 0; border: 0; background: transparent; color: var(--vz-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; display: block; }
   .tb-ch {
     display: flex; flex-wrap: wrap; align-items: center; gap: .38rem;
-    padding: .38rem .7rem; border-bottom: 1px solid var(--dk-line); background: var(--dk-surface);
+    padding: .38rem .7rem; border-bottom: 1px solid var(--vz-line); background: var(--vz-surface);
   }
-  .tb-ch h3 { margin: 0; font-size: 12.5px; font-weight: 650; letter-spacing: -.01em; color: var(--dk-ink); }
+  .tb-ch h3 { margin: 0; font-size: 12.5px; font-weight: 650; letter-spacing: -.01em; color: var(--vz-ink); }
   .tb-ch .sp { flex: 1; }
-  .tb-pill-seg { display: inline-flex; flex-wrap: wrap; max-width: 100%; background: var(--dk-code); border: 1px solid var(--dk-line); border-radius: 6px; padding: 1px; gap: 1px; }
-  .tb-pill-seg button { border: 0; background: transparent; color: var(--dk-muted); font: 560 11px var(--dk-sans); padding: .14rem .42rem; border-radius: 4px; cursor: pointer; }
-  .tb-pill-seg button:hover { color: var(--dk-ink); }
-  .tb-pill-seg button:focus-visible { outline: 2px solid var(--dk-accent); outline-offset: 1px; }
-  .tb-pill-seg button.on { background: var(--dk-bg); color: var(--dk-accent); font-weight: 620; box-shadow: var(--dk-elev); }
+  .tb-pill-seg { display: inline-flex; flex-wrap: wrap; max-width: 100%; background: var(--vz-code); border: 1px solid var(--vz-line); border-radius: 6px; padding: 1px; gap: 1px; }
+  .tb-pill-seg button { border: 0; background: transparent; color: var(--vz-muted); font: 560 11px var(--vz-sans); padding: .14rem .42rem; border-radius: 4px; cursor: pointer; }
+  .tb-pill-seg button:hover { color: var(--vz-ink); }
+  .tb-pill-seg button:focus-visible { outline: 2px solid var(--vz-accent); outline-offset: 1px; }
+  .tb-pill-seg button.on { background: var(--vz-bg); color: var(--vz-accent); font-weight: 620; box-shadow: var(--vz-elev); }
   .tb-cb { padding: .65rem .75rem; min-width: 0; }
   .tb-cb > :first-child { margin-top: 0; }
   .tb-cb > :last-child { margin-bottom: 0; }
-  .tb-code-view { margin: 0; padding: .65rem .75rem; background: var(--dk-surface); border-radius: 6px; border: 1px solid var(--dk-line); font: 12px/1.5 var(--dk-mono); overflow-x: auto; white-space: pre; color: var(--dk-ink); max-height: 270px; }
+  .tb-code-view { margin: 0; padding: .65rem .75rem; background: var(--vz-surface); border-radius: 6px; border: 1px solid var(--vz-line); font: 12px/1.5 var(--vz-mono); overflow-x: auto; white-space: pre; color: var(--vz-ink); max-height: 270px; }
 
   /* Complete 51-Tool Searchable Matrix (borderless Swiss rows inside hairline header) */
   .tb-matrix { padding-top: .25rem; }
   .tb-mh { display: flex; align-items: baseline; justify-content: space-between; gap: .6rem; padding: .35rem .15rem .5rem; }
-  .tb-mh h2 { margin: 0; font-size: 14px; font-weight: 680; letter-spacing: -.015em; color: var(--dk-ink); }
-  .tb-mh span { font: 560 11.5px var(--dk-mono); color: var(--dk-muted); }
+  .tb-mh h2 { margin: 0; font-size: 14px; font-weight: 680; letter-spacing: -.015em; color: var(--vz-ink); }
+  .tb-mh span { font: 560 11.5px var(--vz-mono); color: var(--vz-muted); }
   .tb-tbl-wrap { overflow-x: auto; }
   .tb-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-  .tb-tbl th { text-align: left; padding: .4rem .6rem; font-size: 11.5px; font-weight: 580; color: var(--dk-muted); border-bottom: 1.5px solid var(--dk-line-strong); white-space: nowrap; }
+  .tb-tbl th { text-align: left; padding: .4rem .6rem; font-size: 11.5px; font-weight: 580; color: var(--vz-muted); border-bottom: 1.5px solid var(--vz-line-strong); white-space: nowrap; }
   .tb-tbl th:first-child, .tb-tbl td:first-child { padding-left: .15rem; }
   .tb-tbl th:last-child, .tb-tbl td:last-child { padding-right: .15rem; }
-  .tb-tbl td { padding: .36rem .6rem; border-bottom: 1px solid var(--dk-line); vertical-align: middle; }
-  .tb-tbl tr:hover td { background: var(--dk-surface); }
+  .tb-tbl td { padding: .36rem .6rem; border-bottom: 1px solid var(--vz-line); vertical-align: middle; }
+  .tb-tbl tr:hover td { background: var(--vz-surface); }
   .tb-act { display: inline-flex; gap: 4px; white-space: nowrap; }
-  .tb-cat-badge { font: 560 10.5px var(--dk-mono); padding: .08rem .38rem; border-radius: 4px; background: var(--dk-surface); color: var(--dk-ink2); border: 1px solid var(--dk-line); }
+  .tb-cat-badge { font: 560 10.5px var(--vz-mono); padding: .08rem .38rem; border-radius: 4px; background: var(--vz-surface); color: var(--vz-ink2); border: 1px solid var(--vz-line); }
 </style>
 </head>
 <body>
 
 <header class="tb-bar">
-  <div class="tb-brand"><span class="tb-mark">dk</span>docs-kit <span class="tb-ver">v1.0.0</span></div>
+  <div class="tb-brand"><span class="tb-mark">vz</span>vizbox <span class="tb-ver">v1.0.0</span></div>
   <input id="q" class="tb-search" type="search" placeholder="Search 51 tools, tags, fences...  ( ⌘K / )" aria-label="Filter tools">
   <div class="tb-cdn-group">
-    <button type="button" class="dk-btn sm" data-copy-raw='<script src="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/core.js" defer></script>' data-msg="Headless core.js CDN copied">core.js</button>
-    <button type="button" class="dk-btn sm" data-copy-raw='<script src="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/page.js" data-shell="doc"></script>' data-msg="Instant page.js CDN copied">page.js</button>
-    <button type="button" class="dk-btn sm" data-copy-raw="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms.txt" data-msg="AI llms.txt URL copied">llms.txt</button>
+    <button type="button" class="vz-btn sm" data-copy-raw='<script src="https://cdn.jsdelivr.net/npm/vizbox@1.0.0/core.js" defer></script>' data-msg="Headless core.js CDN copied">core.js</button>
+    <button type="button" class="vz-btn sm" data-copy-raw='<script src="https://cdn.jsdelivr.net/npm/vizbox@1.0.0/page.js" data-shell="doc"></script>' data-msg="Instant page.js CDN copied">page.js</button>
+    <button type="button" class="vz-btn sm" data-copy-raw="https://cdn.jsdelivr.net/npm/vizbox@1.0.0/llms.txt" data-msg="AI llms.txt URL copied">llms.txt</button>
   </div>
   <span class="tb-sp"></span>
   <div class="tb-swatches" role="group" aria-label="Accent color">
@@ -213,7 +213,7 @@
     <button type="button" data-th="dark" aria-pressed="false">Dark</button>
     <button type="button" data-th="blueprint" aria-pressed="false">Blue</button>
   </div>
-  <a href="portal/builder.html" class="dk-btn sm primary">Visual Studio</a>
+  <a href="portal/builder.html" class="vz-btn sm primary">Visual Studio</a>
 </header>
 
 <div class="tb-app">
@@ -225,7 +225,7 @@
         <button type="button" class="tb-cat" data-cat="illustrate">Illustrate &amp; draw <span>7</span></button>
         <button type="button" class="tb-cat" data-cat="flow">Flows &amp; diagrams <span>4</span></button>
         <button type="button" class="tb-cat" data-cat="web">Web UI &amp; sandbox <span>4</span></button>
-        <button type="button" class="tb-cat" data-cat="interactive">Interactive &amp; docs <span>18</span></button>
+        <button type="button" class="tb-cat" data-cat="interactive">Interactive &amp; prose <span>18</span></button>
         <button type="button" class="tb-cat" data-cat="data">Data, charts &amp; code <span>18</span></button>
       </div>
     </div>
@@ -259,20 +259,20 @@
         <div>
           <div class="tb-sec-h">AI Context Packs</div>
           <div class="tb-link-list">
-            <div class="tb-ai-row"><span>llms.txt (Router 2.5K)</span><button type="button" data-copy-raw="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms.txt" data-msg="llms.txt URL copied">Copy</button></div>
-            <div class="tb-ai-row"><span>llms/illustrate.txt</span><button type="button" data-copy-raw="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms/illustrate.txt" data-msg="illustrate.txt URL copied">Copy</button></div>
-            <div class="tb-ai-row"><span>llms/flow.txt</span><button type="button" data-copy-raw="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms/flow.txt" data-msg="flow.txt URL copied">Copy</button></div>
-            <div class="tb-ai-row"><span>llms/web.txt</span><button type="button" data-copy-raw="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms/web.txt" data-msg="web.txt URL copied">Copy</button></div>
-            <div class="tb-ai-row"><span>llms/interactive.txt</span><button type="button" data-copy-raw="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms/interactive.txt" data-msg="interactive.txt URL copied">Copy</button></div>
-            <div class="tb-ai-row"><span>llms/data.txt</span><button type="button" data-copy-raw="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms/data.txt" data-msg="data.txt URL copied">Copy</button></div>
-            <div class="tb-ai-row"><span>llms/shells.txt</span><button type="button" data-copy-raw="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms/shells.txt" data-msg="shells.txt URL copied">Copy</button></div>
+            <div class="tb-ai-row"><span>llms.txt (Router 2.5K)</span><button type="button" data-copy-raw="https://cdn.jsdelivr.net/npm/vizbox@1.0.0/llms.txt" data-msg="llms.txt URL copied">Copy</button></div>
+            <div class="tb-ai-row"><span>llms/illustrate.txt</span><button type="button" data-copy-raw="https://cdn.jsdelivr.net/npm/vizbox@1.0.0/llms/illustrate.txt" data-msg="illustrate.txt URL copied">Copy</button></div>
+            <div class="tb-ai-row"><span>llms/flow.txt</span><button type="button" data-copy-raw="https://cdn.jsdelivr.net/npm/vizbox@1.0.0/llms/flow.txt" data-msg="flow.txt URL copied">Copy</button></div>
+            <div class="tb-ai-row"><span>llms/web.txt</span><button type="button" data-copy-raw="https://cdn.jsdelivr.net/npm/vizbox@1.0.0/llms/web.txt" data-msg="web.txt URL copied">Copy</button></div>
+            <div class="tb-ai-row"><span>llms/interactive.txt</span><button type="button" data-copy-raw="https://cdn.jsdelivr.net/npm/vizbox@1.0.0/llms/interactive.txt" data-msg="interactive.txt URL copied">Copy</button></div>
+            <div class="tb-ai-row"><span>llms/data.txt</span><button type="button" data-copy-raw="https://cdn.jsdelivr.net/npm/vizbox@1.0.0/llms/data.txt" data-msg="data.txt URL copied">Copy</button></div>
+            <div class="tb-ai-row"><span>llms/shells.txt</span><button type="button" data-copy-raw="https://cdn.jsdelivr.net/npm/vizbox@1.0.0/llms/shells.txt" data-msg="shells.txt URL copied">Copy</button></div>
           </div>
         </div>
 
         <div>
           <div class="tb-sec-h">Reference</div>
           <div class="tb-link-list">
-            <a class="tb-slink" href="portal/builder.html"><b>Visual Studio Builder</b><span class="tb-tag">SVG</span></a>
+            <a class="tb-slink" href="portal/builder.html"><b>VizBox Visual Studio</b><span class="tb-tag">SVG</span></a>
             <a class="tb-slink" href="gallery.html"><b>Full Component Gallery</b><span class="tb-tag">all</span></a>
             <a class="tb-slink" href="examples/markdown.html"><b>Markdown Example</b><span class="tb-tag">doc</span></a>
           </div>
@@ -287,31 +287,31 @@
     <section class="tb-quick">
       <div class="tb-qcard">
         <div>
-          <strong>Headless Toolbox (0% CSS lock-in)</strong>
-          <span>Drop <code>core.js</code> into any custom blog, app, or site</span>
+          <strong>Headless Core for Custom Sites &amp; AI Artifacts</strong>
+          <span><code>core.js</code> — 0% CSS lock-in, full creative design freedom</span>
         </div>
-        <button type="button" class="dk-btn sm" data-copy-raw='<script src="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/core.js" defer></script>' data-msg="Headless core.js tag copied">Copy</button>
+        <button type="button" class="vz-btn sm" data-copy-raw='<script src="https://cdn.jsdelivr.net/npm/vizbox@1.0.0/core.js" defer></script>' data-msg="Headless core.js tag copied">Copy</button>
       </div>
       <div class="tb-qcard">
         <div>
-          <strong>Instant Page Shells (Markdown → Page)</strong>
-          <span><code>page.js</code> + <code>doc|blog|magazine|slides|bento</code> + <code>data-density="compact"</code></span>
+          <strong>Instant Page Shells (<code>page.js</code>)</strong>
+          <span><code>doc|blog|magazine|slides|bento|none</code> + Markdown fences</span>
         </div>
-        <button type="button" class="dk-btn sm" data-copy-raw='<script src="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/page.js" data-shell="doc"></script>' data-msg="page.js tag copied">Copy</button>
+        <button type="button" class="vz-btn sm" data-copy-raw='<script src="https://cdn.jsdelivr.net/npm/vizbox@1.0.0/page.js" data-shell="doc"></script>' data-msg="page.js tag copied">Copy</button>
       </div>
       <div class="tb-qcard">
         <div>
-          <strong>CLI &amp; AI MCP Server (Zero-Dep)</strong>
-          <span><code>claude mcp add docs-kit -- npx -y @tannc26/docs-kit mcp</code></span>
+          <strong>AI MCP &amp; Zero-Dep CLI</strong>
+          <span><code>claude mcp add vizbox -- npx -y vizbox mcp</code></span>
         </div>
-        <button type="button" class="dk-btn sm" data-copy-raw="claude mcp add docs-kit -- npx -y @tannc26/docs-kit mcp" data-msg="Claude MCP setup command copied">Copy MCP</button>
+        <button type="button" class="vz-btn sm" data-copy-raw="claude mcp add vizbox -- npx -y vizbox mcp" data-msg="Claude MCP setup command copied">Copy MCP</button>
       </div>
       <div class="tb-qcard">
         <div>
-          <strong>Zero-Runtime Export (.svg / 2x PNG)</strong>
+          <strong>Visual Studio &amp; SVG/PNG Export</strong>
           <span>Shareable <code>#s=</code> Playground, 2x PNG copy &amp; offline HTML bake</span>
         </div>
-        <a href="portal/builder.html" class="dk-btn sm primary">Open Studio</a>
+        <a href="portal/builder.html" class="vz-btn sm primary">Open Studio</a>
       </div>
     </section>
 
@@ -319,53 +319,53 @@
     <section class="tb-grid" id="showcase">
 
       <!-- Card 1: Editorial Characters & Storyboard (span 2) -->
-      <article class="tb-card span-2" data-cat="illustrate" data-tags="dk-scene storyboard editorial character comic hair glasses sketch">
+      <article class="tb-card span-2" data-cat="illustrate" data-tags="vz-scene storyboard editorial character comic hair glasses sketch">
         <div class="tb-ch">
           <h3>Editorial Characters &amp; Storyboard</h3>
-          <code>&lt;dk-scene&gt;</code>
+          <code>&lt;vz-scene&gt;</code>
           <span class="sp"></span>
           <div class="tb-pill-seg" data-flip>
             <button type="button" class="on" data-v="live">Live</button>
             <button type="button" data-v="code">Code</button>
           </div>
-          <button type="button" class="dk-btn sm" data-copy-snip="snip-scene">Copy</button>
-          <button type="button" class="dk-btn sm" data-export-svg>SVG</button>
-          <button type="button" class="dk-btn sm" data-copy-ai="Draw a 3-panel editorial storyboard with docs-kit <dk-scene style='clean' layout='strip'>.">AI</button>
+          <button type="button" class="vz-btn sm" data-copy-snip="snip-scene">Copy</button>
+          <button type="button" class="vz-btn sm" data-export-svg>SVG</button>
+          <button type="button" class="vz-btn sm" data-copy-ai="Draw a 3-panel editorial storyboard with vizbox <vz-scene style='clean' layout='strip'>.">AI</button>
         </div>
         <div class="tb-cb">
           <div data-pane="live">
-            <dk-scene style="clean" layout="strip" cols="3">
-              <dk-panel title="1 · Home at 7 PM">
-                <dk-actor id="u" body="editorial" hair="short" pose="tired" prop="phone" at="26,70">You</dk-actor>
-                <dk-prop id="door" kind="charger" at="76,66" tone="ok">Charger dock</dk-prop>
-                <dk-link from="u" to="door" curve="up" tone="accent">Dock phone first</dk-link>
-              </dk-panel>
-              <dk-panel title="2 · Real break">
-                <dk-actor body="editorial" hair="bob" pose="happy" mood="happy" at="50,70" tone="ok" say="Dinner with zero alerts!"></dk-actor>
-              </dk-panel>
-              <dk-panel title="3 · Easy start">
-                <dk-actor body="editorial" hair="part" glasses pose="sit-desk" prop="laptop" at="50,70" tone="info" think="15 minutes is enough"></dk-actor>
-              </dk-panel>
-            </dk-scene>
+            <vz-scene style="clean" layout="strip" cols="3">
+              <vz-panel title="1 · Home at 7 PM">
+                <vz-actor id="u" body="editorial" hair="short" pose="tired" prop="phone" at="26,70">You</vz-actor>
+                <vz-prop id="door" kind="charger" at="76,66" tone="ok">Charger dock</vz-prop>
+                <vz-link from="u" to="door" curve="up" tone="accent">Dock phone first</vz-link>
+              </vz-panel>
+              <vz-panel title="2 · Real break">
+                <vz-actor body="editorial" hair="bob" pose="happy" mood="happy" at="50,70" tone="ok" say="Dinner with zero alerts!"></vz-actor>
+              </vz-panel>
+              <vz-panel title="3 · Easy start">
+                <vz-actor body="editorial" hair="part" glasses pose="sit-desk" prop="laptop" at="50,70" tone="info" think="15 minutes is enough"></vz-actor>
+              </vz-panel>
+            </vz-scene>
           </div>
-          <pre class="tb-code-view" data-pane="code" hidden id="snip-scene">&lt;dk-scene style="clean" layout="strip" cols="3"&gt;
-  &lt;dk-panel title="1 · Home at 7 PM"&gt;
-    &lt;dk-actor id="u" body="editorial" hair="short" pose="tired" prop="phone" at="26,70"&gt;You&lt;/dk-actor&gt;
-    &lt;dk-prop id="door" kind="charger" at="76,66" tone="ok"&gt;Charger dock&lt;/dk-prop&gt;
-    &lt;dk-link from="u" to="door" curve="up" tone="accent"&gt;Dock phone first&lt;/dk-link&gt;
-  &lt;/dk-panel&gt;
-  &lt;dk-panel title="2 · Real break"&gt;
-    &lt;dk-actor body="editorial" hair="bob" pose="happy" mood="happy" at="50,70" tone="ok" say="Dinner with zero alerts!"&gt;&lt;/dk-actor&gt;
-  &lt;/dk-panel&gt;
-  &lt;dk-panel title="3 · Easy start"&gt;
-    &lt;dk-actor body="editorial" hair="part" glasses pose="sit-desk" prop="laptop" at="50,70" tone="info" think="15 minutes is enough"&gt;&lt;/dk-actor&gt;
-  &lt;/dk-panel&gt;
-&lt;/dk-scene&gt;</pre>
+          <pre class="tb-code-view" data-pane="code" hidden id="snip-scene">&lt;vz-scene style="clean" layout="strip" cols="3"&gt;
+  &lt;vz-panel title="1 · Home at 7 PM"&gt;
+    &lt;vz-actor id="u" body="editorial" hair="short" pose="tired" prop="phone" at="26,70"&gt;You&lt;/vz-actor&gt;
+    &lt;vz-prop id="door" kind="charger" at="76,66" tone="ok"&gt;Charger dock&lt;/vz-prop&gt;
+    &lt;vz-link from="u" to="door" curve="up" tone="accent"&gt;Dock phone first&lt;/vz-link&gt;
+  &lt;/vz-panel&gt;
+  &lt;vz-panel title="2 · Real break"&gt;
+    &lt;vz-actor body="editorial" hair="bob" pose="happy" mood="happy" at="50,70" tone="ok" say="Dinner with zero alerts!"&gt;&lt;/vz-actor&gt;
+  &lt;/vz-panel&gt;
+  &lt;vz-panel title="3 · Easy start"&gt;
+    &lt;vz-actor body="editorial" hair="part" glasses pose="sit-desk" prop="laptop" at="50,70" tone="info" think="15 minutes is enough"&gt;&lt;/vz-actor&gt;
+  &lt;/vz-panel&gt;
+&lt;/vz-scene&gt;</pre>
         </div>
       </article>
 
       <!-- Card 2: 7 Conceptual Diagrams -->
-      <article class="tb-card" data-cat="illustrate" data-tags="dk-diagram cycle iceberg quadrant pyramid funnel venn scale conceptual">
+      <article class="tb-card" data-cat="illustrate" data-tags="vz-diagram cycle iceberg quadrant pyramid funnel venn scale conceptual">
         <div class="tb-ch">
           <h3>Diagrams</h3>
           <div class="tb-pill-seg" id="diag-switch">
@@ -379,33 +379,33 @@
             <button type="button" class="on" data-v="live">Live</button>
             <button type="button" data-v="code">Code</button>
           </div>
-          <button type="button" class="dk-btn sm" data-copy-snip="snip-diag">Copy</button>
-          <button type="button" class="dk-btn sm" data-export-svg>SVG</button>
+          <button type="button" class="vz-btn sm" data-copy-snip="snip-diag">Copy</button>
+          <button type="button" class="vz-btn sm" data-export-svg>SVG</button>
         </div>
         <div class="tb-cb">
           <div data-pane="live" id="diag-host">
-            <dk-diagram type="cycle" style="clean" title="Habit Loop">
+            <vz-diagram type="cycle" style="clean" title="Habit Loop">
               <script type="text/plain">
 1. Cue | Arrive home tired
 2. Craving | Fast dopamine
 3. Action | Autoplay feed
 4. Debt | Sleep late, repeat
               </script>
-            </dk-diagram>
+            </vz-diagram>
           </div>
-          <pre class="tb-code-view" data-pane="code" hidden id="snip-diag">&lt;dk-diagram type="cycle" style="clean" title="Habit Loop"&gt;
+          <pre class="tb-code-view" data-pane="code" hidden id="snip-diag">&lt;vz-diagram type="cycle" style="clean" title="Habit Loop"&gt;
   &lt;script type="text/plain"&gt;
 1. Cue | Arrive home tired
 2. Craving | Fast dopamine
 3. Action | Autoplay feed
 4. Debt | Sleep late, repeat
   &lt;/script&gt;
-&lt;/dk-diagram&gt;</pre>
+&lt;/vz-diagram&gt;</pre>
         </div>
       </article>
 
       <!-- Card 3: Spatial Stage & Camera ROI -->
-      <article class="tb-card" data-cat="illustrate" data-tags="dk-scene stage spatial camera roi zone fence crowd">
+      <article class="tb-card" data-cat="illustrate" data-tags="vz-scene stage spatial camera roi zone fence crowd">
         <div class="tb-ch">
           <h3>Spatial Stage &amp; ROI Zones</h3>
           <code>layout="stage"</code>
@@ -414,12 +414,12 @@
             <button type="button" class="on" data-v="live">Live</button>
             <button type="button" data-v="code">Code</button>
           </div>
-          <button type="button" class="dk-btn sm" data-copy-snip="snip-stage">Copy</button>
-          <button type="button" class="dk-btn sm" data-export-svg>SVG</button>
+          <button type="button" class="vz-btn sm" data-copy-snip="snip-stage">Copy</button>
+          <button type="button" class="vz-btn sm" data-export-svg>SVG</button>
         </div>
         <div class="tb-cb">
           <div data-pane="live">
-            <dk-scene style="clean" layout="stage">
+            <vz-scene style="clean" layout="stage">
               <script type="text/plain">
 zone z1 "Secure interior (Alert)" @0,3..100,35 tone=bad
 zone z2 "Gate lane (Count ROI)" @0,40..100,66 tone=ok
@@ -430,9 +430,9 @@ actor grp body=flat pose=crowd prop=qr @80,75 tone=accent label="Group (12)"
 cam -> gate : "Track count" (info, dashed)
 grp -> gate : "10 QR scans" (up, warn)
               </script>
-            </dk-scene>
+            </vz-scene>
           </div>
-          <pre class="tb-code-view" data-pane="code" hidden id="snip-stage">&lt;dk-scene style="clean" layout="stage"&gt;
+          <pre class="tb-code-view" data-pane="code" hidden id="snip-stage">&lt;vz-scene style="clean" layout="stage"&gt;
   &lt;script type="text/plain"&gt;
 zone z1 "Secure interior (Alert)" @0,3..100,35 tone=bad
 zone z2 "Gate lane (Count ROI)" @0,40..100,66 tone=ok
@@ -443,26 +443,26 @@ actor grp body=flat pose=crowd prop=qr @80,75 tone=accent label="Group (12)"
 cam -&gt; gate : "Track count" (info, dashed)
 grp -&gt; gate : "10 QR scans" (up, warn)
   &lt;/script&gt;
-&lt;/dk-scene&gt;</pre>
+&lt;/vz-scene&gt;</pre>
         </div>
       </article>
 
       <!-- Card 4: Multi-Zone Architecture Flow (span 2) -->
-      <article class="tb-card span-2" data-cat="flow" data-tags="dk-flow architecture swimlane zones ortho return loop walkthrough">
+      <article class="tb-card span-2" data-cat="flow" data-tags="vz-flow architecture swimlane zones ortho return loop walkthrough">
         <div class="tb-ch">
           <h3>Multi-Zone Architecture Flow</h3>
-          <code>&lt;dk-flow&gt;</code>
+          <code>&lt;vz-flow&gt;</code>
           <span class="sp"></span>
           <div class="tb-pill-seg" data-flip>
             <button type="button" class="on" data-v="live">Live</button>
             <button type="button" data-v="code">Code</button>
           </div>
-          <button type="button" class="dk-btn sm" data-copy-snip="snip-flow">Copy</button>
-          <button type="button" class="dk-btn sm" data-copy-ai="Build a multi-zone architecture diagram with docs-kit <dk-flow route='ortho'> including zones and a dashed return loop.">AI</button>
+          <button type="button" class="vz-btn sm" data-copy-snip="snip-flow">Copy</button>
+          <button type="button" class="vz-btn sm" data-copy-ai="Build a multi-zone architecture diagram with vizbox <vz-flow route='ortho'> including zones and a dashed return loop.">AI</button>
         </div>
         <div class="tb-cb">
           <div data-pane="live">
-            <dk-flow route="ortho" caption="Static by default · Click Walk through to animate packet hops">
+            <vz-flow route="ortho" caption="Static by default · Click Walk through to animate packet hops">
               <script type="text/plain">
 zone edge "Edge Site" tone=info
   gate [device] "QR Gate" : Scans + sensor count
@@ -477,9 +477,9 @@ api -> db : "Persist" (ok)
 api -> orch : "diff != 0" (warn, dashed)
 orch -> gate : "Cancel on recount" (bad, dashed, back)
               </script>
-            </dk-flow>
+            </vz-flow>
           </div>
-          <pre class="tb-code-view" data-pane="code" hidden id="snip-flow">&lt;dk-flow route="ortho" caption="Static by default"&gt;
+          <pre class="tb-code-view" data-pane="code" hidden id="snip-flow">&lt;vz-flow route="ortho" caption="Static by default"&gt;
   &lt;script type="text/plain"&gt;
 zone edge "Edge Site" tone=info
   gate [device] "QR Gate" : Scans + sensor count
@@ -494,25 +494,25 @@ api -&gt; db : "Persist" (ok)
 api -&gt; orch : "diff != 0" (warn, dashed)
 orch -&gt; gate : "Cancel on recount" (bad, dashed, back)
   &lt;/script&gt;
-&lt;/dk-flow&gt;</pre>
+&lt;/vz-flow&gt;</pre>
         </div>
       </article>
 
       <!-- Card 5: Multi-State Web UI Mockup -->
-      <article class="tb-card" data-cat="web" data-tags="dk-mock web ui wireframe states empty loading skeleton browser">
+      <article class="tb-card" data-cat="web" data-tags="vz-mock web ui wireframe states empty loading skeleton browser">
         <div class="tb-ch">
           <h3>Multi-State Web UI Mockup</h3>
-          <code>&lt;dk-mock&gt;</code>
+          <code>&lt;vz-mock&gt;</code>
           <span class="sp"></span>
           <div class="tb-pill-seg" data-flip>
             <button type="button" class="on" data-v="live">Live</button>
             <button type="button" data-v="code">Code</button>
           </div>
-          <button type="button" class="dk-btn sm" data-copy-snip="snip-mock">Copy</button>
+          <button type="button" class="vz-btn sm" data-copy-snip="snip-mock">Copy</button>
         </div>
         <div class="tb-cb">
           <div data-pane="live">
-            <dk-mock url="app.example.com/tickets">
+            <vz-mock url="app.example.com/tickets">
               <section data-state="Filled" data-default>
                 <div class="m-bar"><span class="m-seg"><span>All</span><span class="on">Active</span></span><span class="m-btn pri" style="margin-left:auto">Export</span></div>
                 <div class="m-table">
@@ -529,151 +529,151 @@ orch -&gt; gate : "Cancel on recount" (bad, dashed, back)
                 <div class="m-skel" style="height:24px;margin-bottom:.35rem"></div>
                 <div class="m-skel" style="height:24px"></div>
               </section>
-            </dk-mock>
+            </vz-mock>
           </div>
-          <pre class="tb-code-view" data-pane="code" hidden id="snip-mock">&lt;dk-mock url="app.example.com/tickets"&gt;
+          <pre class="tb-code-view" data-pane="code" hidden id="snip-mock">&lt;vz-mock url="app.example.com/tickets"&gt;
   &lt;section data-state="Filled" data-default&gt;...&lt;/section&gt;
   &lt;section data-state="Empty"&gt;&lt;div class="m-empty"&gt;&lt;b&gt;No alerts&lt;/b&gt;&lt;/div&gt;&lt;/section&gt;
   &lt;section data-state="Loading"&gt;&lt;div class="m-skel"&gt;&lt;/div&gt;&lt;/section&gt;
-&lt;/dk-mock&gt;</pre>
+&lt;/vz-mock&gt;</pre>
         </div>
       </article>
 
       <!-- Card 6: Zero-JS Reactive Simulator -->
-      <article class="tb-card" data-cat="interactive" data-tags="dk-state dk-slider dk-toggle dk-out reactive explorable simulator">
+      <article class="tb-card" data-cat="interactive" data-tags="vz-state vz-slider vz-toggle vz-out reactive explorable simulator">
         <div class="tb-ch">
           <h3>Reactive Simulator (Zero JS)</h3>
-          <code>&lt;dk-state&gt;</code>
+          <code>&lt;vz-state&gt;</code>
           <span class="sp"></span>
           <div class="tb-pill-seg" data-flip>
             <button type="button" class="on" data-v="live">Live</button>
             <button type="button" data-v="code">Code</button>
           </div>
-          <button type="button" class="dk-btn sm" data-copy-snip="snip-state">Copy</button>
+          <button type="button" class="vz-btn sm" data-copy-snip="snip-state">Copy</button>
         </div>
         <div class="tb-cb">
           <div data-pane="live">
-            <dk-state rps="240" ms="80" pods="4">
+            <vz-state rps="240" ms="80" pods="4">
               <div style="display:flex;flex-wrap:wrap;gap:.45rem .9rem;margin-bottom:.65rem">
-                <dk-slider bind="rps" min="20" max="1000" step="20" unit=" rps" label="Traffic"></dk-slider>
-                <dk-slider bind="ms" min="10" max="400" step="10" unit=" ms" label="Latency"></dk-slider>
-                <dk-slider bind="pods" min="1" max="12" step="1" label="Pods"></dk-slider>
+                <vz-slider bind="rps" min="20" max="1000" step="20" unit=" rps" label="Traffic"></vz-slider>
+                <vz-slider bind="ms" min="10" max="400" step="10" unit=" ms" label="Latency"></vz-slider>
+                <vz-slider bind="pods" min="1" max="12" step="1" label="Pods"></vz-slider>
               </div>
-              <div class="dk-stat-strip" style="margin:0">
-                <div><div class="v"><dk-out expr="round(rps * ms / 1000, 1)"></dk-out></div><div class="l">In-flight (L = λW)</div></div>
-                <div><div class="v"><dk-out expr="round((rps * ms / 1000) / pods, 1)"></dk-out></div><div class="l">Per pod</div></div>
-                <div><div class="v"><dk-out expr="(rps * ms / 1000) / pods > 20 ? 'Saturated' : 'Healthy'" tone-expr="(rps * ms / 1000) / pods > 20 ? 'bad' : 'ok'"></dk-out></div><div class="l">Status</div></div>
+              <div class="vz-stat-strip" style="margin:0">
+                <div><div class="v"><vz-out expr="round(rps * ms / 1000, 1)"></vz-out></div><div class="l">In-flight (L = λW)</div></div>
+                <div><div class="v"><vz-out expr="round((rps * ms / 1000) / pods, 1)"></vz-out></div><div class="l">Per pod</div></div>
+                <div><div class="v"><vz-out expr="(rps * ms / 1000) / pods > 20 ? 'Saturated' : 'Healthy'" tone-expr="(rps * ms / 1000) / pods > 20 ? 'bad' : 'ok'"></vz-out></div><div class="l">Status</div></div>
               </div>
-            </dk-state>
+            </vz-state>
           </div>
-          <pre class="tb-code-view" data-pane="code" hidden id="snip-state">&lt;dk-state rps="240" ms="80" pods="4"&gt;
-  &lt;dk-slider bind="rps" min="20" max="1000" unit=" rps" label="Traffic"&gt;&lt;/dk-slider&gt;
-  &lt;dk-slider bind="ms" min="10" max="400" unit=" ms" label="Latency"&gt;&lt;/dk-slider&gt;
-  &lt;dk-out expr="round(rps * ms / 1000, 1)"&gt;&lt;/dk-out&gt;
-  &lt;dk-out expr="(rps * ms / 1000) / pods &gt; 20 ? 'Saturated' : 'Healthy'"
-          tone-expr="(rps * ms / 1000) / pods &gt; 20 ? 'bad' : 'ok'"&gt;&lt;/dk-out&gt;
-&lt;/dk-state&gt;</pre>
+          <pre class="tb-code-view" data-pane="code" hidden id="snip-state">&lt;vz-state rps="240" ms="80" pods="4"&gt;
+  &lt;vz-slider bind="rps" min="20" max="1000" unit=" rps" label="Traffic"&gt;&lt;/vz-slider&gt;
+  &lt;vz-slider bind="ms" min="10" max="400" unit=" ms" label="Latency"&gt;&lt;/vz-slider&gt;
+  &lt;vz-out expr="round(rps * ms / 1000, 1)"&gt;&lt;/vz-out&gt;
+  &lt;vz-out expr="(rps * ms / 1000) / pods &gt; 20 ? 'Saturated' : 'Healthy'"
+          tone-expr="(rps * ms / 1000) / pods &gt; 20 ? 'bad' : 'ok'"&gt;&lt;/vz-out&gt;
+&lt;/vz-state&gt;</pre>
         </div>
       </article>
 
       <!-- Card 7: Isolated Editable Web Sandbox -->
-      <article class="tb-card" data-cat="web" data-tags="dk-preview iframe sandbox responsive html css js live editor">
+      <article class="tb-card" data-cat="web" data-tags="vz-preview iframe sandbox responsive html css js live editor">
         <div class="tb-ch">
           <h3>Isolated Live Web Sandbox</h3>
-          <code>&lt;dk-preview&gt;</code>
+          <code>&lt;vz-preview&gt;</code>
           <span class="sp"></span>
           <div class="tb-pill-seg" data-flip>
             <button type="button" class="on" data-v="live">Live</button>
             <button type="button" data-v="code">Code</button>
           </div>
-          <button type="button" class="dk-btn sm" data-copy-snip="snip-prev">Copy</button>
+          <button type="button" class="vz-btn sm" data-copy-snip="snip-prev">Copy</button>
         </div>
         <div class="tb-cb">
           <div data-pane="live">
-            <dk-preview title="Click Edit or Desktop/Tablet/Mobile" height="126" editable>
+            <vz-preview title="Click Edit or Desktop/Tablet/Mobile" height="126" editable>
               <template>
-                <style>.row{display:flex;gap:8px}.b{flex:1;padding:10px;border-radius:8px;border:1px solid var(--dk-line);background:var(--dk-surface);font-size:12.5px}.b b{display:block;color:var(--dk-accent)}</style>
+                <style>.row{display:flex;gap:8px}.b{flex:1;padding:10px;border-radius:8px;border:1px solid var(--vz-line);background:var(--vz-surface);font-size:12.5px}.b b{display:block;color:var(--vz-accent)}</style>
                 <div class="row">
                   <div class="b"><b>Isolated iframe</b>Zero CSS leak into host site.</div>
-                  <div class="b"><b>Theme synced</b>Auto-inherits <code>--dk-*</code> tokens.</div>
+                  <div class="b"><b>Theme synced</b>Auto-inherits <code>--vz-*</code> tokens.</div>
                 </div>
               </template>
-            </dk-preview>
+            </vz-preview>
           </div>
-          <pre class="tb-code-view" data-pane="code" hidden id="snip-prev">&lt;dk-preview title="Live Card" height="140" editable&gt;
+          <pre class="tb-code-view" data-pane="code" hidden id="snip-prev">&lt;vz-preview title="Live Card" height="140" editable&gt;
   &lt;template&gt;
-    &lt;style&gt;.box{padding:12px;border-radius:8px;background:var(--dk-accent-soft)}&lt;/style&gt;
+    &lt;style&gt;.box{padding:12px;border-radius:8px;background:var(--vz-accent-soft)}&lt;/style&gt;
     &lt;div class="box"&gt;Isolated HTML/CSS/JS synced with host theme.&lt;/div&gt;
   &lt;/template&gt;
-&lt;/dk-preview&gt;</pre>
+&lt;/vz-preview&gt;</pre>
         </div>
       </article>
 
       <!-- Card 8: Optional Sketch SVG & Crisp Device Frames -->
-      <article class="tb-card" data-cat="illustrate" data-tags="dk-svg rough sketch dk-device phone laptop browser">
+      <article class="tb-card" data-cat="illustrate" data-tags="vz-svg rough sketch vz-device phone laptop browser">
         <div class="tb-ch">
           <h3>SVG &amp; Device</h3>
-          <code>&lt;dk-svg&gt;</code>
+          <code>&lt;vz-svg&gt;</code>
           <span class="sp"></span>
           <div class="tb-pill-seg" data-flip>
             <button type="button" class="on" data-v="live">Live</button>
             <button type="button" data-v="code">Code</button>
           </div>
-          <button type="button" class="dk-btn sm" data-copy-snip="snip-svg">Copy</button>
-          <button type="button" class="dk-btn sm" data-export-svg>SVG</button>
+          <button type="button" class="vz-btn sm" data-copy-snip="snip-svg">Copy</button>
+          <button type="button" class="vz-btn sm" data-export-svg>SVG</button>
         </div>
         <div class="tb-cb">
           <div data-pane="live" class="tb-svg-dev-grid">
-            <dk-svg sketch style="margin:0">
+            <vz-svg sketch style="margin:0">
               <svg viewBox="0 0 320 135">
-                <rect x="14" y="34" width="96" height="58" rx="10" fill="var(--dk-info-bg)" stroke="var(--dk-accent)" stroke-width="2"/>
-                <text x="62" y="68" text-anchor="middle" font-size="13" font-weight="600" fill="var(--dk-ink)">Plain SVG</text>
-                <line x1="114" y1="63" x2="188" y2="63" stroke="var(--dk-accent)" stroke-width="2.2"/>
-                <polygon points="188,57 200,63 188,69" fill="var(--dk-accent)"/>
-                <rect x="206" y="34" width="100" height="58" rx="10" fill="var(--dk-ok-bg)" stroke="var(--dk-ok)" stroke-width="2"/>
-                <text x="256" y="68" text-anchor="middle" font-size="13" font-weight="600" fill="var(--dk-ink)">Hand-Drawn</text>
+                <rect x="14" y="34" width="96" height="58" rx="10" fill="var(--vz-info-bg)" stroke="var(--vz-accent)" stroke-width="2"/>
+                <text x="62" y="68" text-anchor="middle" font-size="13" font-weight="600" fill="var(--vz-ink)">Plain SVG</text>
+                <line x1="114" y1="63" x2="188" y2="63" stroke="var(--vz-accent)" stroke-width="2.2"/>
+                <polygon points="188,57 200,63 188,69" fill="var(--vz-accent)"/>
+                <rect x="206" y="34" width="100" height="58" rx="10" fill="var(--vz-ok-bg)" stroke="var(--vz-ok)" stroke-width="2"/>
+                <text x="256" y="68" text-anchor="middle" font-size="13" font-weight="600" fill="var(--vz-ink)">Hand-Drawn</text>
               </svg>
-            </dk-svg>
-            <dk-device model="phone" width="215" style="margin:0;justify-self:center">
+            </vz-svg>
+            <vz-device model="phone" width="215" style="margin:0;justify-self:center">
               <div class="mm-app">
                 <div class="mm-top"><span>Alerts</span><span class="m-pill bad">2</span></div>
                 <div class="mm-card"><b>Lane 02</b><span>+2 extra passes · 09:14</span></div>
                 <div class="mm-card"><b>Lane 01</b><span>All matched</span></div>
                 <div class="mm-nav"><span class="on">Live</span><span>Log</span></div>
               </div>
-            </dk-device>
+            </vz-device>
           </div>
-          <pre class="tb-code-view" data-pane="code" hidden id="snip-svg">&lt;dk-svg sketch&gt;
+          <pre class="tb-code-view" data-pane="code" hidden id="snip-svg">&lt;vz-svg sketch&gt;
   &lt;svg viewBox="0 0 320 135"&gt;...any raw SVG...&lt;/svg&gt;
-&lt;/dk-svg&gt;
-&lt;dk-device model="phone"&gt;...mobile UI...&lt;/dk-device&gt;</pre>
+&lt;/vz-svg&gt;
+&lt;vz-device model="phone"&gt;...mobile UI...&lt;/vz-device&gt;</pre>
         </div>
       </article>
 
       <!-- Card 9: API Endpoint Contract & Sparkline KPI Strip (span 2) -->
-      <article class="tb-card span-2" data-cat="data" data-tags="dk-api dk-kpi api endpoint contract curl fetch try sparkline metrics delta">
+      <article class="tb-card span-2" data-cat="data" data-tags="vz-api vz-kpi api endpoint contract curl fetch try sparkline metrics delta">
         <div class="tb-ch">
           <h3>API Contract &amp; Sparkline KPIs</h3>
-          <code>&lt;dk-api&gt;</code>
-          <code>&lt;dk-kpi&gt;</code>
+          <code>&lt;vz-api&gt;</code>
+          <code>&lt;vz-kpi&gt;</code>
           <span class="sp"></span>
           <div class="tb-pill-seg" data-flip>
             <button type="button" class="on" data-v="live">Live</button>
             <button type="button" data-v="code">Code</button>
           </div>
-          <button type="button" class="dk-btn sm" data-copy-snip="snip-api">Copy</button>
-          <button type="button" class="dk-btn sm" data-copy-ai="Document an HTTP endpoint with docs-kit <dk-api> and key SLO metrics with <dk-kpi>.">AI</button>
+          <button type="button" class="vz-btn sm" data-copy-snip="snip-api">Copy</button>
+          <button type="button" class="vz-btn sm" data-copy-ai="Document an HTTP endpoint with vizbox <vz-api> and key SLO metrics with <vz-kpi>.">AI</button>
         </div>
         <div class="tb-cb">
           <div data-pane="live">
-            <dk-kpi style="margin-top:0">
+            <vz-kpi style="margin-top:0">
               <script type="text/plain">
 p95 checkout | 42 ms | -98% ok   | 48,310,2840,1920,95,42
 Error rate   | 0.1%  | -6.1pp ok | 0.1,0.4,6.2,3.8,0.2,0.1
 Lost orders  | 0     | 0%        | 0,0,0,0,0,0
               </script>
-            </dk-kpi>
-            <dk-api style="margin-bottom:0">
+            </vz-kpi>
+            <vz-api style="margin-bottom:0">
               <script type="text/plain">
 POST /v1/orders  "Create order"  auth=Bearer  try="https://api.example.com"
 header Idempotency-Key  string!  Unique retry key
@@ -683,15 +683,15 @@ body   items[]          object!  Cart items
 res 201 { "id": "ord_981", "status": "PAID" }
 res 409 { "error": "idempotency_conflict" }
               </script>
-            </dk-api>
+            </vz-api>
           </div>
-          <pre class="tb-code-view" data-pane="code" hidden id="snip-api">&lt;dk-kpi&gt;
+          <pre class="tb-code-view" data-pane="code" hidden id="snip-api">&lt;vz-kpi&gt;
   &lt;script type="text/plain"&gt;
 p95 checkout | 42 ms | -98% ok   | 48,310,2840,1920,95,42
 Error rate   | 0.1%  | -6.1pp ok | 0.1,0.4,6.2,3.8,0.2,0.1
   &lt;/script&gt;
-&lt;/dk-kpi&gt;
-&lt;dk-api&gt;
+&lt;/vz-kpi&gt;
+&lt;vz-api&gt;
   &lt;script type="text/plain"&gt;
 POST /v1/orders  "Create order"  auth=Bearer  try="https://api.example.com"
 header Idempotency-Key  string!  Unique retry key
@@ -701,66 +701,66 @@ body   items[]          object!  Cart items
 res 201 { "id": "ord_981", "status": "PAID" }
 res 409 { "error": "idempotency_conflict" }
   &lt;/script&gt;
-&lt;/dk-api&gt;</pre>
+&lt;/vz-api&gt;</pre>
         </div>
       </article>
 
       <!-- Card 10: Data Model & Cross-Table FK Schema -->
-      <article class="tb-card" data-cat="data" data-tags="dk-schema postgres table model typetable fk pk foreign key database">
+      <article class="tb-card" data-cat="data" data-tags="vz-schema postgres table model typetable fk pk foreign key database">
         <div class="tb-ch">
           <h3>Data Schema &amp; FK Links</h3>
-          <code>&lt;dk-schema&gt;</code>
+          <code>&lt;vz-schema&gt;</code>
           <span class="sp"></span>
           <div class="tb-pill-seg" data-flip>
             <button type="button" class="on" data-v="live">Live</button>
             <button type="button" data-v="code">Code</button>
           </div>
-          <button type="button" class="dk-btn sm" data-copy-snip="snip-schema">Copy</button>
+          <button type="button" class="vz-btn sm" data-copy-snip="snip-schema">Copy</button>
         </div>
         <div class="tb-cb">
           <div data-pane="live">
-            <dk-schema name="sites" badge="Postgres" style="margin-top:0">
+            <vz-schema name="sites" badge="Postgres" style="margin-top:0">
               <script type="text/plain">
 id        varchar(32)  PK   Site identifier
 timezone  text         REQ  IANA timezone
               </script>
-            </dk-schema>
-            <dk-schema name="group_ticket_session" badge="Postgres" style="margin-bottom:0">
+            </vz-schema>
+            <vz-schema name="group_ticket_session" badge="Postgres" style="margin-bottom:0">
               <script type="text/plain">
 id        uuid         PK       Session primary key
 site_id   varchar(32)  IDX,REQ  FK -> sites.id
 scans     int          =0       QR scan count
 mismatch  int          GEN      passes - scans
               </script>
-            </dk-schema>
+            </vz-schema>
           </div>
-          <pre class="tb-code-view" data-pane="code" hidden id="snip-schema">&lt;dk-schema name="group_ticket_session" badge="Postgres"&gt;
+          <pre class="tb-code-view" data-pane="code" hidden id="snip-schema">&lt;vz-schema name="group_ticket_session" badge="Postgres"&gt;
   &lt;script type="text/plain"&gt;
 id        uuid         PK       Session primary key
 site_id   varchar(32)  IDX,REQ  FK -&gt; sites.id
 scans     int          =0       QR scan count
 mismatch  int          GEN      passes - scans
   &lt;/script&gt;
-&lt;/dk-schema&gt;</pre>
+&lt;/vz-schema&gt;</pre>
         </div>
       </article>
 
       <!-- Card 11: Collapsible Repo Tree & Copy as Markdown -->
-      <article class="tb-card" data-cat="data" data-tags="dk-tree dk-copy-md file repo tree diff markers copy markdown llm">
+      <article class="tb-card" data-cat="data" data-tags="vz-tree vz-copy-md file repo tree diff markers copy markdown llm">
         <div class="tb-ch">
           <h3>Repo Tree &amp; Copy as Markdown</h3>
-          <code>&lt;dk-tree&gt;</code>
-          <code>&lt;dk-copy-md&gt;</code>
+          <code>&lt;vz-tree&gt;</code>
+          <code>&lt;vz-copy-md&gt;</code>
           <span class="sp"></span>
           <div class="tb-pill-seg" data-flip>
             <button type="button" class="on" data-v="live">Live</button>
             <button type="button" data-v="code">Code</button>
           </div>
-          <button type="button" class="dk-btn sm" data-copy-snip="snip-tree">Copy</button>
+          <button type="button" class="vz-btn sm" data-copy-snip="snip-tree">Copy</button>
         </div>
         <div class="tb-cb">
           <div data-pane="live">
-            <dk-tree title="docs-kit/" style="margin-top:0">
+            <vz-tree title="vizbox/" style="margin-top:0">
               <script type="text/plain">
 core.js            # Headless runtime *
 tools/data/
@@ -769,13 +769,13 @@ tools/data/
   - legacy.js      # Removed
 !vendor/           # Offline libs (collapsed)
               </script>
-            </dk-tree>
-            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;margin-top:.55rem;padding-top:.5rem;border-top:1px solid var(--dk-line);font-size:12px;color:var(--dk-muted)">
+            </vz-tree>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;margin-top:.55rem;padding-top:.5rem;border-top:1px solid var(--vz-line);font-size:12px;color:var(--vz-muted)">
               <span>Export raw DSLs + prose for LLMs (zero SVG bloat):</span>
-              <dk-copy-md label="Copy as Markdown" compact></dk-copy-md>
+              <vz-copy-md label="Copy as Markdown" compact></vz-copy-md>
             </div>
           </div>
-          <pre class="tb-code-view" data-pane="code" hidden id="snip-tree">&lt;dk-tree title="docs-kit/"&gt;
+          <pre class="tb-code-view" data-pane="code" hidden id="snip-tree">&lt;vz-tree title="vizbox/"&gt;
   &lt;script type="text/plain"&gt;
 core.js            # Headless runtime *
 tools/data/
@@ -783,53 +783,53 @@ tools/data/
   - legacy.js      # Removed
 !vendor/           # Offline libs (collapsed)
   &lt;/script&gt;
-&lt;/dk-tree&gt;
-&lt;dk-copy-md label="Copy as Markdown"&gt;&lt;/dk-copy-md&gt;</pre>
+&lt;/vz-tree&gt;
+&lt;vz-copy-md label="Copy as Markdown"&gt;&lt;/vz-copy-md&gt;</pre>
         </div>
       </article>
 
-      <!-- Card 12: Headless Docs Primitives (Command Bar, Callout & Card Grid) -->
-      <article class="tb-card span-2" data-cat="interactive" data-cats="interactive data" data-tags="dk-command dk-callout dk-cards dk-card npm pnpm yarn bun admonition tip note warn card grid cli mcp">
+      <!-- Card 12: Headless Page & Artifact Primitives (Command Bar, Callout & Card Grid) -->
+      <article class="tb-card span-2" data-cat="interactive" data-cats="interactive data" data-tags="vz-command vz-callout vz-cards vz-card npm pnpm yarn bun admonition tip note warn card grid cli mcp artifact">
         <div class="tb-ch">
-          <h3>Headless Docs Primitives</h3>
-          <code>&lt;dk-command&gt;</code>
-          <code>&lt;dk-callout&gt;</code>
-          <code>&lt;dk-cards&gt;</code>
+          <h3>Headless Page &amp; Artifact Primitives</h3>
+          <code>&lt;vz-command&gt;</code>
+          <code>&lt;vz-callout&gt;</code>
+          <code>&lt;vz-cards&gt;</code>
           <span class="sp"></span>
           <div class="tb-pill-seg" data-flip>
             <button type="button" class="on" data-v="live">Live</button>
             <button type="button" data-v="code">Code</button>
           </div>
-          <button type="button" class="dk-btn sm" data-copy-snip="snip-primitives">Copy</button>
-          <button type="button" class="dk-btn sm" data-copy-ai="Build a quickstart section using docs-kit <dk-command>, <dk-callout tone='tip'>, and <dk-cards cols='3'>.">AI</button>
+          <button type="button" class="vz-btn sm" data-copy-snip="snip-primitives">Copy</button>
+          <button type="button" class="vz-btn sm" data-copy-ai="Build a quickstart section using vizbox <vz-command>, <vz-callout tone='tip'>, and <vz-cards cols='3'>.">AI</button>
         </div>
         <div class="tb-cb">
           <div data-pane="live" style="display:flex;flex-direction:column;gap:.65rem">
-            <dk-command pkg="@tannc26/docs-kit" mode="npx">init demo.html</dk-command>
-            <dk-callout tone="tip" title="Zero-build headless components">Drop <code>core.js</code> into Astro, Next.js, VitePress, Tailwind, or plain HTML — zero CSS reset, automatic Light, Dark &amp; Blueprint tokens.</dk-callout>
-            <dk-cards cols="3">
-              <dk-card icon="rocket" title="Zero-Dep CLI" badge="npx">Scaffold pages, live-reload locally, validate DOM, or bake offline HTML.</dk-card>
-              <dk-card icon="sparkles" title="Shareable Studio" href="portal/builder.html" badge="#s= URL">Live DSL editor with URL hash sharing, 2x PNG copy &amp; standalone SVG.</dk-card>
-              <dk-card icon="code" title="AI MCP Server" href="gallery.html" badge="7 tools">Connect Claude Code, Cursor, or Windsurf via <code>npx -y @tannc26/docs-kit mcp</code>.</dk-card>
-            </dk-cards>
+            <vz-command pkg="vizbox" mode="npx">init demo.html</vz-command>
+            <vz-callout tone="tip" title="Zero-build headless components for custom sites &amp; AI artifacts">Drop <code>core.js</code> into Astro, Next.js, VitePress, Tailwind, AI-generated artifacts, or plain HTML — 0% CSS reset, 100% layout freedom, automatic Light, Dark &amp; Blueprint tokens.</vz-callout>
+            <vz-cards cols="3">
+              <vz-card icon="rocket" title="Zero-Dep CLI" badge="npx">Scaffold artifacts or pages, live-reload locally, validate DOM, or bake offline HTML.</vz-card>
+              <vz-card icon="sparkles" title="Shareable Studio" href="portal/builder.html" badge="#s= URL">Live DSL editor with URL hash sharing, 2x PNG copy &amp; standalone SVG.</vz-card>
+              <vz-card icon="code" title="AI MCP Server" href="gallery.html" badge="7 tools">Connect Claude Code, Cursor, or Windsurf via <code>npx -y vizbox mcp</code>.</vz-card>
+            </vz-cards>
           </div>
-          <pre class="tb-code-view" data-pane="code" hidden id="snip-primitives">&lt;dk-command pkg="@tannc26/docs-kit" mode="npx"&gt;init demo.html&lt;/dk-command&gt;
-&lt;dk-callout tone="tip" title="Zero-build headless components"&gt;
-  Works in Astro, Next.js, Tailwind, or plain HTML with zero CSS conflicts.
-&lt;/dk-callout&gt;
-&lt;dk-cards cols="3"&gt;
-  &lt;dk-card icon="rocket" title="Zero-Dep CLI" badge="npx"&gt;Scaffold, dev server, check &amp; bake.&lt;/dk-card&gt;
-  &lt;dk-card icon="sparkles" title="Shareable Studio" href="portal/builder.html"&gt;Live DSL editor + 2x PNG.&lt;/dk-card&gt;
-  &lt;dk-card icon="code" title="AI MCP Server" badge="7 tools"&gt;Connect Claude Code or Cursor directly.&lt;/dk-card&gt;
-&lt;/dk-cards&gt;</pre>
+          <pre class="tb-code-view" data-pane="code" hidden id="snip-primitives">&lt;vz-command pkg="vizbox" mode="npx"&gt;init demo.html&lt;/vz-command&gt;
+&lt;vz-callout tone="tip" title="Zero-build headless components"&gt;
+  Works in Astro, Next.js, Tailwind, AI artifacts, or plain HTML with zero CSS conflicts.
+&lt;/vz-callout&gt;
+&lt;vz-cards cols="3"&gt;
+  &lt;vz-card icon="rocket" title="Zero-Dep CLI" badge="npx"&gt;Scaffold, dev server, check &amp; bake.&lt;/vz-card&gt;
+  &lt;vz-card icon="sparkles" title="Shareable Studio" href="portal/builder.html"&gt;Live DSL editor + 2x PNG.&lt;/vz-card&gt;
+  &lt;vz-card icon="code" title="AI MCP Server" badge="7 tools"&gt;Connect Claude Code or Cursor directly.&lt;/vz-card&gt;
+&lt;/vz-cards&gt;</pre>
         </div>
       </article>
 
       <!-- Card 13: Studio Vector Illustration Library (span-all) -->
-      <article class="tb-card span-all" data-cat="illustrate" data-tags="dk-illust illustration open doodles humaaans gitlab flowbite art vector svg characters people spot">
+      <article class="tb-card span-all" data-cat="illustrate" data-tags="vz-illust illustration open doodles humaaans gitlab flowbite art vector svg characters people spot">
         <div class="tb-ch">
           <h3>Studio Vector Illustrations (46 Offline CC0/MIT + 300+ CDN)</h3>
-          <code>&lt;dk-illust&gt;</code>
+          <code>&lt;vz-illust&gt;</code>
           <div class="tb-pill-seg" id="ill-pack-switch">
             <button type="button" class="on" data-ipack="featured">Featured (6)</button>
             <button type="button" data-ipack="doodle">Editorial Doodles (12)</button>
@@ -848,26 +848,26 @@ tools/data/
             <button type="button" class="on" data-v="live">Live</button>
             <button type="button" data-v="code">Code</button>
           </div>
-          <button type="button" class="dk-btn sm" data-copy-snip="snip-illust">Copy</button>
-          <button type="button" class="dk-btn sm" data-copy-ai="Embed studio-grade theme-adaptive vector illustrations using docs-kit <dk-illust name='doodle:coffee | human:standing-5 | spot:pipeline | flowbite:woman-working-servers'>.">AI</button>
+          <button type="button" class="vz-btn sm" data-copy-snip="snip-illust">Copy</button>
+          <button type="button" class="vz-btn sm" data-copy-ai="Embed studio-grade theme-adaptive vector illustrations using vizbox <vz-illust name='doodle:coffee | human:standing-5 | spot:pipeline | flowbite:woman-working-servers'>.">AI</button>
         </div>
         <div class="tb-cb">
           <div data-pane="live">
             <div class="tb-ill-grid" id="ill-grid">
-              <button type="button" class="tb-ill-tile" data-ill-copy="doodle:sitting-reading"><dk-illust name="doodle:sitting-reading" height="116" exportable="false"></dk-illust><div class="tb-ill-meta"><span>Reading</span><code>doodle:sitting-reading</code></div></button>
-              <button type="button" class="tb-ill-tile" data-ill-copy="doodle:coffee"><dk-illust name="doodle:coffee" height="116" exportable="false"></dk-illust><div class="tb-ill-meta"><span>Coffee</span><code>doodle:coffee</code></div></button>
-              <button type="button" class="tb-ill-tile" data-ill-copy="human:standing-5"><dk-illust name="human:standing-5" height="116" exportable="false"></dk-illust><div class="tb-ill-meta"><span>Product Lead</span><code>human:standing-5</code></div></button>
-              <button type="button" class="tb-ill-tile" data-ill-copy="human:sitting-1"><dk-illust name="human:sitting-1" height="116" exportable="false"></dk-illust><div class="tb-ill-meta"><span>Laptop Work</span><code>human:sitting-1</code></div></button>
-              <button type="button" class="tb-ill-tile" data-ill-copy="spot:pipeline"><dk-illust name="spot:pipeline" height="116" exportable="false"></dk-illust><div class="tb-ill-meta"><span>CI Pipeline</span><code>spot:pipeline</code></div></button>
-              <button type="button" class="tb-ill-tile" data-ill-copy="spot:ai"><dk-illust name="spot:ai" height="116" exportable="false"></dk-illust><div class="tb-ill-meta"><span>AI Catalog</span><code>spot:ai</code></div></button>
+              <button type="button" class="tb-ill-tile" data-ill-copy="doodle:sitting-reading"><vz-illust name="doodle:sitting-reading" height="116" exportable="false"></vz-illust><div class="tb-ill-meta"><span>Reading</span><code>doodle:sitting-reading</code></div></button>
+              <button type="button" class="tb-ill-tile" data-ill-copy="doodle:coffee"><vz-illust name="doodle:coffee" height="116" exportable="false"></vz-illust><div class="tb-ill-meta"><span>Coffee</span><code>doodle:coffee</code></div></button>
+              <button type="button" class="tb-ill-tile" data-ill-copy="human:standing-5"><vz-illust name="human:standing-5" height="116" exportable="false"></vz-illust><div class="tb-ill-meta"><span>Product Lead</span><code>human:standing-5</code></div></button>
+              <button type="button" class="tb-ill-tile" data-ill-copy="human:sitting-1"><vz-illust name="human:sitting-1" height="116" exportable="false"></vz-illust><div class="tb-ill-meta"><span>Laptop Work</span><code>human:sitting-1</code></div></button>
+              <button type="button" class="tb-ill-tile" data-ill-copy="spot:pipeline"><vz-illust name="spot:pipeline" height="116" exportable="false"></vz-illust><div class="tb-ill-meta"><span>CI Pipeline</span><code>spot:pipeline</code></div></button>
+              <button type="button" class="tb-ill-tile" data-ill-copy="spot:ai"><vz-illust name="spot:ai" height="116" exportable="false"></vz-illust><div class="tb-ill-meta"><span>AI Catalog</span><code>spot:ai</code></div></button>
             </div>
-            <div style="margin-top:.45rem;font-size:11.5px;color:var(--dk-muted)">Click any tile to copy its <code>&lt;dk-illust&gt;</code> tag. All 46 offline SVGs adapt automatically to Light, Paper, Mono, Sepia, Dark, Blueprint &amp; custom accents (CC0 / MIT).</div>
+            <div style="margin-top:.45rem;font-size:11.5px;color:var(--vz-muted)">Click any tile to copy its <code>&lt;vz-illust&gt;</code> tag. All 46 offline SVGs adapt automatically to Light, Paper, Mono, Sepia, Dark, Blueprint &amp; custom accents (CC0 / MIT).</div>
           </div>
-          <pre class="tb-code-view" data-pane="code" hidden id="snip-illust">&lt;dk-illust name="doodle:sitting-reading" tone="accent" height="200" caption="Deep work"&gt;&lt;/dk-illust&gt;
-&lt;dk-illust name="human:standing-5" tone="info" height="200"&gt;&lt;/dk-illust&gt;
-&lt;dk-illust name="spot:pipeline" height="150" caption="Zero failed runs"&gt;&lt;/dk-illust&gt;
+          <pre class="tb-code-view" data-pane="code" hidden id="snip-illust">&lt;vz-illust name="doodle:sitting-reading" tone="accent" height="200" caption="Deep work"&gt;&lt;/vz-illust&gt;
+&lt;vz-illust name="human:standing-5" tone="info" height="200"&gt;&lt;/vz-illust&gt;
+&lt;vz-illust name="spot:pipeline" height="150" caption="Zero failed runs"&gt;&lt;/vz-illust&gt;
 &lt;!-- On-demand MIT 3D scenes via jsDelivr (auto Light/Dark switch): --&gt;
-&lt;dk-illust name="flowbite:woman-working-servers" height="220"&gt;&lt;/dk-illust&gt;</pre>
+&lt;vz-illust name="flowbite:woman-working-servers" height="220"&gt;&lt;/vz-illust&gt;</pre>
         </div>
       </article>
 
@@ -896,61 +896,61 @@ const DIAGRAMS = {
   cycle: { title: 'Habit Loop', raw: '1. Cue | Arrive home tired\n2. Craving | Fast dopamine\n3. Action | Autoplay feed\n4. Debt | Sleep late, repeat' },
   iceberg: { title: 'Latency Iceberg', raw: 'above: Slow API | Customer ticket\nbelow: Missing index | Sync retries | Pool limit' },
   scale: { title: 'Sync vs Async', raw: 'left: Sync retries | Cascading timeouts | weight=8\nright: Outbox queue | Smooths spikes | weight=3' },
-  venn: { title: 'Sweet Spot', raw: 'A: Zero lock-in | core.js\nB: Fast DSL | AI ready\nAB: docs-kit v1' },
+  venn: { title: 'Sweet Spot', raw: 'A: Zero lock-in | core.js\nB: Fast DSL | AI ready\nAB: vizbox v1' },
 };
 
 const TOOLS = [
-  ['<dk-illust>', 'illustrate', 'name="doodle:*|human:*|spot:*|flowbite:*"', '46 offline CC0/MIT studio illustrations (Open Doodles, Humaaans, GitLab Spots) + 300+ CDN scenes', '<dk-illust name="doodle:sitting-reading" tone="accent" height="200" caption="Focus time"></dk-illust>'],
-  ['<dk-scene>', 'illustrate', '```scene clean|sketch strip', 'Editorial vector characters (hair, glasses, tailored outfits), 16 poses, comic strips & ROI stages', '<dk-scene style="clean" layout="strip" cols="2">\n  <dk-panel title="Before"><dk-actor hair="short" pose="tired" at="50,70" say="Stuck..."></dk-actor></dk-panel>\n  <dk-panel title="After"><dk-actor hair="bob" pose="celebrate" at="50,70" tone="ok" say="Fixed!"></dk-actor></dk-panel>\n</dk-scene>'],
-  ['<dk-diagram>', 'illustrate', '```diagram cycle|iceberg|scale|venn', '7 conceptual diagrams (cycle, iceberg, quadrant, pyramid, funnel, venn, scale)', '<dk-diagram type="cycle" style="clean" title="Loop">\n  <script type="text/plain">\n1. Plan | Define scope\n2. Build | Ship small\n3. Measure | Watch traces\n  <\/script>\n</dk-diagram>'],
-  ['<dk-svg>', 'illustrate', 'sketch | exportable', 'Upgrade any raw SVG with Rough.js hand-drawn look, lightbox zoom & SVG export', '<dk-svg sketch><svg viewBox="0 0 280 90"><rect x="10" y="15" width="260" height="60" rx="10" fill="var(--dk-info-bg)" stroke="var(--dk-accent)" stroke-width="2"/><text x="140" y="50" text-anchor="middle" fill="var(--dk-ink)">Hand-drawn SVG</text></svg></dk-svg>'],
-  ['<dk-excalidraw>', 'illustrate', '```excalidraw | src="#id"', 'Render .excalidraw JSON natively with Rough.js + live theme adaptation', '<dk-excalidraw caption="Draft"><script type="application/json">{"type":"excalidraw","elements":[{"type":"rectangle","x":20,"y":20,"width":160,"height":60,"strokeColor":"#1d4ed8","backgroundColor":"#f3f7ff","fillStyle":"solid","roundness":{"type":3}},{"type":"text","x":52,"y":40,"width":96,"height":22,"text":"API Gateway","fontSize":16}]}<\/script></dk-excalidraw>'],
-  ['<dk-figure>', 'illustrate', 'caption | dark="dim|paper|invert"', 'Image/SVG frame with numbered pins, Panzoom lightbox zoom and dark-mode modes', '<dk-figure caption="Architecture overview" dark="paper"><img src="diagram.png" alt="Diagram"></dk-figure>'],
-  ['DK_STAMPS', 'illustrate', 'DK.registerStamp(name, fn)', 'Parametric 12-joint character & 17-prop registry (extensible)', 'DK.registerStamp("robot", (el) => el("circle", { cx: 50, cy: 50, r: 24 }));'],
-  ['<dk-flow>', 'flow', '```flow static ortho', 'Multi-zone architecture flows with arrowheads, return loops & walkthrough mode', '<dk-flow route="ortho">\n  <script type="text/plain">\nzone app "App"\n  api [service] "API" : Handles traffic\n  db [db] "Postgres" : Stores state\napi -> db : "Query" (ok)\n  <\/script>\n</dk-flow>'],
-  ['<dk-seq>', 'flow', '```seq | Mermaid sequence', 'Interactive message-by-message Mermaid sequence diagram with timeline player', '<dk-seq caption="Checkout flow">\n  participant Web\n  participant API\n  Web->>API: POST /orders\n  API-->>Web: 201 Created\n</dk-seq>'],
-  ['<dk-graph>', 'flow', 'Cytoscape / dagre JSON', 'Interactive node-link dependency & compound cluster graph with click notes', '<dk-graph height="340"><script type="application/json">{"nodes":[{"id":"a","label":"API","group":"service"},{"id":"b","label":"Postgres","group":"db"}],"edges":[{"from":"a","to":"b","label":"SQL"}]}<\/script></dk-graph>'],
-  ['<dk-arrow>', 'flow', 'from="#a" to="#b" route="elbow"', 'Printable SVG connector arrow between any two DOM elements (scoped container)', '<dk-arrow from="#box-a" to="#box-b" route="elbow" label="sync"></dk-arrow>'],
-  ['<dk-preview>', 'web', '```preview editable height="240"', 'Isolated iframe HTML/CSS/JS sandbox with Desktop/Tablet/Mobile toggles', '<dk-preview title="Demo" editable height="180"><template><div style="padding:12px">Hello!</div></template></dk-preview>'],
-  ['<dk-mock>', 'web', 'url="…" | wireframe', 'Zero-JS multi-state Web UI mockup (Filled/Empty/Loading pills in top bar)', '<dk-mock url="app.example.com"><section data-state="Filled" data-default>Content</section><section data-state="Empty"><div class="m-empty"><b>Empty</b></div></section></dk-mock>'],
-  ['<dk-device>', 'web', 'model="phone|tablet|laptop|browser"', 'Pure-CSS crisp modern device frames (zero external CSS bloat)', '<dk-device model="phone"><div class="mm-app"><div class="mm-top"><b>App</b></div></div></dk-device>'],
-  ['<dk-compare>', 'web', 'Before / After slider', 'Interactive split-pane image or HTML comparison slider', '<dk-compare><img src="before.png" alt="Before"><img src="after.png" alt="After"></dk-compare>'],
-  ['<dk-state>', 'interactive', '<dk-slider> <dk-toggle> <dk-out>', 'Zero-JS reactive state container with safe math/logic expression evaluator', '<dk-state x="5"><dk-slider bind="x" min="1" max="20" label="X"></dk-slider> Square: <dk-out expr="x * x"></dk-out></dk-state>'],
-  ['<dk-tabs>', 'interactive', '<section data-tab="…"> | sync="key"', 'Accessible tabbed content switcher with cross-group localStorage sync', '<dk-tabs sync="client">\n  <section data-tab="cURL"><pre>curl https://api.example.com/v1/orders</pre></section>\n  <section data-tab="JS"><pre>fetch("https://api.example.com/v1/orders")</pre></section>\n</dk-tabs>'],
-  ['<dk-steps>', 'interactive', '<section data-title="…"> | [static]', 'Guided interactive stepper or static vertical numbered step list with element highlights', '<dk-steps static>\n  <section data-title="Install">Load <code>core.js</code> with one script tag.</section>\n  <section data-title="Render">Drop any <code>&lt;dk-*&gt;</code> tag into HTML.</section>\n</dk-steps>'],
-  ['<dk-callout>', 'interactive', '```callout tone="note|tip|info|warn|danger|ok" [collapsible]', 'Headless admonition / callout box with semantic tone, Lucide icon & optional collapsible details', '<dk-callout tone="tip" title="Zero lock-in">Works in Astro, Next.js, Tailwind, or plain HTML with zero layout CSS.</dk-callout>'],
-  ['<dk-cards>', 'interactive', '```cards cols="2|3|4" | <dk-card icon title href badge>', 'Headless responsive feature, bento & navigation card grid (HTML children or pipe DSL)', '<dk-cards cols="3">\n  <dk-card icon="rocket" title="Quick Start" badge="1 tag">Drop core.js into any page.</dk-card>\n  <dk-card icon="code" title="CLI & MCP" href="#mcp">npx @tannc26/docs-kit mcp</dk-card>\n  <dk-card icon="layers" title="5 Shells">doc, blog, magazine, slides, bento.</dk-card>\n</dk-cards>'],
-  ['<dk-drawer>', 'interactive', 'for="selector" title="…"', 'Slide-over detail drawer attached to any table row, button, or element', '<dk-drawer for="#btn" title="Payload Details"><pre>{"ok":true}</pre></dk-drawer>'],
-  ['<dk-peek>', 'interactive', 'title="…" body="…" | key="…"', 'Bite-sized inline deep-dive modal card opened from prose without leaving the page', '<dk-peek kicker="Concept" title="Idempotency" body="Retrying the same request produces the exact same state." point="Always send Idempotency-Key on POST.">idempotent retries</dk-peek>'],
-  ['<dk-note>', 'interactive', 'for="#id" title="…" tone="info|new|warn|bad"', 'Numbered annotation badge anchored to any element with hover/tap note card', '<dk-note for="#target" title="Retry budget" tone="warn">Caps exponential backoff at 3 attempts.</dk-note>'],
-  ['<dk-sidenote>', 'interactive', 'Margin note', 'Tufte-style margin sidenote (collapses cleanly to inline toggle on mobile)', '<dk-sidenote>Margin commentary without breaking prose rhythm.</dk-sidenote>'],
-  ['<dk-scrolly>', 'interactive', 'Sticky visual + <section> beats', 'Scroll-driven storytelling layout pairing sticky graphics with narrative steps', '<dk-scrolly><div>Sticky diagram</div><section data-highlight="#part">Step 1</section><section>Step 2</section></dk-scrolly>'],
-  ['<dk-tour>', 'interactive', '<dk-stop for="#id" title="…">', 'Interactive spotlight walkthrough highlighting elements across the page', '<dk-tour label="Take the tour"><dk-stop for="#hero" title="Start here">Welcome to the walkthrough.</dk-stop></dk-tour>'],
-  ['<dk-timeline>', 'interactive', '<dk-event time="…" title="…">', 'Clean horizontal or vertical timeline of releases, incidents, or milestones', '<dk-timeline><dk-event time="09:00" tone="bad" title="Alert fired">Checkout p95 crossed 2s.</dk-event><dk-event time="09:12" tone="ok" title="Mitigated">Rolled back pool change.</dk-event></dk-timeline>'],
-  ['<dk-zoom>', 'interactive', 'height="340" Panzoom wrapper', 'Wrap any oversized diagram or HTML block in interactive pan + zoom controls', '<dk-zoom height="340"><svg viewBox="0 0 600 200">...</svg></dk-zoom>'],
-  ['<dk-mark>', 'interactive', 'type="highlight|underline|box"', 'Rough Notation animated underline, box, circle, or highlight on key words', '<dk-mark type="highlight">key insight</dk-mark>'],
-  ['<dk-term>', 'interactive', 'def="…"', 'Inline glossary term with dotted underline and hover/keyboard definition tooltip', '<dk-term def="Sending the same request twice has the same effect as sending it once">idempotent</dk-term>'],
-  ['<dk-glossary>', 'interactive', '<dk-glossary></dk-glossary>', 'Auto-collected, alphabetically sorted glossary listing every <dk-term> on the page', '<dk-glossary></dk-glossary>'],
-  ['<dk-video>', 'interactive', 'src="…" + <dk-chapter at="…">', 'Video/YouTube player with clickable timestamp chapters and zero-tracker poster', '<dk-video src="demo.mp4" title="Walkthrough"><dk-chapter at="0:15">Setup</dk-chapter></dk-video>'],
-  ['<dk-copy-md>', 'interactive', 'label="…" target="#id" | DK.toMarkdown()', 'One-click Copy as Markdown for LLMs — preserves raw DSLs, strips SVGs & chrome', '<dk-copy-md label="Copy as Markdown"></dk-copy-md>'],
-  ['<dk-command>', 'data', '```cmd | pkg="…" mode="npx|add|dev|run"', 'Synced npm / pnpm / yarn / bun install & CLI command bar with 1-click Copy & localStorage sync', '<dk-command pkg="@tannc26/docs-kit" mode="npx">init demo.html</dk-command>'],
-  ['<dk-api>', 'data', '```api | auth= try="…" | cURL/fetch', 'Compact 2-column HTTP endpoint contract card with params, status tabs, Copy cURL/fetch & Try', '<dk-api>\n  <script type="text/plain">\nPOST /v1/orders  "Create order"  auth=Bearer  try="https://api.example.com"\nheader Idempotency-Key  string!  Unique retry key\nbody   items[]          object!  Cart items\n  .sku                  string!  Product SKU\n  .qty                  int=1    Quantity\nres 201 { "id": "ord_981", "status": "PAID" }\nres 409 { "error": "idempotency_conflict" }\n  <\/script>\n</dk-api>'],
-  ['<dk-tree>', 'data', '```tree | !dir/ | +/-/* | target="#tabs"', 'Collapsible native <details> file/repo tree with diff badges, inline notes & tab sync', '<dk-tree title="docs-kit/">\n  <script type="text/plain">\ncore.js            # Headless runtime *\ntools/data/\n  + api.js         # Added endpoint card\n  - legacy.js      # Removed\n!vendor/           # Offline libs (collapsed)\n  <\/script>\n</dk-tree>'],
-  ['<dk-schema>', 'data', '```schema name="…" badge="Postgres"', 'Compact DB table / type model card with PK/FK/IDX/GEN pills & cross-table -> hover', '<dk-schema name="group_ticket_session" badge="Postgres">\n  <script type="text/plain">\nid        uuid        PK       Session primary key\nsite_id   varchar(32) IDX,REQ  FK -> sites.id\nscans     int         =0       QR scan count\nmismatch  int         GEN      passes - scans\n  <\/script>\n</dk-schema>'],
-  ['<dk-kpi>', 'data', '```kpi | Label | Value | Delta | series', 'Headless metric strip with zero-dep inline SVG sparklines & semantic delta pills', '<dk-kpi>\n  <script type="text/plain">\np95 checkout | 42 ms | -98% ok   | 48,310,2840,1920,95,42\nError rate   | 0.1%  | -6.1pp ok | 0.1,0.4,6.2,3.8,0.2,0.1\nLost orders  | 0     | 0%        | 0,0,0,0,0,0\n  <\/script>\n</dk-kpi>'],
-  ['<dk-code>', 'data', 'lang="…" file="…" mark="…" | [!code ++/--/focus]', 'Syntax-highlighted code block with line/diff/focus markers, copy & live theme', '<dk-code lang="js" file="app.js" mark="2"><script type="text/plain">const a = 1;\nconsole.log(a); // [!code ++]\n<\/script></dk-code>'],
-  ['<dk-diff>', 'data', '<template data-before/after>', 'Side-by-side or unified code diff (auto-responsive + live theme switch)', '<dk-diff file="cfg.yml"><template data-before>port: 80</template><template data-after>port: 443</template></dk-diff>'],
-  ['<dk-table>', 'data', '```table | CSV/JSON | wide freeze="1"', 'Sortable CSV/TSV/JSON data table with numeric alignment, filter & frozen columns', '<dk-table caption="Service latency"><script type="text/csv">\nService,p95 (ms),Status\nAPI,12,OK\nWorker,48,OK\n<\/script></dk-table>'],
-  ['<dk-chart>', 'data', 'ECharts CSV / JSON', 'Interactive Apache ECharts bar, line, area, pie & donut charts', '<dk-chart type="line" title="Latency"><script type="text/csv">Hour,p95\n08,40\n09,95\n10,60<\/script></dk-chart>'],
-  ['<dk-vega>', 'data', 'Vega-Lite spec', 'Declarative Vega-Lite statistical visualizations & layered plots', '<dk-vega><script type="application/json">{"mark":"bar","data":{"values":[{"a":"A","b":28}]}}<\/script></dk-vega>'],
-  ['<dk-json>', 'data', 'open="1" | src="#id"', 'Interactive collapsible JSON tree inspector with expand/collapse & copy', '<dk-json><script type="application/json">{"status":"ok","items":[1,2,3]}<\/script></dk-json>'],
-  ['<dk-cast>', 'data', '```terminal | ```cast | src="#id"', 'Interactive asciinema terminal replay from plain transcript or asciicast v2', '<dk-cast title="Deploy check"><script type="text/plain">\n$ kubectl get pods\napi-7d9f8   1/1   Running\n<\/script></dk-cast>'],
-  ['<dk-cron>', 'data', '<dk-cron [tz="UTC"]>0 9 * * 1-5</dk-cron>', 'Human-readable cron schedule explainer from inline cron expression text', '<dk-cron tz="UTC">0 9 * * 1-5</dk-cron>'],
-  ['<dk-math>', 'data', 'KaTeX formula | [display]', 'Fast offline KaTeX display & inline mathematical typesetting', '<dk-math>L = \\lambda \\cdot W</dk-math>'],
-  ['<dk-map>', 'data', 'GeoJSON + <dk-view fit|fly>', 'Interactive MapLibre GL vector/tile map with GeoJSON features & camera tour', '<dk-map height="320" basemap="openfreemap"><script type="application/json">[{"type":"Feature","properties":{"id":"hq","label":"HQ","marker":"pulse","tone":"accent"},"geometry":{"type":"Point","coordinates":[105.8542,21.0285]}}]<\/script></dk-map>'],
-  ['<dk-icon>', 'data', 'name="rocket" (172 packed)', 'Crisp Lucide SVG icon (172 common icons bundled in 29KB, full fallback)', '<dk-icon name="rocket"></dk-icon>'],
+  ['<vz-illust>', 'illustrate', 'name="doodle:*|human:*|spot:*|flowbite:*"', '46 offline CC0/MIT studio illustrations (Open Doodles, Humaaans, GitLab Spots) + 300+ CDN scenes', '<vz-illust name="doodle:sitting-reading" tone="accent" height="200" caption="Focus time"></vz-illust>'],
+  ['<vz-scene>', 'illustrate', '```scene clean|sketch strip', 'Editorial vector characters (hair, glasses, tailored outfits), 16 poses, comic strips & ROI stages', '<vz-scene style="clean" layout="strip" cols="2">\n  <vz-panel title="Before"><vz-actor hair="short" pose="tired" at="50,70" say="Stuck..."></vz-actor></vz-panel>\n  <vz-panel title="After"><vz-actor hair="bob" pose="celebrate" at="50,70" tone="ok" say="Fixed!"></vz-actor></vz-panel>\n</vz-scene>'],
+  ['<vz-diagram>', 'illustrate', '```diagram cycle|iceberg|scale|venn', '7 conceptual diagrams (cycle, iceberg, quadrant, pyramid, funnel, venn, scale)', '<vz-diagram type="cycle" style="clean" title="Loop">\n  <script type="text/plain">\n1. Plan | Define scope\n2. Build | Ship small\n3. Measure | Watch traces\n  <\/script>\n</vz-diagram>'],
+  ['<vz-svg>', 'illustrate', 'sketch | exportable', 'Upgrade any raw SVG with Rough.js hand-drawn look, lightbox zoom & SVG export', '<vz-svg sketch><svg viewBox="0 0 280 90"><rect x="10" y="15" width="260" height="60" rx="10" fill="var(--vz-info-bg)" stroke="var(--vz-accent)" stroke-width="2"/><text x="140" y="50" text-anchor="middle" fill="var(--vz-ink)">Hand-drawn SVG</text></svg></vz-svg>'],
+  ['<vz-excalidraw>', 'illustrate', '```excalidraw | src="#id"', 'Render .excalidraw JSON natively with Rough.js + live theme adaptation', '<vz-excalidraw caption="Draft"><script type="application/json">{"type":"excalidraw","elements":[{"type":"rectangle","x":20,"y":20,"width":160,"height":60,"strokeColor":"#1d4ed8","backgroundColor":"#f3f7ff","fillStyle":"solid","roundness":{"type":3}},{"type":"text","x":52,"y":40,"width":96,"height":22,"text":"API Gateway","fontSize":16}]}<\/script></vz-excalidraw>'],
+  ['<vz-figure>', 'illustrate', 'caption | dark="dim|paper|invert"', 'Image/SVG frame with numbered pins, Panzoom lightbox zoom and dark-mode modes', '<vz-figure caption="Architecture overview" dark="paper"><img src="diagram.png" alt="Diagram"></vz-figure>'],
+  ['VZ_STAMPS', 'illustrate', 'VZ.registerStamp(name, fn)', 'Parametric 12-joint character & 17-prop registry (extensible)', 'VZ.registerStamp("robot", (el) => el("circle", { cx: 50, cy: 50, r: 24 }));'],
+  ['<vz-flow>', 'flow', '```flow static ortho', 'Multi-zone architecture flows with arrowheads, return loops & walkthrough mode', '<vz-flow route="ortho">\n  <script type="text/plain">\nzone app "App"\n  api [service] "API" : Handles traffic\n  db [db] "Postgres" : Stores state\napi -> db : "Query" (ok)\n  <\/script>\n</vz-flow>'],
+  ['<vz-seq>', 'flow', '```seq | Mermaid sequence', 'Interactive message-by-message Mermaid sequence diagram with timeline player', '<vz-seq caption="Checkout flow">\n  participant Web\n  participant API\n  Web->>API: POST /orders\n  API-->>Web: 201 Created\n</vz-seq>'],
+  ['<vz-graph>', 'flow', 'Cytoscape / dagre JSON', 'Interactive node-link dependency & compound cluster graph with click notes', '<vz-graph height="340"><script type="application/json">{"nodes":[{"id":"a","label":"API","group":"service"},{"id":"b","label":"Postgres","group":"db"}],"edges":[{"from":"a","to":"b","label":"SQL"}]}<\/script></vz-graph>'],
+  ['<vz-arrow>', 'flow', 'from="#a" to="#b" route="elbow"', 'Printable SVG connector arrow between any two DOM elements (scoped container)', '<vz-arrow from="#box-a" to="#box-b" route="elbow" label="sync"></vz-arrow>'],
+  ['<vz-preview>', 'web', '```preview editable height="240"', 'Isolated iframe HTML/CSS/JS sandbox with Desktop/Tablet/Mobile toggles', '<vz-preview title="Demo" editable height="180"><template><div style="padding:12px">Hello!</div></template></vz-preview>'],
+  ['<vz-mock>', 'web', 'url="…" | wireframe', 'Zero-JS multi-state Web UI mockup (Filled/Empty/Loading pills in top bar)', '<vz-mock url="app.example.com"><section data-state="Filled" data-default>Content</section><section data-state="Empty"><div class="m-empty"><b>Empty</b></div></section></vz-mock>'],
+  ['<vz-device>', 'web', 'model="phone|tablet|laptop|browser"', 'Pure-CSS crisp modern device frames (zero external CSS bloat)', '<vz-device model="phone"><div class="mm-app"><div class="mm-top"><b>App</b></div></div></vz-device>'],
+  ['<vz-compare>', 'web', 'Before / After slider', 'Interactive split-pane image or HTML comparison slider', '<vz-compare><img src="before.png" alt="Before"><img src="after.png" alt="After"></vz-compare>'],
+  ['<vz-state>', 'interactive', '<vz-slider> <vz-toggle> <vz-out>', 'Zero-JS reactive state container with safe math/logic expression evaluator', '<vz-state x="5"><vz-slider bind="x" min="1" max="20" label="X"></vz-slider> Square: <vz-out expr="x * x"></vz-out></vz-state>'],
+  ['<vz-tabs>', 'interactive', '<section data-tab="…"> | sync="key"', 'Accessible tabbed content switcher with cross-group localStorage sync', '<vz-tabs sync="client">\n  <section data-tab="cURL"><pre>curl https://api.example.com/v1/orders</pre></section>\n  <section data-tab="JS"><pre>fetch("https://api.example.com/v1/orders")</pre></section>\n</vz-tabs>'],
+  ['<vz-steps>', 'interactive', '<section data-title="…"> | [static]', 'Guided interactive stepper or static vertical numbered step list with element highlights', '<vz-steps static>\n  <section data-title="Install">Load <code>core.js</code> with one script tag.</section>\n  <section data-title="Render">Drop any <code>&lt;vz-*&gt;</code> tag into HTML.</section>\n</vz-steps>'],
+  ['<vz-callout>', 'interactive', '```callout tone="note|tip|info|warn|danger|ok" [collapsible]', 'Headless admonition / callout box with semantic tone, Lucide icon & optional collapsible details', '<vz-callout tone="tip" title="Zero lock-in">Works in Astro, Next.js, Tailwind, AI artifacts, or plain HTML with zero layout CSS.</vz-callout>'],
+  ['<vz-cards>', 'interactive', '```cards cols="2|3|4" | <vz-card icon title href badge>', 'Headless responsive feature, bento & navigation card grid (HTML children or pipe DSL)', '<vz-cards cols="3">\n  <vz-card icon="rocket" title="Quick Start" badge="1 tag">Drop core.js into any page or AI artifact.</vz-card>\n  <vz-card icon="code" title="CLI & MCP" href="#mcp">npx -y vizbox mcp</vz-card>\n  <vz-card icon="layers" title="5 Shells">doc, blog, magazine, slides, bento.</vz-card>\n</vz-cards>'],
+  ['<vz-drawer>', 'interactive', 'for="selector" title="…"', 'Slide-over detail drawer attached to any table row, button, or element', '<vz-drawer for="#btn" title="Payload Details"><pre>{"ok":true}</pre></vz-drawer>'],
+  ['<vz-peek>', 'interactive', 'title="…" body="…" | key="…"', 'Bite-sized inline deep-dive modal card opened from prose without leaving the page', '<vz-peek kicker="Concept" title="Idempotency" body="Retrying the same request produces the exact same state." point="Always send Idempotency-Key on POST.">idempotent retries</vz-peek>'],
+  ['<vz-note>', 'interactive', 'for="#id" title="…" tone="info|new|warn|bad"', 'Numbered annotation badge anchored to any element with hover/tap note card', '<vz-note for="#target" title="Retry budget" tone="warn">Caps exponential backoff at 3 attempts.</vz-note>'],
+  ['<vz-sidenote>', 'interactive', 'Margin note', 'Tufte-style margin sidenote (collapses cleanly to inline toggle on mobile)', '<vz-sidenote>Margin commentary without breaking prose rhythm.</vz-sidenote>'],
+  ['<vz-scrolly>', 'interactive', 'Sticky visual + <section> beats', 'Scroll-driven storytelling layout pairing sticky graphics with narrative steps', '<vz-scrolly><div>Sticky diagram</div><section data-highlight="#part">Step 1</section><section>Step 2</section></vz-scrolly>'],
+  ['<vz-tour>', 'interactive', '<vz-stop for="#id" title="…">', 'Interactive spotlight walkthrough highlighting elements across the page', '<vz-tour label="Take the tour"><vz-stop for="#hero" title="Start here">Welcome to the walkthrough.</vz-stop></vz-tour>'],
+  ['<vz-timeline>', 'interactive', '<vz-event time="…" title="…">', 'Clean horizontal or vertical timeline of releases, incidents, or milestones', '<vz-timeline><vz-event time="09:00" tone="bad" title="Alert fired">Checkout p95 crossed 2s.</vz-event><vz-event time="09:12" tone="ok" title="Mitigated">Rolled back pool change.</vz-event></vz-timeline>'],
+  ['<vz-zoom>', 'interactive', 'height="340" Panzoom wrapper', 'Wrap any oversized diagram or HTML block in interactive pan + zoom controls', '<vz-zoom height="340"><svg viewBox="0 0 600 200">...</svg></vz-zoom>'],
+  ['<vz-mark>', 'interactive', 'type="highlight|underline|box"', 'Rough Notation animated underline, box, circle, or highlight on key words', '<vz-mark type="highlight">key insight</vz-mark>'],
+  ['<vz-term>', 'interactive', 'def="…"', 'Inline glossary term with dotted underline and hover/keyboard definition tooltip', '<vz-term def="Sending the same request twice has the same effect as sending it once">idempotent</vz-term>'],
+  ['<vz-glossary>', 'interactive', '<vz-glossary></vz-glossary>', 'Auto-collected, alphabetically sorted glossary listing every <vz-term> on the page', '<vz-glossary></vz-glossary>'],
+  ['<vz-video>', 'interactive', 'src="…" + <vz-chapter at="…">', 'Video/YouTube player with clickable timestamp chapters and zero-tracker poster', '<vz-video src="demo.mp4" title="Walkthrough"><vz-chapter at="0:15">Setup</vz-chapter></vz-video>'],
+  ['<vz-copy-md>', 'interactive', 'label="…" target="#id" | VZ.toMarkdown()', 'One-click Copy as Markdown for LLMs — preserves raw DSLs, strips SVGs & chrome', '<vz-copy-md label="Copy as Markdown"></vz-copy-md>'],
+  ['<vz-command>', 'data', '```cmd | pkg="…" mode="npx|add|dev|run"', 'Synced npm / pnpm / yarn / bun install & CLI command bar with 1-click Copy & localStorage sync', '<vz-command pkg="vizbox" mode="npx">init demo.html</vz-command>'],
+  ['<vz-api>', 'data', '```api | auth= try="…" | cURL/fetch', 'Compact 2-column HTTP endpoint contract card with params, status tabs, Copy cURL/fetch & Try', '<vz-api>\n  <script type="text/plain">\nPOST /v1/orders  "Create order"  auth=Bearer  try="https://api.example.com"\nheader Idempotency-Key  string!  Unique retry key\nbody   items[]          object!  Cart items\n  .sku                  string!  Product SKU\n  .qty                  int=1    Quantity\nres 201 { "id": "ord_981", "status": "PAID" }\nres 409 { "error": "idempotency_conflict" }\n  <\/script>\n</vz-api>'],
+  ['<vz-tree>', 'data', '```tree | !dir/ | +/-/* | target="#tabs"', 'Collapsible native <details> file/repo tree with diff badges, inline notes & tab sync', '<vz-tree title="vizbox/">\n  <script type="text/plain">\ncore.js            # Headless runtime *\ntools/data/\n  + api.js         # Added endpoint card\n  - legacy.js      # Removed\n!vendor/           # Offline libs (collapsed)\n  <\/script>\n</vz-tree>'],
+  ['<vz-schema>', 'data', '```schema name="…" badge="Postgres"', 'Compact DB table / type model card with PK/FK/IDX/GEN pills & cross-table -> hover', '<vz-schema name="group_ticket_session" badge="Postgres">\n  <script type="text/plain">\nid        uuid        PK       Session primary key\nsite_id   varchar(32) IDX,REQ  FK -> sites.id\nscans     int         =0       QR scan count\nmismatch  int         GEN      passes - scans\n  <\/script>\n</vz-schema>'],
+  ['<vz-kpi>', 'data', '```kpi | Label | Value | Delta | series', 'Headless metric strip with zero-dep inline SVG sparklines & semantic delta pills', '<vz-kpi>\n  <script type="text/plain">\np95 checkout | 42 ms | -98% ok   | 48,310,2840,1920,95,42\nError rate   | 0.1%  | -6.1pp ok | 0.1,0.4,6.2,3.8,0.2,0.1\nLost orders  | 0     | 0%        | 0,0,0,0,0,0\n  <\/script>\n</vz-kpi>'],
+  ['<vz-code>', 'data', 'lang="…" file="…" mark="…" | [!code ++/--/focus]', 'Syntax-highlighted code block with line/diff/focus markers, copy & live theme', '<vz-code lang="js" file="app.js" mark="2"><script type="text/plain">const a = 1;\nconsole.log(a); // [!code ++]\n<\/script></vz-code>'],
+  ['<vz-diff>', 'data', '<template data-before/after>', 'Side-by-side or unified code diff (auto-responsive + live theme switch)', '<vz-diff file="cfg.yml"><template data-before>port: 80</template><template data-after>port: 443</template></vz-diff>'],
+  ['<vz-table>', 'data', '```table | CSV/JSON | wide freeze="1"', 'Sortable CSV/TSV/JSON data table with numeric alignment, filter & frozen columns', '<vz-table caption="Service latency"><script type="text/csv">\nService,p95 (ms),Status\nAPI,12,OK\nWorker,48,OK\n<\/script></vz-table>'],
+  ['<vz-chart>', 'data', 'ECharts CSV / JSON', 'Interactive Apache ECharts bar, line, area, pie & donut charts', '<vz-chart type="line" title="Latency"><script type="text/csv">Hour,p95\n08,40\n09,95\n10,60<\/script></vz-chart>'],
+  ['<vz-vega>', 'data', 'Vega-Lite spec', 'Declarative Vega-Lite statistical visualizations & layered plots', '<vz-vega><script type="application/json">{"mark":"bar","data":{"values":[{"a":"A","b":28}]}}<\/script></vz-vega>'],
+  ['<vz-json>', 'data', 'open="1" | src="#id"', 'Interactive collapsible JSON tree inspector with expand/collapse & copy', '<vz-json><script type="application/json">{"status":"ok","items":[1,2,3]}<\/script></vz-json>'],
+  ['<vz-cast>', 'data', '```terminal | ```cast | src="#id"', 'Interactive asciinema terminal replay from plain transcript or asciicast v2', '<vz-cast title="Deploy check"><script type="text/plain">\n$ kubectl get pods\napi-7d9f8   1/1   Running\n<\/script></vz-cast>'],
+  ['<vz-cron>', 'data', '<vz-cron [tz="UTC"]>0 9 * * 1-5</vz-cron>', 'Human-readable cron schedule explainer from inline cron expression text', '<vz-cron tz="UTC">0 9 * * 1-5</vz-cron>'],
+  ['<vz-math>', 'data', 'KaTeX formula | [display]', 'Fast offline KaTeX display & inline mathematical typesetting', '<vz-math>L = \\lambda \\cdot W</vz-math>'],
+  ['<vz-map>', 'data', 'GeoJSON + <vz-view fit|fly>', 'Interactive MapLibre GL vector/tile map with GeoJSON features & camera tour', '<vz-map height="320" basemap="openfreemap"><script type="application/json">[{"type":"Feature","properties":{"id":"hq","label":"HQ","marker":"pulse","tone":"accent"},"geometry":{"type":"Point","coordinates":[105.8542,21.0285]}}]<\/script></vz-map>'],
+  ['<vz-icon>', 'data', 'name="rocket" (172 packed)', 'Crisp Lucide SVG icon (172 common icons bundled in 29KB, full fallback)', '<vz-icon name="rocket"></vz-icon>'],
   ['pre.mermaid', 'data', '```mermaid | elk | sketch', 'Mermaid v11 diagrams with ELK layout, optional hand-drawn look & live theme sync', '<pre class="mermaid">flowchart LR\n  A[Start] --> B[Ship]</pre>'],
-  ['bin/bake.py', 'data', 'python3 bin/bake.py in.html', 'Zero-CDN static HTML compiler — outputs self-contained offline HTML', 'python3 bin/bake.py page.html -o dist/page-standalone.html'],
+  ['bin/bake.py', 'data', 'npx vizbox bake in.html', 'Zero-CDN static HTML compiler — outputs self-contained offline HTML', 'npx vizbox bake page.html -o dist/page-standalone.html'],
 ];
 
 const ACCENTS = {
@@ -978,14 +978,14 @@ const bootPortal = () => {
     mq.addEventListener?.('change', syncNavMore);
   }
 
-  // Restore saved theme on boot & keep theme buttons synced with dk:theme
+  // Restore saved theme on boot & keep theme buttons synced with vz:theme
   try {
-    const saved = localStorage.getItem('dk:theme');
-    if (saved && VALID_THEMES.includes(saved)) DK.setTheme(saved, { persist: false, silent: true });
+    const saved = localStorage.getItem('vz:theme');
+    if (saved && VALID_THEMES.includes(saved)) VZ.setTheme(saved, { persist: false, silent: true });
   } catch {}
 
   function syncThemeBtns() {
-    const cur = DK.theme();
+    const cur = VZ.theme();
     document.querySelectorAll('.tb-themes button').forEach(b => {
       const active = b.dataset.th === cur;
       b.classList.toggle('on', active);
@@ -996,9 +996,9 @@ const bootPortal = () => {
   function clearAccent() {
     activeSwatch = null;
     const st = document.documentElement.style;
-    st.removeProperty('--dk-accent');
-    st.removeProperty('--dk-accent-soft');
-    st.removeProperty('--dk-on-accent');
+    st.removeProperty('--vz-accent');
+    st.removeProperty('--vz-accent-soft');
+    st.removeProperty('--vz-on-accent');
     document.querySelectorAll('.tb-swatches button').forEach(b => {
       b.classList.remove('on');
       b.setAttribute('aria-pressed', 'false');
@@ -1009,24 +1009,24 @@ const bootPortal = () => {
     const cfg = ACCENTS[key];
     if (!cfg) return;
     activeSwatch = key;
-    const dark = DK.isDark();
+    const dark = VZ.isDark();
     const [accent, onAccent] = dark ? cfg.dark : cfg.light;
     const st = document.documentElement.style;
-    st.setProperty('--dk-accent', accent);
-    st.setProperty('--dk-accent-soft', `color-mix(in srgb, ${accent} ${dark ? 16 : 10}%, transparent)`);
-    st.setProperty('--dk-on-accent', onAccent);
+    st.setProperty('--vz-accent', accent);
+    st.setProperty('--vz-accent-soft', `color-mix(in srgb, ${accent} ${dark ? 16 : 10}%, transparent)`);
+    st.setProperty('--vz-on-accent', onAccent);
     document.querySelectorAll('.tb-swatches button').forEach(b => {
       const on = b.dataset.accent === key;
       b.classList.toggle('on', on);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     if (notify) {
-      document.dispatchEvent(new CustomEvent('dk:theme', { detail: { theme: DK.theme(), dark, accentOnly: true } }));
-      DK.toast(`Accent: ${cfg.label}`);
+      document.dispatchEvent(new CustomEvent('vz:theme', { detail: { theme: VZ.theme(), dark, accentOnly: true } }));
+      VZ.toast(`Accent: ${cfg.label}`);
     }
   }
 
-  document.addEventListener('dk:theme', e => {
+  document.addEventListener('vz:theme', e => {
     syncThemeBtns();
     if (!e.detail?.accentOnly && activeSwatch) applyAccent(activeSwatch, { notify: false });
   });
@@ -1050,13 +1050,13 @@ const bootPortal = () => {
     countEl.textContent = `${filtered.length} / ${TOOLS.length} tools`;
     tbody.innerHTML = filtered.map(([tag, cat, syntax, desc], i) => `
       <tr>
-        <td><code>${DK.esc(tag)}</code></td>
+        <td><code>${VZ.esc(tag)}</code></td>
         <td><span class="tb-cat-badge">${cat}</span></td>
-        <td><code>${DK.esc(syntax)}</code></td>
-        <td style="color:var(--dk-ink2)">${DK.esc(desc)}</td>
+        <td><code>${VZ.esc(syntax)}</code></td>
+        <td style="color:var(--vz-ink2)">${VZ.esc(desc)}</td>
         <td><div class="tb-act">
-          <button type="button" class="dk-btn sm" data-mcopy="${i}">Copy</button>
-          <button type="button" class="dk-btn sm" data-mai="${i}">AI</button>
+          <button type="button" class="vz-btn sm" data-mcopy="${i}">Copy</button>
+          <button type="button" class="vz-btn sm" data-mai="${i}">AI</button>
         </div></td>
       </tr>`).join('');
     tbody._items = filtered;
@@ -1091,7 +1091,7 @@ const bootPortal = () => {
   document.querySelectorAll('.tb-themes button').forEach(btn => {
     btn.addEventListener('click', () => {
       clearAccent();
-      DK.setTheme(btn.dataset.th);
+      VZ.setTheme(btn.dataset.th);
     });
   });
 
@@ -1116,64 +1116,64 @@ const bootPortal = () => {
       const dt = dBtn.dataset.dt, cfg = DIAGRAMS[dt];
       document.querySelectorAll('#diag-switch button').forEach(b => b.classList.toggle('on', b === dBtn));
       const host = document.getElementById('diag-host');
-      host.innerHTML = `<dk-diagram type="${dt}" style="clean" title="${DK.esc(cfg.title)}"><script type="text/plain">${cfg.raw}<\/script></dk-diagram>`;
-      document.getElementById('snip-diag').textContent = `<dk-diagram type="${dt}" style="clean" title="${cfg.title}">\n  <script type="text/plain">\n${cfg.raw}\n  <\/script>\n</dk-diagram>`;
-      await DK.scan(host);
+      host.innerHTML = `<vz-diagram type="${dt}" style="clean" title="${VZ.esc(cfg.title)}"><script type="text/plain">${cfg.raw}<\/script></vz-diagram>`;
+      document.getElementById('snip-diag').textContent = `<vz-diagram type="${dt}" style="clean" title="${cfg.title}">\n  <script type="text/plain">\n${cfg.raw}\n  <\/script>\n</vz-diagram>`;
+      await VZ.scan(host);
       return;
     }
 
     const rawBtn = e.target.closest('[data-copy-raw]');
-    if (rawBtn) { await DK.copy(rawBtn.dataset.copyRaw); DK.toast(rawBtn.dataset.msg || 'Copied'); return; }
+    if (rawBtn) { await VZ.copy(rawBtn.dataset.copyRaw); VZ.toast(rawBtn.dataset.msg || 'Copied'); return; }
 
     const snipBtn = e.target.closest('[data-copy-snip]');
     if (snipBtn) {
       const el = document.getElementById(snipBtn.dataset.copySnip);
-      if (el) { await DK.copy(el.textContent.trim()); DK.toast('Snippet copied'); }
+      if (el) { await VZ.copy(el.textContent.trim()); VZ.toast('Snippet copied'); }
       return;
     }
 
     const aiBtn = e.target.closest('[data-copy-ai]');
     if (aiBtn) {
-      await DK.copy(`${aiBtn.dataset.copyAi}\nReference: https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms.txt`);
-      DK.toast('AI prompt copied');
+      await VZ.copy(`${aiBtn.dataset.copyAi}\nReference: https://cdn.jsdelivr.net/npm/vizbox@1.0.0/llms.txt`);
+      VZ.toast('AI prompt copied');
       return;
     }
 
     const expBtn = e.target.closest('[data-export-svg]');
     if (expBtn) {
-      const svg = expBtn.closest('.tb-card')?.querySelector('dk-scene svg, dk-diagram svg, dk-svg svg, dk-illust svg');
-      if (svg) DK.exportSVG(svg, { filename: 'docs-kit-visual.svg', mode: 'copy' });
+      const svg = expBtn.closest('.tb-card')?.querySelector('vz-scene svg, vz-diagram svg, vz-svg svg, vz-illust svg');
+      if (svg) VZ.exportSVG(svg, { filename: 'vizbox-visual.svg', mode: 'copy' });
       return;
     }
 
     const illPackBtn = e.target.closest('#ill-pack-switch button');
     if (illPackBtn) {
       document.querySelectorAll('#ill-pack-switch button').forEach(b => b.classList.toggle('on', b === illPackBtn));
-      window.__dkRenderIllGrid?.(illPackBtn.dataset.ipack);
+      window.__vzRenderIllGrid?.(illPackBtn.dataset.ipack);
       return;
     }
 
     const illToneBtn = e.target.closest('#ill-tone-switch button');
     if (illToneBtn) {
       document.querySelectorAll('#ill-tone-switch button').forEach(b => b.classList.toggle('on', b === illToneBtn));
-      window.__dkIllTone = illToneBtn.dataset.itone;
-      document.querySelectorAll('#ill-grid dk-illust').forEach(el => el.setAttribute('tone', window.__dkIllTone));
+      window.__vzIllTone = illToneBtn.dataset.itone;
+      document.querySelectorAll('#ill-grid vz-illust').forEach(el => el.setAttribute('tone', window.__vzIllTone));
       return;
     }
 
     const illTile = e.target.closest('[data-ill-copy]');
     if (illTile) {
       const n = illTile.dataset.illCopy;
-      const t = window.__dkIllTone && window.__dkIllTone !== 'accent' ? ` tone="${window.__dkIllTone}"` : '';
-      await DK.copy(`<dk-illust name="${n}"${t} height="200"></dk-illust>`);
-      DK.toast(`Copied <dk-illust name="${n}">`);
+      const t = window.__vzIllTone && window.__vzIllTone !== 'accent' ? ` tone="${window.__vzIllTone}"` : '';
+      await VZ.copy(`<vz-illust name="${n}"${t} height="200"></vz-illust>`);
+      VZ.toast(`Copied <vz-illust name="${n}">`);
       return;
     }
 
     const mCopy = e.target.closest('[data-mcopy]');
     if (mCopy && tbody._items) {
       const item = tbody._items[+mCopy.dataset.mcopy];
-      if (item) { await DK.copy(item[4]); DK.toast(`${item[0]} snippet copied`); }
+      if (item) { await VZ.copy(item[4]); VZ.toast(`${item[0]} snippet copied`); }
       return;
     }
 
@@ -1181,36 +1181,36 @@ const bootPortal = () => {
     if (mAi && tbody._items) {
       const item = tbody._items[+mAi.dataset.mai];
       if (item) {
-        await DK.copy(`Use docs-kit ${item[0]} (${item[3]}) with syntax ${item[2]}.\nDocs: https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms.txt`);
-        DK.toast(`AI prompt for ${item[0]} copied`);
+        await VZ.copy(`Use vizbox ${item[0]} (${item[3]}) with syntax ${item[2]}.\nReference: https://cdn.jsdelivr.net/npm/vizbox@1.0.0/llms.txt`);
+        VZ.toast(`AI prompt for ${item[0]} copied`);
       }
     }
   });
 
-  window.__dkIllTone = 'accent';
+  window.__vzIllTone = 'accent';
   const FEATURED_ILLS = [
     ['doodle:sitting-reading', 'Reading'], ['doodle:coffee', 'Coffee'],
     ['human:standing-5', 'Product Lead'], ['human:sitting-1', 'Laptop Work'],
     ['spot:pipeline', 'CI Pipeline'], ['spot:ai', 'AI Catalog'],
   ];
-  window.__dkRenderIllGrid = async pack => {
+  window.__vzRenderIllGrid = async pack => {
     const grid = document.getElementById('ill-grid');
     if (!grid) return;
-    await DK.use('dk-illust').catch(() => {});
-    const all = typeof DK.listIllusts === 'function' ? DK.listIllusts() : [];
+    await VZ.use('vz-illust').catch(() => {});
+    const all = typeof VZ.listIllusts === 'function' ? VZ.listIllusts() : [];
     const items = pack === 'featured'
       ? FEATURED_ILLS.map(([name, label]) => ({ name, label }))
       : all.filter(it => it.pack === pack);
-    const tone = window.__dkIllTone || 'accent';
+    const tone = window.__vzIllTone || 'accent';
     grid.innerHTML = items.map(it =>
-      `<button type="button" class="tb-ill-tile" data-ill-copy="${DK.esc(it.name)}"><dk-illust name="${DK.esc(it.name)}" tone="${DK.esc(tone)}" height="116" exportable="false"></dk-illust><div class="tb-ill-meta"><span>${DK.esc(it.label)}</span><code>${DK.esc(it.name)}</code></div></button>`
+      `<button type="button" class="tb-ill-tile" data-ill-copy="${VZ.esc(it.name)}"><vz-illust name="${VZ.esc(it.name)}" tone="${VZ.esc(tone)}" height="116" exportable="false"></vz-illust><div class="tb-ill-meta"><span>${VZ.esc(it.label)}</span><code>${VZ.esc(it.name)}</code></div></button>`
     ).join('');
-    await DK.scan(grid);
+    await VZ.scan(grid);
   };
 
   renderMatrix();
 };
-if (window.DK?.ready) bootPortal(); else document.addEventListener('dk:ready', bootPortal);
+if (window.VZ?.ready) bootPortal(); else document.addEventListener('vz:ready', bootPortal);
 </script>
 </body>
 </html>

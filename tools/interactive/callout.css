@@ -1,50 +1,50 @@
-/* dk-callout — headless admonition styles (Swiss Studio Crisp, @layer dk.components). */
-@layer dk.components {
-  :is(dk-callout, doc-callout) {
-    --dkco-accent: var(--dk-accent);
-    --dkco-bg: var(--dk-surface);
-    --dkco-line: var(--dk-line);
+/* vz-callout — headless admonition styles (Swiss Studio Crisp, @layer vz.components). */
+@layer vz.components {
+  vz-callout {
+    --vzco-accent: var(--vz-accent);
+    --vzco-bg: var(--vz-surface);
+    --vzco-line: var(--vz-line);
     display: block;
     margin: .65rem 0;
     padding: .62rem .85rem;
-    border: 1px solid var(--dkco-line);
-    border-left: 3px solid var(--dkco-accent);
-    border-radius: var(--dk-radius);
-    background: var(--dkco-bg);
-    color: var(--dk-ink);
-    font-family: var(--dk-sans);
+    border: 1px solid var(--vzco-line);
+    border-left: 3px solid var(--vzco-accent);
+    border-radius: var(--vz-radius);
+    background: var(--vzco-bg);
+    color: var(--vz-ink);
+    font-family: var(--vz-sans);
     font-size: 13.5px;
     line-height: 1.55;
   }
 
-  :is(dk-callout, doc-callout)[data-tone="info"] {
-    --dkco-accent: var(--dk-accent);
-    --dkco-bg: var(--dk-info-bg);
-    --dkco-line: var(--dk-info-line, var(--dk-line));
+  vz-callout[data-tone="info"] {
+    --vzco-accent: var(--vz-accent);
+    --vzco-bg: var(--vz-info-bg);
+    --vzco-line: var(--vz-info-line, var(--vz-line));
   }
-  :is(dk-callout, doc-callout)[data-tone="tip"] {
-    --dkco-accent: var(--dk-idea);
-    --dkco-bg: var(--dk-idea-bg);
-    --dkco-line: var(--dk-idea-line, var(--dk-line));
+  vz-callout[data-tone="tip"] {
+    --vzco-accent: var(--vz-idea);
+    --vzco-bg: var(--vz-idea-bg);
+    --vzco-line: var(--vz-idea-line, var(--vz-line));
   }
-  :is(dk-callout, doc-callout)[data-tone="ok"] {
-    --dkco-accent: var(--dk-ok);
-    --dkco-bg: var(--dk-ok-bg);
-    --dkco-line: var(--dk-ok-line, var(--dk-line));
+  vz-callout[data-tone="ok"] {
+    --vzco-accent: var(--vz-ok);
+    --vzco-bg: var(--vz-ok-bg);
+    --vzco-line: var(--vz-ok-line, var(--vz-line));
   }
-  :is(dk-callout, doc-callout)[data-tone="warn"] {
-    --dkco-accent: var(--dk-warn);
-    --dkco-bg: var(--dk-warn-bg);
-    --dkco-line: var(--dk-warn-line, var(--dk-line));
+  vz-callout[data-tone="warn"] {
+    --vzco-accent: var(--vz-warn);
+    --vzco-bg: var(--vz-warn-bg);
+    --vzco-line: var(--vz-warn-line, var(--vz-line));
   }
-  :is(dk-callout, doc-callout)[data-tone="danger"] {
-    --dkco-accent: var(--dk-bad);
-    --dkco-bg: var(--dk-bad-bg);
-    --dkco-line: var(--dk-bad-line, var(--dk-line));
+  vz-callout[data-tone="danger"] {
+    --vzco-accent: var(--vz-bad);
+    --vzco-bg: var(--vz-bad-bg);
+    --vzco-line: var(--vz-bad-line, var(--vz-line));
   }
 
   /* Reset native <details> so shells/base.css card styling never double-boxes */
-  :is(dk-callout, doc-callout) details.dkco-details {
+  vz-callout details.vzco-details {
     margin: 0;
     padding: 0;
     border: 0;
@@ -53,16 +53,16 @@
     box-shadow: none;
   }
 
-  :is(dk-callout, doc-callout) .dkco-head {
+  vz-callout .vzco-head {
     display: flex;
     align-items: center;
     gap: .42rem;
     font-size: 13px;
     font-weight: 640;
     line-height: 1.35;
-    color: var(--dkco-accent);
+    color: var(--vzco-accent);
   }
-  :is(dk-callout, doc-callout) summary.dkco-head {
+  vz-callout summary.vzco-head {
     list-style: none;
     cursor: pointer;
     padding: 0;
@@ -70,52 +70,52 @@
     border-radius: 5px;
     user-select: none;
   }
-  :is(dk-callout, doc-callout) summary.dkco-head::-webkit-details-marker { display: none; }
-  :is(dk-callout, doc-callout) summary.dkco-head:focus-visible {
+  vz-callout summary.vzco-head::-webkit-details-marker { display: none; }
+  vz-callout summary.vzco-head:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 2px var(--dk-ring);
+    box-shadow: 0 0 0 2px var(--vz-ring);
   }
 
-  .dkco-ico {
+  .vzco-ico {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex: none;
-    color: var(--dkco-accent);
+    color: var(--vzco-accent);
   }
-  .dkco-ico .ico { width: 15px; height: 15px; }
-  .dkco-title { flex: 1; min-width: 0; }
-  .dkco-chev {
+  .vzco-ico .ico { width: 15px; height: 15px; }
+  .vzco-title { flex: 1; min-width: 0; }
+  .vzco-chev {
     flex: none;
     font-size: 11px;
-    color: var(--dk-muted);
-    transition: transform .15s var(--dk-ease);
+    color: var(--vz-muted);
+    transition: transform .15s var(--vz-ease);
   }
-  :is(dk-callout, doc-callout) details.dkco-details[open] > summary.dkco-head .dkco-chev {
+  vz-callout details.vzco-details[open] > summary.vzco-head .vzco-chev {
     transform: rotate(90deg);
   }
 
-  .dkco-body {
+  .vzco-body {
     margin-top: .32rem;
-    color: var(--dk-ink2);
+    color: var(--vz-ink2);
   }
-  .dkco-body:empty { display: none; }
-  .dkco-body > :first-child { margin-top: 0; }
-  .dkco-body > :last-child { margin-bottom: 0; }
-  .dkco-body code {
-    font-family: var(--dk-mono);
+  .vzco-body:empty { display: none; }
+  .vzco-body > :first-child { margin-top: 0; }
+  .vzco-body > :last-child { margin-bottom: 0; }
+  .vzco-body code {
+    font-family: var(--vz-mono);
     font-size: .88em;
     padding: .08em .34em;
     border-radius: 4px;
-    background: var(--dk-code);
-    color: var(--dk-ink);
+    background: var(--vz-code);
+    color: var(--vz-ink);
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .dkco-chev { transition: none; }
+    .vzco-chev { transition: none; }
   }
   @media print {
-    :is(dk-callout, doc-callout) { break-inside: avoid; }
-    .dkco-chev { display: none; }
+    vz-callout { break-inside: avoid; }
+    .vzco-chev { display: none; }
   }
 }

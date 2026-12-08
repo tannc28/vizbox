@@ -1,64 +1,64 @@
-# docs-kit v1.0.0 — Editorial Illustrations, Storyboards & Conceptual Diagrams
+# VizBox v1.0.0 — Editorial Illustrations, Storyboards & Conceptual Diagrams
 
-## dk-diagram
+## vz-diagram
 
 ```text
-dk-diagram — 7 editorial conceptual diagrams (cycle, iceberg, quadrant, pyramid, funnel, venn, scale).
-<dk-diagram type="cycle|iceberg|quadrant|pyramid|funnel|venn|scale" [style="clean|sketch"] [title="…"] [exportable]>
+vz-diagram — 7 editorial conceptual diagrams (cycle, iceberg, quadrant, pyramid, funnel, venn, scale).
+<vz-diagram type="cycle|iceberg|quadrant|pyramid|funnel|venn|scale" [style="clean|sketch"] [title="…"] [exportable]>
   <script type="text/plain">…compact lines…</script>
-</dk-diagram>
+</vz-diagram>
 In Markdown: ```diagram cycle sketch title="Feedback loop"
-Extensible via DK.registerDiagram(type, fn). Outputs crisp standalone SVG, adapts live to themes.
+Extensible via VZ.registerDiagram(type, fn). Outputs crisp standalone SVG, adapts live to themes.
 ```
 
-## dk-excalidraw
+## vz-excalidraw
 
 ```text
-dk-excalidraw — renders standard .excalidraw JSON (or exported SVG) with Rough.js, theme adaptation & Panzoom zoom.
-<dk-excalidraw [caption="…"] [padding="24"]>
+vz-excalidraw — renders standard .excalidraw JSON (or exported SVG) with Rough.js, theme adaptation & Panzoom zoom.
+<vz-excalidraw [caption="…"] [padding="24"]>
   <script type="application/json">{ "type": "excalidraw", "elements": [ … ] }</script>
-</dk-excalidraw>
+</vz-excalidraw>
 In Markdown: ```excalidraw. Supports rectangle, ellipse, diamond, line, arrow, freedraw, text and frame elements.
 Dark-mode automatically adapts black strokes and light fills so drawings stay readable in Light, Sepia and Dark.
 ```
 
-## dk-figure
+## vz-figure
 
 ```text
-dk-figure — image or SVG with numbered pins, unified Panzoom Lightbox zoom, dark-mode handling and Alt+click coordinates.
-<dk-figure src="screen.png" caption="Checkout screen" [dark="dim|paper|invert"] [alt="…"]>
-  <dk-pin x="32%" y="40%" title="Pay button">A note, HTML allowed.</dk-pin>
-</dk-figure>
+vz-figure — image or SVG with numbered pins, unified Panzoom Lightbox zoom, dark-mode handling and Alt+click coordinates.
+<vz-figure src="screen.png" caption="Checkout screen" [dark="dim|paper|invert"] [alt="…"]>
+  <vz-pin x="32%" y="40%" title="Pay button">A note, HTML allowed.</vz-pin>
+</vz-figure>
 ```
 
-## dk-illust
+## vz-illust
 
 ```text
-dk-illust — Studio-grade vector illustration library (46 offline CC0/MIT SVGs + 300+ on-demand CDN scenes).
+vz-illust — Studio-grade vector illustration library (46 offline CC0/MIT SVGs + 300+ on-demand CDN scenes).
 Attrs: name="doodle:coffee | human:standing-5 | spot:pipeline | flowbite:woman-working-servers | gitlab:empty-state/empty-ai-catalog-md"
        tone="accent|info|ok|warn|bad|idea|muted" height="210" align="center|left|right"
        caption="..." frame="card|none" (default frameless) flip exportable="true|false"
 Packs:
   - doodle:*   12 offline Open Doodles editorial ink-and-accent scenes (CC0 Public Domain)
   - human:*    12 offline Humaaans flat editorial human figures (CC0 Public Domain)
-  - spot:*     22 offline GitLab Pajamas technical spot illustrations (MIT License)
+  - spot:*     22 offline GitLab Pajamas technical spot illustrations (MIT)
   - flowbite:* 54 on-demand Flowbite 3D product scenes via jsDelivr (MIT, auto Light/Dark)
   - gitlab:*   253 on-demand GitLab Pajamas SVGs via jsDelivr (MIT, CSS-variable native)
-API: DK.listIllusts(), DK.registerIllust(name, { vb, svg, pack, label }).
+API: VZ.listIllusts(), VZ.registerIllust(name, { vb, svg, pack, label }).
 ```
 
-## dk-scene
+## vz-scene
 
 ```text
-dk-scene — declarative editorial character illustrations, comic storyboards & spatial scenes.
+vz-scene — declarative editorial character illustrations, comic storyboards & spatial scenes.
 HTML form:
-  <dk-scene style="clean|sketch|minimal" layout="strip|stage" [cols="3"] [backdrop="none|dots|grid|paper"] [exportable]>
-    <dk-panel title="1 · Arriving home">
-      <dk-actor id="u" body="editorial|flat|bean|stick" hair="short|bob|part|wave|bun|cap|none" glasses pose="tired" prop="phone" at="25,70" say="Just 5 minutes…">You</dk-actor>
-      <dk-prop id="door" kind="door" at="76,66">Charger shelf</dk-prop>
-      <dk-link from="u" to="door" curve="up">Plug in here</dk-link>
-    </dk-panel>
-  </dk-scene>
+  <vz-scene style="clean|sketch|minimal" layout="strip|stage" [cols="3"] [backdrop="none|dots|grid|paper"] [exportable]>
+    <vz-panel title="1 · Arriving home">
+      <vz-actor id="u" body="editorial|flat|bean|stick" hair="short|bob|part|wave|bun|cap|none" glasses pose="tired" prop="phone" at="25,70" say="Just 5 minutes…">You</vz-actor>
+      <vz-prop id="door" kind="door" at="76,66">Charger shelf</vz-prop>
+      <vz-link from="u" to="door" curve="up">Plug in here</vz-link>
+    </vz-panel>
+  </vz-scene>
 Markdown fence (```scene clean strip cols=3):
   [1 · Arriving home]
     actor u body=editorial hair=short glasses pose=tired prop=phone @25,70 say="Just 5 minutes…" label="You"
@@ -70,20 +70,20 @@ Auto-measures Latin/Unicode speech bubbles (zero text clipping), adapts to all 6
 ## stamps
 
 ```text
-dk-stamps — Editorial modern vector characters (editorial / flat / bean / stick) + architectural props + FX badges.
-Used by <dk-scene> and extensible via DK.registerStamp(name, fn).
+vz-stamps — Editorial modern vector characters (editorial / flat / bean / stick) + architectural props + FX badges.
+Used by <vz-scene> and extensible via VZ.registerStamp(name, fn).
 Features proportioned editorial anatomy (tailored sleeves, trousers, shoes, 6 hairstyles, optional glasses)
-and crisp Swiss vector props that adapt automatically across all 6 docs-kit themes.
+and crisp Swiss vector props that adapt automatically across all 6 VizBox themes.
 ```
 
-## dk-svg
+## vz-svg
 
 ```text
-dk-svg (also dk-sketch / doc-sketch) — upgrades any raw <svg> with optional hand-drawn Rough.js style,
+vz-svg — upgrades any raw <svg> with optional hand-drawn Rough.js style,
 dark-mode adaptation, Panzoom lightbox zoom, and standalone SVG export.
-<dk-svg [sketch] [roughness="1.2"] [fill-style="hachure|solid|zigzag|dots"] [dark="adaptive|dim|paper|invert|none"] [caption="…"]>
+<vz-svg [sketch] [roughness="1.2"] [fill-style="hachure|solid|zigzag|dots"] [dark="adaptive|dim|paper|invert|none"] [caption="…"]>
   <svg viewBox="0 0 400 200">…any SVG…</svg>
-</dk-svg>
+</vz-svg>
 Fixes rounded corners (rx/ry) in Rough.js, preserves id/class/data-* attributes, uses vendored Patrick Hand font
 in sketch mode, and re-renders cleanly on live theme switches without reloading.
 ```

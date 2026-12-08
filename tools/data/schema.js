@@ -1,5 +1,5 @@
-/* dk-schema — compact data model, database table, and type schema card with cross-table FK links.
-   <dk-schema name="group_ticket_session" [badge="Postgres"] [caption="…"]>
+/* vz-schema — compact data model, database table, and type schema card with cross-table FK links.
+   <vz-schema name="group_ticket_session" [badge="Postgres"] [caption="…"]>
      <script type="text/plain">
        id          uuid        PK       Session primary key
        site_id     varchar(32) IDX,REQ  FK -> sites.id
@@ -7,10 +7,10 @@
        passes      int         =0       Physical sensor count
        mismatch    int         GEN      passes - scans
      </script>
-   </dk-schema>
+   </vz-schema>
    In Markdown: ```schema name="group_ticket_session" badge="Postgres" fence.
    Supports PK/FK/IDX/UQ/REQ/OPT/GEN/DEPRECATED pills, =default values, nested .field rows,
-   and hover/click highlighting for -> other_table.col links across sibling <dk-schema> cards. */
+   and hover/click highlighting for -> other_table.col links across sibling <vz-schema> cards. */
 (() => {
   const FLAG_ALIASES = {
     PK: 'PK', PRIMARY: 'PK',
@@ -28,7 +28,7 @@
   const ICO_TABLE = '<svg class="dsch-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/></svg>';
   const ICO_ARROW = '<svg class="dsch-ref-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>';
 
-  // ---------- Pure DSL Parser (exported as DK.parseSchemaDSL) ----------
+  // ---------- Pure DSL Parser (exported as VZ.parseSchemaDSL) ----------
   function splitTokens(line) {
     const toks = [];
     let cur = '', quote = '', paren = 0;
@@ -256,18 +256,18 @@
     const indentStyle = f.depth > 0 ? ` style="--dsch-d:${f.depth}"` : '';
     const nameHtml = `<span class="dsch-name${f.deprecated ? ' is-dep' : ''}">`
       + (f.depth > 0 ? '<span class="dsch-dot">.</span>' : '')
-      + `${DK.esc(f.name)}</span>`;
-    const typeHtml = `<span class="dsch-type">${DK.esc(f.type)}</span>`;
-    const pillsHtml = f.flags.map(fl => `<span class="dsch-pill ${pillClass(fl)}">${DK.esc(fl)}</span>`).join('')
-      + (f.default !== null ? `<span class="dsch-pill p-def">=${DK.esc(f.default)}</span>` : '');
+      + `${VZ.esc(f.name)}</span>`;
+    const typeHtml = `<span class="dsch-type">${VZ.esc(f.type)}</span>`;
+    const pillsHtml = f.flags.map(fl => `<span class="dsch-pill ${pillClass(fl)}">${VZ.esc(fl)}</span>`).join('')
+      + (f.default !== null ? `<span class="dsch-pill p-def">=${VZ.esc(f.default)}</span>` : '');
     const refTarget = f.ref ? (f.ref.column ? `${f.ref.table}.${f.ref.column}` : f.ref.table) : '';
     const refHtml = f.ref
-      ? `<button type="button" class="dsch-ref" data-ref-table="${DK.esc(f.ref.table)}" data-ref-col="${DK.esc(f.ref.column)}" title="Jump to ${DK.esc(refTarget)}">${ICO_ARROW}<span>${DK.esc(refTarget)}</span></button>`
+      ? `<button type="button" class="dsch-ref" data-ref-table="${VZ.esc(f.ref.table)}" data-ref-col="${VZ.esc(f.ref.column)}" title="Jump to ${VZ.esc(refTarget)}">${ICO_ARROW}<span>${VZ.esc(refTarget)}</span></button>`
       : '';
-    const descHtml = f.description ? `<span class="dsch-desc">${DK.esc(f.description)}</span>` : '';
+    const descHtml = f.description ? `<span class="dsch-desc">${VZ.esc(f.description)}</span>` : '';
     const isPk = f.flags.includes('PK');
 
-    return `<div class="dsch-row${f.depth > 0 ? ' is-nested' : ''}${isPk ? ' is-pk' : ''}" data-col="${DK.esc(f.fullName)}" data-leaf="${DK.esc(f.name)}"${indentStyle}>`
+    return `<div class="dsch-row${f.depth > 0 ? ' is-nested' : ''}${isPk ? ' is-pk' : ''}" data-col="${VZ.esc(f.fullName)}" data-leaf="${VZ.esc(f.name)}"${indentStyle}>`
       + `<div class="dsch-c-name">${nameHtml}</div>`
       + `<div class="dsch-c-type">${typeHtml}</div>`
       + `<div class="dsch-c-meta">${pillsHtml}${refHtml}</div>`
@@ -284,7 +284,7 @@
 
   function findTargetSchema(tableName) {
     const low = String(tableName || '').toLowerCase();
-    return [...document.querySelectorAll('dk-schema, doc-schema')].find(
+    return [...document.querySelectorAll('vz-schema, vz-schema')].find(
       el => (el.dataset.schema || '').toLowerCase() === low
     ) || null;
   }
@@ -315,48 +315,48 @@
     const lowCol = colName.toLowerCase();
     document.querySelectorAll('.dsch-ref').forEach(btn => {
       if ((btn.dataset.refTable || '').toLowerCase() === lowTable && (!btn.dataset.refCol || btn.dataset.refCol.toLowerCase() === lowCol)) {
-        btn.closest('dk-schema, doc-schema')?.classList.add('dsch-ref-card');
+        btn.closest('vz-schema, vz-schema')?.classList.add('dsch-ref-card');
         btn.closest('.dsch-row')?.classList.add('dsch-ref-row');
       }
     });
   }
 
-  class DkSchema extends HTMLElement {
+  class VzSchema extends HTMLElement {
     connectedCallback() {
       if (this._ready) return;
       this._ready = true;
       let raw = '';
-      try { raw = DK.payload(this).text; } catch (e) { return DK.fail(this, `dk-schema: ${e.message}`); }
+      try { raw = VZ.payload(this).text; } catch (e) { return VZ.fail(this, `vz-schema: ${e.message}`); }
       this._raw = raw;
 
       const parsed = parseSchemaDSL(raw);
       const name = this.getAttribute('name') || parsed.name || 'schema';
       const badge = this.getAttribute('badge') || parsed.badge || '';
       const caption = this.getAttribute('caption') || '';
-      if (!parsed.fields.length) return DK.fail(this, 'dk-schema: needs at least one field line');
+      if (!parsed.fields.length) return VZ.fail(this, 'vz-schema: needs at least one field line');
 
       this._parsed = { ...parsed, name, badge };
       this.dataset.schema = name;
 
       const all = flattenFields(parsed.fields);
       const head = `<div class="dsch-head">`
-        + `<div class="dsch-title">${ICO_TABLE}<code class="dsch-tname">${DK.esc(name)}</code>`
-        + (badge ? `<span class="dsch-badge">${DK.esc(badge)}</span>` : '')
+        + `<div class="dsch-title">${ICO_TABLE}<code class="dsch-tname">${VZ.esc(name)}</code>`
+        + (badge ? `<span class="dsch-badge">${VZ.esc(badge)}</span>` : '')
         + `</div>`
         + `<div class="dsch-hmeta"><span class="dsch-count">${all.length} ${all.length === 1 ? 'field' : 'fields'}</span>`
-        + DK.button('copy', 'copy', DK.t('copy'), { iconOnly: true, sm: true })
+        + VZ.button('copy', 'copy', VZ.t('copy'), { iconOnly: true, sm: true })
         + `</div></div>`;
 
       const rowsHtml = all.map(renderFieldRow).join('');
-      const capHtml = caption ? `<div class="dsch-cap">${DK.esc(caption)}</div>` : '';
+      const capHtml = caption ? `<div class="dsch-cap">${VZ.esc(caption)}</div>` : '';
 
       this.innerHTML = `<div class="dsch-card">${head}<div class="dsch-list">${rowsHtml}</div>${capHtml}</div>`;
 
       // Interactions: copy, hover/focus FK highlight, click-to-jump
       this.addEventListener('click', async e => {
         if (e.target.closest('[data-a="copy"]')) {
-          const ok = await DK.copy(raw);
-          DK.toast(ok ? DK.t('copied', { what: name }) : DK.t('copyFailed'));
+          const ok = await VZ.copy(raw);
+          VZ.toast(ok ? VZ.t('copied', { what: name }) : VZ.t('copyFailed'));
           return;
         }
         const refBtn = e.target.closest('.dsch-ref');
@@ -389,6 +389,6 @@
     }
   }
 
-  DK.parseSchemaDSL = parseSchemaDSL;
-  DK.define('dk-schema', DkSchema, 'doc-schema');
+  VZ.parseSchemaDSL = parseSchemaDSL;
+  VZ.define('vz-schema', VzSchema);
 })();

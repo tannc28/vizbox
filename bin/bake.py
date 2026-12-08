@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Compile any docs-kit page into a single, zero-CDN standalone static HTML file.
+"""Compile any VizBox page into a single, zero-CDN standalone static HTML file.
 
   python3 bin/bake.py page.html -o dist/page-static.html
 
-Renders Markdown, <dk-scene>, <dk-diagram>, <dk-flow>, <dk-svg>, Mermaid, charts, tables, code and maths via
-headless Chrome (?eager), inlines all active local kit stylesheets, removes external runtime script tags, and
+Renders Markdown, <vz-scene>, <vz-diagram>, <vz-flow>, <vz-svg>, Mermaid, charts, tables, code and maths via
+headless Chrome (?eager), inlines all active local VizBox stylesheets, removes external runtime script tags, and
 writes a self-contained HTML page that opens cleanly offline, with JS disabled, and is fully SEO-indexable.
 """
 import argparse, os, pathlib, re, shutil, subprocess, sys
@@ -50,10 +50,10 @@ def bake(src_path, out_path):
     if not dom.strip():
         sys.exit(f"Chrome returned empty DOM for {src}\n{proc.stderr}")
 
-    # Remove dynamic kit script tags and prefetch links so the baked page has zero runtime / CDN dependency
-    dom = re.sub(r'<script[^>]+src=["\'][^"\']*(?:core|page|doc|vendor/|tools/)[^"\']*\.js["\'][^>]*></script>\s*', "", dom)
+    # Remove dynamic VizBox script tags and prefetch links so the baked page has zero runtime / CDN dependency
+    dom = re.sub(r'<script[^>]+src=["\'][^"\']*(?:core|page|vendor/|tools/)[^"\']*\.js["\'][^>]*></script>\s*', "", dom)
     dom = re.sub(r'<link[^>]+rel=["\']prefetch["\'][^>]*>\s*', "", dom)
-    dom = dom.replace("docs-css-wait", "")
+    dom = dom.replace("vz-css-wait", "")
     dom = inline_local_css(dom, src.parent)
 
     out = pathlib.Path(out_path)
@@ -62,7 +62,7 @@ def bake(src_path, out_path):
     print(f"baked {src.name} -> {out} ({out.stat().st_size:,} bytes, zero-CDN standalone)")
 
 def main():
-    ap = argparse.ArgumentParser(description="Bake a docs-kit HTML page into a zero-CDN static HTML file.")
+    ap = argparse.ArgumentParser(description="Bake a VizBox HTML page into a zero-CDN static HTML file.")
     ap.add_argument("input", help="Source HTML file")
     ap.add_argument("-o", "--output", help="Destination HTML file (default: <stem>.static.html)")
     args = ap.parse_args()

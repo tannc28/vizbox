@@ -1,25 +1,27 @@
-# docs-kit v1.0.0 — Shells, Themes & Headless Mode
+# VizBox v1.0.0 — Shells, Themes & Headless Mode
 
-Headless (0% global CSS): `<script src="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/core.js" defer></script>`
-Instant Page (opt-in shell): `<script src="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/page.js" data-shell="blog"></script>`
-MCP Server (zero-dep stdio): `claude mcp add docs-kit -- npx -y @tannc26/docs-kit mcp`
+Headless / AI Artifacts (0% global CSS): `<script src="https://cdn.jsdelivr.net/npm/vizbox@1.0.0/core.js" defer></script>`
+Instant Page (opt-in shell): `<script src="https://cdn.jsdelivr.net/npm/vizbox@1.0.0/page.js" data-shell="blog"></script>`
+CLI Scaffold: `npx vizbox init artifact.html --shell artifact` (or `doc|blog|magazine|slides|bento|none`)
+MCP Server (zero-dep stdio): `claude mcp add vizbox -- npx -y vizbox mcp`
 
-## Available Shells (`@layer dk.shell`)
+## Available Shells (`@layer vz.shell`)
 
 - `bento` (`shells/bento.css`): Shell: bento (Full-width Dashboard, Feature Showcase, Product Brief for Laptop, Full HD & 2K)
 - `blog` (`shells/blog.css`): Shell: blog (Personal blog, essay, deep-dive article)
 - `doc` (`shells/doc.css`): Shell: doc (Swiss Studio Crisp — Full-Width Edge-to-Edge for Laptop, Full HD & 2K)
 - `magazine` (`shells/magazine.css`): Shell: magazine (Editorial handbook, book summary, illustrated long-form)
 - `slides` (`shells/slides.css`): Shell: slides (Full-viewport presentation deck from the exact same Markdown/HTML)
-- `none`: Markdown + `<dk-*>` tools with zero layout CSS.
+- `artifact`: Clean headless HTML starter loading `core.js` with a minimal custom `<style>` block for 100% creative layout freedom.
+- `none`: Markdown + `<vz-*>` tools with zero layout CSS.
 - Density modes: add `data-density="compact"` (dense reference/runbook) or `data-density="airy"` (roomy editorial) on `<script src="page.js">` or `<html>`.
 
 ## Built-in Themes (`data-theme="…"` on `<html>` — 6 WCAG AA themes)
 - `light`, `paper` (editorial teal/cream), `mono` (monochrome Swiss graphite), `sepia` (warm paper), `dark` (auto-follows OS when `data-theme` is unset), `blueprint` (dark technical navy).
-- Override any `--dk-*` token (`--dk-accent`, `--dk-bg`, `--dk-surface`, `--dk-ink`, `--dk-sans`, `--dk-serif`, `--dk-sketch`, `--dk-radius`) in plain `<style>` — never needs `!important`.
+- Override any `--vz-*` token (`--vz-accent`, `--vz-bg`, `--vz-surface`, `--vz-ink`, `--vz-sans`, `--vz-serif`, `--vz-sketch`, `--vz-radius`) in plain `<style>` — never needs `!important`.
 
-## Extension Hooks (`window.DK`)
-- `DK.configure({ theme, themes, labels, mermaid, echarts, rough })`
-- `DK.registerTool(tag, spec)` · `DK.registerFence(lang, fn)` · `DK.registerLib(name, spec)`
-- `DK.registerStamp(name, fn)` · `DK.registerDiagram(type, fn)` · `DK.registerTheme(name, vars)` · `DK.registerIcon(name, svg)`
-- `DK.serializeSVG(svgEl)` · `DK.exportPNG(svgEl, { scale: 2, mode: 'copy' | 'download' })` · `DK.toMarkdown(root)`
+## Extension Hooks (`window.VZ`)
+- `VZ.configure({ theme, themes, labels, mermaid, echarts, rough })`
+- `VZ.registerTool(tag, spec)` · `VZ.registerFence(lang, fn)` · `VZ.registerLib(name, spec)`
+- `VZ.registerStamp(name, fn)` · `VZ.registerDiagram(type, fn)` · `VZ.registerTheme(name, vars)` · `VZ.registerIcon(name, svg)`
+- `VZ.serializeSVG(svgEl)` · `VZ.exportPNG(svgEl, { scale: 2, mode: 'copy' | 'download' })` · `VZ.toMarkdown(root)`

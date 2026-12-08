@@ -1,30 +1,30 @@
-@layer dk.components {
-  :is(dk-scrolly, doc-scrolly) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); gap: 1.25rem; margin: .85rem 0; align-items: start; }
+@layer vz.components {
+  vz-scrolly { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); gap: 1.25rem; margin: .85rem 0; align-items: start; }
   .dsc-stage { grid-column: 2; grid-row: 1; position: sticky; top: 1.25rem; min-width: 0; }
   .dsc-steps { grid-column: 1; grid-row: 1; padding: 1.5rem 0 8vh; min-width: 0; }
-  :is(dk-scrolly, doc-scrolly).dsc-left .dsc-stage { grid-column: 1; }
-  :is(dk-scrolly, doc-scrolly).dsc-left .dsc-steps { grid-column: 2; }
-  :is(dk-scrolly, doc-scrolly).dsc-left { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
+  vz-scrolly.dsc-left .dsc-stage { grid-column: 1; }
+  vz-scrolly.dsc-left .dsc-steps { grid-column: 2; }
+  vz-scrolly.dsc-left { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
   .dsc-step {
     margin: 0 0 18vh; padding: .75rem .9rem;
-    border: 1px solid var(--dk-line); border-radius: var(--dk-radius);
-    background: var(--dk-surface); box-shadow: var(--dk-elev);
+    border: 1px solid var(--vz-line); border-radius: var(--vz-radius);
+    background: var(--vz-surface); box-shadow: var(--vz-elev);
     opacity: .52; transition: opacity .25s, box-shadow .25s, border-color .25s;
   }
   .dsc-step:last-child { margin-bottom: 0; }
-  .dsc-step.on { opacity: 1; border-color: color-mix(in srgb, var(--dk-accent) 48%, var(--dk-line)); box-shadow: var(--dk-shadow); }
+  .dsc-step.on { opacity: 1; border-color: color-mix(in srgb, var(--vz-accent) 48%, var(--vz-line)); box-shadow: var(--vz-shadow); }
   .dsc-step > :first-child { margin-top: 0; }
   .dsc-step > :last-child { margin-bottom: 0; }
-  .dsc-step h4 { margin: 0 0 .25rem; font-size: .92rem; color: var(--dk-ink); }
+  .dsc-step h4 { margin: 0 0 .25rem; font-size: .92rem; color: var(--vz-ink); }
   .dsc-step p { margin: .2rem 0; font-size: 13.5px; line-height: 1.5; }
   .dsc-stage > * { margin-top: 0; margin-bottom: 0; }
   @media (max-width: 860px) {
     /* the visual is pinned in the top half, in front; cards scroll up underneath it and trigger in the lower half */
-    :is(dk-scrolly, doc-scrolly), :is(dk-scrolly, doc-scrolly).dsc-left { display: block; }
-    .dsc-stage { position: sticky; top: 0; z-index: 2; max-height: 48vh; overflow: hidden; background: var(--dk-bg); padding: .35rem 0; box-shadow: 0 10px 12px -12px rgba(0, 0, 0, .35); }
+    vz-scrolly, vz-scrolly.dsc-left { display: block; }
+    .dsc-stage { position: sticky; top: 0; z-index: 2; max-height: 48vh; overflow: hidden; background: var(--vz-bg); padding: .35rem 0; box-shadow: 0 10px 12px -12px rgba(0, 0, 0, .35); }
     .dsc-steps { position: relative; z-index: 1; padding: 4vh 0 16vh; }
     .dsc-step { opacity: 1; margin-bottom: 16vh; }
-    .dsc-step:not(.on) { color: var(--dk-muted); }
+    .dsc-step:not(.on) { color: var(--vz-muted); }
   }
   @media print { .dsc-stage { position: static; } .dsc-steps { padding: 0; } .dsc-step { margin: 0 0 .85rem; opacity: 1; } }
 }

@@ -1,33 +1,33 @@
-/* docs-kit v1.0 — Shell: bento (Full-width Dashboard, Feature Showcase, Product Brief for Laptop, Full HD & 2K). */
-@layer dk.shell {
-  main.dk-bento-page { width: 100%; margin: 0; padding: clamp(1rem, 2vw, 1.8rem) clamp(16px, 2.5vw, 44px) 3.5rem; }
+/* VizBox v1.0 — Shell: bento (Full-width Dashboard, Feature Showcase, Product Brief for Laptop, Full HD & 2K). */
+@layer vz.shell {
+  main.vz-bento-page { width: 100%; margin: 0; padding: clamp(1rem, 2vw, 1.8rem) clamp(16px, 2.5vw, 44px) 3.5rem; }
 
-  .dk-hero {
+  .vz-hero {
     padding: clamp(1.4rem, 3vw, 2.4rem) clamp(1.2rem, 3vw, 2.2rem);
-    border-radius: calc(var(--dk-radius) + 2px);
-    border: 1px solid var(--dk-line);
-    background: var(--dk-surface);
+    border-radius: calc(var(--vz-radius) + 2px);
+    border: 1px solid var(--vz-line);
+    background: var(--vz-surface);
     margin-bottom: 1.15rem;
   }
-  .dk-hero .kicker { font: 600 12px/1 var(--dk-mono); color: var(--dk-accent); margin-bottom: .5rem; }
-  .dk-hero h1 { font-size: clamp(1.75rem, 3.2vw, 2.5rem); margin: 0 0 .55rem; max-width: 28ch; }
-  .dk-hero p { font-size: 1rem; color: var(--dk-ink2); max-width: 68ch; margin: 0 0 1rem; }
-  .dk-hero-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .vz-hero .kicker { font: 600 12px/1 var(--vz-mono); color: var(--vz-accent); margin-bottom: .5rem; }
+  .vz-hero h1 { font-size: clamp(1.75rem, 3.2vw, 2.5rem); margin: 0 0 .55rem; max-width: 28ch; }
+  .vz-hero p { font-size: 1rem; color: var(--vz-ink2); max-width: 68ch; margin: 0 0 1rem; }
+  .vz-hero-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 
-  .dk-bento { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: .85rem; margin: .9rem 0; }
-  .dk-bento > * {
+  .vz-bento { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: .85rem; margin: .9rem 0; }
+  .vz-bento > * {
     grid-column: span 4; min-width: 0;
-    background: var(--dk-bg); border: 1px solid var(--dk-line); border-radius: var(--dk-radius);
+    background: var(--vz-bg); border: 1px solid var(--vz-line); border-radius: var(--vz-radius);
     padding: .9rem 1.05rem;
   }
-  .dk-bento > * > h3:first-child { margin-top: 0; margin-bottom: .55rem; font-size: 13.5px; font-weight: 650; }
-  .dk-bento > .span-3 { grid-column: span 3; }
-  .dk-bento > .span-4 { grid-column: span 4; }
-  .dk-bento > .span-6 { grid-column: span 6; }
-  .dk-bento > .span-8 { grid-column: span 8; }
-  .dk-bento > .span-12 { grid-column: span 12; }
-  .dk-bento > .row-2 { grid-row: span 2; }
-  .dk-bento > .accent { background: var(--dk-accent-soft); border-color: color-mix(in srgb, var(--dk-accent) 30%, var(--dk-line)); }
-  @media (max-width: 1024px) { .dk-bento > *, .dk-bento > .span-3, .dk-bento > .span-4, .dk-bento > .span-8 { grid-column: span 6; } .dk-bento > .span-12 { grid-column: span 12; } }
-  @media (max-width: 680px) { .dk-bento > * { grid-column: span 12 !important; grid-row: auto !important; } }
+  .vz-bento > * > h3:first-child { margin-top: 0; margin-bottom: .55rem; font-size: 13.5px; font-weight: 650; }
+  .vz-bento > .span-3 { grid-column: span 3; }
+  .vz-bento > .span-4 { grid-column: span 4; }
+  .vz-bento > .span-6 { grid-column: span 6; }
+  .vz-bento > .span-8 { grid-column: span 8; }
+  .vz-bento > .span-12 { grid-column: span 12; }
+  .vz-bento > .row-2 { grid-row: span 2; }
+  .vz-bento > .accent { background: var(--vz-accent-soft); border-color: color-mix(in srgb, var(--vz-accent) 30%, var(--vz-line)); }
+  @media (max-width: 1024px) { .vz-bento > *, .vz-bento > .span-3, .vz-bento > .span-4, .vz-bento > .span-8 { grid-column: span 6; } .vz-bento > .span-12 { grid-column: span 12; } }
+  @media (max-width: 680px) { .vz-bento > * { grid-column: span 12 !important; grid-row: auto !important; } }
 }

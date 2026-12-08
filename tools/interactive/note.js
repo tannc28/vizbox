@@ -1,7 +1,7 @@
-/* dk-note — a numbered annotation badge on any element, with its note on hover or tap.
-   <doc-note for="#target" [title="…"] [tone="info|new|warn|bad"] [shape="ring|box|line"] [at="tr|tl|br|bl"]>
+/* vz-note — a numbered annotation badge on any element, with its note on hover or tap.
+   <vz-note for="#target" [title="…"] [tone="info|new|warn|bad"] [shape="ring|box|line"] [at="tr|tl|br|bl"]>
      Body HTML: mapping, code refs, why.
-   </doc-note>
+   </vz-note>
    An annotation on any element: a small numbered badge on the target's corner; hovering the badge or the target
    tints the target's outline and shows the body as a card (keyboard focus and tap work too; tap again or Esc closes).
    Default look is clean. `shape` opts into a hand-drawn mark (sketchy ring, box or underline) for whiteboard-style pages.
@@ -47,13 +47,13 @@
   addEventListener('scroll', () => open?.place(), { passive: true });
   addEventListener('resize', () => open?.place());
 
-  class DocNote extends HTMLElement {
+  class VzNote extends HTMLElement {
     connectedCallback() {
       if (this._ready) return;
       this._ready = true;
       const sel = this.getAttribute('for');
       const target = sel ? document.querySelector(sel) : this.previousElementSibling;
-      if (!target) return Docs.fail(this, `doc-note: target not found (${sel || 'previous sibling'})`);
+      if (!target) return VZ.fail(this, `vz-note: target not found (${sel || 'previous sibling'})`);
       const num = ++count;
       const tone = TONES.includes(this.getAttribute('tone')) ? this.getAttribute('tone') : 'info';
       const shape = SHAPES[this.getAttribute('shape')];
@@ -62,7 +62,7 @@
       const body = this.innerHTML;
 
       if (getComputedStyle(target).position === 'static') target.style.position = 'relative';
-      const stackIndex = target.querySelectorAll(':scope > dk-note, :scope > doc-note').length;
+      const stackIndex = target.querySelectorAll(':scope > vz-note, :scope > vz-note').length;
       target.dataset.dnTarget = '';
       this._moving = true;
       target.append(this);
@@ -92,12 +92,12 @@
       marker.className = `dn-marker dn-at-${at}`;
       marker.textContent = num;
       marker.style.setProperty('--dn-stack', stackIndex);
-      marker.setAttribute('aria-label', `${Docs.t('note', { n: num })}${title ? ': ' + title : ''}`);
+      marker.setAttribute('aria-label', `${VZ.t('note', { n: num })}${title ? ': ' + title : ''}`);
 
       const card = document.createElement('div');
       card.className = `dn-card dn-${tone}`;
       card.hidden = true;
-      card.innerHTML = `<div class="dn-title"><span>${num}</span>${DK.esc(title)}</div><div class="dn-body">${body}</div>`;
+      card.innerHTML = `<div class="dn-title"><span>${num}</span>${VZ.esc(title)}</div><div class="dn-body">${body}</div>`;
       document.body.append(card);
       this._card = card;
 
@@ -139,7 +139,7 @@
       // Hovering the target itself opens its innermost note only, so nested annotated parts stay usable.
       target.addEventListener('mouseover', e => {
         if (e.target.closest('[data-dn-target]') !== target || e.target.closest('.dn-card')) return;
-        if (target.querySelector(':scope > dk-note, :scope > doc-note') === this) enter();
+        if (target.querySelector(':scope > vz-note, :scope > vz-note') === this) enter();
       });
       target.addEventListener('mouseleave', leave);
     }
@@ -151,5 +151,5 @@
       this._card?.remove();
     }
   }
-  DK.define('dk-note', DocNote, 'doc-note');
+  VZ.define('vz-note', VzNote);
 })();

@@ -1,50 +1,50 @@
-/* docs-kit v1.0 — Shell: blog (Personal blog, essay, deep-dive article).
-   Centered comfortable reading column (68ch) with wide-bleed breakouts (.dk-wide, .dk-full) for visuals. No forced sidebar! */
-@layer dk.shell {
+/* VizBox v1.0 — Shell: blog (Personal blog, essay, deep-dive article).
+   Centered comfortable reading column (70ch) with wide-bleed breakouts (.vz-wide, .vz-full) for visuals. No forced sidebar! */
+@layer vz.shell {
   :root:not([data-density="compact"]):not([data-density="airy"]) body { font-size: 16px; line-height: 1.66; }
-  main.dk-blog {
-    --dk-measure: 70ch;
-    --dk-wide-w: min(1040px, calc(100vw - 32px));
+  main.vz-blog {
+    --vz-measure: 70ch;
+    --vz-wide-w: min(1040px, calc(100vw - 32px));
     display: grid;
     grid-template-columns:
       [full-start] minmax(14px, 1fr)
       [wide-start] minmax(0, 150px)
-      [text-start] min(var(--dk-measure), calc(100% - 28px))
+      [text-start] min(var(--vz-measure), calc(100% - 28px))
       [text-end] minmax(0, 150px)
       [wide-end] minmax(14px, 1fr)
       [full-end];
     padding-block: clamp(1.25rem, 2.8vw, 2.1rem) 3.8rem;
   }
-  main.dk-blog > * { grid-column: text; min-width: 0; }
-  main.dk-blog > .doc-md { display: contents; }
-  main.dk-blog > .doc-md > * { grid-column: text; min-width: 0; }
+  main.vz-blog > * { grid-column: text; min-width: 0; }
+  main.vz-blog > .vz-md { display: contents; }
+  main.vz-blog > .vz-md > * { grid-column: text; min-width: 0; }
 
   /* Visuals & data blocks automatically break out wider than the prose column for clarity */
-  main.dk-blog :is(
-    .dk-wide, .wide, .split, .dk-bento,
-    dk-illust, doc-illust, dk-scene, doc-scene, dk-flow, doc-flow, dk-seq, doc-seq,
-    dk-diagram, doc-diagram, dk-excalidraw, doc-excalidraw,
-    dk-preview, doc-preview, dk-mock, doc-mock,
-    dk-compare, doc-compare, dk-scrolly, doc-scrolly,
-    dk-chart, doc-chart, dk-map, doc-map, dk-graph, doc-graph,
-    dk-diff, doc-diff, dk-vega, doc-vega, dk-table, doc-table,
-    dk-api, doc-api, dk-schema, doc-schema, dk-tree, doc-tree, dk-kpi, doc-kpi,
-    dk-cards, doc-cards, dk-callout, doc-callout, dk-command, doc-command,
-    dk-tabs, doc-tabs, dk-zoom, doc-zoom, dk-figure, doc-figure,
-    dk-video, doc-video, dk-cast, doc-cast
+  main.vz-blog :is(
+    .vz-wide, .wide, .split, .vz-bento,
+    vz-illust, vz-scene, vz-flow, vz-seq,
+    vz-diagram, vz-excalidraw,
+    vz-preview, vz-mock,
+    vz-compare, vz-scrolly,
+    vz-chart, vz-map, vz-graph,
+    vz-diff, vz-vega, vz-table,
+    vz-api, vz-schema, vz-tree, vz-kpi,
+    vz-cards, vz-callout, vz-command,
+    vz-tabs, vz-zoom, vz-figure,
+    vz-video, vz-cast
   ) {
     grid-column: wide;
   }
-  main.dk-blog .dk-full { grid-column: full; }
+  main.vz-blog .vz-full { grid-column: full; }
 
-  main.dk-blog h1 { font-family: var(--dk-serif); font-size: clamp(1.85rem, 3.3vw, 2.5rem); font-weight: 700; line-height: 1.15; letter-spacing: -.025em; margin-bottom: .55rem; }
-  main.dk-blog h2 { font-family: var(--dk-serif); font-size: clamp(1.32rem, 2vw, 1.58rem); border-top: 0; padding-top: .25rem; margin-top: 1.85rem; }
-  main.dk-blog h3 { font-family: var(--dk-serif); font-size: 1.12rem; }
-  main.dk-blog .doc-head { border-bottom: 1px solid var(--dk-line); padding-bottom: 1rem; margin-bottom: 1.25rem; }
-  main.dk-blog .lede { font-size: 1.08rem; color: var(--dk-ink2); line-height: 1.56; }
-  main.dk-blog blockquote { font-family: var(--dk-serif); font-style: italic; font-size: 1.02rem; border-left-color: var(--dk-accent); padding-left: 1rem; }
+  main.vz-blog h1 { font-family: var(--vz-serif); font-size: clamp(1.85rem, 3.3vw, 2.5rem); font-weight: 700; line-height: 1.15; letter-spacing: -.025em; margin-bottom: .55rem; }
+  main.vz-blog h2 { font-family: var(--vz-serif); font-size: clamp(1.32rem, 2vw, 1.58rem); border-top: 0; padding-top: .25rem; margin-top: 1.85rem; }
+  main.vz-blog h3 { font-family: var(--vz-serif); font-size: 1.12rem; }
+  main.vz-blog .vz-head { border-bottom: 1px solid var(--vz-line); padding-bottom: 1rem; margin-bottom: 1.25rem; }
+  main.vz-blog .lede { font-size: 1.08rem; color: var(--vz-ink2); line-height: 1.56; }
+  main.vz-blog blockquote { font-family: var(--vz-serif); font-style: italic; font-size: 1.02rem; border-left-color: var(--vz-accent); padding-left: 1rem; }
 
   @media print {
-    main.dk-blog { display: block; padding: 0; }
+    main.vz-blog { display: block; padding: 0; }
   }
 }

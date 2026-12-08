@@ -1,12 +1,12 @@
-/* dk-scene — declarative editorial character illustrations, comic storyboards & spatial scenes.
+/* vz-scene — declarative editorial character illustrations, comic storyboards & spatial scenes.
    HTML form:
-     <dk-scene style="clean|sketch|minimal" layout="strip|stage" [cols="3"] [backdrop="none|dots|grid|paper"] [exportable]>
-       <dk-panel title="1 · Arriving home">
-         <dk-actor id="u" body="editorial|flat|bean|stick" hair="short|bob|part|wave|bun|cap|none" glasses pose="tired" prop="phone" at="25,70" say="Just 5 minutes…">You</dk-actor>
-         <dk-prop id="door" kind="door" at="76,66">Charger shelf</dk-prop>
-         <dk-link from="u" to="door" curve="up">Plug in here</dk-link>
-       </dk-panel>
-     </dk-scene>
+     <vz-scene style="clean|sketch|minimal" layout="strip|stage" [cols="3"] [backdrop="none|dots|grid|paper"] [exportable]>
+       <vz-panel title="1 · Arriving home">
+         <vz-actor id="u" body="editorial|flat|bean|stick" hair="short|bob|part|wave|bun|cap|none" glasses pose="tired" prop="phone" at="25,70" say="Just 5 minutes…">You</vz-actor>
+         <vz-prop id="door" kind="door" at="76,66">Charger shelf</vz-prop>
+         <vz-link from="u" to="door" curve="up">Plug in here</vz-link>
+       </vz-panel>
+     </vz-scene>
    Markdown fence (```scene clean strip cols=3):
      [1 · Arriving home]
        actor u body=editorial hair=short glasses pose=tired prop=phone @25,70 say="Just 5 minutes…" label="You"
@@ -16,7 +16,7 @@
 (() => {
   const NS = 'http://www.w3.org/2000/svg';
 
-  // ---------- Compact Scene DSL Parser (pure function, unit-tested via DK.parseSceneDSL) ----------
+  // ---------- Compact Scene DSL Parser (pure function, unit-tested via VZ.parseSceneDSL) ----------
   function parseAttrs(str) {
     const out = {};
     const re = /([a-z][a-z0-9-]*)=(?:"([^"]*)"|'([^']*)'|(\S+))|@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)(?:\.\.(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?))?/gi;
@@ -87,18 +87,18 @@
   }
 
   function parseHtmlPanels(host) {
-    const panelEls = [...host.children].filter(c => /^(DK|DOC)-PANEL|SCENE-PANEL$/.test(c.tagName));
+    const panelEls = [...host.children].filter(c => c.tagName === 'VZ-PANEL');
     const groups = panelEls.length ? panelEls : [host];
     return groups.map(pEl => {
       const zones = [], items = [], links = [];
       for (const c of [...pEl.children]) {
-        const tag = c.tagName.toLowerCase();
+        const tag = c.tagName;
         const at = (c.getAttribute('at') || '').split(/\.\./);
         const [x, y] = (at[0] || '').split(',').map(v => parseFloat(v));
         const [x2, y2] = (at[1] || '').split(',').map(v => parseFloat(v));
-        if (tag.endsWith('zone')) {
+        if (tag === 'VZ-ZONE') {
           zones.push({ id: c.id || c.getAttribute('key') || '', label: c.getAttribute('label') || c.textContent.trim(), x: isNaN(x) ? 0 : x, y: isNaN(y) ? 0 : y, x2: isNaN(x2) ? 100 : x2, y2: isNaN(y2) ? 30 : y2, tone: c.getAttribute('tone') || 'info' });
-        } else if (tag.endsWith('actor')) {
+        } else if (tag === 'VZ-ACTOR') {
           items.push({
             kind: 'actor', id: c.id || c.getAttribute('key') || `a${items.length}`,
             x: isNaN(x) ? 50 : x, y: isNaN(y) ? 68 : y, scale: parseFloat(c.getAttribute('scale')) || 1,
@@ -110,7 +110,7 @@
             say: c.getAttribute('say') || undefined, think: c.getAttribute('think') || undefined,
             flip: c.hasAttribute('flip'),
           });
-        } else if (tag.endsWith('prop')) {
+        } else if (tag === 'VZ-PROP') {
           items.push({
             kind: 'prop', id: c.id || c.getAttribute('key') || `p${items.length}`,
             propKind: c.getAttribute('kind') || 'box',
@@ -118,14 +118,14 @@
             scale: parseFloat(c.getAttribute('scale')) || 1, label: c.getAttribute('label') ?? c.textContent.trim(),
             tone: c.getAttribute('tone') || 'accent', fov: c.getAttribute('fov') || undefined,
           });
-        } else if (tag.endsWith('link') || tag.endsWith('arrow')) {
+        } else if (tag === 'VZ-LINK' || tag === 'VZ-ARROW') {
           links.push({
             from: c.getAttribute('from'), to: c.getAttribute('to'),
             label: c.getAttribute('label') || c.textContent.trim(),
             curve: c.getAttribute('curve') || 'auto', dashed: c.hasAttribute('dashed'),
             both: c.hasAttribute('both'), tone: c.getAttribute('tone') || 'ink',
           });
-        } else if (tag.endsWith('note-box') || tag.endsWith('callout')) {
+        } else if (tag === 'VZ-NOTE-BOX' || tag === 'VZ-CALLOUT') {
           items.push({ kind: 'note', id: c.id || `n${items.length}`, text: c.textContent.trim(), x: isNaN(x) ? 50 : x, y: isNaN(y) ? 20 : y, tone: c.getAttribute('tone') || 'warn' });
         }
       }
@@ -147,13 +147,13 @@
   }
 
   function makeBubble(svg, text, targetX, targetY, kind, W, H, fontFamily, topPad = 10) {
-    const { el } = window.DK_STAMPS;
+    const { el } = window.VZ_STAMPS;
     const lines = wrapLines(text, W < 360 ? 20 : 26);
     const lineH = 17;
     const fontSize = 13.5;
     // Render text offscreen-measured or exact width estimate + getBBox refinement once mounted
-    const g = el('g', { class: 'dksc-bubble' });
-    const textEl = el('text', { 'font-family': fontFamily, 'font-size': fontSize, fill: 'var(--dk-ink)', 'text-anchor': 'middle' });
+    const g = el('g', { class: 'vzsc-bubble' });
+    const textEl = el('text', { 'font-family': fontFamily, 'font-size': fontSize, fill: 'var(--vz-ink)', 'text-anchor': 'middle' });
     lines.forEach((ln, i) => textEl.append(el('tspan', { x: 0, dy: i ? lineH : 0 }, ln)));
     // Initial estimate (refined with real getBBox after mount)
     const maxLen = Math.max(...lines.map(l => l.length), 6);
@@ -164,7 +164,7 @@
 
     const rect = el('rect', {
       x: bx - estW / 2, y: by - estH / 2, width: estW, height: estH,
-      rx: kind === 'think' ? 14 : 9, fill: 'var(--dk-surface)', stroke: 'var(--dk-line-strong)', 'stroke-width': 1.35,
+      rx: kind === 'think' ? 14 : 9, fill: 'var(--vz-surface)', stroke: 'var(--vz-line-strong)', 'stroke-width': 1.35,
     });
     if (kind === 'think') rect.setAttribute('stroke-dasharray', '4 3');
     g.append(rect);
@@ -172,13 +172,13 @@
     // Tail pointing smoothly toward actor head
     let dot1, dot2, tailPath, seamLine;
     if (kind === 'think') {
-      dot1 = el('circle', { r: 2.8, fill: 'var(--dk-surface)', stroke: 'var(--dk-line-strong)', 'stroke-width': 1.25 });
-      dot2 = el('circle', { r: 1.8, fill: 'var(--dk-surface)', stroke: 'var(--dk-line-strong)', 'stroke-width': 1.15 });
+      dot1 = el('circle', { r: 2.8, fill: 'var(--vz-surface)', stroke: 'var(--vz-line-strong)', 'stroke-width': 1.25 });
+      dot2 = el('circle', { r: 1.8, fill: 'var(--vz-surface)', stroke: 'var(--vz-line-strong)', 'stroke-width': 1.15 });
       g.append(dot1, dot2);
     } else {
-      tailPath = el('path', { fill: 'var(--dk-surface)', stroke: 'var(--dk-line-strong)', 'stroke-width': 1.35, 'stroke-linejoin': 'round' });
+      tailPath = el('path', { fill: 'var(--vz-surface)', stroke: 'var(--vz-line-strong)', 'stroke-width': 1.35, 'stroke-linejoin': 'round' });
       // Mask seam line inside bubble
-      seamLine = el('line', { stroke: 'var(--dk-surface)', 'stroke-width': 2.2, 'data-keep': '1' });
+      seamLine = el('line', { stroke: 'var(--vz-surface)', 'stroke-width': 2.2, 'data-keep': '1' });
       g.append(tailPath, seamLine);
     }
     const positionTail = (cx, cy, bw, bh) => {
@@ -226,7 +226,7 @@
   function applyRough(svg) {
     if (!window.rough) return;
     const rc = rough.svg(svg);
-    const base = { roughness: 0.65, bowing: 0.75, disableMultiStroke: true, fillStyle: 'solid', ...(DK.config.rough || {}) };
+    const base = { roughness: 0.65, bowing: 0.75, disableMultiStroke: true, fillStyle: 'solid', ...(VZ.config.rough || {}) };
     const targets = [...svg.querySelectorAll('rect, circle, ellipse, line, polygon, path')]
       .filter(n => !n.closest('defs, marker, [data-keep]'));
     targets.forEach((n, idx) => {
@@ -262,42 +262,42 @@
 
   let uid = 0;
 
-  class DkScene extends HTMLElement {
+  class VzScene extends HTMLElement {
     async connectedCallback() {
       if (this._ready) return;
       this._ready = true;
       this._rawHtml = this.innerHTML;
-      const hasHtmlChildren = [...this.children].some(c => /^(DK|DOC|SCENE)-(PANEL|ACTOR|PROP|ZONE|LINK|ARROW|NOTE-BOX|CALLOUT)$/.test(c.tagName));
-      this._panels = hasHtmlChildren ? parseHtmlPanels(this) : parseSceneDSL(DK.payload(this).text);
-      if (!this._panels.length) return DK.fail(this, 'dk-scene: needs panels, actors/props, or scene DSL text');
+      const hasHtmlChildren = [...this.children].some(c => /^VZ-(PANEL|ACTOR|PROP|ZONE|LINK|ARROW|NOTE-BOX|CALLOUT)$/.test(c.tagName));
+      this._panels = hasHtmlChildren ? parseHtmlPanels(this) : parseSceneDSL(VZ.payload(this).text);
+      if (!this._panels.length) return VZ.fail(this, 'vz-scene: needs panels, actors/props, or scene DSL text');
 
       try {
-        await DK.lib('stamps');
-        if (this._isSketch()) await DK.lib('rough');
-      } catch (e) { return DK.fail(this, `dk-scene: ${e.message}`); }
+        await VZ.lib('stamps');
+        if (this._isSketch()) await VZ.lib('rough');
+      } catch (e) { return VZ.fail(this, `vz-scene: ${e.message}`); }
 
       await this._render();
       this._onTheme = () => this._render();
-      document.addEventListener('dk:theme', this._onTheme);
+      document.addEventListener('vz:theme', this._onTheme);
     }
 
-    disconnectedCallback() { if (this._onTheme) document.removeEventListener('dk:theme', this._onTheme); }
+    disconnectedCallback() { if (this._onTheme) document.removeEventListener('vz:theme', this._onTheme); }
     _isSketch() { return this.getAttribute('style') === 'sketch' || this.hasAttribute('sketch'); }
     toSVG() { return this.querySelector('svg'); }
 
     async _render() {
-      const { el, drawActor, drawProp, colorOf, softOf } = window.DK_STAMPS;
+      const { el, drawActor, drawProp, colorOf, softOf } = window.VZ_STAMPS;
       const sketch = this._isSketch();
       const layout = this.getAttribute('layout') || (this._panels.length > 1 ? 'strip' : 'stage');
       const cols = parseInt(this.getAttribute('cols'), 10) || Math.min(this._panels.length, 3);
       const backdrop = this.getAttribute('backdrop') || (sketch ? 'dots' : 'none');
       const bodyDefault = this.getAttribute('body') || 'editorial';
-      const font = sketch ? 'var(--dk-sketch)' : 'var(--dk-sans)';
+      const font = sketch ? 'var(--vz-sketch)' : 'var(--vz-sans)';
       if (sketch && document.fonts?.load) {
         await Promise.race([document.fonts.load('400 16px "Patrick Hand"'), new Promise(r => setTimeout(r, 1200))]).catch(() => {});
       }
 
-      const idBase = `dksc${++uid}`;
+      const idBase = `vzsc${++uid}`;
       const isStrip = layout === 'strip' && this._panels.length > 1;
       const panelW = isStrip ? 320 : 760;
       const panelH = isStrip ? 214 : 264;
@@ -306,7 +306,7 @@
       const totalW = isStrip ? cols * panelW + (cols - 1) * gap : panelW;
       const totalH = isStrip ? rows * panelH + (rows - 1) * gap : panelH;
 
-      const svg = el('svg', { viewBox: `0 0 ${totalW} ${totalH}`, class: `dksc-svg${sketch ? ' is-sketch' : ''}`, role: 'img', 'aria-label': this.getAttribute('caption') || this._panels.map(p => p.title).filter(Boolean).join(' · ') || 'Scene illustration' });
+      const svg = el('svg', { viewBox: `0 0 ${totalW} ${totalH}`, class: `vzsc-svg${sketch ? ' is-sketch' : ''}`, role: 'img', 'aria-label': this.getAttribute('caption') || this._panels.map(p => p.title).filter(Boolean).join(' · ') || 'Scene illustration' });
 
       // Defs: arrowheads & subtle backdrop pattern
       const defs = el('defs');
@@ -318,11 +318,11 @@
       });
       if (backdrop === 'dots') {
         const pat = el('pattern', { id: `${idBase}-bg`, width: 16, height: 16, patternUnits: 'userSpaceOnUse' });
-        pat.append(el('circle', { cx: 2, cy: 2, r: 1, fill: 'var(--dk-line)' }));
+        pat.append(el('circle', { cx: 2, cy: 2, r: 1, fill: 'var(--vz-line)' }));
         defs.append(pat);
       } else if (backdrop === 'grid') {
         const pat = el('pattern', { id: `${idBase}-bg`, width: 24, height: 24, patternUnits: 'userSpaceOnUse' });
-        pat.append(el('path', { d: 'M24 0 H0 V24', fill: 'none', stroke: 'var(--dk-line)', 'stroke-width': 0.8 }));
+        pat.append(el('path', { d: 'M24 0 H0 V24', fill: 'none', stroke: 'var(--vz-line)', 'stroke-width': 0.8 }));
         defs.append(pat);
       }
       svg.append(defs);
@@ -336,7 +336,7 @@
         const pg = el('g', { transform: `translate(${ox},${oy})` });
 
         // Panel frame (crisp Swiss card)
-        pg.append(el('rect', { x: 1, y: 1, width: panelW - 2, height: panelH - 2, rx: 8, fill: 'var(--dk-bg)', stroke: 'var(--dk-line)', 'stroke-width': 1, 'data-keep': '1' }));
+        pg.append(el('rect', { x: 1, y: 1, width: panelW - 2, height: panelH - 2, rx: 8, fill: 'var(--vz-bg)', stroke: 'var(--vz-line)', 'stroke-width': 1, 'data-keep': '1' }));
         if (backdrop === 'dots' || backdrop === 'grid') {
           pg.append(el('rect', { x: 2, y: 2, width: panelW - 4, height: panelH - 4, rx: 7, fill: `url(#${idBase}-bg)`, 'data-keep': '1' }));
         }
@@ -344,9 +344,9 @@
         // Optional panel title strip at top
         const topPad = panel.title ? 32 : 10;
         if (panel.title) {
-          pg.append(el('path', { d: `M1 9 Q1 1 9 1 H${panelW - 9} Q${panelW - 1} 1 ${panelW - 1} 9 V30 H1 Z`, fill: 'var(--dk-surface)', 'data-keep': '1' }));
-          pg.append(el('line', { x1: 1, y1: 30, x2: panelW - 1, y2: 30, stroke: 'var(--dk-line)', 'stroke-width': 1, 'data-keep': '1' }));
-          pg.append(el('text', { x: 12, y: 20, 'font-family': font, 'font-size': 12.5, 'font-weight': 640, fill: 'var(--dk-ink)' }, panel.title));
+          pg.append(el('path', { d: `M1 9 Q1 1 9 1 H${panelW - 9} Q${panelW - 1} 1 ${panelW - 1} 9 V30 H1 Z`, fill: 'var(--vz-surface)', 'data-keep': '1' }));
+          pg.append(el('line', { x1: 1, y1: 30, x2: panelW - 1, y2: 30, stroke: 'var(--vz-line)', 'stroke-width': 1, 'data-keep': '1' }));
+          pg.append(el('text', { x: 12, y: 20, 'font-family': font, 'font-size': 12.5, 'font-weight': 640, fill: 'var(--vz-ink)' }, panel.title));
         }
 
         const innerH = panelH - topPad - 12;
@@ -374,7 +374,7 @@
             wrap.append(ag);
             pg.append(wrap);
             if (it.label) {
-              pg.append(el('text', { x: cx, y: Math.min(panelH - 8, ty + 110 * sc + 16), 'font-family': font, 'font-size': 12, 'font-weight': 580, fill: 'var(--dk-ink2)', 'text-anchor': 'middle' }, it.label));
+              pg.append(el('text', { x: cx, y: Math.min(panelH - 8, ty + 110 * sc + 16), 'font-family': font, 'font-size': 12, 'font-weight': 580, fill: 'var(--vz-ink2)', 'text-anchor': 'middle' }, it.label));
             }
             anchors.set(it.id, { x: cx, y: cy, w: (it.pose === 'crowd' ? 88 : 48) * sc, h: 86 * sc, headY: ty + 14 * sc });
             if (it.say || it.think) {
@@ -383,7 +383,7 @@
           } else if (it.kind === 'prop') {
             // Line-spanning prop (e.g., fence @0,52..100,52) — subtle architectural dashed rule
             if (it.propKind === 'fence' && it.x2 !== undefined) {
-              pg.append(el('line', { x1: px(it.x) + 10, y1: py(it.y), x2: px(it.x2) - 10, y2: py(it.y2), stroke: 'var(--dk-line-strong)', 'stroke-width': 1.5, 'stroke-dasharray': '6 5', 'stroke-linecap': 'round', 'data-keep': '1' }));
+              pg.append(el('line', { x1: px(it.x) + 10, y1: py(it.y), x2: px(it.x2) - 10, y2: py(it.y2), stroke: 'var(--vz-line-strong)', 'stroke-width': 1.5, 'stroke-dasharray': '6 5', 'stroke-linecap': 'round', 'data-keep': '1' }));
               anchors.set(it.id, { x: (px(it.x) + px(it.x2)) / 2, y: (py(it.y) + py(it.y2)) / 2, w: 40, h: 16 });
             } else {
               const sc = (isStrip ? 0.68 : 0.8) * (it.scale || 1);
@@ -393,7 +393,7 @@
               pg.append(wrap);
               if (it.label) {
                 const dyLbl = it.propKind === 'camera' ? 28 * sc : 52 * sc;
-                pg.append(el('text', { x: cx, y: Math.min(panelH - 6, cy + dyLbl), 'font-family': font, 'font-size': 11.5, 'font-weight': 580, fill: 'var(--dk-ink2)', 'text-anchor': 'middle' }, it.label));
+                pg.append(el('text', { x: cx, y: Math.min(panelH - 6, cy + dyLbl), 'font-family': font, 'font-size': 11.5, 'font-weight': 580, fill: 'var(--vz-ink2)', 'text-anchor': 'middle' }, it.label));
               }
               anchors.set(it.id, { x: cx, y: cy, w: 72 * sc, h: 66 * sc });
             }
@@ -402,7 +402,7 @@
             const nw = Math.max(90, Math.max(...lines.map(l => l.length)) * 7.6 + 22);
             const nh = lines.length * 16 + 14;
             pg.append(el('rect', { x: cx - nw / 2, y: cy - nh / 2, width: nw, height: nh, rx: 8, fill: softOf(it.tone), stroke: colorOf(it.tone), 'stroke-width': 1.5 }));
-            const txt = el('text', { x: cx, y: cy - ((lines.length - 1) * 16) / 2 + 4, 'font-family': font, 'font-size': 12.5, 'font-weight': 600, fill: 'var(--dk-ink)', 'text-anchor': 'middle' });
+            const txt = el('text', { x: cx, y: cy - ((lines.length - 1) * 16) / 2 + 4, 'font-family': font, 'font-size': 12.5, 'font-weight': 600, fill: 'var(--vz-ink)', 'text-anchor': 'middle' });
             lines.forEach((ln, i) => txt.append(el('tspan', { x: cx, dy: i ? 16 : 0 }, ln)));
             pg.append(txt);
             anchors.set(it.id, { x: cx, y: cy, w: nw, h: nh });
@@ -431,7 +431,7 @@
             const lx = 0.25 * x1 + 0.5 * mx + 0.25 * x2;
             const ly = 0.25 * y1 + 0.5 * my + 0.25 * y2 - 7;
             const pillW = lk.label.length * 6.5 + 16;
-            pg.append(el('rect', { x: lx - pillW / 2, y: ly - 12.5, width: pillW, height: 18, rx: 5, fill: 'var(--dk-bg)', stroke: 'var(--dk-line)', 'stroke-width': 0.8, opacity: '0.96', 'data-keep': '1' }));
+            pg.append(el('rect', { x: lx - pillW / 2, y: ly - 12.5, width: pillW, height: 18, rx: 5, fill: 'var(--vz-bg)', stroke: 'var(--vz-line)', 'stroke-width': 0.8, opacity: '0.96', 'data-keep': '1' }));
             pg.append(el('text', { x: lx, y: ly, 'font-family': font, 'font-size': 11, 'font-weight': 600, fill: colorOf(lk.tone), 'text-anchor': 'middle' }, lk.label));
           }
         });
@@ -440,21 +440,21 @@
       });
 
       const wrap = document.createElement('div');
-      wrap.className = 'dksc-stage dk-viewable';
+      wrap.className = 'vzsc-stage vz-viewable';
       wrap.tabIndex = 0;
       wrap.append(svg);
       const parts = [wrap];
       const cap = this.getAttribute('caption');
-      if (cap) parts.push(Object.assign(document.createElement('figcaption'), { className: 'dksc-caption', textContent: cap }));
+      if (cap) parts.push(Object.assign(document.createElement('figcaption'), { className: 'vzsc-caption', textContent: cap }));
       this.replaceChildren(...parts);
 
       // Measure bubbles against real rendered DOM fonts before applying Rough.js
       bubblesToMeasure.forEach(b => b._measure?.());
       if (sketch) applyRough(svg);
 
-      const openView = () => DK.openLightbox(wrap, { node: svg, exportable: true, filename: 'scene.svg' });
+      const openView = () => VZ.openLightbox(wrap, { node: svg, exportable: true, filename: 'scene.svg' });
       wrap.addEventListener('click', e => {
-        if (e.target.closest('.dk-tools-bar')) return;
+        if (e.target.closest('.vz-tools-bar')) return;
         openView();
       });
       wrap.addEventListener('keydown', e => {
@@ -462,11 +462,11 @@
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openView(); }
       });
       if (this.hasAttribute('exportable') || !this.hasAttribute('no-tools')) {
-        DK.attachExportBar(wrap, () => svg, { filename: 'scene.svg', lightbox: true });
+        VZ.attachExportBar(wrap, () => svg, { filename: 'scene.svg', lightbox: true });
       }
     }
   }
 
-  DK.parseSceneDSL = parseSceneDSL;
-  DK.define('dk-scene', DkScene, 'doc-scene');
+  VZ.parseSceneDSL = parseSceneDSL;
+  VZ.define('vz-scene', VzScene);
 })();

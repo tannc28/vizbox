@@ -1,5 +1,5 @@
-name: 'docs-kit Render SVG'
-description: 'Render docs-kit diagrams, storyboards, and illustrations to standalone Light/Dark SVGs (and optional 2x Retina PNGs) with zero build setup.'
+name: 'VizBox Render SVG'
+description: 'Render VizBox diagrams, storyboards, and illustrations to standalone Light/Dark SVGs (and optional 2x Retina PNGs) with zero build setup.'
 author: 'tannc28'
 
 branding:
@@ -8,7 +8,7 @@ branding:
 
 inputs:
   input:
-    description: 'Path to an HTML page or Markdown snippet containing docs-kit visuals.'
+    description: 'Path to an HTML page or Markdown snippet containing VizBox visuals.'
     required: true
   output-dir:
     description: 'Directory where exported SVG/PNG files will be written.'
@@ -19,7 +19,7 @@ inputs:
     required: false
     default: 'both'
   selector:
-    description: 'Optional CSS selector to target specific elements (e.g. "dk-scene, pre.mermaid").'
+    description: 'Optional CSS selector to target specific elements (e.g. "vz-scene, pre.mermaid").'
     required: false
     default: ''
   png:
@@ -35,7 +35,7 @@ inputs:
     required: false
     default: '22'
   package-version:
-    description: 'npm version of @tannc26/docs-kit (e.g. "latest", "1.0.0", or "local" to invoke ./bin/cli.mjs).'
+    description: 'npm version of vizbox (e.g. "latest", "1.0.0", or "local" to invoke ./bin/cli.mjs).'
     required: false
     default: 'latest'
 
@@ -55,34 +55,36 @@ runs:
       with:
         node-version: ${{ inputs.node-version }}
 
-    - name: Export docs-kit visuals
+    - name: Export VizBox visuals
       id: render
       shell: bash
       env:
-        DK_INPUT: ${{ inputs.input }}
-        DK_OUTPUT_DIR: ${{ inputs.output-dir }}
-        DK_THEME: ${{ inputs.theme }}
-        DK_SELECTOR: ${{ inputs.selector }}
-        DK_PNG: ${{ inputs.png }}
-        DK_SCALE: ${{ inputs.scale }}
-        DK_PKG_VER: ${{ inputs.package-version }}
+        VZ_INPUT: ${{ inputs.input }}
+        VZ_OUTPUT_DIR: ${{ inputs.output-dir }}
+        VZ_THEME: ${{ inputs.theme }}
+        VZ_SELECTOR: ${{ inputs.selector }}
+        VZ_PNG: ${{ inputs.png }}
+        VZ_SCALE: ${{ inputs.scale }}
+        VZ_PKG_VER: ${{ inputs.package-version }}
       run: |
         set -euo pipefail
-        mkdir -p "$DK_OUTPUT_DIR"
+        mkdir -p "$VZ_OUTPUT_DIR"
 
-        ARGS=(export-svg "$DK_INPUT" -o "$DK_OUTPUT_DIR" --theme "$DK_THEME" --scale "$DK_SCALE")
-        if [ -n "$DK_SELECTOR" ]; then
-          ARGS+=(--selector "$DK_SELECTOR")
+        ARGS=(export-svg "$VZ_INPUT" -o "$VZ_OUTPUT_DIR" --theme "$VZ_THEME" --scale "$VZ_SCALE")
+        if [ -n "$VZ_SELECTOR" ]; then
+          ARGS+=(--selector "$VZ_SELECTOR")
         fi
-        if [ "$DK_PNG" = "true" ]; then
+        if [ "$VZ_PNG" = "true" ]; then
           ARGS+=(--png)
         fi
 
-        if [ "$DK_PKG_VER" = "local" ]; then
+        if [ "$VZ_PKG_VER" = "local" ]; then
           node ./bin/cli.mjs "${ARGS[@]}"
+        elif [ "$VZ_PKG_VER" = "latest" ]; then
+          npx -y vizbox "${ARGS[@]}"
         else
-          npx -y "@tannc26/docs-kit@${DK_PKG_VER}" "${ARGS[@]}"
+          npx -y "vizbox@${VZ_PKG_VER}" "${ARGS[@]}"
         fi
 
-        FILES=$(find "$DK_OUTPUT_DIR" -maxdepth 1 -type f \( -name '*.svg' -o -name '*.png' \) | sort | paste -sd ',' -)
+        FILES=$(find "$VZ_OUTPUT_DIR" -maxdepth 1 -type f \( -name '*.svg' -o -name '*.png' \) | sort | paste -sd ',' -)
         echo "files=${FILES}" >> "$GITHUB_OUTPUT"

@@ -1,9 +1,9 @@
-/* dk-code — highlighted code with file name, line numbers, marked/diff/focus lines and a copy button.
-   <dk-code lang="java" [file="OrderService.java"] [start="42"] [mark="45,47-48"]>
+/* vz-code — highlighted code with file name, line numbers, marked/diff/focus lines and a copy button.
+   <vz-code lang="java" [file="OrderService.java"] [start="42"] [mark="45,47-48"]>
      <script type="text/plain">…code…</script>
-   </dk-code>
+   </vz-code>
    Supports Shiki-style inline line markers: // [!code ++], // [!code --], // [!code focus], // [!code highlight]
-   (also # / -- / block or HTML comments). Uses DK.t('copy') for i18n, swaps syntax theme automatically on dk:theme. */
+   (also # / -- / block or HTML comments). Uses VZ.t('copy') for i18n, swaps syntax theme automatically on vz:theme. */
 (() => {
   const parseMarks = s => {
     const set = new Set();
@@ -16,12 +16,12 @@
 
   const DIRECTIVE_RE = /\s*(?:\/\/|#|--|\/\*|<!--)\s*\[!code\s+(\+\+|--|focus|highlight)\]\s*(?:\*\/|-->)?\s*$/;
 
-  class DkCode extends HTMLElement {
+  class VzCode extends HTMLElement {
     async connectedCallback() {
       if (this._ready) return;
       this._ready = true;
       let raw;
-      try { raw = DK.payload(this).text.replace(/\t/g, '    '); } catch (e) { return DK.fail(this, `dk-code: ${e.message}`); }
+      try { raw = VZ.payload(this).text.replace(/\t/g, '    '); } catch (e) { return VZ.fail(this, `vz-code: ${e.message}`); }
       const lang = (this.getAttribute('lang') || '').toLowerCase();
       const file = this.getAttribute('file');
       const start = parseInt(this.getAttribute('start'), 10) || 1;
@@ -44,9 +44,9 @@
       const code = lines.join('\n');
 
       const head = '<div class="dcode-head">'
-        + (file ? `<span class="dcode-file">${DK.esc(file)}${this.hasAttribute('start') ? `:${start}` : ''}</span>` : '')
-        + (lang ? `<span class="dk-badge badge">${DK.esc(lang)}</span>` : '')
-        + `<span class="sp"></span>${DK.button('copy', 'copy', DK.t('copy'), { sm: true })}</div>`;
+        + (file ? `<span class="dcode-file">${VZ.esc(file)}${this.hasAttribute('start') ? `:${start}` : ''}</span>` : '')
+        + (lang ? `<span class="vz-badge badge">${VZ.esc(lang)}</span>` : '')
+        + `<span class="sp"></span>${VZ.button('copy', 'copy', VZ.t('copy'), { sm: true })}</div>`;
       const gutter = lines.map((_, i) => {
         const k = kinds[i];
         const cls = k === 'add' ? 'add' : k === 'del' ? 'del' : k === 'focus' ? 'focus' : k === 'mark' ? 'on' : (hasFocus ? 'dim' : '');
@@ -63,18 +63,18 @@
         : '';
 
       this.innerHTML = `${head}<div class="dcode-body${hasFocus ? ' has-focus' : ''}"><div class="dcode-gutter">${gutter}</div>`
-        + `<div class="dcode-scroll"><div class="dcode-bands">${bands}</div><pre><code class="hljs">${DK.esc(code)}</code></pre>${veil}</div></div>`;
+        + `<div class="dcode-scroll"><div class="dcode-bands">${bands}</div><pre><code class="hljs">${VZ.esc(code)}</code></pre>${veil}</div></div>`;
       this.querySelector('[data-a="copy"]').addEventListener('click', async () => {
-        await DK.copy(code);
-        DK.toast(DK.t('copied', { what: 'Code' }));
+        await VZ.copy(code);
+        VZ.toast(VZ.t('copied', { what: 'Code' }));
       });
       if (!lang || lang === 'text' || lang === 'plain') return;
       try {
-        const [known] = await Promise.all([DK.hljsLang(lang), DK.hljsTheme()]);
-        if (!known) return console.warn('[dk] dk-code: unknown language', lang);
+        const [known] = await Promise.all([VZ.hljsLang(lang), VZ.hljsTheme()]);
+        if (!known) return console.warn('[vz] vz-code: unknown language', lang);
         this.querySelector('code').innerHTML = hljs.highlight(code, { language: lang, ignoreIllegals: true }).value;
-      } catch (e) { console.error('[dk] dk-code', e); }
+      } catch (e) { console.error('[vz] vz-code', e); }
     }
   }
-  DK.define('dk-code', DkCode, 'doc-code');
+  VZ.define('vz-code', VzCode);
 })();

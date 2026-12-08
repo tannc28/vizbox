@@ -1,6 +1,6 @@
-# Copy-Paste Recipes
+# VizBox Copy-Paste Recipes
 
-Short, battle-tested visual patterns ready to drop into any Markdown page (`page.js`) or custom HTML blog (`core.js`).
+Short, battle-tested visual patterns ready to drop into any Markdown page (`page.js`) or custom HTML site / AI artifact (`core.js` — 0% CSS lock-in).
 
 - [`storyboard-3-panel.md`](storyboard-3-panel.md) — 3-panel editorial character comic strip
 - [`spatial-camera-roi.md`](spatial-camera-roi.md) — Spatial stage with ROI zones, fence, camera FOV & crowd

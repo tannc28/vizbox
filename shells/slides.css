@@ -1,49 +1,49 @@
-/* docs-kit v1.0 — Shell: slides (Full-viewport presentation deck from the exact same Markdown/HTML).
+/* VizBox v1.0 — Shell: slides (Full-viewport presentation deck from the exact same Markdown/HTML).
    Arrow keys / Space navigate; G toggles overview grid; Print renders one slide per page. */
-@layer dk.shell {
-  body.dk-slides-mode { overflow: hidden; background: var(--dk-bg); }
-  .dk-deck { position: relative; width: 100vw; height: 100dvh; overflow: hidden; }
-  .dk-slide {
+@layer vz.shell {
+  body.vz-slides-mode { overflow: hidden; background: var(--vz-bg); }
+  .vz-deck { position: relative; width: 100vw; height: 100dvh; overflow: hidden; }
+  .vz-slide {
     position: absolute; inset: 0; display: none; flex-direction: column; justify-content: safe center;
     padding: clamp(2rem, 5vw, 4.5rem) clamp(2rem, 7vw, 7rem) 4.5rem;
     overflow-y: auto; max-width: 1320px; margin: 0 auto; font-size: clamp(16px, 1.45vw, 22px); line-height: 1.55;
   }
-  .dk-slide.active { display: flex; }
+  .vz-slide.active { display: flex; }
   @media (prefers-reduced-motion: no-preference) {
-    .dk-slide.active { animation: dk-slide-in .22s var(--dk-ease); }
+    .vz-slide.active { animation: vz-slide-in .22s var(--vz-ease); }
   }
-  @keyframes dk-slide-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-  .dk-slide h1 { font-size: clamp(2.3rem, 5vw, 3.8rem); line-height: 1.08; margin-bottom: 1rem; }
-  .dk-slide h2 { border-top: 0; padding-top: 0; margin: 0 0 1.2rem; font-size: clamp(1.6rem, 3vw, 2.4rem); color: var(--dk-ink); }
-  .dk-slide-bar {
+  @keyframes vz-slide-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .vz-slide h1 { font-size: clamp(2.3rem, 5vw, 3.8rem); line-height: 1.08; margin-bottom: 1rem; }
+  .vz-slide h2 { border-top: 0; padding-top: 0; margin: 0 0 1.2rem; font-size: clamp(1.6rem, 3vw, 2.4rem); color: var(--vz-ink); }
+  .vz-slide-bar {
     position: fixed; left: 16px; right: 16px; bottom: 14px; z-index: 45;
     display: flex; align-items: center; gap: .5rem; padding: .35rem .6rem;
-    border-radius: 14px; border: 1px solid var(--dk-line);
-    background: color-mix(in srgb, var(--dk-surface) 84%, transparent);
+    border-radius: 14px; border: 1px solid var(--vz-line);
+    background: color-mix(in srgb, var(--vz-surface) 84%, transparent);
     -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
-    box-shadow: var(--dk-shadow); font-size: 13px; color: var(--dk-muted);
+    box-shadow: var(--vz-shadow); font-size: 13px; color: var(--vz-muted);
   }
-  .dk-slide-bar .sp { flex: 1; }
-  .dk-slide-bar .dk-slide-num { font-family: var(--dk-mono); font-weight: 600; color: var(--dk-ink2); padding: 0 .4rem; }
+  .vz-slide-bar .sp { flex: 1; }
+  .vz-slide-bar .vz-slide-num { font-family: var(--vz-mono); font-weight: 600; color: var(--vz-ink2); padding: 0 .4rem; }
 
   /* Grid overview (press G) */
-  body.dk-slides-grid { overflow: auto; }
-  body.dk-slides-grid .dk-deck {
+  body.vz-slide-grid { overflow: auto; }
+  body.vz-slide-grid .vz-deck {
     height: auto; overflow: visible; padding: 2rem clamp(16px, 3vw, 40px) 5rem;
     display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.2rem;
   }
-  body.dk-slides-grid .dk-slide {
+  body.vz-slide-grid .vz-slide {
     position: relative; inset: auto; display: flex; aspect-ratio: 16 / 10; max-width: none; margin: 0;
-    padding: 1.2rem; font-size: 12px; border: 1px solid var(--dk-line); border-radius: var(--dk-radius);
-    background: var(--dk-surface); box-shadow: var(--dk-shadow); cursor: pointer; overflow: hidden;
+    padding: 1.2rem; font-size: 12px; border: 1px solid var(--vz-line); border-radius: var(--vz-radius);
+    background: var(--vz-surface); box-shadow: var(--vz-shadow); cursor: pointer; overflow: hidden;
   }
-  body.dk-slides-grid .dk-slide.active { outline: 3px solid var(--dk-accent); }
-  body.dk-slides-grid .dk-slide h1, body.dk-slides-grid .dk-slide h2 { font-size: 1.15rem; margin-bottom: .4rem; }
+  body.vz-slide-grid .vz-slide.active { outline: 3px solid var(--vz-accent); }
+  body.vz-slide-grid .vz-slide h1, body.vz-slide-grid .vz-slide h2 { font-size: 1.15rem; margin-bottom: .4rem; }
 
   @media print {
-    body.dk-slides-mode { overflow: visible; background: #fff; color: #111110; }
-    .dk-deck { height: auto; overflow: visible; }
-    .dk-slide { position: static; display: flex !important; min-height: 92vh; break-after: page; page-break-after: always; color: var(--dk-ink); }
-    .dk-slide-bar { display: none !important; }
+    body.vz-slides-mode { overflow: visible; background: #fff; color: #111110; }
+    .vz-deck { height: auto; overflow: visible; }
+    .vz-slide { position: static; display: flex !important; min-height: 92vh; break-after: page; page-break-after: always; color: var(--vz-ink); }
+    .vz-slide-bar { display: none !important; }
   }
 }

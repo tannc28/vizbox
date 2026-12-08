@@ -1,33 +1,33 @@
-@layer dk.components {
-  :is(dk-sidenote, doc-sidenote) { display: inline; font-family: var(--dk-sans); }
-  .dksn-ref {
+@layer vz.components {
+  vz-sidenote { display: inline; font-family: var(--vz-sans); }
+  .vzsn-ref {
     display: inline-flex; align-items: center; justify-content: center; vertical-align: super;
     min-width: 1.25em; height: 1.25em; padding: 0 .25em; margin: 0 .1em;
-    font: 700 .7em/1 var(--dk-mono); color: var(--dk-accent);
-    background: var(--dk-accent-soft); border: 0; border-radius: 999px; cursor: pointer;
+    font: 700 .7em/1 var(--vz-mono); color: var(--vz-accent);
+    background: var(--vz-accent-soft); border: 0; border-radius: 999px; cursor: pointer;
   }
-  .dksn-ref:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--dk-ring); }
-  .dksn-body {
+  .vzsn-ref:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--vz-ring); }
+  .vzsn-body {
     display: none; margin: .55rem 0; padding: .6rem .85rem; border-radius: 10px;
-    border: 1px solid var(--dk-line); border-left: 3px solid var(--dk-accent);
-    background: var(--dk-surface); color: var(--dk-ink2); font-size: .86rem; line-height: 1.5;
+    border: 1px solid var(--vz-line); border-left: 3px solid var(--vz-accent);
+    background: var(--vz-surface); color: var(--vz-ink2); font-size: .86rem; line-height: 1.5;
   }
-  :is(dk-sidenote, doc-sidenote).open .dksn-body { display: block; }
-  .dksn-num { color: var(--dk-accent); font-family: var(--dk-mono); font-size: .85em; margin-right: .25rem; }
+  vz-sidenote.open .vzsn-body { display: block; }
+  .vzsn-num { color: var(--vz-accent); font-family: var(--vz-mono); font-size: .85em; margin-right: .25rem; }
   /* Wide screens in blog shell: float cleanly into the right margin */
   @media (min-width: 1220px) {
-    main.dk-blog .dksn-body {
+    main.vz-blog .vzsn-body {
       display: block; float: right; clear: right; width: 220px; margin: .15rem -256px .75rem 0;
-      padding: .35rem .65rem; border: 0; border-left: 2px solid var(--dk-line); border-radius: 0;
-      background: transparent; font-size: .82rem; color: var(--dk-muted);
+      padding: .35rem .65rem; border: 0; border-left: 2px solid var(--vz-line); border-radius: 0;
+      background: transparent; font-size: .82rem; color: var(--vz-muted);
     }
   }
   @media print {
-    .dksn-body {
+    .vzsn-body {
       display: block !important; float: none !important; width: auto !important;
       margin: .4rem 0 !important; padding: .45rem .7rem !important;
-      border: 1px solid var(--dk-line) !important; border-left: 3px solid var(--dk-accent) !important;
-      background: var(--dk-surface) !important; color: var(--dk-ink2) !important;
+      border: 1px solid var(--vz-line) !important; border-left: 3px solid var(--vz-accent) !important;
+      background: var(--vz-surface) !important; color: var(--vz-ink2) !important;
     }
   }
 }

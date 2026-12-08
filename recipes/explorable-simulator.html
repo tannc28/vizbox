@@ -1,11 +1,11 @@
-<!-- Recipe: Zero-JS Explorable Simulator (drop into any page with core.js or page.js) -->
-<dk-state rps="200" latency="80" pods="4">
-  <dk-slider bind="rps" min="20" max="1000" step="20" unit=" req/s" label="Traffic"></dk-slider>
-  <dk-slider bind="latency" min="10" max="400" step="10" unit=" ms" label="Latency"></dk-slider>
-  <dk-slider bind="pods" min="1" max="12" step="1" label="Pods"></dk-slider>
+<!-- Recipe: Zero-JS Explorable Simulator (drop into any page or AI artifact with core.js or page.js) -->
+<vz-state rps="200" latency="80" pods="4">
+  <vz-slider bind="rps" min="20" max="1000" step="20" unit=" req/s" label="Traffic"></vz-slider>
+  <vz-slider bind="latency" min="10" max="400" step="10" unit=" ms" label="Latency"></vz-slider>
+  <vz-slider bind="pods" min="1" max="12" step="1" label="Pods"></vz-slider>
   <p style="margin-top:.8rem">
-    In-flight: <dk-out expr="round(rps * latency / 1000, 1)"></dk-out> ·
-    Per pod: <dk-out expr="round((rps * latency / 1000) / pods, 1)"></dk-out> ·
-    Health: <dk-out expr="(rps * latency / 1000) / pods > 25 ? 'Overloaded' : 'Healthy'" tone-expr="(rps * latency / 1000) / pods > 25 ? 'bad' : 'ok'"></dk-out>
+    In-flight: <vz-out expr="round(rps * latency / 1000, 1)"></vz-out> ·
+    Per pod: <vz-out expr="round((rps * latency / 1000) / pods, 1)"></vz-out> ·
+    Health: <vz-out expr="(rps * latency / 1000) / pods > 25 ? 'Overloaded' : 'Healthy'" tone-expr="(rps * latency / 1000) / pods > 25 ? 'bad' : 'ok'"></vz-out>
   </p>
-</dk-state>
+</vz-state>

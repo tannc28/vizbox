@@ -1,7 +1,7 @@
-/* dk-drawer — details for any element in a side panel, opened by clicking the element.
-   <doc-drawer for="#target" title="…" [side="right|left"] [width="560px"] [id="…"]>
-     Body HTML: anything — doc-flow, pre.mermaid, doc-figure, a mock, notes, a table.
-   </doc-drawer>
+/* vz-drawer — details for any element in a side panel, opened by clicking the element.
+   <vz-drawer for="#target" title="…" [side="right|left"] [width="560px"] [id="…"]>
+     Body HTML: anything — vz-flow, pre.mermaid, vz-figure, a mock, notes, a table.
+   </vz-drawer>
    The target (without `for`: the previous element sibling) gets a small open button in its corner, an outline on
    hover, and opens the drawer on click; links, buttons and inputs inside the target keep working (in a sortable
    table header, where a click sorts, only the corner button opens it). The panel is a
@@ -11,21 +11,21 @@
    link can point straight at it. Narrow screens get a bottom sheet; print shows the content where the tag stands.
    Drag the panel's inner edge (or press ← → on it) to resize — the width is remembered for the page — and the
    header button or a double-click on the edge maximizes it. Headings inside a drawer stay out of the contents sidebar.
-   Events on the element: doc-drawer:open, doc-drawer:close. Methods: open(), close(), maximize(on); property isOpen. */
+   Events on the element: vz-drawer:open, vz-drawer:close. Methods: open(), close(), maximize(on); property isOpen. */
 (() => {
   let current = null, seq = 0;
   const slug = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\u0111/g, 'd')
     .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const interactive = 'a, button, input, select, textarea, summary, label, [contenteditable], [data-dd-ignore]';
 
-  class DocDrawer extends HTMLElement {
+  class VzDrawer extends HTMLElement {
     connectedCallback() {
       if (this._ready) return;
       this._ready = true;
       this.isOpen = false;
       const sel = this.getAttribute('for');
       const target = sel ? document.querySelector(sel) : this.previousElementSibling;
-      if (!target) return Docs.fail(this, `doc-drawer: target not found (${sel || 'previous sibling'})`);
+      if (!target) return VZ.fail(this, `vz-drawer: target not found (${sel || 'previous sibling'})`);
       const title = this.getAttribute('title') || '';
       const side = this.getAttribute('side') === 'left' ? 'left' : 'right';
       if (!this.id) this.id = `drawer-${slug(title) || ++seq}`;
@@ -35,9 +35,9 @@
       dlg.setAttribute('aria-labelledby', `${this.id}-title`);
       const w = this.getAttribute('width');
       if (w) dlg.style.setProperty('--dd-w', w);
-      dlg.innerHTML = `<div class="dd-head"><div class="dd-title" id="${this.id}-title" role="heading" aria-level="2">${Docs.esc(title)}</div>`
-        + `<button type="button" class="dk-btn btn icon dd-max-btn" aria-pressed="false" aria-label="${Docs.esc(Docs.t('maximize'))}" title="${Docs.esc(Docs.t('maximize'))}">${Docs.icon('maximize')}</button>`
-        + `<button type="button" class="dk-btn btn icon dd-close" aria-label="${Docs.esc(Docs.t('close'))}" title="${Docs.esc(Docs.t('close'))}">${Docs.icon('close')}</button></div>`
+      dlg.innerHTML = `<div class="dd-head"><div class="dd-title" id="${this.id}-title" role="heading" aria-level="2">${VZ.esc(title)}</div>`
+        + `<button type="button" class="vz-btn btn icon dd-max-btn" aria-pressed="false" aria-label="${VZ.esc(VZ.t('maximize'))}" title="${VZ.esc(VZ.t('maximize'))}">${VZ.icon('maximize')}</button>`
+        + `<button type="button" class="vz-btn btn icon dd-close" aria-label="${VZ.esc(VZ.t('close'))}" title="${VZ.esc(VZ.t('close'))}">${VZ.icon('close')}</button></div>`
         + '<div class="dd-body"></div>';
       dlg.querySelector('.dd-body').append(...this.childNodes);
       this.append(dlg);
@@ -47,9 +47,9 @@
       const opener = document.createElement('button');
       opener.type = 'button';
       opener.className = 'dd-open';
-      opener.innerHTML = `${Docs.icon('panel')}<span class="dd-open-lbl">Details</span>`;
-      opener.setAttribute('aria-label', Docs.t('openDetails', { title }));
-      opener.title = Docs.t('openDetails', { title });
+      opener.innerHTML = `${VZ.icon('panel')}<span class="dd-open-lbl">Details</span>`;
+      opener.setAttribute('aria-label', VZ.t('openDetails', { title }));
+      opener.title = VZ.t('openDetails', { title });
       const host = target.tagName === 'TR' && target.lastElementChild ? target.lastElementChild : target;
       if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
       target.classList.add('dd-target');
@@ -82,14 +82,14 @@
     // Drag the inner edge (or ← → on it) to resize; the width is remembered for the page. Double-click or the header
     // button maximizes. Phones use a bottom sheet instead, so neither shows there.
     _resizable(dlg, side) {
-      const key = `docs:drawer-w:${location.pathname}`;
+      const key = `vz:drawer-w:${location.pathname}`;
       const grip = document.createElement('div');
       grip.className = 'dd-grip';
       grip.tabIndex = 0;
       grip.setAttribute('role', 'separator');
       grip.setAttribute('aria-orientation', 'vertical');
-      grip.setAttribute('aria-label', Docs.t('resizePanel'));
-      grip.title = Docs.t('resizePanel');
+      grip.setAttribute('aria-label', VZ.t('resizePanel'));
+      grip.title = VZ.t('resizePanel');
       dlg.append(grip);
       const setW = px => {
         const v = Math.round(Math.min(innerWidth * 0.98, Math.max(320, px)));
@@ -110,7 +110,7 @@
           grip.removeEventListener('pointerup', up);
           dlg.classList.remove('dd-resizing');
           if (v) save(v);
-          document.dispatchEvent(new Event('docs:rendered'));
+          document.dispatchEvent(new Event('vz:rendered'));
         };
         grip.addEventListener('pointermove', move);
         grip.addEventListener('pointerup', up);
@@ -130,11 +130,11 @@
       const dlg = this.dialog, btn = dlg.querySelector('.dd-max-btn');
       dlg.classList.toggle('dd-max', on);
       btn.setAttribute('aria-pressed', String(on));
-      btn.innerHTML = Docs.icon(on ? 'minimize' : 'maximize');
-      const label = Docs.t(on ? 'restoreSize' : 'maximize');
+      btn.innerHTML = VZ.icon(on ? 'minimize' : 'maximize');
+      const label = VZ.t(on ? 'restoreSize' : 'maximize');
       btn.setAttribute('aria-label', label);
       btn.title = label;
-      document.dispatchEvent(new Event('docs:rendered'));
+      document.dispatchEvent(new Event('vz:rendered'));
     }
 
     open() {
@@ -148,8 +148,8 @@
       this.isOpen = true;
       document.documentElement.classList.add('dd-lock');
       if (location.hash !== `#${this.id}`) history.replaceState(null, '', `#${this.id}`);
-      this.dispatchEvent(new Event('doc-drawer:open'));
-      document.dispatchEvent(new Event('docs:rendered'));
+      this.dispatchEvent(new Event('vz-drawer:open'));
+      document.dispatchEvent(new Event('vz:rendered'));
     }
 
     // The dialog's own 'close' event (Esc) arrives a task later; closing from code updates the state at once, so a
@@ -166,8 +166,8 @@
       if (current === this) current = null;
       document.documentElement.classList.remove('dd-lock');
       if (location.hash === `#${this.id}`) history.replaceState(null, '', this._hash || location.pathname + location.search);
-      this.dispatchEvent(new Event('doc-drawer:close'));
+      this.dispatchEvent(new Event('vz-drawer:close'));
     }
   }
-  DK.define('dk-drawer', DocDrawer, 'doc-drawer');
+  VZ.define('vz-drawer', VzDrawer);
 })();

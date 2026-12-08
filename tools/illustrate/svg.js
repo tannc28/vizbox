@@ -1,8 +1,8 @@
-/* dk-svg (also dk-sketch / doc-sketch) — upgrades any raw <svg> with optional hand-drawn Rough.js style,
+/* vz-svg — upgrades any raw <svg> with optional hand-drawn Rough.js style,
    dark-mode adaptation, Panzoom lightbox zoom, and standalone SVG export.
-   <dk-svg [sketch] [roughness="1.2"] [fill-style="hachure|solid|zigzag|dots"] [dark="adaptive|dim|paper|invert|none"] [caption="…"]>
+   <vz-svg [sketch] [roughness="1.2"] [fill-style="hachure|solid|zigzag|dots"] [dark="adaptive|dim|paper|invert|none"] [caption="…"]>
      <svg viewBox="0 0 400 200">…any SVG…</svg>
-   </dk-svg>
+   </vz-svg>
    Fixes rounded corners (rx/ry) in Rough.js, preserves id/class/data-* attributes, uses vendored Patrick Hand font
    in sketch mode, and re-renders cleanly on live theme switches without reloading. */
 (() => {
@@ -18,35 +18,35 @@
     return `M${x + r} ${y} H${x + w - r} Q${x + w} ${y} ${x + w} ${y + r} V${y + h - r} Q${x + w} ${y + h} ${x + w - r} ${y + h} H${x + r} Q${x} ${y + h} ${x} ${y + h - r} V${y + r} Q${x} ${y} ${x + r} ${y}Z`;
   };
 
-  class DkSvg extends HTMLElement {
+  class VzSvg extends HTMLElement {
     async connectedCallback() {
       if (this._ready) return;
       this._ready = true;
       const orig = this.querySelector('svg');
-      if (!orig) return DK.fail(this, 'dk-svg: needs an inline <svg>');
+      if (!orig) return VZ.fail(this, 'vz-svg: needs an inline <svg>');
       this._origHtml = orig.outerHTML;
-      this._isSketch = this.tagName.toLowerCase().endsWith('sketch') || this.hasAttribute('sketch') || this.getAttribute('style') === 'sketch';
+      this._isSketch = this.hasAttribute('sketch') || this.getAttribute('style') === 'sketch';
       if (this._isSketch) {
-        try { await DK.lib('rough'); } catch (e) { return DK.fail(this, `dk-svg: ${e.message}`); }
+        try { await VZ.lib('rough'); } catch (e) { return VZ.fail(this, `vz-svg: ${e.message}`); }
       }
       await this._render();
       this._onTheme = () => this._render();
-      document.addEventListener('dk:theme', this._onTheme);
+      document.addEventListener('vz:theme', this._onTheme);
     }
 
-    disconnectedCallback() { if (this._onTheme) document.removeEventListener('dk:theme', this._onTheme); }
+    disconnectedCallback() { if (this._onTheme) document.removeEventListener('vz:theme', this._onTheme); }
     toSVG() { return this.querySelector('svg'); }
 
     async _render() {
       const wrap = document.createElement('div');
       const zoomable = !this.hasAttribute('no-zoom');
-      wrap.className = `dksvg-box${zoomable ? ' dk-viewable' : ''}${this._isSketch ? ' is-sketch' : ''}`;
+      wrap.className = `vzsv-box${zoomable ? ' vz-viewable' : ''}${this._isSketch ? ' is-sketch' : ''}`;
       if (zoomable) wrap.tabIndex = 0;
       wrap.innerHTML = this._origHtml;
       const svg = wrap.querySelector('svg');
       const parts = [wrap];
       const cap = this.getAttribute('caption');
-      if (cap) parts.push(Object.assign(document.createElement('figcaption'), { className: 'dksvg-caption', textContent: cap }));
+      if (cap) parts.push(Object.assign(document.createElement('figcaption'), { className: 'vzsv-caption', textContent: cap }));
       this.replaceChildren(...parts);
 
       if (this._isSketch && window.rough) {
@@ -57,16 +57,16 @@
           bowing: 1.15,
           fillStyle: this.getAttribute('fill-style') || 'hachure',
           hachureGap: 6,
-          ...(DK.config.rough || {}),
+          ...(VZ.config.rough || {}),
         };
         const ink = getComputedStyle(this).color;
-        const dark = DK.isDark() && this.getAttribute('dark') !== 'none';
+        const dark = VZ.isDark() && this.getAttribute('dark') !== 'none';
         const probe = document.createElement('i');
         if (dark) this.append(probe);
         const tone = c => {
           const v = c && c.match(/[\d.]+/g);
           if (!dark || !v || (0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]) / 255 < 0.6) return c;
-          probe.style.color = `color-mix(in srgb, ${c} 28%, var(--dk-surface))`;
+          probe.style.color = `color-mix(in srgb, ${c} 28%, var(--vz-surface))`;
           return getComputedStyle(probe).color;
         };
         const shapes = [...svg.querySelectorAll('rect, line, circle, ellipse, polygon, polyline, path')]
@@ -105,9 +105,9 @@
       }
 
       if (zoomable) {
-        const openView = () => DK.openLightbox(wrap, { node: svg, exportable: true, filename: 'illustration.svg' });
+        const openView = () => VZ.openLightbox(wrap, { node: svg, exportable: true, filename: 'illustration.svg' });
         wrap.addEventListener('click', e => {
-          if (e.target.closest('a, .dk-tools-bar')) return;
+          if (e.target.closest('a, .vz-tools-bar')) return;
           openView();
         });
         wrap.addEventListener('keydown', e => {
@@ -116,10 +116,10 @@
         });
       }
       if (!this.hasAttribute('no-tools')) {
-        DK.attachExportBar(wrap, () => svg, { filename: 'illustration.svg', lightbox: !this.hasAttribute('no-zoom') });
+        VZ.attachExportBar(wrap, () => svg, { filename: 'illustration.svg', lightbox: !this.hasAttribute('no-zoom') });
       }
     }
   }
 
-  DK.define('dk-svg', DkSvg, 'doc-svg', 'dk-sketch', 'doc-sketch');
+  VZ.define('vz-svg', VzSvg);
 })();

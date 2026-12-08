@@ -3,41 +3,41 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Visual Studio Playground — docs-kit v1.0</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%231d4ed8'/%3E%3Ctext x='12' y='16.5' text-anchor='middle' font-family='ui-monospace,monospace' font-size='12' font-weight='700' fill='%23ffffff'%3Edk%3C/text%3E%3C/svg%3E">
+<title>VizBox Visual Studio — Interactive DSL Playground</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%231d4ed8'/%3E%3Ctext x='12' y='16.5' text-anchor='middle' font-family='ui-monospace,monospace' font-size='12' font-weight='700' fill='%23ffffff'%3Evz%3C/text%3E%3C/svg%3E">
 <script src="../core.js" defer></script>
 <style>
   *, *::before, *::after { box-sizing: border-box; }
   [hidden] { display: none !important; }
   html, body {
     margin: 0; min-height: 100%;
-    font-family: var(--dk-sans, system-ui, sans-serif);
-    background: var(--dk-bg); color: var(--dk-ink); font-size: 13px;
+    font-family: var(--vz-sans, system-ui, sans-serif);
+    background: var(--vz-bg); color: var(--vz-ink); font-size: 13px;
   }
   body { display: flex; flex-direction: column; min-height: 100vh; }
   @media (min-width: 901px) { body { height: 100vh; overflow: hidden; } }
-  a.dk-btn, a.dk-btn:hover { text-decoration: none; }
-  a.dk-btn.primary, a.dk-btn.primary:hover { color: var(--dk-on-accent); }
-  code { font-family: var(--dk-mono); font-size: 11.5px; background: var(--dk-code); color: var(--dk-ink); padding: .05rem .3rem; border-radius: 4px; border: 1px solid var(--dk-line); }
+  a.vz-btn, a.vz-btn:hover { text-decoration: none; }
+  a.vz-btn.primary, a.vz-btn.primary:hover { color: var(--vz-on-accent); }
+  code { font-family: var(--vz-mono); font-size: 11.5px; background: var(--vz-code); color: var(--vz-ink); padding: .05rem .3rem; border-radius: 4px; border: 1px solid var(--vz-line); }
 
   .bd-top {
     min-height: 46px; height: auto; flex-shrink: 0;
     display: flex; flex-wrap: wrap; align-items: center; gap: .38rem .45rem;
-    padding: .4rem .85rem; background: var(--dk-surface); border-bottom: 1px solid var(--dk-line);
+    padding: .4rem .85rem; background: var(--vz-surface); border-bottom: 1px solid var(--vz-line);
   }
   .bd-top strong { font-size: 14px; letter-spacing: -.015em; white-space: nowrap; }
   .bd-sp { flex: 1; }
   .bd-theme-sel {
-    height: 26px; padding: 0 .45rem; font: 560 11.5px var(--dk-sans);
-    border: 1px solid var(--dk-line); border-radius: 6px;
-    background: var(--dk-bg); color: var(--dk-ink); cursor: pointer;
+    height: 26px; padding: 0 .45rem; font: 560 11.5px var(--vz-sans);
+    border: 1px solid var(--vz-line); border-radius: 6px;
+    background: var(--vz-bg); color: var(--vz-ink); cursor: pointer;
   }
   .bd-theme-sel:focus-visible,
   .bd-side select:focus-visible,
   .bd-side input:focus-visible,
   .bd-side textarea:focus-visible,
   .bd-dtabs button:focus-visible {
-    outline: 2px solid var(--dk-accent); outline-offset: 2px; border-color: var(--dk-accent);
+    outline: 2px solid var(--vz-accent); outline-offset: 2px; border-color: var(--vz-accent);
   }
 
   .bd-main {
@@ -50,47 +50,47 @@
   }
 
   .bd-side {
-    border-right: 1px solid var(--dk-line); background: var(--dk-surface);
+    border-right: 1px solid var(--vz-line); background: var(--vz-surface);
     padding: .75rem .8rem; display: flex; flex-direction: column; gap: .6rem; overflow-y: auto; min-width: 0;
   }
-  @media (max-width: 900px) { .bd-side { border-right: 0; border-bottom: 1px solid var(--dk-line); overflow: visible; } }
+  @media (max-width: 900px) { .bd-side { border-right: 0; border-bottom: 1px solid var(--vz-line); overflow: visible; } }
   .bd-row { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem; }
   .bd-row.single { grid-template-columns: 1fr; }
   @media (max-width: 480px) { .bd-row { grid-template-columns: 1fr; } }
-  .bd-side label { display: grid; grid-template-rows: auto 1fr; gap: .22rem; font-size: 11.5px; font-weight: 650; color: var(--dk-ink2); min-width: 0; }
+  .bd-side label { display: grid; grid-template-rows: auto 1fr; gap: .22rem; font-size: 11.5px; font-weight: 650; color: var(--vz-ink2); min-width: 0; }
   .bd-side select, .bd-side input, .bd-side textarea {
-    font: 12.5px var(--dk-sans); padding: .34rem .5rem; border: 1px solid var(--dk-line);
-    border-radius: 7px; background: var(--dk-bg); color: var(--dk-ink); width: 100%; min-width: 0;
+    font: 12.5px var(--vz-sans); padding: .34rem .5rem; border: 1px solid var(--vz-line);
+    border-radius: 7px; background: var(--vz-bg); color: var(--vz-ink); width: 100%; min-width: 0;
   }
   .bd-src-lbl { flex: 1; min-height: 210px; }
-  .bd-side textarea { font-family: var(--dk-mono); font-size: 12px; height: 100%; min-height: 190px; resize: vertical; line-height: 1.48; }
+  .bd-side textarea { font-family: var(--vz-mono); font-size: 12px; height: 100%; min-height: 190px; resize: vertical; line-height: 1.48; }
   .bd-presets { display: flex; flex-wrap: wrap; gap: .3rem; }
 
   .bd-stage { padding: .8rem 1rem; display: flex; flex-direction: column; gap: .75rem; overflow-y: auto; min-width: 0; }
   @media (max-width: 900px) { .bd-stage { overflow: visible; padding: .65rem .75rem 1.4rem; } }
-  .bd-preview { background: var(--dk-surface); border: 1px solid var(--dk-line); border-radius: 12px; padding: .8rem; box-shadow: var(--dk-elev); min-width: 0; overflow-x: auto; }
+  .bd-preview { background: var(--vz-surface); border: 1px solid var(--vz-line); border-radius: 12px; padding: .8rem; box-shadow: var(--vz-elev); min-width: 0; overflow-x: auto; }
   .bd-preview > :first-child { margin-top: 0; }
   .bd-preview > :last-child { margin-bottom: 0; }
 
   /* Bottom Export + Syntax Cheat Sheet Dock */
-  .bd-dock { background: var(--dk-surface); border: 1px solid var(--dk-line); border-radius: 12px; overflow: hidden; min-width: 0; }
-  .bd-dhead { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; padding: .38rem .65rem; border-bottom: 1px solid var(--dk-line); background: color-mix(in srgb, var(--dk-code) 45%, var(--dk-surface)); }
-  .bd-dtabs { display: inline-flex; flex-wrap: wrap; max-width: 100%; background: var(--dk-code); border-radius: 6px; padding: 2px; gap: 2px; }
-  .bd-dtabs button { border: 0; background: transparent; color: var(--dk-ink2); font: 600 11.5px var(--dk-sans); padding: .18rem .5rem; border-radius: 5px; cursor: pointer; }
-  .bd-dtabs button:hover { color: var(--dk-ink); }
-  .bd-dtabs button.on { background: var(--dk-surface); color: var(--dk-accent); box-shadow: var(--dk-elev); }
+  .bd-dock { background: var(--vz-surface); border: 1px solid var(--vz-line); border-radius: 12px; overflow: hidden; min-width: 0; }
+  .bd-dhead { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; padding: .38rem .65rem; border-bottom: 1px solid var(--vz-line); background: color-mix(in srgb, var(--vz-code) 45%, var(--vz-surface)); }
+  .bd-dtabs { display: inline-flex; flex-wrap: wrap; max-width: 100%; background: var(--vz-code); border-radius: 6px; padding: 2px; gap: 2px; }
+  .bd-dtabs button { border: 0; background: transparent; color: var(--vz-ink2); font: 600 11.5px var(--vz-sans); padding: .18rem .5rem; border-radius: 5px; cursor: pointer; }
+  .bd-dtabs button:hover { color: var(--vz-ink); }
+  .bd-dtabs button.on { background: var(--vz-surface); color: var(--vz-accent); box-shadow: var(--vz-elev); }
   .bd-dbody { padding: .65rem .75rem; min-width: 0; }
-  .bd-outcode { margin: 0; padding: .55rem .7rem; background: var(--dk-code); border: 1px solid var(--dk-line); border-radius: 8px; font: 12px/1.46 var(--dk-mono); overflow-x: auto; white-space: pre; max-height: 220px; color: var(--dk-ink); }
+  .bd-outcode { margin: 0; padding: .55rem .7rem; background: var(--vz-code); border: 1px solid var(--vz-line); border-radius: 8px; font: 12px/1.46 var(--vz-mono); overflow-x: auto; white-space: pre; max-height: 220px; color: var(--vz-ink); }
   .bd-cheat { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; font-size: 12px; }
   @media (max-width: 820px) { .bd-cheat { grid-template-columns: 1fr; } }
-  .bd-cheat h4 { margin: 0 0 .3rem; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--dk-accent); }
-  .bd-cheat p { margin: .18rem 0; color: var(--dk-ink2); line-height: 1.45; }
+  .bd-cheat h4 { margin: 0 0 .3rem; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--vz-accent); }
+  .bd-cheat p { margin: .18rem 0; color: var(--vz-ink2); line-height: 1.45; }
 </style>
 </head>
 <body>
 <header class="bd-top">
-  <a href="../index.html" class="dk-btn sm">← Toolbox</a>
-  <strong>Visual Studio</strong>
+  <a href="../index.html" class="vz-btn sm">← Toolbox</a>
+  <strong>VizBox Visual Studio</strong>
   <span class="bd-sp"></span>
   <select id="theme-sel" class="bd-theme-sel" aria-label="Color theme">
     <option value="light">Light</option>
@@ -100,13 +100,13 @@
     <option value="dark">Dark</option>
     <option value="blueprint">Blueprint</option>
   </select>
-  <button type="button" class="dk-btn sm" id="btn-share">Share Link</button>
-  <button type="button" class="dk-btn sm" id="btn-copy-dsl">Copy MD</button>
-  <button type="button" class="dk-btn sm" id="btn-copy-html">Copy HTML</button>
-  <button type="button" class="dk-btn sm" id="btn-copy-svg">Copy SVG</button>
-  <button type="button" class="dk-btn sm" id="btn-copy-png">Copy 2x PNG</button>
-  <button type="button" class="dk-btn sm" id="btn-copy-pic">Copy &lt;picture&gt;</button>
-  <button type="button" class="dk-btn sm primary" id="btn-dl-svg">Download .svg</button>
+  <button type="button" class="vz-btn sm" id="btn-share">Share Link</button>
+  <button type="button" class="vz-btn sm" id="btn-copy-dsl">Copy MD</button>
+  <button type="button" class="vz-btn sm" id="btn-copy-html">Copy HTML</button>
+  <button type="button" class="vz-btn sm" id="btn-copy-svg">Copy SVG</button>
+  <button type="button" class="vz-btn sm" id="btn-copy-png">Copy 2x PNG</button>
+  <button type="button" class="vz-btn sm" id="btn-copy-pic">Copy &lt;picture&gt;</button>
+  <button type="button" class="vz-btn sm primary" id="btn-dl-svg">Download .svg</button>
 </header>
 
 <div class="bd-main">
@@ -194,12 +194,12 @@
 
     <div class="bd-row single" id="tree-opts" hidden>
       <label>Root Title
-        <input id="ttitle" value="docs-kit/">
+        <input id="ttitle" value="vizbox/">
       </label>
     </div>
 
     <div>
-      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--dk-muted);margin-bottom:.3rem">Quick Presets</div>
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--vz-muted);margin-bottom:.3rem">Quick Presets</div>
       <div class="bd-presets" id="presets"></div>
     </div>
 
@@ -220,7 +220,7 @@
           <button type="button" role="tab" id="dtab-pic" aria-controls="dpane-pic" aria-selected="false" tabindex="-1" data-tab="pic">GitHub &lt;picture&gt;</button>
         </div>
         <span class="bd-sp"></span>
-        <span style="font-size:11.5px;color:var(--dk-muted)">Share links live in <code>#s=…</code> (zero backend) · Exported SVGs resolve all theme tokens inline</span>
+        <span style="font-size:11.5px;color:var(--vz-muted)">Share links live in <code>#s=…</code> (zero backend) · Exported SVGs resolve all <code>--vz-*</code> tokens inline</span>
       </div>
       <div class="bd-dbody">
         <div class="bd-cheat" id="dpane-cheat" role="tabpanel" aria-labelledby="dtab-cheat" data-dpane="cheat">
@@ -229,20 +229,20 @@
             <p><b>Bodies:</b> <code>editorial</code> (default) · <code>flat</code> · <code>bean</code> · <code>stick</code></p>
             <p><b>Hair &amp; Style:</b> <code>hair=short|bob|part|wave|bun|cap|none</code> · <code>glasses</code></p>
             <p><b>Poses:</b> <code>stand</code> <code>walk</code> <code>run</code> <code>wave</code> <code>point-right</code> <code>think</code> <code>tired</code> <code>happy</code> <code>celebrate</code> <code>shrug</code> <code>sit-desk</code> <code>hold-phone</code> <code>carry</code> <code>crowd</code></p>
-            <p><b>Studios:</b> <code>doodle:*</code> · <code>human:*</code> · <code>spot:*</code> · <code>flowbite:*</code></p>
+            <p><b>Studios:</b> <code>&lt;vz-illust&gt;</code> · <code>doodle:*</code> · <code>human:*</code> · <code>spot:*</code> · <code>flowbite:*</code></p>
           </div>
           <div>
             <h4>Props, Diagrams &amp; Flows</h4>
             <p><b>Props:</b> <code>phone</code> <code>laptop</code> <code>sofa</code> <code>bed</code> <code>desk</code> <code>door</code> <code>camera</code> (<code>fov=right|left|down</code>) <code>gate</code> <code>fence</code> <code>server</code> <code>db</code> <code>cloud</code> <code>clock</code> <code>chart</code> <code>box</code> <code>coffee</code> <code>qr</code></p>
-            <p><b>7 Diagrams:</b> <code>cycle</code> · <code>iceberg</code> · <code>quadrant</code> · <code>pyramid</code> · <code>funnel</code> · <code>venn</code> · <code>scale</code></p>
-            <p><b>Flow:</b> <code>zone id "Label" tone=info</code> + <code>a -&gt; b : "Label" (ok, dashed, back)</code></p>
+            <p><b>7 Diagrams:</b> <code>&lt;vz-diagram&gt;</code> · <code>cycle</code> · <code>iceberg</code> · <code>quadrant</code> · <code>pyramid</code> · <code>funnel</code> · <code>venn</code> · <code>scale</code></p>
+            <p><b>Flow:</b> <code>&lt;vz-flow&gt;</code> · <code>zone id "Label" tone=info</code> + <code>a -&gt; b : "Label" (ok, dashed, back)</code></p>
           </div>
           <div>
             <h4>Developer Spec Modes</h4>
-            <p><b>API:</b> <code>POST /v1/orders "Title" auth=Bearer</code> + <code>header|query|body</code> + <code>res 201 { ... }</code></p>
-            <p><b>Schema:</b> <code>col type PK|IDX,REQ|GEN Description</code> · <code>FK -&gt; table.col</code></p>
-            <p><b>KPI:</b> <code>Label | Value | Delta tone | 10,20,30</code></p>
-            <p><b>Tree:</b> <code>dir/</code> · <code>!collapsed/</code> · <code>+ added</code> · <code>- removed</code> · <code># note *</code></p>
+            <p><b>API:</b> <code>&lt;vz-api&gt;</code> · <code>POST /v1/orders "Title" auth=Bearer</code> + <code>header|query|body</code> + <code>res 201 { ... }</code></p>
+            <p><b>Schema:</b> <code>&lt;vz-schema&gt;</code> · <code>col type PK|IDX,REQ|GEN Description</code> · <code>FK -&gt; table.col</code></p>
+            <p><b>KPI:</b> <code>&lt;vz-kpi&gt;</code> · <code>Label | Value | Delta tone | 10,20,30</code></p>
+            <p><b>Tree:</b> <code>&lt;vz-tree&gt;</code> · <code>dir/</code> · <code>!collapsed/</code> · <code>+ added</code> · <code>- removed</code> · <code># note *</code></p>
           </div>
         </div>
         <pre class="bd-outcode" id="dpane-html" role="tabpanel" aria-labelledby="dtab-html" data-dpane="html" hidden></pre>
@@ -281,7 +281,7 @@ const PRESETS = {
     { name: 'Iceberg', type: 'iceberg', title: 'Visible vs. Hidden Causes', text: `above: Slow checkout | Customer drop-off\nbelow: Missing DB partial index | Sync payment retries | No timeout budget | Cold cache after deploy` },
     { name: '2x2 Matrix', type: 'quadrant', title: 'Priority Matrix', text: `TL: Do now | Fix index, Add timeout\nTR: Schedule | Multi-region failover\nBL: Ignore | Micro-optimizing logs\nBR: Reconsider | Full rewrite` },
     { name: 'Trade-off Scale', type: 'scale', title: 'Sync vs. Async Queue', text: `left: Sync RPC retries | Cascading failure risk | weight=8\nright: Outbox + Queue | Absorbs spikes cleanly | weight=3` },
-    { name: 'Venn Diagram', type: 'venn', title: 'Sweet Spot', text: `A: Fast to write | Markdown & DSL\nB: Zero lock-in | Standalone SVG\nAB: docs-kit v1.0` },
+    { name: 'Venn Diagram', type: 'venn', title: 'Sweet Spot', text: `A: Fast to write | Markdown & DSL\nB: Zero lock-in | Standalone SVG\nAB: vizbox v1.0` },
   ],
   flow: [
     { name: 'Edge -> Center', text: `zone edge "Edge Site" tone=info\n  gate [device] "QR Gate" : Scans + counts\n  agent [service] "Sync Agent" : Offline buffer\nzone center "Center Cloud" tone=accent\n  api [service] "Ticket API" : Reconciles\n  db [db] "Postgres" : group_session\n  alert [warn] "Orchestrator" : Mismatch alert\ngate -> agent : "Scan"\nagent -> api : "HTTPS"\napi -> db : "Save" (ok)\napi -> alert : "diff > 0" (warn, dashed)\nalert -> gate : "Cancel on recount" (bad, dashed, back)` },
@@ -300,7 +300,7 @@ const PRESETS = {
     { name: 'Release Adoption', text: `Weekly installs | 18.4k | +34% ok  | 4.2,6.1,8.9,11.5,14.8,18.4\nCDN cache hit   | 99.6% | +0.4pp ok | 98.8,99.1,99.2,99.4,99.5,99.6\nBundle boot     | 15 KB | -12% ok  | 18,18,17,16,15,15` },
   ],
   tree: [
-    { name: 'docs-kit Layout', ttitle: 'docs-kit/', text: `core.js              # Headless runtime *\npage.js              # Instant shells & Markdown fences\nbin/\n  + cli.mjs          # Zero-dep CLI (init, dev, check, bake)\n  + mcp-server.mjs   # Stdio JSON-RPC 2.0 MCP server\ntools/\n  interactive/\n    + callout.js     # Headless callouts\n    + cards.js       # Responsive card grids\n  data/\n    + command.js     # Synced npm/pnpm/yarn/bun bar\n!vendor/             # Offline libraries (collapsed)` },
+    { name: 'vizbox Layout', ttitle: 'vizbox/', text: `core.js              # Headless runtime *\npage.js              # Instant shells & Markdown fences\nbin/\n  + cli.mjs          # Zero-dep CLI (init, dev, check, bake)\n  + mcp-server.mjs   # Stdio JSON-RPC 2.0 MCP server\ntools/\n  interactive/\n    + callout.js     # Headless callouts\n    + cards.js       # Responsive card grids\n  data/\n    + command.js     # Synced npm/pnpm/yarn/bun bar\n!vendor/             # Offline libraries (collapsed)` },
     { name: 'Feature PR Diff', ttitle: 'order-service/', text: `src/orders/\n  + idempotency.ts   # Deduplicate retries by header *\n  OrderService.ts    # Wrap order + outbox in single TX\n  - LegacyRetry.ts   # Removed sync retry loop\nmigrations/\n  + 042_pending_idx.sql  # Partial index on PENDING orders` },
   ],
 };
@@ -369,17 +369,17 @@ const bootBuilder = async () => {
 
   // Restore saved theme from localStorage before reading any #s= hash override
   try {
-    const saved = localStorage.getItem('dk:theme');
-    if (saved && VALID_THEMES.includes(saved)) DK.setTheme(saved, { persist: false, silent: true });
+    const saved = localStorage.getItem('vz:theme');
+    if (saved && VALID_THEMES.includes(saved)) VZ.setTheme(saved, { persist: false, silent: true });
   } catch {}
 
   function syncThemeSelect() {
-    const cur = DK.theme();
+    const cur = VZ.theme();
     if (VALID_THEMES.includes(cur)) themeSel.value = cur;
   }
-  document.addEventListener('dk:theme', syncThemeSelect);
+  document.addEventListener('vz:theme', syncThemeSelect);
   syncThemeSelect();
-  themeSel.addEventListener('change', () => DK.setTheme(themeSel.value));
+  themeSel.addEventListener('change', () => VZ.setTheme(themeSel.value));
 
   function syncModeOptions() {
     const mode = modeEl.value;
@@ -392,14 +392,14 @@ const bootBuilder = async () => {
     document.getElementById('schema-opts').hidden = mode !== 'schema';
     document.getElementById('tree-opts').hidden = mode !== 'tree';
     const list = PRESETS[mode] || [];
-    presetsEl.innerHTML = list.map((p, i) => `<button type="button" class="dk-btn sm" data-pi="${i}">${DK.esc(p.name)}</button>`).join('');
+    presetsEl.innerHTML = list.map((p, i) => `<button type="button" class="vz-btn sm" data-pi="${i}">${VZ.esc(p.name)}</button>`).join('');
   }
 
   function currentSnippets() {
     const mode = modeEl.value, style = styleEl.value;
     const safe = srcEl.value.replace(/<\/script/gi, '<\\/script');
-    const baseName = `docs-kit-${mode}`;
-    const pic = `<picture>\n  <source media="(prefers-color-scheme: dark)" srcset="./assets/${baseName}-dark.svg">\n  <source media="(prefers-color-scheme: light)" srcset="./assets/${baseName}-light.svg">\n  <img alt="${baseName} visual" src="./assets/${baseName}-light.svg">\n</picture>\n\n<!-- Generate both SVGs automatically with the zero-dep CLI: -->\n<!-- npx @tannc26/docs-kit export-svg page.html -o assets/ --theme both -->`;
+    const baseName = `vizbox-${mode}`;
+    const pic = `<picture>\n  <source media="(prefers-color-scheme: dark)" srcset="./assets/${baseName}-dark.svg">\n  <source media="(prefers-color-scheme: light)" srcset="./assets/${baseName}-light.svg">\n  <img alt="${baseName} visual" src="./assets/${baseName}-light.svg">\n</picture>\n\n<!-- Generate both SVGs automatically with the zero-dep CLI: -->\n<!-- npx vizbox export-svg page.html -o assets/ --theme both -->`;
 
     if (mode === 'illust') {
       const lines = srcEl.value.split('\n').map(l => l.trim()).filter(Boolean);
@@ -412,9 +412,9 @@ const bootBuilder = async () => {
       const name = kv.name || 'doodle:sitting-reading';
       const tone = itoneEl.value || 'accent';
       const height = iheightEl.value || '240';
-      const cap = kv.caption ? ` caption="${DK.esc(kv.caption)}"` : '';
+      const cap = kv.caption ? ` caption="${VZ.esc(kv.caption)}"` : '';
       return {
-        html: `<dk-illust name="${DK.esc(name)}" tone="${DK.esc(tone)}" height="${DK.esc(height)}"${cap}></dk-illust>`,
+        html: `<vz-illust name="${VZ.esc(name)}" tone="${VZ.esc(tone)}" height="${VZ.esc(height)}"${cap}></vz-illust>`,
         md: `\`\`\`illust tone=${tone} height=${height}\n${srcEl.value}\n\`\`\``,
         pic,
       };
@@ -422,28 +422,28 @@ const bootBuilder = async () => {
     if (mode === 'scene') {
       const layout = /^\[.+\]/m.test(srcEl.value) ? 'strip' : 'stage';
       return {
-        html: `<dk-scene style="${style}" body="${bodyEl.value}" backdrop="${backdropEl.value}" layout="${layout}">\n  <script type="text/plain">\n${safe}\n  <\/script>\n</dk-scene>`,
+        html: `<vz-scene style="${style}" body="${bodyEl.value}" backdrop="${backdropEl.value}" layout="${layout}">\n  <script type="text/plain">\n${safe}\n  <\/script>\n</vz-scene>`,
         md: `\`\`\`scene ${style} ${layout} body=${bodyEl.value} backdrop=${backdropEl.value}\n${srcEl.value}\n\`\`\``,
         pic,
       };
     }
     if (mode === 'diagram') {
       return {
-        html: `<dk-diagram type="${dtypeEl.value}" style="${style}" title="${DK.esc(dtitleEl.value)}">\n  <script type="text/plain">\n${safe}\n  <\/script>\n</dk-diagram>`,
+        html: `<vz-diagram type="${dtypeEl.value}" style="${style}" title="${VZ.esc(dtitleEl.value)}">\n  <script type="text/plain">\n${safe}\n  <\/script>\n</vz-diagram>`,
         md: `\`\`\`diagram ${dtypeEl.value} ${style} title="${dtitleEl.value}"\n${srcEl.value}\n\`\`\``,
         pic,
       };
     }
     if (mode === 'flow') {
       return {
-        html: `<dk-flow route="ortho" style="${style}">\n  <script type="text/plain">\n${safe}\n  <\/script>\n</dk-flow>`,
+        html: `<vz-flow route="ortho" style="${style}">\n  <script type="text/plain">\n${safe}\n  <\/script>\n</vz-flow>`,
         md: `\`\`\`flow static ortho ${style}\n${srcEl.value}\n\`\`\``,
         pic,
       };
     }
     if (mode === 'api') {
       return {
-        html: `<dk-api>\n  <script type="text/plain">\n${safe}\n  <\/script>\n</dk-api>`,
+        html: `<vz-api>\n  <script type="text/plain">\n${safe}\n  <\/script>\n</vz-api>`,
         md: `\`\`\`api\n${srcEl.value}\n\`\`\``,
         pic,
       };
@@ -451,26 +451,26 @@ const bootBuilder = async () => {
     if (mode === 'schema') {
       const name = snameEl.value.trim() || 'table';
       const badge = sbadgeEl.value.trim();
-      const bAttr = badge ? ` badge="${DK.esc(badge)}"` : '';
+      const bAttr = badge ? ` badge="${VZ.esc(badge)}"` : '';
       const bMd = badge ? ` badge="${badge}"` : '';
       return {
-        html: `<dk-schema name="${DK.esc(name)}"${bAttr}>\n  <script type="text/plain">\n${safe}\n  <\/script>\n</dk-schema>`,
+        html: `<vz-schema name="${VZ.esc(name)}"${bAttr}>\n  <script type="text/plain">\n${safe}\n  <\/script>\n</vz-schema>`,
         md: `\`\`\`schema name="${name}"${bMd}\n${srcEl.value}\n\`\`\``,
         pic,
       };
     }
     if (mode === 'kpi') {
       return {
-        html: `<dk-kpi>\n  <script type="text/plain">\n${safe}\n  <\/script>\n</dk-kpi>`,
+        html: `<vz-kpi>\n  <script type="text/plain">\n${safe}\n  <\/script>\n</vz-kpi>`,
         md: `\`\`\`kpi\n${srcEl.value}\n\`\`\``,
         pic,
       };
     }
     const title = ttitleEl.value.trim();
-    const tAttr = title ? ` title="${DK.esc(title)}"` : '';
+    const tAttr = title ? ` title="${VZ.esc(title)}"` : '';
     const tMd = title ? ` title="${title}"` : '';
     return {
-      html: `<dk-tree${tAttr}>\n  <script type="text/plain">\n${safe}\n  <\/script>\n</dk-tree>`,
+      html: `<vz-tree${tAttr}>\n  <script type="text/plain">\n${safe}\n  <\/script>\n</vz-tree>`,
       md: `\`\`\`tree${tMd}\n${srcEl.value}\n\`\`\``,
       pic,
     };
@@ -486,7 +486,7 @@ const bootBuilder = async () => {
       dtitle: dtitleEl.value,
       itone: itoneEl.value,
       iheight: iheightEl.value,
-      theme: DK.theme(),
+      theme: VZ.theme(),
       src: srcEl.value,
     };
     if (modeEl.value === 'schema') { st.sname = snameEl.value; st.sbadge = sbadgeEl.value; }
@@ -520,7 +520,7 @@ const bootBuilder = async () => {
       const ttitle = st.ttitle ?? (modeEl.value === 'tree' ? st.title : undefined) ?? st.opts?.ttitle;
       if (typeof ttitle === 'string') ttitleEl.value = ttitle;
       if (st.theme && VALID_THEMES.includes(st.theme)) {
-        DK.setTheme(st.theme, { persist: false, silent: true });
+        VZ.setTheme(st.theme, { persist: false, silent: true });
         syncThemeSelect();
       }
       syncModeOptions();
@@ -530,7 +530,7 @@ const bootBuilder = async () => {
       await renderPreview();
       return true;
     } catch (err) {
-      console.warn('[dk-studio] Invalid share hash:', err);
+      console.warn('[vz-studio] Invalid share hash:', err);
       return false;
     }
   }
@@ -558,12 +558,12 @@ const bootBuilder = async () => {
     outHtmlEl.textContent = sn.html;
     outMdEl.textContent = sn.md;
     outPicEl.textContent = sn.pic;
-    await DK.scan(outEl);
+    await VZ.scan(outEl);
   }
 
   function findExportSvg() {
     if (!SVG_MODES.has(modeEl.value)) return null;
-    return outEl.querySelector('dk-scene svg, dk-illust svg, dk-diagram svg, dk-flow svg.df-edges, dk-flow svg:not(.ico)');
+    return outEl.querySelector('vz-scene svg, vz-illust svg, vz-diagram svg, vz-flow svg.df-edges, vz-flow svg:not(.ico)');
   }
 
   const queue = () => { clearTimeout(timer); timer = setTimeout(renderPreview, 180); };
@@ -610,35 +610,35 @@ const bootBuilder = async () => {
       const hash = `#s=${encoded}`;
       history.replaceState(null, '', hash);
       const url = `${location.origin}${location.pathname}${location.search}${hash}`;
-      await DK.copy(url);
-      DK.toast('Shareable Studio link copied');
+      await VZ.copy(url);
+      VZ.toast('Shareable Studio link copied');
     } catch (err) {
-      console.error('[dk-studio] share error:', err);
-      DK.toast('Could not create share link');
+      console.error('[vz-studio] share error:', err);
+      VZ.toast('Could not create share link');
     }
   });
 
-  document.getElementById('btn-copy-dsl').addEventListener('click', async () => { await DK.copy(currentSnippets().md); DK.toast('Markdown fence copied'); });
-  document.getElementById('btn-copy-html').addEventListener('click', async () => { await DK.copy(currentSnippets().html); DK.toast('HTML tag copied'); });
-  document.getElementById('btn-copy-pic').addEventListener('click', async () => { await DK.copy(currentSnippets().pic); DK.toast('GitHub <picture> snippet copied'); });
+  document.getElementById('btn-copy-dsl').addEventListener('click', async () => { await VZ.copy(currentSnippets().md); VZ.toast('Markdown fence copied'); });
+  document.getElementById('btn-copy-html').addEventListener('click', async () => { await VZ.copy(currentSnippets().html); VZ.toast('HTML tag copied'); });
+  document.getElementById('btn-copy-pic').addEventListener('click', async () => { await VZ.copy(currentSnippets().pic); VZ.toast('GitHub <picture> snippet copied'); });
   document.getElementById('btn-copy-svg').addEventListener('click', () => {
     const svg = findExportSvg();
-    if (svg) DK.exportSVG(svg, { filename: `docs-kit-${modeEl.value}.svg`, mode: 'copy' });
-    else DK.toast('Switch to Scene, Illustration, or Diagram mode to export SVG');
+    if (svg) VZ.exportSVG(svg, { filename: `vizbox-${modeEl.value}.svg`, mode: 'copy' });
+    else VZ.toast('Switch to Scene, Illustration, or Diagram mode to export SVG');
   });
   document.getElementById('btn-copy-png').addEventListener('click', () => {
     const svg = findExportSvg();
-    if (!svg) { DK.toast('Switch to Scene, Illustration, or Diagram mode to export PNG'); return; }
-    if (typeof DK.exportPNG === 'function') {
-      DK.exportPNG(svg, { filename: `docs-kit-${modeEl.value}.png`, scale: 2, mode: 'copy' });
+    if (!svg) { VZ.toast('Switch to Scene, Illustration, or Diagram mode to export PNG'); return; }
+    if (typeof VZ.exportPNG === 'function') {
+      VZ.exportPNG(svg, { filename: `vizbox-${modeEl.value}.png`, scale: 2, mode: 'copy' });
     } else {
-      DK.exportSVG(svg, { filename: `docs-kit-${modeEl.value}.svg`, mode: 'copy' });
+      VZ.exportSVG(svg, { filename: `vizbox-${modeEl.value}.svg`, mode: 'copy' });
     }
   });
   document.getElementById('btn-dl-svg').addEventListener('click', () => {
     const svg = findExportSvg();
-    if (svg) DK.exportSVG(svg, { filename: `docs-kit-${modeEl.value}.svg`, mode: 'download' });
-    else DK.toast('Switch to Scene, Illustration, or Diagram mode to download SVG');
+    if (svg) VZ.exportSVG(svg, { filename: `vizbox-${modeEl.value}.svg`, mode: 'download' });
+    else VZ.toast('Switch to Scene, Illustration, or Diagram mode to download SVG');
   });
 
   window.addEventListener('hashchange', () => {
@@ -648,7 +648,7 @@ const bootBuilder = async () => {
   const restored = location.hash.includes('s=') ? await applyHashState(location.hash) : false;
   if (!restored) renderPresets();
 };
-if (window.DK?.ready) bootBuilder(); else document.addEventListener('dk:ready', bootBuilder);
+if (window.VZ?.ready) bootBuilder(); else document.addEventListener('vz:ready', bootBuilder);
 </script>
 </body>
 </html>

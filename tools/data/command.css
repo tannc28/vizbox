@@ -1,46 +1,46 @@
-/* dk-command — synced package-manager / CLI command bar (Swiss Studio Crisp, @layer dk.components). */
-@layer dk.components {
-  :is(dk-command, doc-command) {
+/* vz-command — synced package-manager / CLI command bar (Swiss Studio Crisp, @layer vz.components). */
+@layer vz.components {
+  vz-command {
     display: block;
     margin: .55rem 0;
-    font-family: var(--dk-sans);
-    color: var(--dk-ink);
+    font-family: var(--vz-sans);
+    color: var(--vz-ink);
   }
 
-  .dkcmd-card {
-    border: 1px solid var(--dk-line);
-    border-radius: var(--dk-radius);
-    background: var(--dk-code);
+  .vzcmd-card {
+    border: 1px solid var(--vz-line);
+    border-radius: var(--vz-radius);
+    background: var(--vz-code);
     overflow: hidden;
-    box-shadow: var(--dk-elev);
+    box-shadow: var(--vz-elev);
   }
 
-  .dkcmd-bar {
+  .vzcmd-bar {
     display: flex;
     align-items: center;
     gap: .4rem;
     padding: .28rem .5rem .28rem .65rem;
-    background: var(--dk-surface);
-    border-bottom: 1px solid var(--dk-line);
+    background: var(--vz-surface);
+    border-bottom: 1px solid var(--vz-line);
     overflow-x: auto;
     scrollbar-width: none;
   }
-  .dkcmd-bar::-webkit-scrollbar { display: none; }
+  .vzcmd-bar::-webkit-scrollbar { display: none; }
 
-  .dkcmd-ico {
+  .vzcmd-ico {
     width: 14px;
     height: 14px;
     flex: none;
-    color: var(--dk-muted);
+    color: var(--vz-muted);
   }
 
-  .dkcmd-tabs {
+  .vzcmd-tabs {
     display: inline-flex;
     align-items: center;
     gap: 2px;
     flex: none;
   }
-  .dkcmd-tab {
+  .vzcmd-tab {
     appearance: none;
     border: 1px solid transparent;
     border-radius: 5px;
@@ -48,62 +48,62 @@
     height: 23px;
     padding: 0 .5rem;
     background: transparent;
-    color: var(--dk-muted);
-    font: 560 11.5px/1 var(--dk-mono);
+    color: var(--vz-muted);
+    font: 560 11.5px/1 var(--vz-mono);
     white-space: nowrap;
     cursor: pointer;
     transition: background .12s, color .12s, border-color .12s;
   }
-  .dkcmd-tab:hover { color: var(--dk-ink); background: var(--dk-hover); }
-  .dkcmd-tab:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--dk-ring); }
-  .dkcmd-tab.on {
-    color: var(--dk-accent);
-    background: var(--dk-accent-soft);
-    border-color: color-mix(in srgb, var(--dk-accent) 26%, var(--dk-line));
+  .vzcmd-tab:hover { color: var(--vz-ink); background: var(--vz-hover); }
+  .vzcmd-tab:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--vz-ring); }
+  .vzcmd-tab.on {
+    color: var(--vz-accent);
+    background: var(--vz-accent-soft);
+    border-color: color-mix(in srgb, var(--vz-accent) 26%, var(--vz-line));
     font-weight: 650;
   }
 
-  .dkcmd-single {
-    font: 600 11.5px/1 var(--dk-mono);
-    color: var(--dk-muted);
+  .vzcmd-single {
+    font: 600 11.5px/1 var(--vz-mono);
+    color: var(--vz-muted);
   }
-  .dkcmd-sp { flex: 1; min-width: .25rem; }
+  .vzcmd-sp { flex: 1; min-width: .25rem; }
 
-  .dkcmd-copy.is-copied {
-    background: var(--dk-ok-bg);
-    border-color: var(--dk-ok-line, var(--dk-ok));
-    color: var(--dk-ok);
+  .vzcmd-copy.is-copied {
+    background: var(--vz-ok-bg);
+    border-color: var(--vz-ok-line, var(--vz-ok));
+    color: var(--vz-ok);
   }
 
-  .dkcmd-body {
+  .vzcmd-body {
     display: flex;
     align-items: baseline;
     gap: .55rem;
     padding: .62rem .8rem;
     overflow-x: auto;
-    font: 13px/1.5 var(--dk-mono);
+    font: 13px/1.5 var(--vz-mono);
   }
-  .dkcmd-prompt {
+  .vzcmd-prompt {
     flex: none;
-    color: var(--dk-muted);
+    color: var(--vz-muted);
     user-select: none;
     font-weight: 600;
   }
-  :is(dk-command, doc-command) code.dkcmd-code {
+  vz-command code.vzcmd-code {
     padding: 0;
     border: 0;
     background: none;
     font: inherit;
-    color: var(--dk-ink);
+    color: var(--vz-ink);
     white-space: pre;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .dkcmd-tab { transition: none; }
+    .vzcmd-tab { transition: none; }
   }
   @media print {
-    .dkcmd-copy { display: none !important; }
-    .dkcmd-body { overflow: visible; }
-    :is(dk-command, doc-command) code.dkcmd-code { white-space: pre-wrap; word-break: break-all; }
+    .vzcmd-copy { display: none !important; }
+    .vzcmd-body { overflow: visible; }
+    vz-command code.vzcmd-code { white-space: pre-wrap; word-break: break-all; }
   }
 }

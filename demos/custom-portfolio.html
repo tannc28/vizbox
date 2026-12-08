@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Alex Rivera — Engineering Notes (Headless core.js Demo)</title>
-<!-- Headless mode: 0% layout CSS loaded. This site owns 100% of its typography, nav, grid, and colors. -->
+<title>Alex Rivera — Engineering Notes (Headless VizBox core.js Demo)</title>
+<!-- Headless mode: 0% layout CSS loaded. Humans and AI artifacts own 100% of typography, nav, grid, and colors. -->
 <script src="../core.js" defer></script>
 <style>
   :root {
@@ -14,12 +14,12 @@
     --site-muted: #666660;
     --site-border: #e6e5df;
     --site-brand: #0f766e;
-    /* Pass site brand color directly into docs-kit widgets */
-    --dk-accent: var(--site-brand);
-    --dk-accent-soft: color-mix(in srgb, var(--site-brand) 10%, transparent);
-    --dk-bg: var(--site-bg);
-    --dk-surface: var(--site-surface);
-    --dk-line: var(--site-border);
+    /* Pass site brand color directly into vizbox widgets */
+    --vz-accent: var(--site-brand);
+    --vz-accent-soft: color-mix(in srgb, var(--site-brand) 10%, transparent);
+    --vz-bg: var(--site-bg);
+    --vz-surface: var(--site-surface);
+    --vz-line: var(--site-border);
   }
   *, *::before, *::after { box-sizing: border-box; }
   body { margin: 0; font: 15px/1.62 "Inter Variable", system-ui, sans-serif; background: var(--site-bg); color: var(--site-ink); -webkit-font-smoothing: antialiased; }
@@ -66,7 +66,7 @@
 <body>
 <header class="nav">
   <strong>Alex Rivera</strong>
-  <span class="pill">core.js headless · 0% lock-in</span>
+  <span class="pill">vizbox core.js · 0% lock-in</span>
   <nav>
     <a href="../index.html">← Toolbox</a>
     <a href="#story">Storyboard</a>
@@ -79,11 +79,11 @@
   <section class="hero">
     <div>
       <h1>Why Queue Backpressure Beats Retries</h1>
-      <p>A completely custom engineering blog layout — custom serif display, custom header, custom form — borrowing only interactive illustrations, diagrams, and simulators from <code>core.js</code>.</p>
+      <p>A completely custom engineering portfolio and interactive artifact — bespoke serif display, custom header, custom form, and 100% layout freedom for humans or AI agents — dropping in only the visual <code>&lt;vz-*&gt;</code> widgets it needs from headless <code>core.js</code>.</p>
     </div>
     <div class="meta">
       <span>Mode <b>Headless (core.js)</b></span>
-      <span>Brand token <b>--dk-accent: #0f766e</b></span>
+      <span>Brand token <b>--vz-accent: #0f766e</b></span>
       <span>Reading time <b>3 min</b></span>
     </div>
   </section>
@@ -91,62 +91,62 @@
   <section class="sec-grid">
     <div class="panel span-2" id="story">
       <h2>1. What actually happens during a 30-second downstream slowdown</h2>
-      <p class="sub">Drawn declaratively with <code>&lt;dk-scene style="clean" layout="strip"&gt;</code> — hover any illustration to inspect or copy standalone SVG.</p>
-      <dk-scene style="clean" layout="strip" cols="3" body="editorial">
-        <dk-panel title="1 · Slow gateway">
-          <dk-actor id="c" pose="hold-phone" prop="phone" at="25,70">Shopper</dk-actor>
-          <dk-prop id="s" kind="server" at="76,64" tone="warn">Payment API</dk-prop>
-          <dk-link from="c" to="s" curve="up" tone="warn">15s timeout</dk-link>
-        </dk-panel>
-        <dk-panel title="2 · Retry storm">
-          <dk-actor id="w" pose="shrug" mood="worried" fx="alert" at="28,70" tone="bad">Worker</dk-actor>
-          <dk-prop id="d" kind="db" at="76,65" tone="bad">Pool 100%</dk-prop>
-          <dk-link from="w" to="d" curve="up" tone="bad">3x retries</dk-link>
-        </dk-panel>
-        <dk-panel title="3 · Outbox buffer">
-          <dk-actor pose="celebrate" mood="aha" fx="check" at="50,70" tone="ok" say="Queue absorbs the spike!"></dk-actor>
-        </dk-panel>
-      </dk-scene>
+      <p class="sub">Drawn declaratively with <code>&lt;vz-scene style="clean" layout="strip"&gt;</code> — hover any illustration to inspect or copy standalone SVG.</p>
+      <vz-scene style="clean" layout="strip" cols="3" body="editorial">
+        <vz-panel title="1 · Slow gateway">
+          <vz-actor id="c" pose="hold-phone" prop="phone" at="25,70">Shopper</vz-actor>
+          <vz-prop id="s" kind="server" at="76,64" tone="warn">Payment API</vz-prop>
+          <vz-link from="c" to="s" curve="up" tone="warn">15s timeout</vz-link>
+        </vz-panel>
+        <vz-panel title="2 · Retry storm">
+          <vz-actor id="w" pose="shrug" mood="worried" fx="alert" at="28,70" tone="bad">Worker</vz-actor>
+          <vz-prop id="d" kind="db" at="76,65" tone="bad">Pool 100%</vz-prop>
+          <vz-link from="w" to="d" curve="up" tone="bad">3x retries</vz-link>
+        </vz-panel>
+        <vz-panel title="3 · Outbox buffer">
+          <vz-actor pose="celebrate" mood="aha" fx="check" at="50,70" tone="ok" say="Queue absorbs the spike!"></vz-actor>
+        </vz-panel>
+      </vz-scene>
     </div>
 
     <div class="panel" id="sim">
       <h2>2. Interactive retry amplification calculator</h2>
-      <p class="sub">Zero custom JavaScript — powered by <code>&lt;dk-state&gt;</code>, <code>&lt;dk-slider&gt;</code>, and safe expression outputs.</p>
-      <dk-state rps="300" retries="3" failpct="25" cap="450">
+      <p class="sub">Zero custom JavaScript — powered by <code>&lt;vz-state&gt;</code>, <code>&lt;vz-slider&gt;</code>, and safe expression outputs.</p>
+      <vz-state rps="300" retries="3" failpct="25" cap="450">
         <div style="display:flex;flex-wrap:wrap;gap:.55rem 1.1rem;margin-bottom:.75rem">
-          <dk-slider bind="rps" min="50" max="1000" step="50" unit=" rps" label="Incoming traffic"></dk-slider>
-          <dk-slider bind="retries" min="0" max="5" step="1" label="Max retries"></dk-slider>
-          <dk-slider bind="failpct" min="0" max="80" step="5" unit="%" label="Failure rate"></dk-slider>
+          <vz-slider bind="rps" min="50" max="1000" step="50" unit=" rps" label="Incoming traffic"></vz-slider>
+          <vz-slider bind="retries" min="0" max="5" step="1" label="Max retries"></vz-slider>
+          <vz-slider bind="failpct" min="0" max="80" step="5" unit="%" label="Failure rate"></vz-slider>
         </div>
-        <div class="dk-stat-strip" style="margin:0">
-          <div><div class="v"><dk-out expr="round(rps * (1 + (failpct / 100) * retries))"></dk-out></div><div class="l">Effective req/s hitting DB</div></div>
-          <div><div class="v"><dk-out expr="round((1 + (failpct / 100) * retries), 2)" unit="x"></dk-out></div><div class="l">Load multiplier</div></div>
-          <div><div class="v"><dk-out expr="rps * (1 + (failpct / 100) * retries) > cap ? 'Overload' : 'Safe'" tone-expr="rps * (1 + (failpct / 100) * retries) > cap ? 'bad' : 'ok'"></dk-out></div><div class="l">vs. 450 rps capacity</div></div>
+        <div class="vz-stat-strip" style="margin:0">
+          <div><div class="v"><vz-out expr="round(rps * (1 + (failpct / 100) * retries))"></vz-out></div><div class="l">Effective req/s hitting DB</div></div>
+          <div><div class="v"><vz-out expr="round((1 + (failpct / 100) * retries), 2)" unit="x"></vz-out></div><div class="l">Load multiplier</div></div>
+          <div><div class="v"><vz-out expr="rps * (1 + (failpct / 100) * retries) > cap ? 'Overload' : 'Safe'" tone-expr="rps * (1 + (failpct / 100) * retries) > cap ? 'bad' : 'ok'"></vz-out></div><div class="l">vs. 450 rps capacity</div></div>
         </div>
-      </dk-state>
+      </vz-state>
     </div>
 
     <div class="panel">
       <h2>3. Architecture trade-off at a glance</h2>
-      <p class="sub">Rendered with <code>&lt;dk-diagram type="scale" style="clean"&gt;</code> — automatically inherits our teal brand token.</p>
-      <dk-diagram type="scale" style="clean" title="Synchronous retries vs. transactional outbox">
+      <p class="sub">Rendered with <code>&lt;vz-diagram type="scale" style="clean"&gt;</code> — automatically inherits our teal brand token.</p>
+      <vz-diagram type="scale" style="clean" title="Synchronous retries vs. transactional outbox">
         <script type="text/plain">
 left: Sync retries | Amplifies outages 2-4x | weight=8
 right: Outbox queue | Bounded latency, clean recovery | weight=3
         </script>
-      </dk-diagram>
+      </vz-diagram>
     </div>
 
     <div class="panel span-2" id="sandbox">
       <h2>4. Isolated interactive circuit-breaker widget</h2>
-      <p class="sub">Runs inside a sandboxed <code>&lt;dk-preview editable&gt;</code> iframe — click <b>Edit</b> to tweak HTML/CSS live without touching the blog.</p>
-      <dk-preview title="Live Circuit Breaker State Pill" height="118" editable>
+      <p class="sub">Runs inside a sandboxed <code>&lt;vz-preview editable&gt;</code> iframe — click <b>Edit</b> to tweak HTML/CSS live without touching the host page.</p>
+      <vz-preview title="Live Circuit Breaker State Pill" height="118" editable>
         <template>
           <style>
             .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-            .btn { padding: 7px 14px; border-radius: 7px; border: 1px solid var(--dk-line); background: var(--dk-surface); color: var(--dk-ink); font: 600 13px system-ui; cursor: pointer; }
-            .btn.on { background: var(--dk-accent); color: #fff; border-color: transparent; }
-            #msg { margin-left: auto; font: 600 13px ui-monospace, monospace; color: var(--dk-ink2); }
+            .btn { padding: 7px 14px; border-radius: 7px; border: 1px solid var(--vz-line); background: var(--vz-surface); color: var(--vz-ink); font: 600 13px system-ui; cursor: pointer; }
+            .btn.on { background: var(--vz-accent); color: #fff; border-color: transparent; }
+            #msg { margin-left: auto; font: 600 13px ui-monospace, monospace; color: var(--vz-ink2); }
           </style>
           <div class="bar">
             <button class="btn on" onclick="set('CLOSED','All traffic routed directly to origin')">CLOSED</button>
@@ -161,12 +161,12 @@ right: Outbox queue | Bounded latency, clean recovery | weight=3
             }
           </script>
         </template>
-      </dk-preview>
+      </vz-preview>
     </div>
   </section>
 
   <footer class="foot">
-    <span>Built with 100% custom site CSS + <code>core.js</code> (zero layout takeover).</span>
+    <span>Built with 100% custom site CSS + VizBox <code>core.js</code> — total creative freedom for custom pages &amp; AI artifacts.</span>
     <form onsubmit="event.preventDefault(); this.querySelector('button').textContent='Subscribed ✓';">
       <input type="email" placeholder="you@company.com" aria-label="Email">
       <button type="submit">Subscribe</button>

@@ -1,8 +1,8 @@
-/* dk-device — Apple/Linear-grade precision CSS device frames (phone, tablet, laptop, browser).
-   <dk-device model="phone|tablet|laptop|browser" [url="app.example.com"] [width="270"] [caption="…"]>
+/* vz-device — Apple/Linear-grade precision CSS device frames (phone, tablet, laptop, browser).
+   <vz-device model="phone|tablet|laptop|browser" [url="app.example.com"] [width="270"] [caption="…"]>
      …screen content (any HTML, .mm-* mobile UI, or .mock-web)…
-   </dk-device>
-   Also accepts type="…" and legacy model names (iphone-14-pro, ipad-pro, macbook-pro). Zero external CSS weight. */
+   </vz-device>
+   Also accepts type="…" and model aliases (iphone-14-pro, ipad-pro, macbook-pro). Zero external CSS weight. */
 (() => {
   const normalizeModel = raw => {
     const m = (raw || 'phone').toLowerCase();
@@ -17,7 +17,7 @@
     + `<svg width="18" height="9" viewBox="0 0 18 9" fill="none"><rect x=".6" y=".8" width="14.2" height="7.4" rx="2" stroke="currentColor" stroke-width="1.1" opacity=".55"/><rect x="2" y="2.2" width="11.4" height="4.6" rx="1" fill="currentColor"/><rect x="15.8" y="3" width="1.4" height="3" rx=".6" fill="currentColor" opacity=".5"/></svg>`
     + `</span>`;
 
-  class DkDevice extends HTMLElement {
+  class VzDevice extends HTMLElement {
     connectedCallback() {
       if (this._ready) return;
       this._ready = true;
@@ -36,8 +36,8 @@
         const url = this.getAttribute('url') || '';
         const tabs = (this.getAttribute('tabs') || '').split('|').map(s => s.trim()).filter(Boolean);
         frame.innerHTML = `<div class="ddev-bar"><i></i><i></i><i></i>`
-          + (tabs.length ? `<div class="ddev-tabs">${tabs.map((t, i) => `<span${i === 0 ? ' class="on"' : ''}>${DK.esc(t)}</span>`).join('')}</div>` : '')
-          + `<span class="ddev-url">${DK.esc(url)}</span></div>`;
+          + (tabs.length ? `<div class="ddev-tabs">${tabs.map((t, i) => `<span${i === 0 ? ' class="on"' : ''}>${VZ.esc(t)}</span>`).join('')}</div>` : '')
+          + `<span class="ddev-url">${VZ.esc(url)}</span></div>`;
         frame.append(screen);
       } else if (kind === 'phone') {
         frame.innerHTML = `<div class="ddev-bezel"><div class="ddev-screen-wrap">`
@@ -60,5 +60,5 @@
     }
   }
 
-  DK.define('dk-device', DkDevice, 'doc-device');
+  VZ.define('vz-device', VzDevice);
 })();

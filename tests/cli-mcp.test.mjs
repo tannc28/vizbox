@@ -1,4 +1,4 @@
-// Integration tests for docs-kit zero-dependency CLI & stdio MCP server
+// Integration tests for VizBox zero-dependency CLI & stdio MCP server
 // Run with: node --test tests/cli-mcp.test.mjs
 
 import test from 'node:test';
@@ -8,7 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import readline from 'node:readline';
-import { spawn, execFileSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { findChrome, VERSION } from '../bin/mcp-server.mjs';
 
 const KIT = path.resolve(import.meta.dirname, '..');
@@ -16,7 +16,7 @@ const MCP_BIN = path.join(KIT, 'bin/mcp-server.mjs');
 const CLI_BIN = path.join(KIT, 'bin/cli.mjs');
 const HAS_CHROME = Boolean(findChrome());
 
-function makeTempDir(prefix = 'dk-test-') {
+function makeTempDir(prefix = 'vz-test-') {
   return fs.mkdtempSync(path.join(os.tmpdir(), prefix));
 }
 
@@ -58,7 +58,7 @@ function spawnMcp(scriptArgs = [MCP_BIN]) {
     let parsed;
     try {
       parsed = JSON.parse(line);
-    } catch (err) {
+    } catch {
       throw new Error(`Non-JSON line leaked to MCP stdout: ${line}`);
     }
     assert.equal(parsed.jsonrpc, '2.0', 'Every MCP stdout frame must be JSON-RPC 2.0');
@@ -121,7 +121,7 @@ test('MCP server: initialize negotiation, notifications/initialized hygiene, pin
       clientInfo: { name: 'test-client', version: '1.0.0' },
     });
     assert.equal(init.result.protocolVersion, '2025-06-18');
-    assert.equal(init.result.serverInfo.name, 'docs-kit');
+    assert.equal(init.result.serverInfo.name, 'vizbox');
     assert.equal(init.result.serverInfo.version, VERSION);
     assert.ok(init.result.capabilities.tools);
     assert.ok(init.result.capabilities.resources);
@@ -145,6 +145,9 @@ test('MCP server: initialize negotiation, notifications/initialized hygiene, pin
       'validate_html',
       'bake_page',
     ]);
+    const scaffoldSchema = toolsRes.result.tools.find(t => t.name === 'scaffold_page');
+    assert.ok(scaffoldSchema.inputSchema.properties.shell.enum.includes('artifact'));
+    assert.ok(scaffoldSchema.inputSchema.properties.shell.enum.includes('headless'));
   } finally {
     await mcp.close();
   }
@@ -166,7 +169,7 @@ test('MCP server: negotiates legacy 2024-11-05 protocolVersion gracefully', asyn
 
 test('MCP server: list_tools, get_tool_docs, list_illustrations, scaffold_page & studio_url', async () => {
   const mcp = spawnMcp();
-  const tmp = makeTempDir('dk-mcp-');
+  const tmp = makeTempDir('vz-mcp-');
   try {
     await mcp.request('initialize', { protocolVersion: '2025-06-18' });
 
@@ -174,24 +177,25 @@ test('MCP server: list_tools, get_tool_docs, list_illustrations, scaffold_page &
     const allToolsRes = await mcp.request('tools/call', { name: 'list_tools', arguments: {} });
     const allTools = JSON.parse(allToolsRes.result.content[0].text);
     assert.ok(allTools.count >= 42, `expected >= 42 tool modules, got ${allTools.count}`);
+    assert.ok(allTools.tools.every(t => t.tag.startsWith('vz-')), 'every tool tag must use canonical vz-* prefix');
 
     const illToolsRes = await mcp.request('tools/call', {
       name: 'list_tools',
       arguments: { category: 'illustrate' },
     });
     const illTools = JSON.parse(illToolsRes.result.content[0].text);
-    assert.ok(illTools.tools.some(t => t.tag === 'dk-illust'));
-    assert.ok(illTools.tools.some(t => t.tag === 'dk-scene'));
+    assert.ok(illTools.tools.some(t => t.tag === 'vz-illust'));
+    assert.ok(illTools.tools.some(t => t.tag === 'vz-scene'));
     assert.ok(illTools.tools.every(t => t.category === 'illustrate'));
 
     // 2. get_tool_docs
     const flowDocRes = await mcp.request('tools/call', {
       name: 'get_tool_docs',
-      arguments: { tool: 'dk-flow' },
+      arguments: { tool: 'vz-flow' },
     });
     const flowDocText = flowDocRes.result.content[0].text;
-    assert.match(flowDocText, /# <dk-flow>/);
-    assert.match(flowDocText, /multi-zone-flow\.md/);
+    assert.match(flowDocText, /# <vz-flow>/);
+    assert.match(flowDocText, /tools\/flow\/flow\.js/);
 
     const shellsDocRes = await mcp.request('tools/call', {
       name: 'get_tool_docs',
@@ -224,10 +228,36 @@ test('MCP server: list_tools, get_tool_docs, list_illustrations, scaffold_page &
     const coffee = JSON.parse(coffeeRes.result.content[0].text);
     assert.equal(coffee.count, 1);
     assert.equal(coffee.items[0].name, 'doodle:coffee');
-    assert.match(coffee.items[0].tag, /<dk-illust name="doodle:coffee"/);
+    assert.match(coffee.items[0].tag, /<vz-illust name="doodle:coffee"/);
     assert.match(coffee.items[0].fence, /```illust/);
 
-    // 4. scaffold_page (in-memory + writing outPath)
+    // 4a. scaffold_page with shell="artifact" (zero lock-in headless core.js)
+    const artFile = path.join(tmp, 'artifact.html');
+    const artRes = await mcp.request('tools/call', {
+      name: 'scaffold_page',
+      arguments: {
+        title: 'AI Artifact Explorer',
+        shell: 'artifact',
+        theme: 'dark',
+        cdn: 'jsdelivr',
+        outPath: artFile,
+      },
+    });
+    const art = JSON.parse(artRes.result.content[0].text);
+    assert.equal(art.shell, 'artifact');
+    assert.equal(art.path, artFile);
+    const artWritten = fs.readFileSync(artFile, 'utf8');
+    assert.match(artWritten, /<title>AI Artifact Explorer<\/title>/);
+    assert.match(artWritten, /https:\/\/cdn\.jsdelivr\.net\/npm\/vizbox@/);
+    assert.match(artWritten, /core\.js" defer><\/script>/);
+    assert.ok(!artWritten.includes('page.js'), 'artifact shell must not load page.js');
+    assert.match(artWritten, /<style>/);
+    assert.match(artWritten, /var\(--vz-bg/);
+    assert.match(artWritten, /<vz-flow/);
+    assert.match(artWritten, /<vz-state/);
+    assert.match(artWritten, /<vz-kpi/);
+
+    // 4b. scaffold_page with shell="doc" and cdn="local"
     const outFile = path.join(tmp, 'scaffolded.html');
     const scafRes = await mcp.request('tools/call', {
       name: 'scaffold_page',
@@ -245,7 +275,7 @@ test('MCP server: list_tools, get_tool_docs, list_illustrations, scaffold_page &
     assert.ok(fs.existsSync(outFile));
     const written = fs.readFileSync(outFile, 'utf8');
     assert.match(written, /<title>MCP Scaffold Test<\/title>/);
-    assert.match(written, /\/__dk_kit\/page\.js/);
+    assert.match(written, /\/__vz_kit\/page\.js/);
     assert.match(written, /data-shell="doc"/);
     assert.match(written, /data-theme="paper"/);
     assert.match(written, /data-density="compact"/);
@@ -263,7 +293,7 @@ test('MCP server: list_tools, get_tool_docs, list_illustrations, scaffold_page &
       },
     });
     const studio = JSON.parse(studioRes.result.content[0].text);
-    assert.ok(studio.url.startsWith('https://tannc28.github.io/docs-kit/portal/builder.html#s='));
+    assert.ok(studio.url.startsWith('https://tannc28.github.io/vizbox/portal/builder.html#s='));
     const b64 = studio.url.split('#s=')[1];
     const decoded = JSON.parse(zlib.inflateRawSync(Buffer.from(b64, 'base64url')).toString('utf8'));
     assert.equal(decoded.mode, 'flow');
@@ -284,32 +314,43 @@ test('MCP server: resources/list, resources/read, prompts/list & prompts/get', a
 
     const resList = await mcp.request('resources/list');
     const uris = resList.result.resources.map(r => r.uri);
-    assert.ok(uris.includes('dk://router'));
-    assert.ok(uris.includes('dk://guide'));
-    assert.ok(uris.includes('dk://full'));
-    assert.ok(uris.includes('dk://pack/shells'));
-    assert.ok(uris.includes('dk://pack/illustrate'));
-    assert.ok(uris.includes('dk://starters/headless-blog'));
-    assert.ok(uris.includes('dk://recipes/multi-zone-flow.md'));
+    assert.ok(uris.every(u => u.startsWith('vz://')), 'all MCP resources must use vz:// URI scheme');
+    assert.ok(uris.includes('vz://router'));
+    assert.ok(uris.includes('vz://guide'));
+    assert.ok(uris.includes('vz://full'));
+    assert.ok(uris.includes('vz://pack/shells'));
+    assert.ok(uris.includes('vz://pack/illustrate'));
+    assert.ok(uris.includes('vz://starters/headless-blog'));
+    assert.ok(uris.includes('vz://recipes/storyboard-3-panel.md'));
 
-    const router = await mcp.request('resources/read', { uri: 'dk://router' });
-    assert.match(router.result.contents[0].text, /# docs-kit/);
+    const router = await mcp.request('resources/read', { uri: 'vz://router' });
+    assert.match(router.result.contents[0].text, /vizbox/i);
 
-    const starter = await mcp.request('resources/read', { uri: 'dk://starters/headless-blog' });
+    const starter = await mcp.request('resources/read', { uri: 'vz://starters/headless-blog' });
     assert.match(starter.result.contents[0].text, /core\.js/);
 
-    const recipe = await mcp.request('resources/read', { uri: 'dk://recipes/multi-zone-flow.md' });
-    assert.match(recipe.result.contents[0].text, /zone/);
+    const recipe = await mcp.request('resources/read', { uri: 'vz://recipes/storyboard-3-panel.md' });
+    assert.match(recipe.result.contents[0].text, /actor|scene/i);
 
     // Reject path traversal
-    const badUri = await mcp.request('resources/read', { uri: 'dk://starters/../../package' });
+    const badUri = await mcp.request('resources/read', { uri: 'vz://starters/../../package' });
     assert.ok(badUri.error);
 
     const promptsList = await mcp.request('prompts/list');
     assert.deepEqual(
       promptsList.result.prompts.map(p => p.name),
-      ['create-doc', 'create-explainer', 'create-slides'],
+      ['create-artifact', 'create-doc', 'create-explainer', 'create-slides'],
     );
+
+    const artPrompt = await mcp.request('prompts/get', {
+      name: 'create-artifact',
+      arguments: { topic: 'Cache Eviction Lab', theme: 'dark', style: 'clean' },
+    });
+    const artPromptText = artPrompt.result.messages[0].content.text;
+    assert.match(artPromptText, /Cache Eviction Lab/);
+    assert.match(artPromptText, /core\.js/);
+    assert.match(artPromptText, /<vz-/);
+    assert.match(artPromptText, /headless: true/);
 
     const docPrompt = await mcp.request('prompts/get', {
       name: 'create-doc',
@@ -330,7 +371,7 @@ test('MCP server: resources/list, resources/read, prompts/list & prompts/get', a
 
 test('MCP server: validate_html and bake_page via headless Chrome', { skip: !HAS_CHROME }, async () => {
   const mcp = spawnMcp();
-  const tmp = makeTempDir('dk-mcp-chrome-');
+  const tmp = makeTempDir('vz-mcp-chrome-');
   try {
     await mcp.request('initialize', { protocolVersion: '2025-06-18' });
 
@@ -377,7 +418,8 @@ test('CLI: --version, --help, and list subcommands', async () => {
 
   const help = await runCli(['--help']);
   assert.equal(help.code, 0);
-  for (const cmd of ['init', 'dev', 'check', 'bake', 'export-svg', 'mcp', 'list']) {
+  assert.match(help.stdout, /vizbox v/);
+  for (const cmd of ['init', 'dev', 'check', 'bake', 'export-svg', 'mcp', 'list', 'artifact']) {
     assert.ok(help.stdout.includes(cmd), `help missing ${cmd}`);
   }
 
@@ -385,6 +427,7 @@ test('CLI: --version, --help, and list subcommands', async () => {
   assert.equal(tools.code, 0);
   const toolsJson = JSON.parse(tools.stdout);
   assert.ok(toolsJson.length >= 42);
+  assert.ok(toolsJson.every(t => t.tag.startsWith('vz-')));
 
   const illusts = await runCli(['list', 'illusts', '--filter', 'coffee', '--json']);
   assert.equal(illusts.code, 0);
@@ -394,7 +437,10 @@ test('CLI: --version, --help, and list subcommands', async () => {
 
   const shells = await runCli(['list', 'shells', '--json']);
   assert.equal(shells.code, 0);
-  assert.ok(JSON.parse(shells.stdout).some(s => s.id === 'headless'));
+  const shellsJson = JSON.parse(shells.stdout);
+  assert.ok(shellsJson.some(s => s.id === 'artifact'));
+  assert.ok(shellsJson.some(s => s.id === 'headless'));
+  assert.equal(shellsJson.length, 8);
 
   const themes = await runCli(['list', 'themes', '--json']);
   assert.equal(themes.code, 0);
@@ -405,8 +451,8 @@ test('CLI: --version, --help, and list subcommands', async () => {
   assert.ok(JSON.parse(starters.stdout).some(s => s.name === 'headless-blog'));
 });
 
-test('CLI: init scaffolds files cleanly and respects overwrite guard', async () => {
-  const tmp = makeTempDir('dk-cli-init-');
+test('CLI: init scaffolds artifact, blog, and headless files cleanly and respects overwrite guard', async () => {
+  const tmp = makeTempDir('vz-cli-init-');
   try {
     const target = path.join(tmp, 'my-post.html');
     const r1 = await runCli(['init', target, '--shell', 'blog', '--theme', 'paper']);
@@ -414,7 +460,7 @@ test('CLI: init scaffolds files cleanly and respects overwrite guard', async () 
     const html = fs.readFileSync(target, 'utf8');
     assert.match(html, /data-shell="blog"/);
     assert.match(html, /data-theme="paper"/);
-    assert.match(html, /cdn\.jsdelivr\.net\/npm\/@tannc26\/docs-kit@/);
+    assert.match(html, /cdn\.jsdelivr\.net\/npm\/vizbox@/);
 
     // Should refuse overwrite without --force
     const r2 = await runCli(['init', target]);
@@ -424,7 +470,18 @@ test('CLI: init scaffolds files cleanly and respects overwrite guard', async () 
     const r3 = await runCli(['init', target, '--shell', 'headless', '--local', '--force']);
     assert.equal(r3.code, 0, r3.stderr);
     const localHtml = fs.readFileSync(target, 'utf8');
-    assert.match(localHtml, /\/__dk_kit\/core\.js/);
+    assert.match(localHtml, /\/__vz_kit\/core\.js/);
+    assert.match(localHtml, /<vz-scene/);
+
+    // Scaffold zero-lock-in AI artifact shell
+    const artFile = path.join(tmp, 'my-artifact.html');
+    const r4 = await runCli(['init', artFile, '--shell', 'artifact', '--theme', 'light']);
+    assert.equal(r4.code, 0, r4.stderr);
+    const artHtml = fs.readFileSync(artFile, 'utf8');
+    assert.match(artHtml, /cdn\.jsdelivr\.net\/npm\/vizbox@[^"']+\/core\.js/);
+    assert.match(artHtml, /<vz-flow/);
+    assert.match(artHtml, /<vz-state/);
+    assert.match(artHtml, /<vz-kpi/);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
@@ -434,7 +491,7 @@ test('CLI: mcp subcommand proxies directly to stdio MCP server', async () => {
   const mcp = spawnMcp([CLI_BIN, 'mcp']);
   try {
     const init = await mcp.request('initialize', { protocolVersion: '2025-06-18' });
-    assert.equal(init.result.serverInfo.name, 'docs-kit');
+    assert.equal(init.result.serverInfo.name, 'vizbox');
     const ping = await mcp.request('ping');
     assert.deepEqual(ping.result, {});
   } finally {
@@ -442,8 +499,8 @@ test('CLI: mcp subcommand proxies directly to stdio MCP server', async () => {
   }
 });
 
-test('CLI: dev server serves HTML with live-reload injection, /__dk_kit/*, and /__dk_reload SSE', async () => {
-  const tmp = makeTempDir('dk-cli-dev-');
+test('CLI: dev server serves HTML with live-reload injection, /__vz_kit/*, and /__vz_reload SSE', async () => {
+  const tmp = makeTempDir('vz-cli-dev-');
   const page = path.join(tmp, 'hello.html');
   fs.writeFileSync(page, '<!doctype html><html><body><h1>Hi</h1></body></html>', 'utf8');
 
@@ -470,17 +527,17 @@ test('CLI: dev server serves HTML with live-reload injection, /__dk_kit/*, and /
     const htmlRes = await fetch(`${baseUrl}/hello.html`);
     assert.equal(htmlRes.status, 200);
     const htmlBody = await htmlRes.text();
-    assert.match(htmlBody, /EventSource\('\/__dk_reload'\)/);
+    assert.match(htmlBody, /EventSource\('\/__vz_reload'\)/);
 
     // Offline kit mount works
-    const kitRes = await fetch(`${baseUrl}/__dk_kit/core.js`);
+    const kitRes = await fetch(`${baseUrl}/__vz_kit/core.js`);
     assert.equal(kitRes.status, 200);
     const kitBody = await kitRes.text();
     assert.match(kitBody, /BUILTIN_TOOLS/);
 
     // SSE stream opens with text/event-stream
     const ac = new AbortController();
-    const sseRes = await fetch(`${baseUrl}/__dk_reload`, { signal: ac.signal });
+    const sseRes = await fetch(`${baseUrl}/__vz_reload`, { signal: ac.signal });
     assert.equal(sseRes.status, 200);
     assert.match(sseRes.headers.get('content-type') || '', /text\/event-stream/);
     ac.abort();
@@ -491,15 +548,24 @@ test('CLI: dev server serves HTML with live-reload injection, /__dk_kit/*, and /
   }
 });
 
-test('CLI: check validates starters/headless-blog.html --headless and catches broken local images', { skip: !HAS_CHROME }, async () => {
+test('CLI: check validates starters/headless-blog.html + artifact shell (--headless) and catches broken local images', { skip: !HAS_CHROME }, async () => {
   const okRes = await runCli(['check', 'starters/headless-blog.html', '--headless', '--json']);
   assert.equal(okRes.code, 0, okRes.stdout + okRes.stderr);
   const parsed = JSON.parse(okRes.stdout);
   assert.equal(parsed.ok, true);
   assert.equal(parsed.passed, 1);
 
-  const tmp = makeTempDir('dk-cli-check-');
+  const tmp = makeTempDir('vz-cli-check-');
   try {
+    // Generated artifact shell must pass headless isolation check out of the box
+    const artFile = path.join(tmp, 'artifact.html');
+    const initArt = await runCli(['init', artFile, '--shell', 'artifact']);
+    assert.equal(initArt.code, 0, initArt.stderr);
+    const checkArt = await runCli(['check', artFile, '--headless', '--json']);
+    assert.equal(checkArt.code, 0, checkArt.stdout + checkArt.stderr);
+    const artJson = JSON.parse(checkArt.stdout);
+    assert.equal(artJson.ok, true);
+
     const brokenFile = path.join(tmp, 'broken.html');
     fs.writeFileSync(brokenFile, '<!doctype html><html><body><img src="./does-not-exist.png" alt="broken"></body></html>', 'utf8');
     const failRes = await runCli(['check', brokenFile, '--json']);
@@ -513,7 +579,7 @@ test('CLI: check validates starters/headless-blog.html --headless and catches br
 });
 
 test('CLI: bake and export-svg (--theme both --png) produce standalone assets & GitHub <picture>', { skip: !HAS_CHROME }, async () => {
-  const tmp = makeTempDir('dk-cli-export-');
+  const tmp = makeTempDir('vz-cli-export-');
   try {
     // 1. Bake into tmpdir
     const bakedFile = path.join(tmp, 'blog.static.html');
@@ -557,17 +623,37 @@ test('CLI: bake and export-svg (--theme both --png) produce standalone assets & 
   }
 });
 
-test('Packaging: plugin/.mcp.json and .github/actions/render-svg/action.yml are valid', () => {
+test('Packaging: plugin/.mcp.json, .github/actions/render-svg/action.yml, and types/index.d.ts are valid', () => {
   const mcpCfg = JSON.parse(fs.readFileSync(path.join(KIT, 'plugin/.mcp.json'), 'utf8'));
-  assert.equal(mcpCfg.mcpServers['docs-kit'].command, 'npx');
-  assert.deepEqual(mcpCfg.mcpServers['docs-kit'].args, ['-y', '@tannc26/docs-kit', 'mcp']);
+  assert.deepEqual(Object.keys(mcpCfg.mcpServers), ['vizbox']);
+  assert.equal(mcpCfg.mcpServers.vizbox.command, 'npx');
+  assert.deepEqual(mcpCfg.mcpServers.vizbox.args, ['-y', 'vizbox', 'mcp']);
 
   const actionYml = fs.readFileSync(path.join(KIT, '.github/actions/render-svg/action.yml'), 'utf8');
   assert.match(actionYml, /using:\s*'composite'/);
   assert.match(actionYml, /export-svg/);
+  assert.match(actionYml, /npx -y vizbox/);
 
   const dts = fs.readFileSync(path.join(KIT, 'types/index.d.ts'), 'utf8');
-  for (const sym of ['DKRuntime', 'DKConfig', 'exportPNG', 'dk-callout', 'dk-cards', 'dk-card', 'dk-command', 'dk-illust']) {
+  for (const sym of [
+    'VZRuntime',
+    'VZConfig',
+    'exportPNG',
+    'serializeSVG',
+    'vz-callout',
+    'vz-cards',
+    'vz-card',
+    'vz-command',
+    'vz-illust',
+    'vz-scene',
+    'vz-flow',
+    'vz-md',
+    'vz-panel',
+    'vz-actor',
+    'vz-zone',
+    'vz-node',
+    'vz-hop',
+  ]) {
     assert.ok(dts.includes(sym), `types/index.d.ts missing ${sym}`);
   }
 });

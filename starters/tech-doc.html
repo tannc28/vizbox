@@ -2,13 +2,13 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tech Spec Starter — Multi-Zone Architecture & Flows</title>
+<title>Tech Spec Starter — Multi-Zone Architecture &amp; Flows</title>
 <script src="../page.js" data-shell="doc" data-density="compact"></script>
 
 <script type="text/markdown">
 # Multi-Site Ticket Reconciliation Architecture
 
-Technical design spec using `data-shell="doc" data-density="compact"` — full-width multi-zone `<dk-flow>`, side-by-side spatial & sequence diagrams, clickable API drawers, and compact config diffs with zero wasted vertical space.
+Technical design spec using `data-shell="doc" data-density="compact"` — full-width multi-zone `<vz-flow>`, side-by-side spatial & sequence diagrams, clickable API drawers, and compact config diffs with zero wasted vertical space.
 
 ## 1. System Architecture (Edge Site → Center Cloud)
 
@@ -30,7 +30,7 @@ orch -> gate : "Cancel alert on recount" (bad, dashed, back)
 
 ## 2. Gate Spatial Coverage & Reconcile Sequence
 
-<div class="dk-cols-2">
+<div class="vz-cols-2">
 <div>
 
 ```scene clean stage caption="Gate lane layout with entry ROI zones"
@@ -63,24 +63,24 @@ sequenceDiagram
 
 ## 3. API Contract & Config Diff
 
-<div class="dk-cols-2">
+<div class="vz-cols-2">
 <div>
 
 | Endpoint | Purpose |
 |---|---|
-| <span class="dk-badge info">POST</span> `/v1/sessions/reconcile` | Reconcile scanned QR count vs physical sensor count |
-| <span class="dk-badge low">GET</span> `/v1/sessions/{id}` | Inspect active group session & snapshot photos |
+| <span class="vz-badge info">POST</span> `/v1/sessions/reconcile` | Reconcile scanned QR count vs physical sensor count |
+| <span class="vz-badge low">GET</span> `/v1/sessions/{id}` | Inspect active group session & snapshot photos |
 
-<dk-drawer for="table tbody tr" title="POST /v1/sessions/reconcile">
+<vz-drawer for="table tbody tr" title="POST /v1/sessions/reconcile">
 ```json
 { "siteId": "park-north", "laneId": "lane-02", "scans": 10, "passes": 12, "mismatch": 2 }
 ```
-</dk-drawer>
+</vz-drawer>
 
 </div>
 <div>
 
-<dk-diff file="reconcile.yaml">
+<vz-diff file="reconcile.yaml">
 <template data-before>
 reconcile:
   window-seconds: 15
@@ -92,7 +92,7 @@ reconcile:
   alert-on-mismatch: true
   auto-cancel-on-match: true
 </template>
-</dk-diff>
+</vz-diff>
 
 </div>
 </div>

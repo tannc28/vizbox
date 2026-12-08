@@ -1,22 +1,22 @@
-@layer dk.components {
-:is(dk-json,doc-json){display:block;margin:.55rem 0;border:1px solid var(--dk-line);border-radius:var(--dk-radius);background:var(--dk-code);overflow:hidden;font-family:var(--dk-sans)}
-.dj-bar{display:flex;gap:.3rem;padding:.32rem .55rem;border-bottom:1px solid var(--dk-line);background:var(--dk-surface)}
-.dj-tree{padding:.6rem .8rem;overflow-x:auto;font:13px/1.65 var(--dk-mono)}
+@layer vz.components {
+vz-json{display:block;margin:.55rem 0;border:1px solid var(--vz-line);border-radius:var(--vz-radius);background:var(--vz-code);overflow:hidden;font-family:var(--vz-sans)}
+.dj-bar{display:flex;gap:.3rem;padding:.32rem .55rem;border-bottom:1px solid var(--vz-line);background:var(--vz-surface)}
+.dj-tree{padding:.6rem .8rem;overflow-x:auto;font:13px/1.65 var(--vz-mono)}
 /* the kit styles <details> as a card; the tree must not inherit that */
 .dj-tree details{border:0;border-radius:0;background:none;margin:0}
 .dj-tree details>summary{padding:0;font-weight:400}
 .dj-node>summary{cursor:pointer;list-style:none;white-space:nowrap}
 .dj-node>summary::-webkit-details-marker{display:none}
-.dj-node>summary::before{content:"▸";display:inline-block;width:1em;color:var(--dk-muted);transition:transform .15s}
+.dj-node>summary::before{content:"▸";display:inline-block;width:1em;color:var(--vz-muted);transition:transform .15s}
 .dj-node[open]>summary::before{transform:rotate(90deg)}
-.dj-node>.dj-row,.dj-node>.dj-node{margin-left:1.2em;padding-left:.5em;border-left:1px dashed var(--dk-line)}
+.dj-node>.dj-row,.dj-node>.dj-node{margin-left:1.2em;padding-left:.5em;border-left:1px dashed var(--vz-line)}
 .dj-row{white-space:pre-wrap;word-break:break-word;padding-left:1em}
-.dj-key{color:var(--dk-accent2)}
-.dj-idx{color:var(--dk-muted)}
-.dj-punct,.dj-muted{color:var(--dk-muted)}
-.dj-string{color:var(--dk-ok)}
-.dj-number{color:var(--dk-warn)}
-.dj-boolean{color:var(--dk-accent)}
-.dj-null{color:var(--dk-muted);font-style:italic}
+.dj-key{color:var(--vz-accent2)}
+.dj-idx{color:var(--vz-muted)}
+.dj-punct,.dj-muted{color:var(--vz-muted)}
+.dj-string{color:var(--vz-ok)}
+.dj-number{color:var(--vz-warn)}
+.dj-boolean{color:var(--vz-accent)}
+.dj-null{color:var(--vz-muted);font-style:italic}
 @media print{.dj-bar{display:none!important}}
 }

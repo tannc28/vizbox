@@ -1,80 +1,79 @@
-/* dk-illust — Studio-grade vector illustration component (CC0/MIT packs, zero layout bloat) */
-@layer dk.components {
-  dk-illust, doc-illust {
+/* vz-illust — Studio-grade vector illustration component (CC0/MIT packs, zero layout bloat) */
+@layer vz.components {
+  vz-illust {
     display: block;
     margin: .55rem 0;
-    --dk-ill-ink: var(--dk-ink, #111110);
-    --dk-ill-accent: var(--dk-accent, #1d4ed8);
-    --dk-ill-accent-soft: var(--dk-accent-soft, rgba(29, 78, 216, 0.08));
-    --dk-ill-accent-dark: color-mix(in srgb, var(--dk-ill-accent) 74%, #000);
-    --dk-ill-skin: #eabfa0;
-    --dk-ill-skin-dark: #d19e7c;
-    --dk-ill-hair: #222634;
-    --dk-ill-shirt: var(--dk-surface, #f4f4f2);
-    --dk-ill-shirt-dark: var(--dk-line, #e2e2df);
-    --dk-ill-pant: #2c3445;
-    --dk-ill-pant-dark: #1d222e;
-    --dk-ill-shoe: #181b24;
-    --dk-ill-shoe-dark: #0e1017;
-    --dk-ill-obj: color-mix(in srgb, var(--dk-ill-accent) 32%, var(--dk-surface, #f4f4f2));
-    --dk-ill-obj-dark: color-mix(in srgb, var(--dk-ill-accent) 48%, var(--dk-line-strong, #cbd5e1));
-    --dk-ill-bg: var(--dk-bg, #ffffff);
+    --vz-ill-ink: var(--vz-ink, #111110);
+    --vz-ill-accent: var(--vz-accent, #1d4ed8);
+    --vz-ill-accent-soft: var(--vz-accent-soft, rgba(29, 78, 216, 0.08));
+    --vz-ill-accent-dark: color-mix(in srgb, var(--vz-ill-accent) 74%, #000);
+    --vz-ill-skin: #eabfa0;
+    --vz-ill-skin-dark: #d19e7c;
+    --vz-ill-hair: #222634;
+    --vz-ill-shirt: var(--vz-surface, #f4f4f2);
+    --vz-ill-shirt-dark: var(--vz-line, #e2e2df);
+    --vz-ill-pant: #2c3445;
+    --vz-ill-pant-dark: #1d222e;
+    --vz-ill-shoe: #181b24;
+    --vz-ill-shoe-dark: #0e1017;
+    --vz-ill-obj: color-mix(in srgb, var(--vz-ill-accent) 32%, var(--vz-surface, #f4f4f2));
+    --vz-ill-obj-dark: color-mix(in srgb, var(--vz-ill-accent) 48%, var(--vz-line-strong, #cbd5e1));
+    --vz-ill-bg: var(--vz-bg, #ffffff);
 
     /* Native GitLab Pajamas SVG token mapping */
-    --gl-illustration-base-fill-color: var(--dk-ill-accent-soft);
-    --gl-illustration-fill-color-default: var(--dk-bg, #ffffff);
-    --gl-illustration-stroke-color-default: var(--dk-ill-ink);
+    --gl-illustration-base-fill-color: var(--vz-ill-accent-soft);
+    --gl-illustration-fill-color-default: var(--vz-bg, #ffffff);
+    --gl-illustration-stroke-color-default: var(--vz-ill-ink);
     --gl-illustration-stroke-width-default: 1.75;
-    --gl-illustration-accent-fill-color-subtle: color-mix(in srgb, var(--dk-ill-accent) 18%, var(--dk-bg, #ffffff));
-    --gl-illustration-accent-fill-color-strong: var(--dk-ill-accent);
-    --gl-illustration-accent-fill-color-orange: var(--dk-warn, #b45309);
-    --gl-illustration-accent-fill-color-green: var(--dk-ok, #15803d);
-    --gl-illustration-accent-fill-color-blue: var(--dk-accent, #1d4ed8);
-    --gl-illustration-accent-fill-color-purple: var(--dk-idea, #6d28d9);
-    --gl-illustration-accent-fill-color-red: var(--dk-bad, #b91c1c);
-    --gl-illustration-status-fill-color-success: color-mix(in srgb, var(--dk-ok, #15803d) 32%, var(--dk-bg, #ffffff));
-    --gl-illustration-status-fill-color-neutral: color-mix(in srgb, var(--dk-ill-accent) 26%, var(--dk-bg, #ffffff));
-    --gl-illustration-status-fill-color-warning: color-mix(in srgb, var(--dk-warn, #b45309) 28%, var(--dk-bg, #ffffff));
-    --gl-illustration-status-fill-color-danger: color-mix(in srgb, var(--dk-bad, #b91c1c) 28%, var(--dk-bg, #ffffff));
+    --gl-illustration-accent-fill-color-subtle: color-mix(in srgb, var(--vz-ill-accent) 18%, var(--vz-bg, #ffffff));
+    --gl-illustration-accent-fill-color-strong: var(--vz-ill-accent);
+    --gl-illustration-accent-fill-color-orange: var(--vz-warn, #b45309);
+    --gl-illustration-accent-fill-color-green: var(--vz-ok, #15803d);
+    --gl-illustration-accent-fill-color-blue: var(--vz-accent, #1d4ed8);
+    --gl-illustration-accent-fill-color-purple: var(--vz-idea, #6d28d9);
+    --gl-illustration-accent-fill-color-red: var(--vz-bad, #b91c1c);
+    --gl-illustration-status-fill-color-success: color-mix(in srgb, var(--vz-ok, #15803d) 32%, var(--vz-bg, #ffffff));
+    --gl-illustration-status-fill-color-neutral: color-mix(in srgb, var(--vz-ill-accent) 26%, var(--vz-bg, #ffffff));
+    --gl-illustration-status-fill-color-warning: color-mix(in srgb, var(--vz-warn, #b45309) 28%, var(--vz-bg, #ffffff));
+    --gl-illustration-status-fill-color-danger: color-mix(in srgb, var(--vz-bad, #b91c1c) 28%, var(--vz-bg, #ffffff));
   }
 
   /* Dark theme contrast calibration for Humaaans clothing & hair */
-  :root[data-theme="dark"] dk-illust, :root[data-theme="dark"] doc-illust,
-  :root[data-theme="blueprint"] dk-illust, :root[data-theme="blueprint"] doc-illust {
-    --dk-ill-skin: #dfae8d;
-    --dk-ill-skin-dark: #c08a69;
-    --dk-ill-hair: #4b5568;
-    --dk-ill-shirt: #272d3b;
-    --dk-ill-shirt-dark: #1d222e;
-    --dk-ill-pant: #64748b;
-    --dk-ill-pant-dark: #475569;
-    --dk-ill-shoe: #94a3b8;
-    --dk-ill-shoe-dark: #64748b;
+  :root[data-theme="dark"] vz-illust,
+  :root[data-theme="blueprint"] vz-illust {
+    --vz-ill-skin: #dfae8d;
+    --vz-ill-skin-dark: #c08a69;
+    --vz-ill-hair: #4b5568;
+    --vz-ill-shirt: #272d3b;
+    --vz-ill-shirt-dark: #1d222e;
+    --vz-ill-pant: #64748b;
+    --vz-ill-pant-dark: #475569;
+    --vz-ill-shoe: #94a3b8;
+    --vz-ill-shoe-dark: #64748b;
   }
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme]) dk-illust,
-    :root:not([data-theme]) doc-illust {
-      --dk-ill-skin: #dfae8d;
-      --dk-ill-skin-dark: #c08a69;
-      --dk-ill-hair: #4b5568;
-      --dk-ill-shirt: #272d3b;
-      --dk-ill-shirt-dark: #1d222e;
-      --dk-ill-pant: #64748b;
-      --dk-ill-pant-dark: #475569;
-      --dk-ill-shoe: #94a3b8;
-      --dk-ill-shoe-dark: #64748b;
+    :root:not([data-theme]) vz-illust {
+      --vz-ill-skin: #dfae8d;
+      --vz-ill-skin-dark: #c08a69;
+      --vz-ill-hair: #4b5568;
+      --vz-ill-shirt: #272d3b;
+      --vz-ill-shirt-dark: #1d222e;
+      --vz-ill-pant: #64748b;
+      --vz-ill-pant-dark: #475569;
+      --vz-ill-shoe: #94a3b8;
+      --vz-ill-shoe-dark: #64748b;
     }
   }
 
   /* Semantic tones */
-  dk-illust[tone="info"],  doc-illust[tone="info"]  { --dk-ill-accent: var(--dk-accent2, #0f766e); --dk-ill-accent-soft: var(--dk-info-bg); }
-  dk-illust[tone="ok"],    doc-illust[tone="ok"]    { --dk-ill-accent: var(--dk-ok, #15803d);      --dk-ill-accent-soft: var(--dk-ok-bg); }
-  dk-illust[tone="warn"],  doc-illust[tone="warn"]  { --dk-ill-accent: var(--dk-warn, #b45309);    --dk-ill-accent-soft: var(--dk-warn-bg); }
-  dk-illust[tone="bad"],   doc-illust[tone="bad"]   { --dk-ill-accent: var(--dk-bad, #b91c1c);     --dk-ill-accent-soft: var(--dk-bad-bg); }
-  dk-illust[tone="idea"],  doc-illust[tone="idea"]  { --dk-ill-accent: var(--dk-idea, #6d28d9);    --dk-ill-accent-soft: var(--dk-idea-bg); }
-  dk-illust[tone="muted"], doc-illust[tone="muted"] { --dk-ill-accent: var(--dk-muted, #6f6e69);   --dk-ill-accent-soft: var(--dk-surface); }
+  vz-illust[tone="info"]  { --vz-ill-accent: var(--vz-accent2, #0f766e); --vz-ill-accent-soft: var(--vz-info-bg); }
+  vz-illust[tone="ok"]    { --vz-ill-accent: var(--vz-ok, #15803d);      --vz-ill-accent-soft: var(--vz-ok-bg); }
+  vz-illust[tone="warn"]  { --vz-ill-accent: var(--vz-warn, #b45309);    --vz-ill-accent-soft: var(--vz-warn-bg); }
+  vz-illust[tone="bad"]   { --vz-ill-accent: var(--vz-bad, #b91c1c);     --vz-ill-accent-soft: var(--vz-bad-bg); }
+  vz-illust[tone="idea"]  { --vz-ill-accent: var(--vz-idea, #6d28d9);    --vz-ill-accent-soft: var(--vz-idea-bg); }
+  vz-illust[tone="muted"] { --vz-ill-accent: var(--vz-muted, #6f6e69);   --vz-ill-accent-soft: var(--vz-surface); }
 
-  .dkill-wrap {
+  .vzill-wrap {
     position: relative;
     display: flex;
     flex-direction: column;
@@ -82,20 +81,20 @@
     justify-content: center;
     gap: .35rem;
   }
-  dk-illust[align="left"] .dkill-wrap, doc-illust[align="left"] .dkill-wrap { align-items: flex-start; }
-  dk-illust[align="right"] .dkill-wrap, doc-illust[align="right"] .dkill-wrap { align-items: flex-end; }
+  vz-illust[align="left"] .vzill-wrap { align-items: flex-start; }
+  vz-illust[align="right"] .vzill-wrap { align-items: flex-end; }
 
-  dk-illust[frame="card"] .dkill-wrap, doc-illust[frame="card"] .dkill-wrap,
-  dk-illust[frame=""] .dkill-wrap, doc-illust[frame=""] .dkill-wrap {
+  vz-illust[frame="card"] .vzill-wrap,
+  vz-illust[frame=""] .vzill-wrap {
     box-sizing: border-box;
     height: 100%;
     padding: .75rem 1rem;
-    border: 1px solid var(--dk-line);
-    border-radius: var(--dk-radius, 8px);
-    background: var(--dk-surface, #f8f8f7);
+    border: 1px solid var(--vz-line);
+    border-radius: var(--vz-radius, 8px);
+    background: var(--vz-surface, #f8f8f7);
   }
 
-  .dkill-stage {
+  .vzill-stage {
     position: relative;
     display: inline-flex;
     align-items: center;
@@ -103,37 +102,37 @@
     max-width: 100%;
   }
 
-  .dkill-svg {
+  .vzill-svg {
     display: block;
     width: auto;
     max-width: 100%;
-    height: var(--dk-ill-h, 210px);
+    height: var(--vz-ill-h, 210px);
     max-height: 400px;
     fill: none;
     overflow: visible;
   }
 
-  dk-illust[flip] .dkill-svg, doc-illust[flip] .dkill-svg {
+  vz-illust[flip] .vzill-svg {
     transform: scaleX(-1);
   }
 
-  .dkill-cap {
-    font: 500 .78rem/1.35 var(--dk-sans, system-ui, sans-serif);
-    color: var(--dk-muted);
+  .vzill-cap {
+    font: 500 .78rem/1.35 var(--vz-sans, system-ui, sans-serif);
+    color: var(--vz-muted);
     text-align: center;
     max-width: 52ch;
   }
 
-  .dkill-loading {
+  .vzill-loading {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     min-width: 140px;
-    height: var(--dk-ill-h, 180px);
+    height: var(--vz-ill-h, 180px);
     padding: 0 1rem;
-    border: 1px dashed var(--dk-line);
-    border-radius: var(--dk-radius, 8px);
-    color: var(--dk-muted);
-    font: 500 .76rem/1 var(--dk-mono, monospace);
+    border: 1px dashed var(--vz-line);
+    border-radius: var(--vz-radius, 8px);
+    color: var(--vz-muted);
+    font: 500 .76rem/1 var(--vz-mono, monospace);
   }
 }

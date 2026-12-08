@@ -1,25 +1,26 @@
-# docs-kit
+# VizBox
 
-> 51 zero-build CDN web components for editorial illustrations, storyboards, conceptual diagrams, multi-zone flows,
-> API contracts, interactive web mockups, live HTML sandboxes, reactive explainers, charts, and multi-shell pages. Headless-first, zero lock-in.
+> Headless visual toolbox for web pages & fast AI artifacts — 51 zero-build CDN `<vz-*>` web components for
+> editorial illustrations, storyboards, conceptual diagrams, multi-zone flows, API contracts, interactive web mockups,
+> live HTML sandboxes, reactive explainers, charts, and opt-in page shells. Zero CSS lock-in. Apache-2.0.
 
-- Headless (0% layout CSS, any blog/site): `<script src="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/core.js" defer></script>`
-- Instant Page (`doc|blog|magazine|slides|bento|none`): `<script src="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/page.js" data-shell="blog"></script>`
-- Zero-dep CLI & MCP Server: `npx @tannc26/docs-kit init demo.html` · `claude mcp add docs-kit -- npx -y @tannc26/docs-kit mcp`
+- Headless / Custom AI Artifacts (0% layout CSS): `<script src="https://cdn.jsdelivr.net/npm/vizbox@1.0.0/core.js" defer></script>`
+- Instant Page (`doc|blog|magazine|slides|bento|none`): `<script src="https://cdn.jsdelivr.net/npm/vizbox@1.0.0/page.js" data-shell="blog"></script>`
+- Zero-dep CLI & MCP Server: `npx vizbox init artifact.html --shell artifact` · `claude mcp add vizbox -- npx -y vizbox mcp`
 
 ## Progressive Topic Packs (read only what you need)
 
-- [Guide & Decision Tree](https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/AGENTS.md): start here — mode selection, compact DSLs, rules
-- [Shells, Themes & Extension API](https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms/shells.txt): 5 shells, 6 themes (`light|paper|mono|sepia|dark|blueprint`), headless opt-outs, `window.DK` hooks
-- [Editorial Illustrations, Storyboards & Conceptual Diagrams](https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms/illustrate.txt): `<dk-diagram>`, `<dk-excalidraw>`, `<dk-figure>`, `<dk-illust>`, `<dk-scene>`, `DK_STAMPS`, `<dk-svg>`
-- [System Flows, Swimlanes, Diagrams & Arrows](https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms/flow.txt): `<dk-arrow>`, `<dk-flow>`, `<dk-graph>`, `<dk-seq>`, `pre.mermaid`
-- [Web & Mobile UI Mockups, Device Frames & Live Sandboxes](https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms/web.txt): `<dk-device>`, `<dk-mock>`, `<dk-preview>`
-- [Callouts, Cards, Steps, Reactive State, Tabs, Drawers, Sidenotes, Scrollytelling & Copy-MD](https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms/interactive.txt): `<dk-callout>`, `<dk-cards>`, `<dk-card>`, `<dk-compare>`, `<dk-copy-md>`, `<dk-drawer>`, `<dk-mark>`, `<dk-note>`, `<dk-peek>`, `<dk-scrolly>`, `<dk-sidenote>`, `<dk-state>`, `<dk-slider>`, `<dk-toggle>`, `<dk-select>`, `<dk-out>`, `<dk-steps>`, `<dk-tabs>`, `<dk-term>`, `<dk-glossary>`, `<dk-timeline>`, `<dk-tour>`, `<dk-video>`, `<dk-zoom>`
-- [Commands, APIs, Schemas, File Trees, KPIs, Charts, Tables, Code, Diffs, JSON, Maps, Math & Icons](https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms/data.txt): `<dk-api>`, `<dk-cast>`, `<dk-chart>`, `<dk-code>`, `<dk-command>`, `<dk-cron>`, `<dk-diff>`, `<dk-icon>`, `<dk-json>`, `<dk-kpi>`, `<dk-map>`, `<dk-math>`, `<dk-schema>`, `<dk-table>`, `<dk-tree>`, `<dk-vega>`
+- [Guide & Decision Tree](https://cdn.jsdelivr.net/npm/vizbox@1.0.0/AGENTS.md): start here — creative freedom modes, compact DSLs, rules
+- [Shells, Themes & Extension API](https://cdn.jsdelivr.net/npm/vizbox@1.0.0/llms/shells.txt): 5 shells + `artifact`, 6 themes (`light|paper|mono|sepia|dark|blueprint`), headless opt-outs, `window.VZ` hooks
+- [Editorial Illustrations, Storyboards & Conceptual Diagrams](https://cdn.jsdelivr.net/npm/vizbox@1.0.0/llms/illustrate.txt): `<vz-diagram>`, `<vz-excalidraw>`, `<vz-figure>`, `<vz-illust>`, `<vz-scene>`, `VZ_STAMPS`, `<vz-svg>`
+- [System Flows, Swimlanes, Diagrams & Arrows](https://cdn.jsdelivr.net/npm/vizbox@1.0.0/llms/flow.txt): `<vz-arrow>`, `<vz-flow>`, `<vz-graph>`, `<vz-seq>`, `pre.mermaid`
+- [Web & Mobile UI Mockups, Device Frames & Live Sandboxes](https://cdn.jsdelivr.net/npm/vizbox@1.0.0/llms/web.txt): `<vz-device>`, `<vz-mock>`, `<vz-preview>`
+- [Callouts, Cards, Steps, Reactive State, Tabs, Drawers, Sidenotes, Scrollytelling & Copy-MD](https://cdn.jsdelivr.net/npm/vizbox@1.0.0/llms/interactive.txt): `<vz-callout>`, `<vz-cards>`, `<vz-card>`, `<vz-compare>`, `<vz-copy-md>`, `<vz-drawer>`, `<vz-mark>`, `<vz-note>`, `<vz-peek>`, `<vz-scrolly>`, `<vz-sidenote>`, `<vz-state>`, `<vz-slider>`, `<vz-toggle>`, `<vz-select>`, `<vz-out>`, `<vz-steps>`, `<vz-tabs>`, `<vz-term>`, `<vz-glossary>`, `<vz-timeline>`, `<vz-tour>`, `<vz-video>`, `<vz-zoom>`
+- [Commands, APIs, Schemas, File Trees, KPIs, Charts, Tables, Code, Diffs, JSON, Maps, Math & Icons](https://cdn.jsdelivr.net/npm/vizbox@1.0.0/llms/data.txt): `<vz-api>`, `<vz-cast>`, `<vz-chart>`, `<vz-code>`, `<vz-command>`, `<vz-cron>`, `<vz-diff>`, `<vz-icon>`, `<vz-json>`, `<vz-kpi>`, `<vz-map>`, `<vz-math>`, `<vz-schema>`, `<vz-table>`, `<vz-tree>`, `<vz-vega>`
 
-## Complete Single-File Reference & Examples
+## Complete Single-File Reference & Live Portal
 
-- [Full reference](https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms-full.txt): guide + runtime + every tool reference in one file
-- [Public Portal](https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/index.html): interactive 51-tool catalog & live theme playground
-- [Visual Studio Builder](https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/portal/builder.html): shareable `#s=` diagrams, illustrations & 2x PNG export
-- [Gallery](https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/gallery.html): every component running live
+- [Full reference](https://cdn.jsdelivr.net/npm/vizbox@1.0.0/llms-full.txt): guide + runtime + every tool reference in one file
+- [Public Portal](https://tannc28.github.io/vizbox/): interactive 51-tool catalog & live theme playground
+- [Visual Studio Builder](https://tannc28.github.io/vizbox/portal/builder.html): shareable `#s=` diagrams, illustrations & 2x PNG export
+- [Gallery](https://tannc28.github.io/vizbox/gallery.html): every component running live

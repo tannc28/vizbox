@@ -1,13 +1,13 @@
 name: Feature Request
-description: Propose a new tool, diagram type, character stamp, theme, CLI command, or MCP capability.
+description: Propose a new <vz-*> tool, diagram type, character stamp, theme, CLI command, or MCP capability.
 title: "[Feature]: "
 labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
       value: |
-        `docs-kit` stays fast and zero-build by keeping `core.js` lean and lazy-loading everything else.
-        Tell us the real-world doc or explainer problem this unlocks.
+        **VizBox** stays fast, zero-build, and lock-in-free by keeping `core.js` lean and lazy-loading everything else.
+        Tell us the real-world web page, visual doc, or AI artifact problem this unlocks.
 
   - type: textarea
     id: problem
@@ -31,7 +31,7 @@ body:
     attributes:
       label: Area
       options:
-        - Visual / Illustration tool (<dk-illust>, <dk-scene>, <dk-diagram>, <dk-flow>)
+        - Visual / Illustration tool (<vz-illust>, <vz-scene>, <vz-diagram>, <vz-flow>)
         - Interactive / Data / Web component
         - Shells / Themes / Accessibility / Print
         - CLI / Static Baker / SVG-PNG Export
@@ -45,4 +45,4 @@ body:
     id: alternatives
     attributes:
       label: Alternatives considered (optional)
-      description: Could this be solved with `DK.registerTool()`, `DK.registerStamp()`, or a recipe?
+      description: Could this be solved with `VZ.registerTool()`, `VZ.registerStamp()`, or a recipe?

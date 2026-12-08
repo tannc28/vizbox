@@ -1,20 +1,20 @@
-@layer dk.components {
-  :is(dk-schema, doc-schema) {
+@layer vz.components {
+  vz-schema {
     display: block;
     margin: .55rem 0;
-    font-family: var(--dk-sans);
-    color: var(--dk-ink);
+    font-family: var(--vz-sans);
+    color: var(--vz-ink);
   }
   .dsch-card {
-    border: 1px solid var(--dk-line);
-    border-radius: var(--dk-radius);
-    background: var(--dk-bg);
+    border: 1px solid var(--vz-line);
+    border-radius: var(--vz-radius);
+    background: var(--vz-bg);
     overflow: hidden;
     transition: border-color .16s, box-shadow .16s;
   }
-  :is(dk-schema, doc-schema).dsch-ref-card .dsch-card {
-    border-color: var(--dk-accent);
-    box-shadow: 0 0 0 2px var(--dk-ring);
+  vz-schema.dsch-ref-card .dsch-card {
+    border-color: var(--vz-accent);
+    box-shadow: 0 0 0 2px var(--vz-ring);
   }
 
   /* Header */
@@ -24,8 +24,8 @@
     justify-content: space-between;
     gap: .5rem;
     padding: .36rem .65rem;
-    background: var(--dk-surface);
-    border-bottom: 1px solid var(--dk-line);
+    background: var(--vz-surface);
+    border-bottom: 1px solid var(--vz-line);
   }
   .dsch-title {
     display: inline-flex;
@@ -36,15 +36,15 @@
   .dsch-ico {
     width: 14px;
     height: 14px;
-    color: var(--dk-accent);
+    color: var(--vz-accent);
     flex: none;
   }
-  :is(dk-schema, doc-schema) code.dsch-tname {
+  vz-schema code.dsch-tname {
     padding: 0;
     border: 0;
     background: none;
-    font: 660 12.5px/1.25 var(--dk-mono);
-    color: var(--dk-ink);
+    font: 660 12.5px/1.25 var(--vz-mono);
+    color: var(--vz-ink);
     overflow-wrap: anywhere;
   }
   .dsch-badge {
@@ -53,10 +53,10 @@
     height: 18px;
     padding: 0 .42rem;
     border-radius: 999px;
-    border: 1px solid var(--dk-line);
-    background: var(--dk-bg);
-    font: 580 10.5px/1 var(--dk-sans);
-    color: var(--dk-ink2);
+    border: 1px solid var(--vz-line);
+    background: var(--vz-bg);
+    font: 580 10.5px/1 var(--vz-sans);
+    color: var(--vz-ink2);
     white-space: nowrap;
   }
   .dsch-hmeta {
@@ -66,9 +66,9 @@
     flex: none;
   }
   .dsch-count {
-    font: 500 11px/1 var(--dk-mono);
+    font: 500 11px/1 var(--vz-mono);
     font-variant-numeric: tabular-nums;
-    color: var(--dk-muted);
+    color: var(--vz-muted);
   }
 
   /* Field rows */
@@ -79,23 +79,23 @@
     align-items: center;
     gap: .25rem .65rem;
     padding: .32rem .65rem;
-    border-bottom: 1px solid var(--dk-line);
+    border-bottom: 1px solid var(--vz-line);
     font-size: 12.5px;
     line-height: 1.38;
     transition: background .12s;
   }
   .dsch-row:last-child { border-bottom: 0; }
-  .dsch-row:hover { background: var(--dk-surface); }
+  .dsch-row:hover { background: var(--vz-surface); }
   .dsch-row.dsch-ref-row {
-    background: var(--dk-accent-soft);
-    box-shadow: inset 2.5px 0 0 var(--dk-accent);
+    background: var(--vz-accent-soft);
+    box-shadow: inset 2.5px 0 0 var(--vz-accent);
   }
-  .dsch-row.dsch-ref-src { background: color-mix(in srgb, var(--dk-info-bg) 75%, transparent); }
-  .dsch-row.dsch-flash, :is(dk-schema, doc-schema).dsch-flash .dsch-card {
+  .dsch-row.dsch-ref-src { background: color-mix(in srgb, var(--vz-info-bg) 75%, transparent); }
+  .dsch-row.dsch-flash, vz-schema.dsch-flash .dsch-card {
     animation: dsch-pulse .85s ease-out;
   }
   @keyframes dsch-pulse {
-    0% { background: color-mix(in srgb, var(--dk-accent) 22%, var(--dk-bg)); }
+    0% { background: color-mix(in srgb, var(--vz-accent) 22%, var(--vz-bg)); }
     100% { background: transparent; }
   }
 
@@ -110,23 +110,23 @@
     top: -4px;
     bottom: -4px;
     width: 1px;
-    background: var(--dk-line);
+    background: var(--vz-line);
   }
 
   .dsch-c-name, .dsch-c-type, .dsch-c-meta, .dsch-c-desc { min-width: 0; }
   .dsch-name {
-    font: 600 12px/1.3 var(--dk-mono);
-    color: var(--dk-ink);
+    font: 600 12px/1.3 var(--vz-mono);
+    color: var(--vz-ink);
     overflow-wrap: anywhere;
   }
   .dsch-name.is-dep {
-    color: var(--dk-muted);
+    color: var(--vz-muted);
     text-decoration: line-through;
   }
-  .dsch-dot { color: var(--dk-muted); font-weight: 400; }
+  .dsch-dot { color: var(--vz-muted); font-weight: 400; }
   .dsch-type {
-    font: 500 11.5px/1.3 var(--dk-mono);
-    color: var(--dk-accent2);
+    font: 500 11.5px/1.3 var(--vz-mono);
+    color: var(--vz-accent2);
     overflow-wrap: anywhere;
   }
   .dsch-c-meta {
@@ -136,7 +136,7 @@
     gap: .22rem;
   }
   .dsch-desc {
-    color: var(--dk-ink2);
+    color: var(--vz-ink2);
     font-size: 12px;
     line-height: 1.4;
   }
@@ -148,21 +148,21 @@
     height: 17px;
     padding: 0 .35rem;
     border-radius: 4px;
-    border: 1px solid var(--dk-line);
-    background: var(--dk-surface);
-    color: var(--dk-ink2);
-    font: 640 10px/1 var(--dk-mono);
+    border: 1px solid var(--vz-line);
+    background: var(--vz-surface);
+    color: var(--vz-ink2);
+    font: 640 10px/1 var(--vz-mono);
     letter-spacing: .02em;
     white-space: nowrap;
   }
-  .dsch-pill.p-pk { background: var(--dk-info-bg); color: var(--dk-accent); border-color: var(--dk-info-line, var(--dk-line)); }
-  .dsch-pill.p-fk { background: color-mix(in srgb, var(--dk-accent2) 11%, transparent); color: var(--dk-accent2); border-color: color-mix(in srgb, var(--dk-accent2) 30%, var(--dk-line)); }
-  .dsch-pill.p-idx { background: var(--dk-code); color: var(--dk-ink2); }
-  .dsch-pill.p-req { background: var(--dk-warn-bg); color: var(--dk-warn); border-color: var(--dk-warn-line, var(--dk-line)); }
-  .dsch-pill.p-gen { background: var(--dk-idea-bg); color: var(--dk-idea); border-color: var(--dk-idea-line, var(--dk-line)); }
-  .dsch-pill.p-dep { background: var(--dk-bad-bg); color: var(--dk-bad); border-color: var(--dk-bad-line, var(--dk-line)); }
-  .dsch-pill.p-opt { background: transparent; color: var(--dk-muted); }
-  .dsch-pill.p-def { background: var(--dk-code); color: var(--dk-ink); font-weight: 550; }
+  .dsch-pill.p-pk { background: var(--vz-info-bg); color: var(--vz-accent); border-color: var(--vz-info-line, var(--vz-line)); }
+  .dsch-pill.p-fk { background: color-mix(in srgb, var(--vz-accent2) 11%, transparent); color: var(--vz-accent2); border-color: color-mix(in srgb, var(--vz-accent2) 30%, var(--vz-line)); }
+  .dsch-pill.p-idx { background: var(--vz-code); color: var(--vz-ink2); }
+  .dsch-pill.p-req { background: var(--vz-warn-bg); color: var(--vz-warn); border-color: var(--vz-warn-line, var(--vz-line)); }
+  .dsch-pill.p-gen { background: var(--vz-idea-bg); color: var(--vz-idea); border-color: var(--vz-idea-line, var(--vz-line)); }
+  .dsch-pill.p-dep { background: var(--vz-bad-bg); color: var(--vz-bad); border-color: var(--vz-bad-line, var(--vz-line)); }
+  .dsch-pill.p-opt { background: transparent; color: var(--vz-muted); }
+  .dsch-pill.p-def { background: var(--vz-code); color: var(--vz-ink); font-weight: 550; }
 
   /* Interactive FK reference chip */
   .dsch-ref {
@@ -173,29 +173,29 @@
     height: 19px;
     padding: 0 .4rem;
     margin: 0;
-    border: 1px solid var(--dk-info-line, var(--dk-line));
+    border: 1px solid var(--vz-info-line, var(--vz-line));
     border-radius: 4px;
-    background: var(--dk-info-bg);
-    color: var(--dk-accent);
-    font: 600 10.5px/1 var(--dk-mono);
+    background: var(--vz-info-bg);
+    color: var(--vz-accent);
+    font: 600 10.5px/1 var(--vz-mono);
     white-space: nowrap;
     cursor: pointer;
     transition: background .12s, border-color .12s;
   }
   .dsch-ref:hover, .dsch-ref:focus-visible {
     outline: none;
-    background: var(--dk-accent);
-    border-color: var(--dk-accent);
-    color: var(--dk-on-accent);
+    background: var(--vz-accent);
+    border-color: var(--vz-accent);
+    color: var(--vz-on-accent);
   }
   .dsch-ref-ico { width: 10px; height: 10px; flex: none; }
 
   .dsch-cap {
     padding: .3rem .65rem;
-    border-top: 1px solid var(--dk-line);
-    background: var(--dk-surface);
+    border-top: 1px solid var(--vz-line);
+    background: var(--vz-surface);
     font-size: 11.5px;
-    color: var(--dk-muted);
+    color: var(--vz-muted);
   }
 
   @media (max-width: 600px) {
@@ -207,6 +207,6 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .dsch-card, .dsch-row, .dsch-ref { transition: none; }
-    .dsch-row.dsch-flash, :is(dk-schema, doc-schema).dsch-flash .dsch-card { animation: none; }
+    .dsch-row.dsch-flash, vz-schema.dsch-flash .dsch-card { animation: none; }
   }
 }

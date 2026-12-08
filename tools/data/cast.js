@@ -1,5 +1,5 @@
-/* dk-cast — a terminal session that replays: commands type themselves, output appears, the text stays copyable.
-   <doc-cast [cols="80"] [rows="12"] [speed="1"] [autoplay] [loop] [title="…"]>
+/* vz-cast — a terminal session that replays: commands type themselves, output appears, the text stays copyable.
+   <vz-cast [cols="80"] [rows="12"] [speed="1"] [autoplay] [loop] [title="…"]>
      <script type="text/plain">
        $ kubectl get pods
        NAME                     READY   STATUS
@@ -7,7 +7,7 @@
        $ kubectl logs api-7d9f8b6c5d-x2k4p | tail -1
        Started in 2.1 s
      </script>
-   </doc-cast>
+   </vz-cast>
    Write a plain transcript: a line starting with "$ " is a command (typed out), every other line is its output.
    A real asciinema recording (asciicast v2: a JSON header line, then [time, "o", "text"] lines) plays as recorded.
    Played by asciinema-player; the recording is inline, so it works from file://. In Markdown: ```terminal or ```cast. */
@@ -40,12 +40,12 @@
     try { return JSON.parse(lines[lines.length - 1])[0] || 0; } catch { return 0; }
   }
 
-  class DocCast extends HTMLElement {
+  class VzCast extends HTMLElement {
     async connectedCallback() {
       if (this._ready) return;
       this._ready = true;
       let text;
-      try { text = DK.payload(this).text; } catch (e) { return DK.fail(this, `dk-cast: ${e.message}`); }
+      try { text = VZ.payload(this).text; } catch (e) { return VZ.fail(this, `vz-cast: ${e.message}`); }
       const splitLines = text ? text.split('\n') : [''];
       const lines = splitLines.length;
       const cols = parseInt(this.getAttribute('cols'), 10) || Math.min(120, Math.max(60, ...splitLines.map(l => l.length + 2)));
@@ -58,19 +58,19 @@
       const title = this.getAttribute('title');
       this.replaceChildren(...(title ? [Object.assign(document.createElement('div'), { className: 'dcast-title', textContent: title })] : []), box);
       try {
-        await DK.lib('cast');
+        await VZ.lib('cast');
         const end = lastTime(cast);
         AsciinemaPlayer.create({ data: cast }, box, {
           autoPlay: this.hasAttribute('autoplay'), loop: this.hasAttribute('loop'), speed: parseFloat(this.getAttribute('speed')) || 1,
           idleTimeLimit: 2, fit: false, terminalFontSize: '13px',
-          terminalFontFamily: DK.token('--dk-mono') || 'monospace',
+          terminalFontFamily: VZ.token('--vz-mono') || 'monospace',
           poster: `npt:${Math.max(0, end - 0.05).toFixed(2)}`, theme: 'asciinema', controls: true,
         });
       } catch (e) {
-        DK.fail(this, `dk-cast: ${e.message}`);
+        VZ.fail(this, `vz-cast: ${e.message}`);
       }
     }
   }
 
-  DK.define('dk-cast', DocCast, 'doc-cast');
+  VZ.define('vz-cast', VzCast);
 })();

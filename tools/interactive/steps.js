@@ -1,25 +1,25 @@
-/* dk-steps — a step-by-step explanation (interactive stepper + player, or crisp vertical numbered guide with `static`).
-   <dk-steps [static] [autoplay] [interval="4"] [for="#diagram"] [caption="…"]>
+/* vz-steps — a step-by-step explanation (interactive stepper + player, or crisp vertical numbered guide with `static`).
+   <vz-steps [static] [autoplay] [interval="4"] [for="#diagram"] [caption="…"]>
      <section data-title="Submit the form" data-highlight="#form, .submit">…</section>
      <section data-title="Save the order">…</section>
-   </dk-steps>
+   </vz-steps>
    Interactive mode (default): one section at a time with stepper, compact player, keyboard ← →, and `data-highlight` CSS
    selector highlighting elements inside `for`. Static mode (`static`): Mintlify/Starlight-style vertical numbered step guide
    with a connected hairline rail — ideal for quickstarts and installation flows. Print shows every step. */
 (() => {
-  class DocSteps extends HTMLElement {
+  class VzSteps extends HTMLElement {
     connectedCallback() {
       if (this._ready) {
-        if (this.onRendered) document.addEventListener('docs:rendered', this.onRendered);
+        if (this.onRendered) document.addEventListener('vz:rendered', this.onRendered);
         return;
       }
       this._ready = true;
-      const steps = [...this.children].filter(c => c.tagName === 'SECTION' || /^(?:DK|DOC)-STEP$/.test(c.tagName));
-      if (!steps.length) return Docs.fail(this, 'doc-steps: needs at least one <section>');
+      const steps = [...this.children].filter(c => c.tagName === 'SECTION' || c.tagName === 'VZ-STEP');
+      if (!steps.length) return VZ.fail(this, 'vz-steps: needs at least one <section>');
       this.steps = steps;
       this.lit = [];
 
-      // Static vertical numbered guide mode (<dk-steps static>)
+      // Static vertical numbered guide mode (<vz-steps static>)
       if (this.hasAttribute('static')) {
         this.classList.add('is-static');
         const frag = document.createDocumentFragment();
@@ -62,18 +62,18 @@
         return;
       }
 
-      this.nav = Docs.stepper(steps.map(s => s.dataset.title || s.getAttribute('title') || ''));
+      this.nav = VZ.stepper(steps.map(s => s.dataset.title || s.getAttribute('title') || ''));
       const stage = document.createElement('div');
       stage.className = 'ds-stage';
       steps.forEach(s => { s.classList.add('ds-step'); stage.append(s); });
-      this.player = Docs.player();
+      this.player = VZ.player();
       const cap = (this.getAttribute('caption') || '').trim();
       if (cap) this.player.text(cap);
       this.replaceChildren(this.nav.el, stage, this.player.el);
       this.tabIndex = 0;
 
       this.nav.el.addEventListener('click', e => {
-        const s = e.target.closest('.dk-step');
+        const s = e.target.closest('.vz-step');
         if (s) { this.stop(); this.go(+s.dataset.i); }
       });
       this.player.el.addEventListener('click', e => {
@@ -89,7 +89,7 @@
       });
       // diagrams render asynchronously: re-apply the highlight once they exist
       this.onRendered = () => this.go(this.i);
-      document.addEventListener('docs:rendered', this.onRendered);
+      document.addEventListener('vz:rendered', this.onRendered);
 
       this.go(0);
       this.stop();
@@ -99,7 +99,7 @@
     disconnectedCallback() {
       clearInterval(this.timer);
       this.timer = null;
-      if (this.onRendered) document.removeEventListener('docs:rendered', this.onRendered);
+      if (this.onRendered) document.removeEventListener('vz:rendered', this.onRendered);
     }
 
     go(i) {
@@ -109,15 +109,15 @@
       this.nav.at(this.i);
       this.player.at(this.i, n);
 
-      this.lit.forEach(el => el.classList.remove('dk-hl', 'doc-hl'));
+      this.lit.forEach(el => el.classList.remove('vz-hl'));
       this.lit = [];
       const sel = this.steps[this.i].dataset.highlight || this.steps[this.i].getAttribute('highlight');
       const forSel = this.getAttribute('for');
       const scope = forSel ? document.querySelector(forSel) : document;
       if (sel && scope) {
-        try { this.lit = [...scope.querySelectorAll(sel)]; } catch { console.warn('[docs] doc-steps: bad data-highlight selector', sel); }
+        try { this.lit = [...scope.querySelectorAll(sel)]; } catch { console.warn('[vz] vz-steps: bad data-highlight selector', sel); }
       }
-      this.lit.forEach(el => el.classList.add('dk-hl', 'doc-hl'));
+      this.lit.forEach(el => el.classList.add('vz-hl'));
     }
 
     play() {
@@ -134,5 +134,5 @@
     }
   }
 
-  DK.define('dk-steps', DocSteps, 'doc-steps');
+  VZ.define('vz-steps', VzSteps);
 })();

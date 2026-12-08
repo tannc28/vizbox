@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Headless Blog — 100% Custom CSS + core.js</title>
-<!-- Headless mode: ZERO layout CSS, ZERO TOC, ZERO global resets. Your site owns 100% of the design. -->
+<title>Headless Blog &amp; AI Artifact — 100% Custom CSS + VizBox core.js</title>
+<!-- Headless mode: ZERO layout CSS, ZERO TOC, ZERO global resets. Humans and AI artifacts own 100% of the design. -->
 <script src="../core.js" defer></script>
 <style>
   :root {
-    --dk-accent: #e11d48;
-    --dk-accent-soft: rgba(225, 29, 72, .10);
-    --dk-surface: #fffdf9;
-    --dk-bg: #f8f5ef;
-    --dk-line: #e7dfd2;
+    --vz-accent: #e11d48;
+    --vz-accent-soft: rgba(225, 29, 72, .10);
+    --vz-surface: #fffdf9;
+    --vz-bg: #f8f5ef;
+    --vz-line: #e7dfd2;
   }
   * { box-sizing: border-box; }
   body { margin: 0; font: 18px/1.75 Georgia, serif; background: #f8f5ef; color: #1c1917; }
@@ -37,42 +37,42 @@
 </header>
 
 <article>
-  <div class="eyebrow">Headless Mode · core.js</div>
-  <h1>Drop rich illustrations into your own blog with zero layout lock-in</h1>
-  <div class="byline">Zero kit shells loaded · Your fonts, navbar, forms and CSS stay 100% untouched.</div>
+  <div class="eyebrow">Headless VizBox · core.js</div>
+  <h1>Build custom blogs &amp; AI artifacts with 100% layout freedom</h1>
+  <div class="byline">Zero kit shells loaded · Your fonts, navbar, forms, and bespoke CSS stay 100% untouched.</div>
 
-  <p>This page owns its entire visual identity — custom Georgia typography, a bespoke top bar, and a normal newsletter form below that is never hijacked. Only the two interactive visual widgets below come from <code>core.js</code>, and they automatically pick up our brand accent (<code>#e11d48</code>).</p>
+  <p>This page owns its entire visual identity — custom Georgia typography, a bespoke top bar, and a normal newsletter form below that is never hijacked. Whether written by a human designer or generated fast as a bespoke AI artifact, VizBox <code>core.js</code> stays completely headless and drops in only the <code>&lt;vz-*&gt;</code> visual widgets you ask for, automatically adopting your brand accent (<code>#e11d48</code>).</p>
 
   <div class="bleed" id="story">
-    <dk-scene style="clean" layout="strip" cols="3" caption="Hover to copy or download this storyboard as a standalone SVG">
-      <dk-panel title="1 · Home at 7 PM">
-        <dk-actor id="a1" body="editorial" hair="short" pose="tired" prop="phone" at="28,70" tone="accent">You</dk-actor>
-        <dk-prop id="door" kind="door" at="76,66" tone="warn">Entry shelf</dk-prop>
-        <dk-link from="a1" to="door" curve="up" tone="accent">Dock phone here</dk-link>
-      </dk-panel>
-      <dk-panel title="2 · Unhurried dinner">
-        <dk-actor body="editorial" hair="bob" pose="happy" mood="happy" at="50,70" tone="ok" say="Zero notifications at the table!"></dk-actor>
-      </dk-panel>
-      <dk-panel title="3 · 15-min win">
-        <dk-actor body="editorial" hair="part" glasses pose="sit-desk" prop="laptop" at="50,70" tone="info" think="Easy start beats giant plans"></dk-actor>
-      </dk-panel>
-    </dk-scene>
+    <vz-scene style="clean" layout="strip" cols="3" caption="Hover to copy or download this storyboard as a standalone SVG">
+      <vz-panel title="1 · Home at 7 PM">
+        <vz-actor id="a1" body="editorial" hair="short" pose="tired" prop="phone" at="28,70" tone="accent">You</vz-actor>
+        <vz-prop id="door" kind="door" at="76,66" tone="warn">Entry shelf</vz-prop>
+        <vz-link from="a1" to="door" curve="up" tone="accent">Dock phone here</vz-link>
+      </vz-panel>
+      <vz-panel title="2 · Unhurried dinner">
+        <vz-actor body="editorial" hair="bob" pose="happy" mood="happy" at="50,70" tone="ok" say="Zero notifications at the table!"></vz-actor>
+      </vz-panel>
+      <vz-panel title="3 · 15-min win">
+        <vz-actor body="editorial" hair="part" glasses pose="sit-desk" prop="laptop" at="50,70" tone="info" think="Easy start beats giant plans"></vz-actor>
+      </vz-panel>
+    </vz-scene>
   </div>
 
-  <p>Need a conceptual diagram next? Drop <code>&lt;dk-diagram&gt;</code> straight into the prose — still zero global CSS impact:</p>
+  <p>Need a conceptual diagram next? Drop <code>&lt;vz-diagram&gt;</code> straight into the prose — still zero global CSS impact:</p>
 
   <div class="bleed" id="loop">
-    <dk-diagram type="iceberg" style="clean" title="Why evening plans fail">
+    <vz-diagram type="iceberg" style="clean" title="Why evening plans fail">
       <script type="text/plain">
         above: Scrolling until midnight | Blaming low willpower
         below: 6h of deep-work fatigue | Phone sitting on the sofa | Over-ambitious morning plan | Autoplay removing stopping cues
       </script>
-    </dk-diagram>
+    </vz-diagram>
   </div>
 
-  <form class="newsletter" id="subscribe" onsubmit="event.preventDefault();alert('Normal blog form untouched by docs-kit!')">
+  <form class="newsletter" id="subscribe" onsubmit="event.preventDefault();alert('Normal blog form untouched by vizbox!')">
     <strong>Subscribe to new essays</strong>
-    <p style="margin:.35rem 0 .8rem;font-size:14px;color:#57534e">Notice this standard HTML form is completely unaffected by <code>core.js</code>.</p>
+    <p style="margin:.35rem 0 .8rem;font-size:14px;color:#57534e">Notice this standard HTML form is completely unaffected by VizBox <code>core.js</code>.</p>
     <input type="email" name="email" placeholder="you@example.com">
     <button type="submit">Join</button>
   </form>

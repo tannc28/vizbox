@@ -1,4 +1,4 @@
-// Unit tests for docs-kit new data & interactive tools (run with: node --test tests/*.test.mjs)
+// Unit tests for VizBox data & interactive tools (run with: node --test tests/*.test.mjs)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -9,7 +9,7 @@ const KIT = path.resolve(import.meta.dirname, '..');
 
 function loadModule(relPath, extraCtx = {}) {
   const code = fs.readFileSync(path.join(KIT, relPath), 'utf8');
-  const DK = {
+  const VZ = {
     esc: s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])),
     dedent: text => {
       const lines = String(text || '').replace(/^\s*\n|\n\s*$/g, '').split('\n');
@@ -23,21 +23,20 @@ function loadModule(relPath, extraCtx = {}) {
     toast: () => {},
     config: {},
   };
-  const win = Object.assign({ DK, Docs: DK }, extraCtx.window || {});
+  const win = Object.assign({ VZ }, extraCtx.window || {});
   const ctx = {
     window: win,
-    DK,
-    Docs: DK,
+    VZ,
     HTMLElement: class {},
     customElements: { get: () => null, define: () => {} },
     document: extraCtx.document || { addEventListener: () => {}, querySelector: () => null },
     console,
   };
   vm.runInNewContext(code, ctx);
-  return { DK, window: win };
+  return { VZ, window: win };
 }
 
-// Lightweight mock DOM node builder for testing DK.toMarkdown without external DOM deps
+// Lightweight mock DOM node builder for testing VZ.toMarkdown without external DOM deps
 function h(tag, attrs = {}, children = [], props = {}) {
   const kids = children.map(c => (typeof c === 'string' ? { nodeType: 3, nodeValue: c, textContent: c } : c));
   const clsList = (attrs.class || '').split(/\s+/).filter(Boolean);
@@ -89,10 +88,10 @@ function h(tag, attrs = {}, children = [], props = {}) {
   return el;
 }
 
-// ---------- 1. DK.parseApiDSL ----------
-test('DK.parseApiDSL parses method, path, summary, auth, try, nested params & responses', () => {
-  const { DK } = loadModule('tools/data/api.js');
-  const spec = DK.parseApiDSL(`
+// ---------- 1. VZ.parseApiDSL ----------
+test('VZ.parseApiDSL parses method, path, summary, auth, try, nested params & responses', () => {
+  const { VZ } = loadModule('tools/data/api.js');
+  const spec = VZ.parseApiDSL(`
     # Order creation endpoint
     POST /v1/orders  "Create order"  auth=Bearer  try="https://api.example.com"
     header Idempotency-Key  string!  Unique retry key
@@ -149,9 +148,9 @@ test('DK.parseApiDSL parses method, path, summary, auth, try, nested params & re
   assert.equal(JSON.parse(spec.responses[1].body).error, 'idempotency_conflict');
 });
 
-test('DK.parseApiDSL handles multi-line inline brace responses, deprecated flag & req example', () => {
-  const { DK } = loadModule('tools/data/api.js');
-  const spec = DK.parseApiDSL(`
+test('VZ.parseApiDSL handles multi-line inline brace responses, deprecated flag & req example', () => {
+  const { VZ } = loadModule('tools/data/api.js');
+  const spec = VZ.parseApiDSL(`
     DELETE /v1/sessions/{id} "Revoke session" auth=ApiKey deprecated
     req { "reason": "logout" }
     res 200 {
@@ -170,10 +169,10 @@ test('DK.parseApiDSL handles multi-line inline brace responses, deprecated flag 
   assert.equal(spec.responses[1].body, '');
 });
 
-// ---------- 2. DK.parseTreeDSL ----------
-test('DK.parseTreeDSL parses folders, collapsed !, diff/focus markers & inline notes', () => {
-  const { DK } = loadModule('tools/data/tree.js');
-  const nodes = DK.parseTreeDSL(`
+// ---------- 2. VZ.parseTreeDSL ----------
+test('VZ.parseTreeDSL parses folders, collapsed !, diff/focus markers & inline notes', () => {
+  const { VZ } = loadModule('tools/data/tree.js');
+  const nodes = VZ.parseTreeDSL(`
     # Pure comment line should be ignored
     core.js            # Headless runtime *
     tools/data/
@@ -213,9 +212,9 @@ test('DK.parseTreeDSL parses folders, collapsed !, diff/focus markers & inline n
   assert.equal(nodes[2].comment, 'Offline libs (collapsed)');
 });
 
-test('DK.parseTreeDSL promotes implicit folders when children are indented underneath', () => {
-  const { DK } = loadModule('tools/data/tree.js');
-  const nodes = DK.parseTreeDSL(`
+test('VZ.parseTreeDSL promotes implicit folders when children are indented underneath', () => {
+  const { VZ } = loadModule('tools/data/tree.js');
+  const nodes = VZ.parseTreeDSL(`
     src
       index.ts*
       utils
@@ -231,10 +230,10 @@ test('DK.parseTreeDSL promotes implicit folders when children are indented under
   assert.equal(nodes[0].children[1].children[0].path, 'src/utils/fmt.ts');
 });
 
-// ---------- 3. DK.parseSchemaDSL ----------
-test('DK.parseSchemaDSL parses pills, defaults, FK -> refs, nested .fields & descriptions', () => {
-  const { DK } = loadModule('tools/data/schema.js');
-  const parsed = DK.parseSchemaDSL(`
+// ---------- 3. VZ.parseSchemaDSL ----------
+test('VZ.parseSchemaDSL parses pills, defaults, FK -> refs, nested .fields & descriptions', () => {
+  const { VZ } = loadModule('tools/data/schema.js');
+  const parsed = VZ.parseSchemaDSL(`
     id          uuid        PK       Session primary key
     site_id     varchar(32) IDX,REQ  FK -> sites.id
     scans       int         =0       QR scan count
@@ -292,9 +291,9 @@ test('DK.parseSchemaDSL parses pills, defaults, FK -> refs, nested .fields & des
   assert.equal(parsed.fields[8].description, 'Creation timestamp');
 });
 
-test('DK.parseSchemaDSL parses optional table header directive and inline FK->table.col', () => {
-  const { DK } = loadModule('tools/data/schema.js');
-  const parsed = DK.parseSchemaDSL(`
+test('VZ.parseSchemaDSL parses optional table header directive and inline FK->table.col', () => {
+  const { VZ } = loadModule('tools/data/schema.js');
+  const parsed = VZ.parseSchemaDSL(`
     table orders [Postgres]
     order_id  uuid  PK  Primary key
     user_id   uuid  FK->users.id  Owning user
@@ -306,10 +305,10 @@ test('DK.parseSchemaDSL parses optional table header directive and inline FK->ta
   assert.equal(parsed.fields[1].description, 'Owning user');
 });
 
-// ---------- 4. DK.parseKpiDSL ----------
-test('DK.parseKpiDSL parses labels, values, semantic deltas, sparkline series & optional notes', () => {
-  const { DK } = loadModule('tools/data/kpi.js');
-  const items = DK.parseKpiDSL(`
+// ---------- 4. VZ.parseKpiDSL ----------
+test('VZ.parseKpiDSL parses labels, values, semantic deltas, sparkline series & optional notes', () => {
+  const { VZ } = loadModule('tools/data/kpi.js');
+  const items = VZ.parseKpiDSL(`
     # Incident recovery KPIs
     p95 checkout | 42 ms   | -98% ok     | 48,310,2840,1920,95,42
     Error rate   | 0.1%    | -6.1pp ok   | 0.1,0.4,6.2,3.8,0.2,0.1
@@ -345,14 +344,14 @@ test('DK.parseKpiDSL parses labels, values, semantic deltas, sparkline series & 
   assert.deepEqual([...items[4].series], []);
 });
 
-// ---------- 5. DK.toMarkdown ----------
-test('DK.toMarkdown prefers window.__DK_RAW_MD for whole-page export and serializes DOM + raw DSLs cleanly', () => {
-  const { DK } = loadModule('tools/interactive/copy-md.js', {
-    window: { __DK_RAW_MD: '# Raw Source\n\nOriginal markdown body.' },
+// ---------- 5. VZ.toMarkdown ----------
+test('VZ.toMarkdown prefers window.__VZ_RAW_MD for whole-page export and serializes DOM + raw DSLs cleanly', () => {
+  const { VZ } = loadModule('tools/interactive/copy-md.js', {
+    window: { __VZ_RAW_MD: '# Raw Source\n\nOriginal markdown body.' },
   });
 
-  // 1. Whole-page uses __DK_RAW_MD snapshot
-  assert.equal(DK.toMarkdown(), '# Raw Source\n\nOriginal markdown body.\n');
+  // 1. Whole-page uses __VZ_RAW_MD snapshot
+  assert.equal(VZ.toMarkdown(), '# Raw Source\n\nOriginal markdown body.\n');
 
   // 2. Explicit element root serializes headings, prose, lists, tables, and raw DSLs while stripping SVG/chrome
   const root = h('main', {}, [
@@ -360,14 +359,14 @@ test('DK.toMarkdown prefers window.__DK_RAW_MD for whole-page export and seriali
     h('h1', {}, ['Order API', h('a', { class: 'anchor', href: '#order-api' }, ['#'])]),
     h('p', {}, ['Creates ', h('strong', {}, ['idempotent']), ' orders via ', h('code', {}, ['POST /v1/orders']), '.']),
     h('svg', {}, ['<rect/>']),
-    h('dk-copy-md', {}, ['Copy as Markdown']),
-    h('dk-api', {}, [], { _raw: 'POST /v1/orders "Create order"\nres 201 { "id": "ord_1" }' }),
-    h('dk-tree', { title: 'src/' }, [], { _raw: '+ api.js # Added' }),
-    h('dk-schema', { name: 'orders', badge: 'Postgres' }, [], { _raw: 'id uuid PK Primary key' }),
-    h('dk-kpi', {}, [], { _raw: 'p95 | 42 ms | -98% ok | 100,42' }),
-    h('dk-code', { lang: 'js', file: 'app.js' }, [h('pre', {}, [h('code', {}, ['const x = 1;'])])]),
-    h('dk-diagram', { type: 'cycle' }, [], { _raw: 'Build | Ship\nMeasure | Learn' }),
-    h('dk-flow', {}, [], {
+    h('vz-copy-md', {}, ['Copy as Markdown']),
+    h('vz-api', {}, [], { _raw: 'POST /v1/orders "Create order"\nres 201 { "id": "ord_1" }' }),
+    h('vz-tree', { title: 'src/' }, [], { _raw: '+ api.js # Added' }),
+    h('vz-schema', { name: 'orders', badge: 'Postgres' }, [], { _raw: 'id uuid PK Primary key' }),
+    h('vz-kpi', {}, [], { _raw: 'p95 | 42 ms | -98% ok | 100,42' }),
+    h('vz-code', { lang: 'js', file: 'app.js' }, [h('pre', {}, [h('code', {}, ['const x = 1;'])])]),
+    h('vz-diagram', { type: 'cycle' }, [], { _raw: 'Build | Ship\nMeasure | Learn' }),
+    h('vz-flow', {}, [], {
       _parsed: {
         zones: [],
         nodes: [
@@ -383,29 +382,29 @@ test('DK.toMarkdown prefers window.__DK_RAW_MD for whole-page export and seriali
     ]),
   ]);
 
-  const md = DK.toMarkdown(root, { ignoreRaw: true });
+  const md = VZ.toMarkdown(root, { ignoreRaw: true });
   assert.ok(!md.includes('Table of contents chrome'), 'strips nav.toc chrome');
   assert.ok(!md.includes('<rect/>'), 'strips rendered SVGs');
-  assert.ok(!md.includes('Copy as Markdown'), 'strips dk-copy-md button');
+  assert.ok(!md.includes('Copy as Markdown'), 'strips vz-copy-md button');
   assert.ok(md.includes('# Order API'), 'keeps heading without # anchor');
   assert.ok(md.includes('Creates **idempotent** orders via `POST /v1/orders`.'), 'formats inline markdown');
-  assert.ok(md.includes('```api\nPOST /v1/orders "Create order"'), 'emits raw dk-api DSL');
-  assert.ok(md.includes('```tree title="src/"\n+ api.js # Added\n```'), 'emits raw dk-tree DSL');
-  assert.ok(md.includes('```schema name="orders" badge="Postgres"\nid uuid PK Primary key\n```'), 'emits raw dk-schema DSL');
-  assert.ok(md.includes('```kpi\np95 | 42 ms | -98% ok | 100,42\n```'), 'emits raw dk-kpi DSL');
-  assert.ok(md.includes('```js file="app.js"\nconst x = 1;\n```'), 'emits dk-code block');
-  assert.ok(md.includes('```diagram cycle\nBuild | Ship'), 'emits raw dk-diagram DSL');
-  assert.ok(md.includes('```flow\nweb [user] "Web" : Client'), 'emits reconstructed dk-flow DSL');
+  assert.ok(md.includes('```api\nPOST /v1/orders "Create order"'), 'emits raw vz-api DSL');
+  assert.ok(md.includes('```tree title="src/"\n+ api.js # Added\n```'), 'emits raw vz-tree DSL');
+  assert.ok(md.includes('```schema name="orders" badge="Postgres"\nid uuid PK Primary key\n```'), 'emits raw vz-schema DSL');
+  assert.ok(md.includes('```kpi\np95 | 42 ms | -98% ok | 100,42\n```'), 'emits raw vz-kpi DSL');
+  assert.ok(md.includes('```js file="app.js"\nconst x = 1;\n```'), 'emits vz-code block');
+  assert.ok(md.includes('```diagram cycle\nBuild | Ship'), 'emits raw vz-diagram DSL');
+  assert.ok(md.includes('```flow\nweb [user] "Web" : Client'), 'emits reconstructed vz-flow DSL');
   assert.ok(md.includes('| Key | Value |\n| --- | --- |\n| Mode | Strict |'), 'emits GFM table');
 });
 
-// ---------- 6. DK.parseIllustDSL & DK_ART_PACK ----------
-test('DK.parseIllustDSL parses single-line and key-value blocks & DK_ART_PACK has 46 valid SVGs', () => {
-  const { DK } = loadModule('tools/illustrate/illust.js');
-  const single = DK.parseIllustDSL('doodle:coffee');
+// ---------- 6. VZ.parseIllustDSL & VZ_ART_PACK ----------
+test('VZ.parseIllustDSL parses single-line and key-value blocks & VZ_ART_PACK has 46 valid SVGs', () => {
+  const { VZ } = loadModule('tools/illustrate/illust.js');
+  const single = VZ.parseIllustDSL('doodle:coffee');
   assert.equal(single.name, 'doodle:coffee');
 
-  const multi = DK.parseIllustDSL(`
+  const multi = VZ.parseIllustDSL(`
     name: human:standing-5
     tone: info
     height: 220
@@ -418,10 +417,10 @@ test('DK.parseIllustDSL parses single-line and key-value blocks & DK_ART_PACK ha
   assert.equal(multi.caption, 'Architecture lead');
   assert.equal(multi.flip, 'true');
 
-  // Verify bundled art-pack.js integrity (zero unconverted JSX braces, valid viewBox, all 3 packs present)
+  // Verify bundled art-pack.js integrity (zero unconverted JSX braces, valid viewBox, --vz-ill-* tokens, all 3 packs present)
   const artCtx = vm.createContext({ window: {} });
   vm.runInContext(fs.readFileSync(path.join(KIT, 'tools/illustrate/art-pack.js'), 'utf8'), artCtx);
-  const pack = artCtx.window.DK_ART_PACK;
+  const pack = artCtx.window.VZ_ART_PACK;
   const keys = Object.keys(pack);
   assert.equal(keys.length, 46);
   const packs = new Set();
@@ -435,11 +434,11 @@ test('DK.parseIllustDSL parses single-line and key-value blocks & DK_ART_PACK ha
   assert.deepEqual([...packs].sort(), ['doodle', 'human', 'spot']);
 });
 
-// ---------- 7. DK.parseCalloutDSL ----------
-test('DK.parseCalloutDSL parses tones, aliases, metadata headers, GFM alerts & paragraphs', () => {
-  const { DK } = loadModule('tools/interactive/callout.js');
+// ---------- 7. VZ.parseCalloutDSL ----------
+test('VZ.parseCalloutDSL parses tones, aliases, metadata headers, GFM alerts & paragraphs', () => {
+  const { VZ } = loadModule('tools/interactive/callout.js');
 
-  const basic = DK.parseCalloutDSL('Pin a version in production.\n\nNever use @latest in CI.', {
+  const basic = VZ.parseCalloutDSL('Pin a version in production.\n\nNever use @latest in CI.', {
     tone: 'warning',
     title: 'Production tip',
   });
@@ -448,7 +447,7 @@ test('DK.parseCalloutDSL parses tones, aliases, metadata headers, GFM alerts & p
   assert.equal(basic.collapsible, false);
   assert.deepEqual([...basic.paragraphs], ['Pin a version in production.', 'Never use @latest in CI.']);
 
-  const meta = DK.parseCalloutDSL(`
+  const meta = VZ.parseCalloutDSL(`
     tone: danger
     title: Breaking change
     collapsible: true
@@ -462,20 +461,20 @@ test('DK.parseCalloutDSL parses tones, aliases, metadata headers, GFM alerts & p
   assert.equal(meta.open, true);
   assert.equal(meta.body, 'Rotate API keys before upgrading.');
 
-  const gfm = DK.parseCalloutDSL('[!TIP] Fast boot\nUse core.js for zero global CSS.');
+  const gfm = VZ.parseCalloutDSL('[!TIP] Fast boot\nUse core.js for zero global CSS.');
   assert.equal(gfm.tone, 'tip');
   assert.equal(gfm.title, 'Fast boot');
   assert.equal(gfm.body, 'Use core.js for zero global CSS.');
 
-  const ok = DK.parseCalloutDSL('All checks passed.', { tone: 'success' });
+  const ok = VZ.parseCalloutDSL('All checks passed.', { tone: 'success' });
   assert.equal(ok.tone, 'ok');
   assert.equal(ok.title, 'Success');
 });
 
-// ---------- 8. DK.parseCardsDSL ----------
-test('DK.parseCardsDSL parses full 5-column rows, 2-column rows, empty icon slots & escaped pipes', () => {
-  const { DK } = loadModule('tools/interactive/cards.js');
-  const cards = DK.parseCardsDSL(`
+// ---------- 8. VZ.parseCardsDSL ----------
+test('VZ.parseCardsDSL parses full 5-column rows, 2-column rows, empty icon slots & escaped pipes', () => {
+  const { VZ } = loadModule('tools/interactive/cards.js');
+  const cards = VZ.parseCardsDSL(`
     # Feature grid
     zap     | Headless Core | Zero global CSS resets.       | #headless | 15 KB
     rocket  | Instant Pages | Drop 1 script tag \\| 5 shells | /shells   | New
@@ -498,38 +497,38 @@ test('DK.parseCardsDSL parses full 5-column rows, 2-column rows, empty icon slot
   });
 });
 
-// ---------- 9. DK.parseCommandDSL ----------
-test('DK.parseCommandDSL generates synced npm/pnpm/yarn/bun commands and preserves piped custom rows', () => {
-  const { DK } = loadModule('tools/data/command.js');
+// ---------- 9. VZ.parseCommandDSL ----------
+test('VZ.parseCommandDSL generates synced npm/pnpm/yarn/bun commands and preserves piped custom rows', () => {
+  const { VZ } = loadModule('tools/data/command.js');
 
-  const npx = DK.parseCommandDSL('init demo.html', { pkg: '@tannc26/docs-kit', mode: 'npx' });
+  const npx = VZ.parseCommandDSL('init demo.html', { pkg: 'vizbox', mode: 'npx' });
   assert.deepEqual([...npx].map(x => [x.id, x.cmd]), [
-    ['npm', 'npx @tannc26/docs-kit init demo.html'],
-    ['pnpm', 'pnpm dlx @tannc26/docs-kit init demo.html'],
-    ['yarn', 'yarn dlx @tannc26/docs-kit init demo.html'],
-    ['bun', 'bunx @tannc26/docs-kit init demo.html'],
+    ['npm', 'npx vizbox init demo.html'],
+    ['pnpm', 'pnpm dlx vizbox init demo.html'],
+    ['yarn', 'yarn dlx vizbox init demo.html'],
+    ['bun', 'bunx vizbox init demo.html'],
   ]);
 
-  const add = DK.parseCommandDSL('', { pkg: '@tannc26/docs-kit', mode: 'add' });
-  assert.equal(add[0].cmd, 'npm install @tannc26/docs-kit');
-  assert.equal(add[1].cmd, 'pnpm add @tannc26/docs-kit');
-  assert.equal(add[2].cmd, 'yarn add @tannc26/docs-kit');
-  assert.equal(add[3].cmd, 'bun add @tannc26/docs-kit');
+  const add = VZ.parseCommandDSL('', { pkg: 'vizbox', mode: 'add' });
+  assert.equal(add[0].cmd, 'npm install vizbox');
+  assert.equal(add[1].cmd, 'pnpm add vizbox');
+  assert.equal(add[2].cmd, 'yarn add vizbox');
+  assert.equal(add[3].cmd, 'bun add vizbox');
 
-  const dev = DK.parseCommandDSL('', { pkg: 'vitest', mode: 'dev' });
+  const dev = VZ.parseCommandDSL('', { pkg: 'vitest', mode: 'dev' });
   assert.equal(dev[0].cmd, 'npm install -D vitest');
   assert.equal(dev[3].cmd, 'bun add -d vitest');
 
-  const run = DK.parseCommandDSL('--watch', { pkg: 'test', mode: 'run', managers: 'npm,pnpm' });
+  const run = VZ.parseCommandDSL('--watch', { pkg: 'test', mode: 'run', managers: 'npm,pnpm' });
   assert.deepEqual([...run].map(x => [x.id, x.cmd]), [
     ['npm', 'npm run test --watch'],
     ['pnpm', 'pnpm test --watch'],
   ]);
 
-  const custom = DK.parseCommandDSL(`
+  const custom = VZ.parseCommandDSL(`
     # Install methods
-    npm  | npx @tannc26/docs-kit init
-    brew | brew install docs-kit
+    npm  | npx vizbox init
+    brew | brew install vizbox
     curl | curl -fsSL https://example.com/install.sh | sh
   `);
   assert.equal(custom.length, 3);
@@ -537,9 +536,9 @@ test('DK.parseCommandDSL generates synced npm/pnpm/yarn/bun commands and preserv
   assert.equal(custom[2].cmd, 'curl -fsSL https://example.com/install.sh | sh');
 });
 
-// ---------- 10. DK.toMarkdown regressions & new tools ----------
-test('DK.toMarkdown spaces heading .num and inline badges, skips form controls, and serializes callout/cards/command', () => {
-  const { DK } = loadModule('tools/interactive/copy-md.js');
+// ---------- 10. VZ.toMarkdown regressions & new tools ----------
+test('VZ.toMarkdown spaces heading .num and inline badges, skips form controls, and serializes callout/cards/command', () => {
+  const { VZ } = loadModule('tools/interactive/copy-md.js');
 
   const root = h('main', {}, [
     h('h2', {}, [h('span', { class: 'num' }, ['00']), 'Basics', h('a', { class: 'anchor', href: '#basics' }, ['#'])]),
@@ -551,22 +550,22 @@ test('DK.toMarkdown spaces heading .num and inline badges, skips form controls, 
       h('span', { class: 'badge med' }, ['med']),
       h('span', { class: 'badge low' }, ['low']),
     ]),
-    h('dk-callout', { tone: 'warn', title: 'Watch out' }, [
+    h('vz-callout', { tone: 'warn', title: 'Watch out' }, [
       h('p', {}, ['Never run without a backup.']),
     ]),
-    h('dk-callout', { tone: 'tip' }, [
+    h('vz-callout', { tone: 'tip' }, [
       h('p', {}, ['Use ', h('code', {}, ['core.js']), ' in headless mode.']),
     ]),
-    h('dk-cards', { cols: '2' }, [
-      h('dk-card', { icon: 'zap', title: 'Quickstart', badge: 'New', href: '#start' }, ['Start in 10 seconds.']),
-      h('dk-card', { title: 'Offline' }, ['Zero network required.']),
+    h('vz-cards', { cols: '2' }, [
+      h('vz-card', { icon: 'zap', title: 'Quickstart', badge: 'New', href: '#start' }, ['Start in 10 seconds.']),
+      h('vz-card', { title: 'Offline' }, ['Zero network required.']),
     ]),
-    h('dk-cards', { cols: '3' }, [], { _raw: 'zap | Fast | Sub-50ms | #fast | 15 KB' }),
-    h('dk-command', { pkg: '@tannc26/docs-kit', mode: 'npx' }, ['init demo.html']),
-    h('dk-command', {}, [], { _raw: 'npm | npx docs-kit init\nbrew | brew install docs-kit' }),
+    h('vz-cards', { cols: '3' }, [], { _raw: 'zap | Fast | Sub-50ms | #fast | 15 KB' }),
+    h('vz-command', { pkg: 'vizbox', mode: 'npx' }, ['init demo.html']),
+    h('vz-command', {}, [], { _raw: 'npm | npx vizbox init\nbrew | brew install vizbox' }),
   ]);
 
-  const md = DK.toMarkdown(root, { ignoreRaw: true });
+  const md = VZ.toMarkdown(root, { ignoreRaw: true });
 
   assert.ok(md.includes('## 00 Basics'), `expected spaced heading .num, got:\n${md}`);
   assert.ok(!md.includes('00Basics'), 'must not glue .num into heading text');
@@ -576,9 +575,9 @@ test('DK.toMarkdown spaces heading .num and inline badges, skips form controls, 
   assert.ok(!md.includes('scratch'), 'must skip <textarea> controls');
   assert.ok(md.includes('> [!WARNING]\n> **Watch out**\n>\n> Never run without a backup.'), `callout warn mismatch:\n${md}`);
   assert.ok(md.includes('> [!TIP]\n> Use `core.js` in headless mode.'), `callout tip mismatch:\n${md}`);
-  assert.ok(md.includes('- **[Quickstart](#start)** (New) — Start in 10 seconds.'), `HTML dk-cards mismatch:\n${md}`);
-  assert.ok(md.includes('- **Offline** — Zero network required.'), `HTML dk-card without href mismatch:\n${md}`);
-  assert.ok(md.includes('```cards cols="3"\nzap | Fast | Sub-50ms | #fast | 15 KB\n```'), `DSL dk-cards mismatch:\n${md}`);
-  assert.ok(md.includes('```bash\nnpx @tannc26/docs-kit init demo.html\n```'), `pkg dk-command mismatch:\n${md}`);
-  assert.ok(md.includes('```cmd\nnpm | npx docs-kit init\nbrew | brew install docs-kit\n```'), `custom dk-command mismatch:\n${md}`);
+  assert.ok(md.includes('- **[Quickstart](#start)** (New) — Start in 10 seconds.'), `HTML vz-cards mismatch:\n${md}`);
+  assert.ok(md.includes('- **Offline** — Zero network required.'), `HTML vz-card without href mismatch:\n${md}`);
+  assert.ok(md.includes('```cards cols="3"\nzap | Fast | Sub-50ms | #fast | 15 KB\n```'), `DSL vz-cards mismatch:\n${md}`);
+  assert.ok(md.includes('```bash\nnpx vizbox init demo.html\n```'), `pkg vz-command mismatch:\n${md}`);
+  assert.ok(md.includes('```cmd\nnpm | npx vizbox init\nbrew | brew install vizbox\n```'), `custom vz-command mismatch:\n${md}`);
 });
