@@ -33,6 +33,22 @@ dk-figure — image or SVG with numbered pins, unified Panzoom Lightbox zoom, da
 </dk-figure>
 ```
 
+### dk-illust
+
+```text
+dk-illust — Studio-grade vector illustration library (48 offline CC0/MIT SVGs + 300+ on-demand CDN scenes).
+Attrs: name="doodle:coffee | human:standing-5 | spot:pipeline | flowbite:woman-working-servers | gitlab:empty-state/empty-ai-catalog-md"
+       tone="accent|info|ok|warn|bad|idea|muted" height="210" align="center|left|right"
+       caption="..." frame="card|none" (default frameless) flip exportable="true|false"
+Packs:
+  - doodle:*   14 offline Open Doodles editorial ink-and-accent scenes (CC0 Public Domain)
+  - human:*    12 offline Humaaans flat editorial human figures (CC0 Public Domain)
+  - spot:*     22 offline GitLab Pajamas technical spot illustrations (MIT License)
+  - flowbite:* 54 on-demand Flowbite 3D product scenes via jsDelivr (MIT, auto Light/Dark)
+  - gitlab:*   253 on-demand GitLab Pajamas SVGs via jsDelivr (MIT, CSS-variable native)
+API: DK.listIllusts(), DK.registerIllust(name, { vb, svg, pack, label }).
+```
+
 ### dk-scene
 
 ```text
@@ -56,9 +72,10 @@ Auto-measures Vietnamese/Latin speech bubbles (zero text clipping), adapts to Li
 ### stamps
 
 ```text
-dk-stamps — Clean modern vector characters (bean / flat / stick) + architectural props + FX badges.
+dk-stamps — Editorial modern vector characters (editorial / flat / bean / stick) + architectural props + FX badges.
 Used by <dk-scene> and extensible via DK.registerStamp(name, fn).
-Designed for crisp Swiss vector clarity (subtle layered fills, refined 1.5px strokes, zero clip-art bulk).
+Features proportioned editorial anatomy (tailored sleeves, trousers, shoes, 6 hairstyles, optional glasses)
+and crisp Swiss vector props that adapt automatically across all 6 docs-kit themes.
 ```
 
 ### dk-svg

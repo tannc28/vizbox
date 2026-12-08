@@ -1,0 +1,154 @@
+/* dk-illust — Studio-grade vector illustration component (CC0/MIT packs, zero layout bloat) */
+dk-illust, doc-illust {
+  display: block;
+  margin: .55rem 0;
+  --dk-ill-ink: var(--dk-ink, #111110);
+  --dk-ill-accent: var(--dk-accent, #1d4ed8);
+  --dk-ill-accent-soft: var(--dk-accent-soft, rgba(29, 78, 216, 0.08));
+  --dk-ill-accent-dark: color-mix(in srgb, var(--dk-ill-accent) 74%, #000);
+  --dk-ill-skin: #eabfa0;
+  --dk-ill-skin-dark: #d19e7c;
+  --dk-ill-hair: #222634;
+  --dk-ill-shirt: var(--dk-surface, #f4f4f2);
+  --dk-ill-shirt-dark: var(--dk-line, #e2e2df);
+  --dk-ill-pant: #2c3445;
+  --dk-ill-pant-dark: #1d222e;
+  --dk-ill-shoe: #181b24;
+  --dk-ill-shoe-dark: #0e1017;
+  --dk-ill-obj: color-mix(in srgb, var(--dk-ill-accent) 32%, var(--dk-surface, #f4f4f2));
+  --dk-ill-obj-dark: color-mix(in srgb, var(--dk-ill-accent) 48%, var(--dk-line-strong, #cbd5e1));
+  --dk-ill-bg: var(--dk-bg, #ffffff);
+
+  /* Native GitLab Pajamas SVG token mapping */
+  --gl-illustration-base-fill-color: var(--dk-ill-accent-soft);
+  --gl-illustration-fill-color-default: var(--dk-bg, #ffffff);
+  --gl-illustration-stroke-color-default: var(--dk-ill-ink);
+  --gl-illustration-stroke-width-default: 1.75;
+  --gl-illustration-accent-fill-color-subtle: color-mix(in srgb, var(--dk-ill-accent) 18%, var(--dk-bg, #ffffff));
+  --gl-illustration-accent-fill-color-strong: var(--dk-ill-accent);
+  --gl-illustration-accent-fill-color-orange: var(--dk-warn, #b45309);
+  --gl-illustration-accent-fill-color-green: var(--dk-ok, #15803d);
+  --gl-illustration-accent-fill-color-blue: var(--dk-accent, #1d4ed8);
+  --gl-illustration-accent-fill-color-purple: var(--dk-idea, #6d28d9);
+  --gl-illustration-accent-fill-color-red: var(--dk-bad, #b91c1c);
+  --gl-illustration-status-fill-color-success: color-mix(in srgb, var(--dk-ok, #15803d) 32%, var(--dk-bg, #ffffff));
+  --gl-illustration-status-fill-color-neutral: color-mix(in srgb, var(--dk-ill-accent) 26%, var(--dk-bg, #ffffff));
+  --gl-illustration-status-fill-color-warning: color-mix(in srgb, var(--dk-warn, #b45309) 28%, var(--dk-bg, #ffffff));
+  --gl-illustration-status-fill-color-danger: color-mix(in srgb, var(--dk-bad, #b91c1c) 28%, var(--dk-bg, #ffffff));
+}
+
+/* Dark theme contrast calibration for Humaaans clothing & hair */
+:root[data-theme="dark"] dk-illust, :root[data-theme="dark"] doc-illust,
+:root[data-theme="blueprint"] dk-illust, :root[data-theme="blueprint"] doc-illust {
+  --dk-ill-skin: #dfae8d;
+  --dk-ill-skin-dark: #c08a69;
+  --dk-ill-hair: #4b5568;
+  --dk-ill-shirt: #272d3b;
+  --dk-ill-shirt-dark: #1d222e;
+  --dk-ill-pant: #64748b;
+  --dk-ill-pant-dark: #475569;
+  --dk-ill-shoe: #94a3b8;
+  --dk-ill-shoe-dark: #64748b;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not([data-theme="sepia"]):not([data-theme="paper"]):not([data-theme="mono"]) dk-illust,
+  :root:not([data-theme="light"]):not([data-theme="sepia"]):not([data-theme="paper"]):not([data-theme="mono"]) doc-illust {
+    --dk-ill-skin: #dfae8d;
+    --dk-ill-skin-dark: #c08a69;
+    --dk-ill-hair: #4b5568;
+    --dk-ill-shirt: #272d3b;
+    --dk-ill-shirt-dark: #1d222e;
+    --dk-ill-pant: #64748b;
+    --dk-ill-pant-dark: #475569;
+    --dk-ill-shoe: #94a3b8;
+    --dk-ill-shoe-dark: #64748b;
+  }
+}
+
+/* Semantic tones */
+dk-illust[tone="info"],  doc-illust[tone="info"]  { --dk-ill-accent: var(--dk-accent2, #0f766e); --dk-ill-accent-soft: var(--dk-info-bg); }
+dk-illust[tone="ok"],    doc-illust[tone="ok"]    { --dk-ill-accent: var(--dk-ok, #15803d);      --dk-ill-accent-soft: var(--dk-ok-bg); }
+dk-illust[tone="warn"],  doc-illust[tone="warn"]  { --dk-ill-accent: var(--dk-warn, #b45309);    --dk-ill-accent-soft: var(--dk-warn-bg); }
+dk-illust[tone="bad"],   doc-illust[tone="bad"]   { --dk-ill-accent: var(--dk-bad, #b91c1c);     --dk-ill-accent-soft: var(--dk-bad-bg); }
+dk-illust[tone="idea"],  doc-illust[tone="idea"]  { --dk-ill-accent: var(--dk-idea, #6d28d9);    --dk-ill-accent-soft: var(--dk-idea-bg); }
+dk-illust[tone="muted"], doc-illust[tone="muted"] { --dk-ill-accent: var(--dk-muted, #6f6e69);   --dk-ill-accent-soft: var(--dk-surface); }
+
+.dkill-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .35rem;
+}
+dk-illust[align="left"] .dkill-wrap, doc-illust[align="left"] .dkill-wrap { align-items: flex-start; }
+dk-illust[align="right"] .dkill-wrap, doc-illust[align="right"] .dkill-wrap { align-items: flex-end; }
+
+dk-illust[frame="card"] .dkill-wrap, doc-illust[frame="card"] .dkill-wrap,
+dk-illust[frame=""] .dkill-wrap, doc-illust[frame=""] .dkill-wrap {
+  padding: .75rem 1rem;
+  border: 1px solid var(--dk-line);
+  border-radius: var(--dk-r, 6px);
+  background: var(--dk-surface, #f8f8f7);
+}
+
+.dkill-stage {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+}
+
+.dkill-svg {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: var(--dk-ill-h, 210px);
+  max-height: 400px;
+  fill: none;
+  overflow: visible;
+}
+
+dk-illust[flip] .dkill-svg, doc-illust[flip] .dkill-svg {
+  transform: scaleX(-1);
+}
+
+.dkill-cap {
+  font: 500 .78rem/1.35 var(--dk-sans, system-ui, sans-serif);
+  color: var(--dk-muted);
+  text-align: center;
+  max-width: 52ch;
+}
+
+.dkill-bar {
+  position: absolute;
+  top: .25rem;
+  right: .25rem;
+  display: inline-flex;
+  gap: .2rem;
+  opacity: 0;
+  transition: opacity .15s var(--dk-ease, ease);
+  z-index: 2;
+}
+.dkill-wrap:hover .dkill-bar,
+.dkill-wrap:focus-within .dkill-bar {
+  opacity: 1;
+}
+
+.dkill-loading {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 140px;
+  height: var(--dk-ill-h, 180px);
+  padding: 0 1rem;
+  border: 1px dashed var(--dk-line);
+  border-radius: var(--dk-r, 6px);
+  color: var(--dk-muted);
+  font: 500 .76rem/1 var(--dk-mono, monospace);
+}
+
+@media (hover: none) {
+  .dkill-bar { opacity: .85; }
+}

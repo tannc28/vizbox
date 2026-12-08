@@ -192,6 +192,9 @@
     if (kind === 'kpi') {
       return `<dk-kpi${flags.includes('compact') ? ' compact' : ''}${attrs}><script type="text/plain">${scriptText(text)}</script></dk-kpi>`;
     }
+    if (kind === 'illust') {
+      return `<dk-illust${attrs}>${DK.esc(text)}</dk-illust>`;
+    }
     if (kind) return `<dk-code lang="${DK.esc(kind)}"${attrs}><script type="text/plain">${scriptText(text)}</script></dk-code>`;
     return false;
   }

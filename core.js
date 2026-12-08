@@ -259,6 +259,7 @@
     lucide: { js: ['lucide/1.46.0/lucide.min.js'] },
     iconsPack: { js: ['../tools/data/icons-pack.js'] },
     stamps: { js: ['../tools/illustrate/stamps.js'] },
+    artPack: { js: ['../tools/illustrate/art-pack.js'] },
     panzoom: { js: ['panzoom/4.6.2/panzoom.min.js'] },
     maplibre: { js: ['maplibre-gl/5.24.0/maplibre-gl.js'], css: ['maplibre-gl/5.24.0/maplibre-gl.css'] },
     turf: { js: ['turf/7.4.0/turf.min.js'] },
@@ -351,6 +352,13 @@
       '--dk-bg', '--dk-surface', '--dk-ink', '--dk-ink2', '--dk-muted', '--dk-line',
       '--dk-accent', '--dk-on-accent', '--dk-accent2', '--dk-ok', '--dk-warn', '--dk-bad', '--dk-idea',
       '--dk-ok-bg', '--dk-warn-bg', '--dk-bad-bg', '--dk-info-bg', '--dk-idea-bg', '--dk-code', '--dk-accent-soft',
+      '--dk-skin', '--dk-ill-ink', '--dk-ill-accent', '--dk-ill-accent-soft', '--dk-ill-accent-dark',
+      '--dk-ill-skin', '--dk-ill-skin-dark', '--dk-ill-hair', '--dk-ill-shirt', '--dk-ill-shirt-dark',
+      '--dk-ill-pant', '--dk-ill-pant-dark', '--dk-ill-shoe', '--dk-ill-shoe-dark', '--dk-ill-obj', '--dk-ill-obj-dark', '--dk-ill-bg',
+      '--gl-illustration-base-fill-color', '--gl-illustration-fill-color-default', '--gl-illustration-stroke-color-default',
+      '--gl-illustration-accent-fill-color-subtle', '--gl-illustration-accent-fill-color-strong',
+      '--gl-illustration-accent-fill-color-orange', '--gl-illustration-accent-fill-color-green',
+      '--gl-illustration-accent-fill-color-blue', '--gl-illustration-accent-fill-color-purple', '--gl-illustration-accent-fill-color-red',
       '--dk-sans', '--dk-mono', '--dk-sketch', '--dk-serif',
       '--bg', '--panel', '--ink', '--ink2', '--ink3', '--line', '--accent', '--on-accent', '--accent2',
       '--ok', '--warn', '--bad', '--idea', '--ok-bg', '--warn-bg', '--bad-bg', '--info-bg', '--idea-bg', '--code',
@@ -663,6 +671,7 @@
   // Register all built-in tools (primary <dk-*> + legacy <doc-*> aliases)
   const BUILTIN_TOOLS = [
     // Illustration & Visual Storytelling
+    ['dk-illust',     { path: 'tools/illustrate/illust',     needs: ['artPack'], eager: true, aliases: ['doc-illust'] }],
     ['dk-scene',      { path: 'tools/illustrate/scene',      needs: ['stamps'], eager: true, aliases: ['doc-scene'] }],
     ['dk-diagram',    { path: 'tools/illustrate/diagram',    needs: [],         eager: true, aliases: ['doc-diagram'] }],
     ['dk-svg',        { path: 'tools/illustrate/svg',        needs: [],         eager: true, aliases: ['doc-svg', 'dk-sketch', 'doc-sketch'] }],

@@ -43,6 +43,7 @@ def check_page(chrome, page_path, expect_errors=0, headless_check=False):
 
     # Verify visual & spec widgets actually rendered expected markup
     for tag, marker in [
+        ("dk-illust", "<svg"), ("doc-illust", "<svg"),
         ("dk-scene", "<svg"), ("dk-diagram", "<svg"), ("dk-excalidraw", "<svg"),
         ("dk-flow", 'class="df-node'), ("doc-flow", 'class="df-node'),
         ("dk-chart", "<svg"), ("doc-chart", "<svg"),

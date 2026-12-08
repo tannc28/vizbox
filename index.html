@@ -112,7 +112,20 @@
     overflow: hidden; min-width: 0;
   }
   .tb-card.span-2 { grid-column: span 2; }
-  @media (max-width: 1080px) { .tb-card.span-2 { grid-column: auto; } }
+  .tb-card.span-all { grid-column: 1 / -1; }
+  @media (max-width: 1080px) { .tb-card.span-2, .tb-card.span-all { grid-column: auto; } }
+  .tb-ill-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: .55rem;
+  }
+  .tb-ill-tile {
+    display: flex; flex-direction: column; align-items: center; gap: .25rem;
+    padding: .5rem .45rem .42rem; border: 1px solid var(--dk-line); border-radius: 6px;
+    background: var(--dk-surface); cursor: pointer; transition: border-color .12s, background .12s;
+  }
+  .tb-ill-tile:hover { border-color: var(--dk-accent); background: var(--dk-bg); }
+  .tb-ill-tile dk-illust { margin: 0; pointer-events: none; }
+  .tb-ill-meta { display: flex; align-items: center; justify-content: space-between; width: 100%; gap: .25rem; font-size: 11px; color: var(--dk-ink2); padding-top: .2rem; border-top: 1px solid var(--dk-line); }
+  .tb-ill-meta code { font-size: 10px; padding: .02rem .25rem; border: 0; background: transparent; color: var(--dk-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tb-ch {
     display: flex; flex-wrap: wrap; align-items: center; gap: .38rem;
     padding: .38rem .7rem; border-bottom: 1px solid var(--dk-line); background: var(--dk-surface);
@@ -261,10 +274,10 @@
     <!-- Dense 2-Column Live Interactive Showcase Grid -->
     <section class="tb-grid" id="showcase">
 
-      <!-- Card 1: Characters & Storyboard (span 2) -->
-      <article class="tb-card span-2" data-cat="illustrate" data-tags="dk-scene storyboard stick figure bean flat comic character sketch">
+      <!-- Card 1: Editorial Characters & Storyboard (span 2) -->
+      <article class="tb-card span-2" data-cat="illustrate" data-tags="dk-scene storyboard editorial character comic hair glasses sketch">
         <div class="tb-ch">
-          <h3>Stick / Bean Storyboard</h3>
+          <h3>Editorial Characters &amp; Storyboard</h3>
           <code>&lt;dk-scene&gt;</code>
           <span class="sp"></span>
           <div class="tb-pill-seg" data-flip>
@@ -273,35 +286,35 @@
           </div>
           <button type="button" class="dk-btn sm" data-copy-snip="snip-scene">Copy</button>
           <button type="button" class="dk-btn sm" data-export-svg>SVG</button>
-          <button type="button" class="dk-btn sm" data-copy-ai="Draw a 3-panel hand-drawn storyboard with docs-kit <dk-scene style='sketch' layout='strip'>.">AI</button>
+          <button type="button" class="dk-btn sm" data-copy-ai="Draw a 3-panel editorial storyboard with docs-kit <dk-scene style='clean' layout='strip'>.">AI</button>
         </div>
         <div class="tb-cb">
           <div data-pane="live">
             <dk-scene style="clean" layout="strip" cols="3">
               <dk-panel title="1 · Home at 7 PM">
-                <dk-actor id="u" body="bean" pose="tired" prop="phone" at="26,70">You</dk-actor>
-                <dk-prop id="door" kind="door" at="76,66" tone="warn">Charger shelf</dk-prop>
+                <dk-actor id="u" body="editorial" hair="short" pose="tired" prop="phone" at="26,70">You</dk-actor>
+                <dk-prop id="door" kind="charger" at="76,66" tone="ok">Charger dock</dk-prop>
                 <dk-link from="u" to="door" curve="up" tone="accent">Dock phone first</dk-link>
               </dk-panel>
               <dk-panel title="2 · Real break">
-                <dk-actor body="bean" pose="happy" mood="happy" at="50,70" tone="ok" say="Dinner with zero alerts!"></dk-actor>
+                <dk-actor body="editorial" hair="bob" pose="happy" mood="happy" at="50,70" tone="ok" say="Dinner with zero alerts!"></dk-actor>
               </dk-panel>
               <dk-panel title="3 · Easy start">
-                <dk-actor body="bean" pose="sit-desk" prop="laptop" at="50,70" tone="info" think="15 minutes is enough"></dk-actor>
+                <dk-actor body="editorial" hair="part" glasses pose="sit-desk" prop="laptop" at="50,70" tone="info" think="15 minutes is enough"></dk-actor>
               </dk-panel>
             </dk-scene>
           </div>
           <pre class="tb-code-view" data-pane="code" hidden id="snip-scene">&lt;dk-scene style="clean" layout="strip" cols="3"&gt;
   &lt;dk-panel title="1 · Home at 7 PM"&gt;
-    &lt;dk-actor id="u" body="bean" pose="tired" prop="phone" at="26,70"&gt;You&lt;/dk-actor&gt;
-    &lt;dk-prop id="door" kind="door" at="76,66" tone="warn"&gt;Charger shelf&lt;/dk-prop&gt;
+    &lt;dk-actor id="u" body="editorial" hair="short" pose="tired" prop="phone" at="26,70"&gt;You&lt;/dk-actor&gt;
+    &lt;dk-prop id="door" kind="charger" at="76,66" tone="ok"&gt;Charger dock&lt;/dk-prop&gt;
     &lt;dk-link from="u" to="door" curve="up" tone="accent"&gt;Dock phone first&lt;/dk-link&gt;
   &lt;/dk-panel&gt;
   &lt;dk-panel title="2 · Real break"&gt;
-    &lt;dk-actor body="bean" pose="happy" mood="happy" at="50,70" tone="ok" say="Dinner with zero alerts!"&gt;&lt;/dk-actor&gt;
+    &lt;dk-actor body="editorial" hair="bob" pose="happy" mood="happy" at="50,70" tone="ok" say="Dinner with zero alerts!"&gt;&lt;/dk-actor&gt;
   &lt;/dk-panel&gt;
   &lt;dk-panel title="3 · Easy start"&gt;
-    &lt;dk-actor body="bean" pose="sit-desk" prop="laptop" at="50,70" tone="info" think="15 minutes is enough"&gt;&lt;/dk-actor&gt;
+    &lt;dk-actor body="editorial" hair="part" glasses pose="sit-desk" prop="laptop" at="50,70" tone="info" think="15 minutes is enough"&gt;&lt;/dk-actor&gt;
   &lt;/dk-panel&gt;
 &lt;/dk-scene&gt;</pre>
         </div>
@@ -731,9 +744,55 @@ tools/data/
         </div>
       </article>
 
+      <!-- Card 12: Studio Vector Illustration Library (span-all) -->
+      <article class="tb-card span-all" data-cat="illustrate" data-tags="dk-illust illustration open doodles humaaans gitlab flowbite art vector svg characters people spot">
+        <div class="tb-ch">
+          <h3>Studio Vector Illustrations (46 Offline CC0/MIT + 300+ CDN)</h3>
+          <code>&lt;dk-illust&gt;</code>
+          <div class="tb-pill-seg" id="ill-pack-switch">
+            <button type="button" class="on" data-ipack="featured">Featured (6)</button>
+            <button type="button" data-ipack="doodle">Editorial Doodles (12)</button>
+            <button type="button" data-ipack="human">Humaaans (12)</button>
+            <button type="button" data-ipack="spot">Tech Spots (22)</button>
+            <button type="button" data-ipack="flowbite">3D Scenes (CDN)</button>
+          </div>
+          <span class="sp"></span>
+          <div class="tb-pill-seg" id="ill-tone-switch">
+            <button type="button" class="on" data-itone="accent">Cobalt</button>
+            <button type="button" data-itone="info">Teal</button>
+            <button type="button" data-itone="ok">Green</button>
+            <button type="button" data-itone="warn">Amber</button>
+          </div>
+          <div class="tb-pill-seg" data-flip>
+            <button type="button" class="on" data-v="live">Live</button>
+            <button type="button" data-v="code">Code</button>
+          </div>
+          <button type="button" class="dk-btn sm" data-copy-snip="snip-illust">Copy</button>
+          <button type="button" class="dk-btn sm" data-copy-ai="Embed studio-grade theme-adaptive vector illustrations using docs-kit <dk-illust name='doodle:coffee | human:standing-5 | spot:pipeline | flowbite:woman-working-servers'>.">AI</button>
+        </div>
+        <div class="tb-cb">
+          <div data-pane="live">
+            <div class="tb-ill-grid" id="ill-grid">
+              <div class="tb-ill-tile" data-ill-copy="doodle:sitting-reading"><dk-illust name="doodle:sitting-reading" height="116" exportable="false"></dk-illust><div class="tb-ill-meta"><span>Reading</span><code>doodle:sitting-reading</code></div></div>
+              <div class="tb-ill-tile" data-ill-copy="doodle:coffee"><dk-illust name="doodle:coffee" height="116" exportable="false"></dk-illust><div class="tb-ill-meta"><span>Coffee</span><code>doodle:coffee</code></div></div>
+              <div class="tb-ill-tile" data-ill-copy="human:standing-5"><dk-illust name="human:standing-5" height="116" exportable="false"></dk-illust><div class="tb-ill-meta"><span>Product Lead</span><code>human:standing-5</code></div></div>
+              <div class="tb-ill-tile" data-ill-copy="human:sitting-1"><dk-illust name="human:sitting-1" height="116" exportable="false"></dk-illust><div class="tb-ill-meta"><span>Laptop Work</span><code>human:sitting-1</code></div></div>
+              <div class="tb-ill-tile" data-ill-copy="spot:pipeline"><dk-illust name="spot:pipeline" height="116" exportable="false"></dk-illust><div class="tb-ill-meta"><span>CI Pipeline</span><code>spot:pipeline</code></div></div>
+              <div class="tb-ill-tile" data-ill-copy="spot:ai"><dk-illust name="spot:ai" height="116" exportable="false"></dk-illust><div class="tb-ill-meta"><span>AI Catalog</span><code>spot:ai</code></div></div>
+            </div>
+            <div style="margin-top:.45rem;font-size:11.5px;color:var(--dk-muted)">Click any tile to copy its <code>&lt;dk-illust&gt;</code> tag. All 46 offline SVGs adapt automatically to Light, Paper, Dark, Blueprint &amp; custom accents (CC0 / MIT).</div>
+          </div>
+          <pre class="tb-code-view" data-pane="code" hidden id="snip-illust">&lt;dk-illust name="doodle:sitting-reading" tone="accent" height="200" caption="Deep work"&gt;&lt;/dk-illust&gt;
+&lt;dk-illust name="human:standing-5" tone="info" height="200"&gt;&lt;/dk-illust&gt;
+&lt;dk-illust name="spot:pipeline" height="150" caption="Zero failed runs"&gt;&lt;/dk-illust&gt;
+&lt;!-- On-demand MIT 3D scenes via jsDelivr (auto Light/Dark switch): --&gt;
+&lt;dk-illust name="flowbite:woman-working-servers" height="220"&gt;&lt;/dk-illust&gt;</pre>
+        </div>
+      </article>
+
     </section>
 
-    <!-- Complete 47-Tool Searchable Directory (borderless Swiss rows) -->
+    <!-- Complete 48-Tool Searchable Directory (borderless Swiss rows) -->
     <section class="tb-matrix" id="matrix-sec">
       <div class="tb-mh">
         <h2>Complete tool directory</h2>
@@ -760,7 +819,8 @@ const DIAGRAMS = {
 };
 
 const TOOLS = [
-  ['<dk-scene>', 'illustrate', '```scene clean|sketch strip', 'Stick/bean/flat characters, 16 poses, comic strips & spatial ROI stages', '<dk-scene style="clean" layout="strip" cols="2">\n  <dk-panel title="Before"><dk-actor pose="tired" at="50,70" say="Stuck..."></dk-actor></dk-panel>\n  <dk-panel title="After"><dk-actor pose="celebrate" at="50,70" tone="ok" say="Fixed!"></dk-actor></dk-panel>\n</dk-scene>'],
+  ['<dk-illust>', 'illustrate', 'name="doodle:*|human:*|spot:*|flowbite:*"', '46 offline CC0/MIT studio illustrations (Open Doodles, Humaaans, GitLab Spots) + 300+ CDN scenes', '<dk-illust name="doodle:sitting-reading" tone="accent" height="200" caption="Focus time"></dk-illust>'],
+  ['<dk-scene>', 'illustrate', '```scene clean|sketch strip', 'Editorial vector characters (hair, glasses, tailored outfits), 16 poses, comic strips & ROI stages', '<dk-scene style="clean" layout="strip" cols="2">\n  <dk-panel title="Before"><dk-actor hair="short" pose="tired" at="50,70" say="Stuck..."></dk-actor></dk-panel>\n  <dk-panel title="After"><dk-actor hair="bob" pose="celebrate" at="50,70" tone="ok" say="Fixed!"></dk-actor></dk-panel>\n</dk-scene>'],
   ['<dk-diagram>', 'illustrate', '```diagram cycle|iceberg|scale|venn', '7 conceptual diagrams (cycle, iceberg, quadrant, pyramid, funnel, venn, scale)', '<dk-diagram type="cycle" style="clean" title="Loop">\n  <script type="text/plain">\n1. Plan | Define scope\n2. Build | Ship small\n3. Measure | Watch traces\n  <\/script>\n</dk-diagram>'],
   ['<dk-svg>', 'illustrate', 'sketch | exportable', 'Upgrade any raw SVG with Rough.js hand-drawn look, lightbox zoom & SVG export', '<dk-svg sketch><svg viewBox="0 0 280 90"><rect x="10" y="15" width="260" height="60" rx="10" fill="var(--dk-info-bg)" stroke="var(--dk-accent)" stroke-width="2"/><text x="140" y="50" text-anchor="middle" fill="var(--dk-ink)">Hand-drawn SVG</text></svg></dk-svg>'],
   ['<dk-excalidraw>', 'illustrate', '```excalidraw | src="#id"', 'Render .excalidraw JSON natively with Rough.js + live theme adaptation', '<dk-excalidraw caption="Draft"><script type="application/json">{"type":"excalidraw","elements":[{"type":"rectangle","x":20,"y":20,"width":160,"height":60,"strokeColor":"#1d4ed8","backgroundColor":"#f3f7ff","fillStyle":"solid","roundness":{"type":3}},{"type":"text","x":52,"y":40,"width":96,"height":22,"text":"API Gateway","fontSize":16}]}<\/script></dk-excalidraw>'],
@@ -925,8 +985,32 @@ const bootPortal = () => {
 
     const expBtn = e.target.closest('[data-export-svg]');
     if (expBtn) {
-      const svg = expBtn.closest('.tb-card')?.querySelector('dk-scene svg, dk-diagram svg, dk-svg svg');
+      const svg = expBtn.closest('.tb-card')?.querySelector('dk-scene svg, dk-diagram svg, dk-svg svg, dk-illust svg');
       if (svg) DK.exportSVG(svg, { filename: 'docs-kit-visual.svg', mode: 'copy' });
+      return;
+    }
+
+    const illPackBtn = e.target.closest('#ill-pack-switch button');
+    if (illPackBtn) {
+      document.querySelectorAll('#ill-pack-switch button').forEach(b => b.classList.toggle('on', b === illPackBtn));
+      window.__dkRenderIllGrid?.(illPackBtn.dataset.ipack);
+      return;
+    }
+
+    const illToneBtn = e.target.closest('#ill-tone-switch button');
+    if (illToneBtn) {
+      document.querySelectorAll('#ill-tone-switch button').forEach(b => b.classList.toggle('on', b === illToneBtn));
+      window.__dkIllTone = illToneBtn.dataset.itone;
+      document.querySelectorAll('#ill-grid dk-illust').forEach(el => el.setAttribute('tone', window.__dkIllTone));
+      return;
+    }
+
+    const illTile = e.target.closest('[data-ill-copy]');
+    if (illTile) {
+      const n = illTile.dataset.illCopy;
+      const t = window.__dkIllTone && window.__dkIllTone !== 'accent' ? ` tone="${window.__dkIllTone}"` : '';
+      await DK.copy(`<dk-illust name="${n}"${t} height="200"></dk-illust>`);
+      DK.toast(`Copied <dk-illust name="${n}">`);
       return;
     }
 
@@ -946,6 +1030,27 @@ const bootPortal = () => {
       }
     }
   });
+
+  window.__dkIllTone = 'accent';
+  const FEATURED_ILLS = [
+    ['doodle:sitting-reading', 'Reading'], ['doodle:coffee', 'Coffee'],
+    ['human:standing-5', 'Product Lead'], ['human:sitting-1', 'Laptop Work'],
+    ['spot:pipeline', 'CI Pipeline'], ['spot:ai', 'AI Catalog'],
+  ];
+  window.__dkRenderIllGrid = async pack => {
+    const grid = document.getElementById('ill-grid');
+    if (!grid) return;
+    await DK.use('dk-illust').catch(() => {});
+    const all = typeof DK.listIllusts === 'function' ? DK.listIllusts() : [];
+    const items = pack === 'featured'
+      ? FEATURED_ILLS.map(([name, label]) => ({ name, label }))
+      : all.filter(it => it.pack === pack);
+    const tone = window.__dkIllTone || 'accent';
+    grid.innerHTML = items.map(it =>
+      `<div class="tb-ill-tile" data-ill-copy="${DK.esc(it.name)}"><dk-illust name="${DK.esc(it.name)}" tone="${DK.esc(tone)}" height="116" exportable="false"></dk-illust><div class="tb-ill-meta"><span>${DK.esc(it.label)}</span><code>${DK.esc(it.name)}</code></div></div>`
+    ).join('');
+    await DK.scan(grid);
+  };
 
   renderMatrix();
 };

@@ -62,11 +62,11 @@
         cur.zones.push({ id: zm[1], label: zm[2] || a.label || '', x: a.x ?? 0, y: a.y ?? 0, x2: a.x2 ?? 100, y2: a.y2 ?? 30, tone: a.tone || 'info' });
         continue;
       }
-      // Actor: actor id body=bean pose=tired @25,70 say="…" label="…"
+      // Actor: actor id body=editorial pose=tired hair=short glasses prop=phone @25,70 say="…" label="…"
       const am = line.match(/^actor\s+([\w-]+)(.*)$/i);
       if (am) {
         const a = parseAttrs(am[2] || '');
-        cur.items.push({ kind: 'actor', id: am[1], x: a.x ?? 50, y: a.y ?? 68, scale: parseFloat(a.scale) || 1, label: a.label ?? (am[1].startsWith('_') ? '' : am[1]), body: a.body, pose: a.pose || 'stand', mood: a.mood, prop: a.prop, fx: a.fx, tone: a.tone || 'accent', say: a.say, think: a.think, flip: a.flip === 'true' || /\bflip\b/.test(am[2]) });
+        cur.items.push({ kind: 'actor', id: am[1], x: a.x ?? 50, y: a.y ?? 68, scale: parseFloat(a.scale) || 1, label: a.label ?? (am[1].startsWith('_') ? '' : am[1]), body: a.body, pose: a.pose || 'stand', mood: a.mood, hair: a.hair, glasses: a.glasses === 'true' || /\bglasses\b/.test(am[2]), prop: a.prop, fx: a.fx, tone: a.tone || 'accent', say: a.say, think: a.think, flip: a.flip === 'true' || /\bflip\b/.test(am[2]) });
         continue;
       }
       // Prop: prop id kind=door @75,66 label="…"
@@ -104,7 +104,8 @@
             x: isNaN(x) ? 50 : x, y: isNaN(y) ? 68 : y, scale: parseFloat(c.getAttribute('scale')) || 1,
             label: c.getAttribute('label') ?? c.textContent.trim(),
             body: c.getAttribute('body') || undefined, pose: c.getAttribute('pose') || 'stand',
-            mood: c.getAttribute('mood') || undefined, prop: c.getAttribute('prop') || undefined,
+            mood: c.getAttribute('mood') || undefined, hair: c.getAttribute('hair') || undefined,
+            glasses: c.hasAttribute('glasses'), prop: c.getAttribute('prop') || undefined,
             fx: c.getAttribute('fx') || undefined, tone: c.getAttribute('tone') || 'accent',
             say: c.getAttribute('say') || undefined, think: c.getAttribute('think') || undefined,
             flip: c.hasAttribute('flip'),
@@ -290,7 +291,7 @@
       const layout = this.getAttribute('layout') || (this._panels.length > 1 ? 'strip' : 'stage');
       const cols = parseInt(this.getAttribute('cols'), 10) || Math.min(this._panels.length, 3);
       const backdrop = this.getAttribute('backdrop') || (sketch ? 'dots' : 'none');
-      const bodyDefault = this.getAttribute('body') || 'bean';
+      const bodyDefault = this.getAttribute('body') || 'editorial';
       const font = sketch ? 'var(--dk-sketch)' : 'var(--dk-sans)';
       if (sketch && document.fonts?.load) {
         await Promise.race([document.fonts.load('400 16px "Patrick Hand"'), new Promise(r => setTimeout(r, 1200))]).catch(() => {});
@@ -367,7 +368,7 @@
           const cx = px(it.x), cy = py(it.y);
           if (it.kind === 'actor') {
             const sc = (isStrip ? 0.76 : 0.88) * (it.scale || 1);
-            const ag = drawActor({ body: it.body || bodyDefault, pose: it.pose, mood: it.mood, prop: it.prop, fx: it.fx, tone: it.tone, flip: it.flip });
+            const ag = drawActor({ id: it.id, body: it.body || bodyDefault, pose: it.pose, mood: it.mood, hair: it.hair, glasses: it.glasses, prop: it.prop, fx: it.fx, tone: it.tone, flip: it.flip });
             const tx = cx - 50 * sc, ty = cy - 68 * sc;
             const wrap = el('g', { transform: `translate(${tx.toFixed(1)},${ty.toFixed(1)}) scale(${sc.toFixed(2)})` });
             wrap.append(ag);

@@ -398,3 +398,39 @@ test('DK.toMarkdown prefers window.__DK_RAW_MD for whole-page export and seriali
   assert.ok(md.includes('```flow\nweb [user] "Web" : Client'), 'emits reconstructed dk-flow DSL');
   assert.ok(md.includes('| Key | Value |\n| --- | --- |\n| Mode | Strict |'), 'emits GFM table');
 });
+
+// ---------- 6. DK.parseIllustDSL & DK_ART_PACK ----------
+test('DK.parseIllustDSL parses single-line and key-value blocks & DK_ART_PACK has 46 valid SVGs', () => {
+  const { DK } = loadModule('tools/illustrate/illust.js');
+  const single = DK.parseIllustDSL('doodle:coffee');
+  assert.equal(single.name, 'doodle:coffee');
+
+  const multi = DK.parseIllustDSL(`
+    name: human:standing-5
+    tone: info
+    height: 220
+    caption: Architecture lead
+    flip: true
+  `);
+  assert.equal(multi.name, 'human:standing-5');
+  assert.equal(multi.tone, 'info');
+  assert.equal(multi.height, '220');
+  assert.equal(multi.caption, 'Architecture lead');
+  assert.equal(multi.flip, 'true');
+
+  // Verify bundled art-pack.js integrity (zero unconverted JSX braces, valid viewBox, all 3 packs present)
+  const artCtx = vm.createContext({ window: {} });
+  vm.runInContext(fs.readFileSync(path.join(KIT, 'tools/illustrate/art-pack.js'), 'utf8'), artCtx);
+  const pack = artCtx.window.DK_ART_PACK;
+  const keys = Object.keys(pack);
+  assert.equal(keys.length, 46);
+  const packs = new Set();
+  for (const k of keys) {
+    const it = pack[k];
+    packs.add(it.pack);
+    assert.ok(it.vb && /^\d/.test(it.vb), `${k} missing viewBox`);
+    assert.ok(it.svg && it.svg.length > 50, `${k} empty svg`);
+    assert.ok(!/\{[^}]+\}/.test(it.svg), `${k} contains unconverted JSX expression`);
+  }
+  assert.deepEqual([...packs].sort(), ['doodle', 'human', 'spot']);
+});

@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <title>Minimal page</title>
-<script src="../doc.js"></script>
+<script src="../page.js" data-shell="doc"></script>
 
 <h1>Order service — how a checkout works</h1>
 <p>One script tag, plain HTML, no layout markup. The kit adds the page frame, the sidebar contents and the heading anchors.</p>
@@ -24,11 +24,11 @@
 </table>
 
 <h2>Orders per hour</h2>
-<doc-chart type="bar">
+<dk-chart type="bar">
   <script type="text/csv">
     Hour,Orders,Failed
     08,40,1
     09,96,2
     10,120,31
   </script>
-</doc-chart>
+</dk-chart>

@@ -24,6 +24,7 @@ echo "gallery: errors=$errors mermaid-svg=$(count '<svg[^>]*id="mermaid') flow-n
 need gallery "$(count '<svg[^>]*id="mermaid')" 1 "no Mermaid diagram rendered"
 need gallery "$(count 'class="df-node')" 1 "flow drew no nodes"
 need gallery "$(count 'class="dksc-stage')" 1 "dk-scene drew no SVG"
+need gallery "$(count 'class="dkill-svg')" 3 "dk-illust did not render offline illustrations"
 need gallery "$(count 'class="dkdg-svg')" 1 "dk-diagram drew no SVG"
 need gallery "$(count 'class="dkst-ctrl')" 1 "dk-state/dk-slider did not render"
 need gallery "$(count 'class="dkpv-frame')" 1 "dk-preview did not create sandbox iframe"

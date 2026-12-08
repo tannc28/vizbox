@@ -73,7 +73,8 @@
     <div class="bd-row">
       <label>Mode
         <select id="mode">
-          <option value="scene">Scene / Characters</option>
+          <option value="scene">Scene / Editorial Characters</option>
+          <option value="illust">Studio Illustrations (46+ SVGs)</option>
           <option value="diagram">Conceptual Diagram</option>
           <option value="flow">Multi-Zone Flow</option>
         </select>
@@ -89,8 +90,9 @@
     <div class="bd-row" id="scene-opts">
       <label>Character Body
         <select id="body">
-          <option value="bean">Bean (Editorial)</option>
-          <option value="flat">Flat Geometric</option>
+          <option value="editorial" selected>Editorial (Modern)</option>
+          <option value="flat">Flat Color-Block</option>
+          <option value="bean">Bean (Rounded)</option>
           <option value="stick">Minimal Stick</option>
         </select>
       </label>
@@ -100,6 +102,22 @@
           <option value="dots">Subtle Dots</option>
           <option value="grid">Grid</option>
         </select>
+      </label>
+    </div>
+
+    <div class="bd-row" id="illust-opts" hidden>
+      <label>Accent Tone
+        <select id="itone">
+          <option value="accent">Accent (Cobalt)</option>
+          <option value="info">Info (Teal)</option>
+          <option value="ok">Success (Green)</option>
+          <option value="warn">Warning (Amber)</option>
+          <option value="idea">Idea (Violet)</option>
+          <option value="bad">Alert (Red)</option>
+        </select>
+      </label>
+      <label>Height (px)
+        <input id="iheight" type="number" min="80" max="400" step="20" value="240">
       </label>
     </div>
 
@@ -147,10 +165,10 @@
         <div class="bd-cheat" data-dpane="cheat">
           <div>
             <h4>Scene Actors &amp; Poses</h4>
-            <p><b>Bodies:</b> <code>bean</code> · <code>stick</code> · <code>flat</code></p>
-            <p><b>Poses:</b> <code>stand</code> <code>walk</code> <code>run</code> <code>wave</code> <code>point</code> <code>think</code> <code>tired</code> <code>happy</code> <code>celebrate</code> <code>shrug</code> <code>sit-desk</code> <code>sit-sofa</code> <code>hold-phone</code> <code>work</code> <code>fall</code> <code>crowd</code></p>
-            <p><b>Moods:</b> <code>neutral</code> <code>happy</code> <code>sad</code> <code>worried</code> <code>angry</code> <code>surprised</code> <code>aha</code></p>
-            <p><b>FX:</b> <code>bulb</code> <code>spark</code> <code>sweat</code> <code>question</code> <code>alert</code> <code>zzz</code> <code>heart</code> <code>check</code></p>
+            <p><b>Bodies:</b> <code>editorial</code> (default) · <code>flat</code> · <code>bean</code> · <code>stick</code></p>
+            <p><b>Hair &amp; Style:</b> <code>hair=short|bob|part|wave|bun|cap|none</code> · <code>glasses</code></p>
+            <p><b>Poses:</b> <code>stand</code> <code>walk</code> <code>run</code> <code>wave</code> <code>point-right</code> <code>think</code> <code>tired</code> <code>happy</code> <code>celebrate</code> <code>shrug</code> <code>sit-desk</code> <code>hold-phone</code> <code>carry</code> <code>crowd</code></p>
+            <p><b>Studios:</b> <code>&lt;dk-illust name="doodle:*|human:*|spot:*|flowbite:*"&gt;</code></p>
           </div>
           <div>
             <h4>Scene Props, Zones &amp; Links</h4>
@@ -175,9 +193,21 @@
 <script>
 const PRESETS = {
   scene: [
-    { name: '3-Panel Habit Story', text: `[1 · Arriving home]\n  actor u pose=tired prop=phone @26,70 label="You"\n  prop door kind=door @76,66 label="Charger shelf"\n  u -> door : "Plug in first" (up, accent)\n[2 · Dinner]\n  actor u pose=happy mood=happy @50,70 say="No notifications!"\n[3 · 15-min win]\n  actor u pose=sit-desk prop=laptop @50,70 think="Easy start works"` },
-    { name: 'Crowd at QR Gate', text: `zone z1 "Secure area" @0,8..100,26 tone=bad\nzone z2 "Gate lane" @0,34..100,60 tone=ok\nprop fence kind=fence @0,52..100,52\nprop cam kind=camera fov=right @12,20 label="Cam 01"\nprop gate kind=gate @50,52 label="Lane 02"\nactor grp pose=crowd prop=qr @78,72 tone=accent label="Group (12)"\ncam -> gate : "Count" (info, dashed)\ngrp -> gate : "10 QR scans" (up, warn)` },
-    { name: 'Aha! Moment', text: `[Problem]\n  actor dev pose=shrug mood=worried fx=question @30,70 label="Stuck"\n  prop srv kind=server @74,64 tone=bad label="Timeout"\n  dev -> srv : "504 error" (bad, dashed)\n[Breakthrough]\n  actor dev pose=celebrate mood=aha fx=bulb @50,70 tone=ok say="Add an outbox queue!"` },
+    { name: '3-Panel Habit Story', text: `[1 · Arriving home]\n  actor u hair=short pose=tired prop=phone @26,70 label="You"\n  prop door kind=charger @76,66 tone=ok label="Charger dock"\n  u -> door : "Plug in first" (up, accent)\n[2 · Dinner]\n  actor u hair=bob pose=happy mood=happy @50,70 tone=ok say="No notifications!"\n[3 · 15-min win]\n  actor u hair=part glasses pose=sit-desk prop=laptop @50,70 tone=info think="Easy start works"` },
+    { name: 'Crowd at QR Gate', text: `zone z1 "Secure area" @0,4..100,34 tone=bad\nzone z2 "Gate lane" @0,40..100,66 tone=ok\nprop fence kind=fence @0,55..100,55\nprop cam kind=camera fov=right @14,23 label="Cam 01"\nprop gate kind=gate @50,55 label="Lane 02"\nactor grp pose=crowd prop=qr @78,74 tone=accent label="Group (12)"\ncam -> gate : "Count" (info, dashed)\ngrp -> gate : "10 QR scans" (up, warn)` },
+    { name: 'Aha! Moment', text: `[Problem]\n  actor dev hair=wave glasses pose=shrug mood=worried fx=question @30,70 label="Stuck"\n  prop srv kind=server @74,64 tone=bad label="Timeout"\n  dev -> srv : "504 error" (bad, dashed)\n[Breakthrough]\n  actor dev hair=wave glasses pose=celebrate mood=aha fx=bulb @50,70 tone=ok say="Add an outbox queue!"` },
+  ],
+  illust: [
+    { name: 'Doodle: Reading', text: `name: doodle:sitting-reading\ncaption: Deep work without distractions` },
+    { name: 'Doodle: Coffee', text: `name: doodle:coffee\ncaption: Afternoon recharge` },
+    { name: 'Doodle: Unboxing', text: `name: doodle:unboxing\ncaption: Shipping a release` },
+    { name: 'Human: Product Lead', text: `name: human:standing-5\ncaption: Design & architecture review` },
+    { name: 'Human: Laptop Work', text: `name: human:sitting-1\ncaption: Building from first principles` },
+    { name: 'Tech Spot: Pipeline', text: `name: spot:pipeline\ncaption: Automated CI/CD pipeline` },
+    { name: 'Tech Spot: AI Catalog', text: `name: spot:ai\ncaption: Progressive AI context packs` },
+    { name: 'Tech Spot: Rocket', text: `name: spot:rocket\ncaption: Production rollout` },
+    { name: '3D CDN: Servers', text: `name: flowbite:woman-working-servers\ncaption: Edge infrastructure (auto Light/Dark)` },
+    { name: '3D CDN: Brainstorm', text: `name: flowbite:group-brainstorming\ncaption: Architecture brainstorm` },
   ],
   diagram: [
     { name: 'Cycle Loop', type: 'cycle', title: 'Habit Feedback Loop', text: `1. Cue | Arrive home at 7 PM\n2. Craving | Want effortless relief\n3. Response | Endless video feed\n4. Result | Sleep late, wake tired` },
@@ -198,6 +228,8 @@ const bootBuilder = () => {
   const backdropEl = document.getElementById('backdrop');
   const dtypeEl = document.getElementById('dtype');
   const dtitleEl = document.getElementById('dtitle');
+  const itoneEl = document.getElementById('itone');
+  const iheightEl = document.getElementById('iheight');
   const srcEl = document.getElementById('src');
   const outEl = document.getElementById('out');
   const presetsEl = document.getElementById('presets');
@@ -207,6 +239,23 @@ const bootBuilder = () => {
   function currentSnippets() {
     const mode = modeEl.value, style = styleEl.value;
     const safe = srcEl.value.replace(/<\/script/gi, '<\\/script');
+    if (mode === 'illust') {
+      const lines = srcEl.value.split('\n').map(l => l.trim()).filter(Boolean);
+      const kv = {};
+      for (const l of lines) {
+        const m = l.match(/^([a-z0-9_-]+)\s*:\s*(.+)$/i);
+        if (m) kv[m[1].toLowerCase()] = m[2].trim();
+        else if (!kv.name) kv.name = l;
+      }
+      const name = kv.name || 'doodle:sitting-reading';
+      const tone = itoneEl.value || 'accent';
+      const height = iheightEl.value || '240';
+      const cap = kv.caption ? ` caption="${DK.esc(kv.caption)}"` : '';
+      return {
+        html: `<dk-illust name="${DK.esc(name)}" tone="${DK.esc(tone)}" height="${DK.esc(height)}"${cap}></dk-illust>`,
+        md: `\`\`\`illust tone=${tone} height=${height}\n${srcEl.value}\n\`\`\``,
+      };
+    }
     if (mode === 'scene') {
       const layout = /^\[.+\]/m.test(srcEl.value) ? 'strip' : 'stage';
       return {
@@ -230,6 +279,7 @@ const bootBuilder = () => {
     const list = PRESETS[modeEl.value] || [];
     presetsEl.innerHTML = list.map((p, i) => `<button type="button" class="dk-btn sm" data-pi="${i}">${DK.esc(p.name)}</button>`).join('');
     document.getElementById('scene-opts').hidden = modeEl.value !== 'scene';
+    document.getElementById('illust-opts').hidden = modeEl.value !== 'illust';
     document.getElementById('diagram-opts').hidden = modeEl.value !== 'diagram';
     if (list[0]) applyPreset(list[0]);
   }
@@ -251,8 +301,8 @@ const bootBuilder = () => {
   }
 
   const queue = () => { clearTimeout(timer); timer = setTimeout(renderPreview, 180); };
-  [styleEl, bodyEl, backdropEl, dtypeEl].forEach(el => el.addEventListener('change', renderPreview));
-  [srcEl, dtitleEl].forEach(el => el.addEventListener('input', queue));
+  [styleEl, bodyEl, backdropEl, dtypeEl, itoneEl].forEach(el => el.addEventListener('change', renderPreview));
+  [srcEl, dtitleEl, iheightEl].forEach(el => el.addEventListener('input', queue));
   modeEl.addEventListener('change', renderPresets);
   presetsEl.addEventListener('click', e => {
     const b = e.target.closest('[data-pi]');

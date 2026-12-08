@@ -39,7 +39,8 @@ Opt out of specific behaviors anytime via `data-chrome="none"`, `data-no-autolay
 
 | What you want to show | Markdown fence | HTML tag |
 |---|---|---|
-| **People / stick figures / storyboard / physical scene / camera ROI** | ```` ```scene sketch strip cols=3 ```` or ```` ```scene clean stage ```` | `<dk-scene>` (`body="bean\|stick\|flat"`, 16 poses, speech/thought bubbles, auto `getBBox`, Export SVG) |
+| **Studio vector illustrations** (Open Doodles, Humaaans, GitLab Tech Spots, Flowbite 3D) | ```` ```illust ```` (`name: doodle:coffee`) | `<dk-illust name="doodle:*\|human:*\|spot:*\|flowbite:*\|gitlab:*" tone="accent" height="200">` (46 offline CC0/MIT + 300+ CDN, auto Light/Dark, Export SVG) |
+| **Editorial characters / storyboard / physical scene / camera ROI** | ```` ```scene clean\|sketch strip cols=3 ```` or ```` ```scene clean stage ```` | `<dk-scene>` (`body="editorial\|flat\|bean\|stick"`, `hair=short\|bob\|part\|wave\|bun\|cap`, `glasses`, 16 poses, speech bubbles, Export SVG) |
 | **Conceptual diagram** (feedback loop, iceberg, 2×2 matrix, pyramid, funnel, Venn, trade-off scale) | ```` ```diagram cycle\|iceberg\|quadrant\|pyramid\|funnel\|venn\|scale [sketch] ```` | `<dk-diagram type="…">` |
 | **System / business flow with zones, real arrowheads & return loops** | ```` ```flow static\|interactive ortho\|curve [sketch] ```` | `<dk-flow>` + `<dk-zone>` + `<dk-node icon="…">` + `<dk-hop back dashed>` |
 | **Flowchart, sequence, ER, state, Gantt, mind map** | ```` ```mermaid [sketch] [elk] ```` | `<pre class="mermaid" data-look="handDrawn">` |

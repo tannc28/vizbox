@@ -104,7 +104,7 @@ def build():
     ]
     all_ref = []
     for gdir, gtitle in GROUPS:
-        files = sorted(p for p in (KIT / "tools" / gdir).glob("*.js") if p.name not in ("icons-pack.js",))
+        files = sorted(p for p in (KIT / "tools" / gdir).glob("*.js") if p.name not in ("icons-pack.js", "art-pack.js"))
         pack_lines = [f"# docs-kit v{VERSION} — {gtitle}", ""]
         tag_summaries = []
         for p in files:

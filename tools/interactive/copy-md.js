@@ -287,6 +287,11 @@
     const tag = (node.tagName || '').toUpperCase();
 
     // Custom docs-kit components -> raw DSL fences (zero SVG / chrome bloat!)
+    if (tag === 'DK-ILLUST' || tag === 'DOC-ILLUST') {
+      const name = node.getAttribute?.('name') || '';
+      const cap = node.getAttribute?.('caption') || '';
+      return name ? `![${cap || name}](dk-illust:${name})` : '';
+    }
     if (tag === 'DK-API' || tag === 'DOC-API') {
       const raw = readRawScript(node) || node.textContent || '';
       return raw.trim() ? fence('api', raw) : '';
