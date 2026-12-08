@@ -1,5 +1,5 @@
 @layer dk.components {
-  :is(dk-device, doc-device) { display: block; margin: .85rem auto; min-width: 0; font-family: var(--dk-sans); }
+  :is(dk-device, doc-device) { display: block; margin: .55rem auto; min-width: 0; font-family: var(--dk-sans); }
   .device-row { display: flex; flex-wrap: wrap; gap: 1.25rem; align-items: flex-start; justify-content: center; margin: 1rem 0; }
   .device-row :is(dk-device, doc-device) { margin: 0; flex: 0 1 auto; }
   .ddev-frame { margin: 0 auto; max-width: 100%; }

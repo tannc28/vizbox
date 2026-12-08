@@ -34,12 +34,12 @@ orch -> gate : "Cancel alert on recount" (bad, dashed, back)
 <div>
 
 ```scene clean stage caption="Gate lane layout with entry ROI zones"
-zone z1 "Secure interior (Alert zone)" @0,8..100,28 tone=bad
-zone z2 "Gate lane (Count zone)" @0,36..100,60 tone=ok
-prop fence kind=fence @0,52..100,52
-prop cam kind=camera fov=right @12,19 label="Overhead Cam"
-prop turnstile kind=gate @50,52 label="Lane 02"
-actor grp body=flat pose=crowd prop=qr @78,72 tone=accent label="Tour group (12)"
+zone z1 "Secure interior (Alert zone)" @0,3..100,35 tone=bad
+zone z2 "Gate lane (Count zone)" @0,40..100,66 tone=ok
+prop fence kind=fence @0,55..100,55
+prop cam kind=camera fov=right @14,23 label="Overhead Cam"
+prop turnstile kind=gate @50,55 label="Lane 02"
+actor grp body=flat pose=crowd prop=qr @78,74 tone=accent label="Tour group (12)"
 cam -> turnstile : "Track count" (info, dashed)
 grp -> turnstile : "10 QR scans" (up, warn)
 ```

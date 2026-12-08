@@ -1,5 +1,5 @@
 /* dk-zoom — pan and zoom around a large diagram or image.
-   <doc-zoom [height="480"]> …large content: pre.mermaid, <svg>, <img>, a wide mock… </doc-zoom>
+   <dk-zoom [height="340"]> …large content: pre.mermaid, <svg>, <img>, a wide mock… </dk-zoom>
    Drag to pan, Ctrl + wheel or the buttons to zoom, "Reset" to reset. Plain wheel still scrolls the page. */
 (() => {
   class DocZoom extends HTMLElement {
@@ -9,11 +9,11 @@
       const stage = Object.assign(document.createElement('div'), { className: 'dz-stage' });
       stage.append(...this.childNodes);
       const view = Object.assign(document.createElement('div'), { className: 'dz-view' });
-      view.style.height = `${parseInt(this.getAttribute('height'), 10) || 480}px`;
+      view.style.height = `${parseInt(this.getAttribute('height'), 10) || 340}px`;
       view.append(stage);
       const bar = Object.assign(document.createElement('div'), { className: 'dz-bar' });
-      bar.innerHTML = Docs.button('in', 'plus', Docs.t('zoomIn'), { iconOnly: true }) + Docs.button('out', 'minus', Docs.t('zoomOut'), { iconOnly: true })
-        + Docs.button('reset', 'reset', Docs.t('reset')) + `<span class="dz-hint">${Docs.esc(Docs.t('zoomHint'))}</span>`;
+      bar.innerHTML = DK.button('in', 'plus', DK.t('zoomIn'), { iconOnly: true, sm: true }) + DK.button('out', 'minus', DK.t('zoomOut'), { iconOnly: true, sm: true })
+        + DK.button('reset', 'reset', DK.t('reset'), { sm: true }) + `<span class="dz-hint">${DK.esc(DK.t('zoomHint'))}</span>`;
       this.replaceChildren(bar, view);
       try { await Docs.lib('panzoom'); } catch (e) { return Docs.fail(this, `doc-zoom: ${e.message}`); }
       const pz = Panzoom(stage, { maxScale: 8, minScale: 0.3, step: 0.3, canvas: true });

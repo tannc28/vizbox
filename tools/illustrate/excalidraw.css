@@ -1,6 +1,6 @@
 @layer dk.components {
   :is(dk-excalidraw, doc-excalidraw) { display: block; margin: .55rem 0; font-family: var(--dk-sans); }
   .dkex-stage { position: relative; border: 1px solid var(--dk-line); border-radius: var(--dk-radius); background: var(--dk-surface); padding: .5rem; overflow: hidden; }
-  .dkex-svg, .dkex-stage > svg { display: block; width: 100%; height: auto; }
+  .dkex-svg, .dkex-stage > svg { display: block; width: 100%; max-width: 960px; max-height: 440px; height: auto; margin: 0 auto; }
   .dkex-caption { font-size: 12.5px; color: var(--dk-muted); margin-top: .35rem; text-align: center; }
 }

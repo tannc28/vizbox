@@ -8,11 +8,14 @@
 
   class DkSeq extends HTMLElement {
     async connectedCallback() {
-      if (this._ready) return;
+      if (this._ready) {
+        if (this._onTheme) document.addEventListener('dk:theme', this._onTheme);
+        return;
+      }
       this._ready = true;
       const body = DK.payload(this).text.split('\n').map(l => l.trim()).filter(Boolean).join('\n');
       this._code = /^sequenceDiagram\b/.test(body) ? body : `sequenceDiagram\n${body}`;
-      this._caption = this.getAttribute('caption');
+      this._caption = (this.getAttribute('caption') || '').trim();
       this.innerHTML = `<div class="dseq-stage"><span class="muted small">${DK.esc(DK.t('drawing'))}</span></div>`;
       this._stage = this.querySelector('.dseq-stage');
       await this._render(true);
@@ -36,12 +39,14 @@
       const lines = [...this._stage.querySelectorAll('.messageLine0, .messageLine1')];
       this.msgs = texts.map((t, i) => ({ els: [t, lines[i]].filter(Boolean), label: t.textContent.trim() }));
       if (!first) { this.show(this.k ?? this.msgs.length); return; }
-      if (this._caption) this.append(Object.assign(document.createElement('div'), { className: 'dseq-caption', textContent: this._caption }));
-      if (!this.msgs.length) return;
+      if (!this.msgs.length) {
+        if (this._caption) this.append(Object.assign(document.createElement('div'), { className: 'dseq-caption', textContent: this._caption }));
+        return;
+      }
 
       this.player = DK.player({ all: true });
       const bar = this.player.el;
-      (this.querySelector('.dseq-caption') || this._stage).after(bar);
+      this._stage.after(bar);
       this.tabIndex = 0;
       bar.addEventListener('click', e => {
         const a = e.target.closest('[data-a]')?.dataset.a;
@@ -62,6 +67,7 @@
 
     disconnectedCallback() {
       clearInterval(this.timer);
+      this.timer = null;
       if (this._onTheme) document.removeEventListener('dk:theme', this._onTheme);
     }
     cur() { return this.k >= this.msgs.length ? -1 : this.k; }
@@ -71,8 +77,17 @@
         el.classList.toggle('dseq-future', k < n && j > k);
         el.classList.toggle('dseq-now', j === k);
       }));
-      if (k >= 0 && k < n) { this.player.at(k, n); this.player.text(this.msgs[k].label); }
-      else { this.player.whole(n); this.player.text(DK.t('seqIdle', { n })); }
+      const txt = this.player.el.querySelector('.dk-text');
+      if (k >= 0 && k < n) {
+        this.player.at(k, n);
+        this.player.text(this.msgs[k].label);
+        if (txt) txt.title = this.msgs[k].label;
+      } else {
+        const idle = this._caption || DK.t('seqIdle', { n });
+        this.player.whole(n);
+        this.player.text(idle);
+        if (txt) txt.title = idle;
+      }
     }
     play() {
       if (this.k >= this.msgs.length - 1) this.show(-1);

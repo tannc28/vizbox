@@ -13,8 +13,8 @@
 - [Illustrations, Stick Figures, Storyboards & Conceptual Diagrams](https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms/illustrate.txt): `<dk-diagram>`, `<dk-excalidraw>`, `<dk-figure>`, `<dk-scene>`, `<dk-svg>`
 - [System Flows, Swimlanes, Diagrams & Arrows](https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms/flow.txt): `<dk-arrow>`, `<dk-flow>`, `<dk-graph>`, `<dk-seq>`
 - [Web & Mobile UI Mockups, Device Frames & Live Sandboxes](https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms/web.txt): `<dk-device>`, `<dk-mock>`, `<dk-preview>`
-- [Reactive State, Tabs, Compare, Drawers, Sidenotes & Scrollytelling](https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms/interactive.txt): `<dk-compare>`, `<dk-drawer>`, `<dk-mark>`, `<dk-note>`, `<dk-peek>`, `<dk-scrolly>`, `<dk-sidenote>`, `<dk-out>`, `<dk-steps>`, `<dk-tabs>`, `<dk-glossary>`, `<dk-timeline>`, `<dk-tour>`, `<dk-video>`, `<dk-zoom>`
-- [Charts, Tables, Code, Diffs, JSON, Maps, Math & Icons](https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms/data.txt): `<dk-cast>`, `<dk-chart>`, `<dk-code>`, `<dk-cron>`, `<dk-diff>`, `<dk-icon>`, `<dk-json>`, `<dk-map>`, `<dk-math>`, `<dk-table>`, `<dk-vega>`
+- [Reactive State, Tabs, Compare, Drawers, Sidenotes, Scrollytelling & Copy-MD](https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms/interactive.txt): `<dk-compare>`, `<dk-copy-md>`, `<dk-drawer>`, `<dk-mark>`, `<dk-note>`, `<dk-peek>`, `<dk-scrolly>`, `<dk-sidenote>`, `<dk-out>`, `<dk-steps>`, `<dk-tabs>`, `<dk-glossary>`, `<dk-timeline>`, `<dk-tour>`, `<dk-video>`, `<dk-zoom>`
+- [APIs, Schemas, File Trees, KPIs, Charts, Tables, Code, Diffs, JSON, Maps, Math & Icons](https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms/data.txt): `<dk-api>`, `<dk-cast>`, `<dk-chart>`, `<dk-code>`, `<dk-cron>`, `<dk-diff>`, `<dk-icon>`, `<dk-json>`, `<dk-kpi>`, `<dk-map>`, `<dk-math>`, `<dk-schema>`, `<dk-table>`, `<dk-tree>`, `<dk-vega>`
 
 ## Complete Single-File Reference & Examples
 

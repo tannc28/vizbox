@@ -1,0 +1,25 @@
+@layer dk.components {
+  :is(dk-copy-md, doc-copy-md) {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+    font-family: var(--dk-sans);
+  }
+  .dcmd-btn {
+    gap: .38rem;
+  }
+  .dcmd-ico {
+    width: 14px;
+    height: 14px;
+    flex: none;
+    color: var(--dk-muted);
+    transition: color .12s;
+  }
+  .dcmd-btn:hover .dcmd-ico { color: var(--dk-ink); }
+  .dcmd-btn.is-copied {
+    background: var(--dk-ok-bg);
+    border-color: var(--dk-ok-line, var(--dk-ok));
+    color: var(--dk-ok);
+  }
+  .dcmd-btn.is-copied .dcmd-ico { color: var(--dk-ok); }
+}

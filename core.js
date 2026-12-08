@@ -693,10 +693,15 @@
     ['dk-scrolly',    { path: 'tools/interactive/scrolly',   needs: ['scrollama'], eager: true, aliases: ['doc-scrolly'] }],
     ['dk-tour',       { path: 'tools/interactive/tour',      needs: [],         eager: true, aliases: ['doc-tour'] }],
     ['dk-zoom',       { path: 'tools/interactive/zoom',      needs: ['panzoom'], eager: false, aliases: ['doc-zoom'] }],
+    ['dk-copy-md',    { path: 'tools/interactive/copy-md',   needs: [],         eager: true, aliases: ['doc-copy-md'] }],
     // Data, Code & Geo
     ['dk-chart',      { path: 'tools/data/chart',            needs: ['echarts'], eager: false, aliases: ['doc-chart'] }],
     ['dk-table',      { path: 'tools/data/table',            needs: ['papaparse'], eager: true, aliases: ['doc-table'] }],
     ['dk-code',       { path: 'tools/data/code',             needs: ['hljs'],   eager: false, aliases: ['doc-code'] }],
+    ['dk-api',        { path: 'tools/data/api',              needs: ['hljs'],   eager: false, aliases: ['doc-api'] }],
+    ['dk-tree',       { path: 'tools/data/tree',             needs: [],         eager: true, aliases: ['doc-tree'] }],
+    ['dk-schema',     { path: 'tools/data/schema',           needs: [],         eager: true, aliases: ['doc-schema'] }],
+    ['dk-kpi',        { path: 'tools/data/kpi',              needs: [],         eager: true, aliases: ['doc-kpi'] }],
     ['dk-diff',       { path: 'tools/data/diff',             needs: ['diff2html'], eager: false, aliases: ['doc-diff'] }],
     ['dk-json',       { path: 'tools/data/json',             needs: [],         eager: true, aliases: ['doc-json'] }],
     ['dk-math',       { path: 'tools/data/math',             needs: ['katex'],  eager: false, aliases: ['doc-math'] }],
@@ -739,6 +744,20 @@
     const spec = toolSpec(el.tagName);
     if (!spec) return Promise.resolve();
     const libs = needsOf(el).map(n => {
+      if (!startedLibs.has(n)) startedLibs.set(n, lib(n).catch(e => console.error('[dk]', e.message)));
+      return startedLibs.get(n);
+    });
+    if (!startedFiles.has(spec.path)) {
+      if (spec.css) loadCss(resolveUrl(`${spec.path}.css`));
+      startedFiles.set(spec.path, loadScript(resolveUrl(`${spec.path}.js`)).catch(e => console.error('[dk]', e.message)));
+    }
+    return Promise.all([startedFiles.get(spec.path), ...libs]);
+  }
+
+  function use(tag) {
+    const spec = toolSpec(tag);
+    if (!spec) return Promise.reject(new Error(`unknown tool "${tag}"`));
+    const libs = (spec.needs || []).map(n => {
       if (!startedLibs.has(n)) startedLibs.set(n, lib(n).catch(e => console.error('[dk]', e.message)));
       return startedLibs.get(n);
     });
@@ -855,7 +874,7 @@
     token,
     esc, norm, slug, dedent, copy, toast, fail,
     t, icon, button, player, stepper, rangeFill,
-    loadScript, loadCss, lib, hljsLang, hljsTheme,
+    loadScript, loadCss, lib, use, hljsLang, hljsTheme,
     payload, rows,
     serializeSVG, exportSVG, attachExportBar, openLightbox,
     mermaid: mermaidLib, drawMermaid,

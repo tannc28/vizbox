@@ -1,15 +1,28 @@
 @layer dk.components {
-  :is(dk-code, doc-code) { display: block; margin: 1rem 0; border: 1px solid var(--dk-line); border-radius: var(--dk-radius); background: var(--dk-code); overflow: hidden; font-family: var(--dk-sans); }
+  :is(dk-code, doc-code) { display: block; margin: .55rem 0; border: 1px solid var(--dk-line); border-radius: var(--dk-radius); background: var(--dk-code); overflow: hidden; font-family: var(--dk-sans); }
   .dcode-head { display: flex; align-items: center; gap: .5rem; padding: .35rem .6rem; border-bottom: 1px solid var(--dk-line); background: var(--dk-surface); font-size: 12px; }
   .dcode-file { font-family: var(--dk-mono); color: var(--dk-ink2); overflow-wrap: anywhere; }
+  :is(dk-code, doc-code) .dk-badge { display: inline-flex; align-items: center; font: 580 11px/1.45 var(--dk-sans); padding: .04em .48em; border-radius: 999px; border: 1px solid var(--dk-line); background: var(--dk-bg); color: var(--dk-muted); white-space: nowrap; }
   .dcode-head .sp { flex: 1; }
   .dcode-body { display: flex; font: 13px/1.6 var(--dk-mono); }
   .dcode-gutter { flex: 0 0 auto; padding: .7rem .55rem .7rem .7rem; text-align: right; color: var(--dk-muted); user-select: none; border-right: 1px solid var(--dk-line); }
-  .dcode-gutter span { display: block; height: 1.6em; }
-  .dcode-gutter span.on { color: var(--dk-accent); font-weight: 700; }
+  .dcode-gutter span { display: block; height: 1.6em; transition: opacity .18s; }
+  .dcode-gutter span.on, .dcode-gutter span.focus { color: var(--dk-accent); font-weight: 700; }
+  .dcode-gutter span.add { color: var(--dk-ok); font-weight: 700; }
+  .dcode-gutter span.add::before { content: "+ "; }
+  .dcode-gutter span.del { color: var(--dk-bad); font-weight: 700; }
+  .dcode-gutter span.del::before { content: "− "; }
+  .dcode-gutter span.dim { opacity: .4; }
+  .dcode-body:hover .dcode-gutter span.dim { opacity: 1; }
   .dcode-scroll { position: relative; flex: 1; min-width: 0; overflow-x: auto; }
-  .dcode-bands { position: absolute; left: 0; right: 0; top: .7rem; pointer-events: none; }
+  .dcode-bands, .dcode-veil { position: absolute; left: 0; right: 0; top: .7rem; pointer-events: none; }
   .dcode-bands i { position: absolute; left: 0; right: 0; height: 1.6em; background: color-mix(in srgb, var(--dk-mark) 35%, transparent); box-shadow: inset 3px 0 var(--dk-warn); }
-  :is(dk-code, doc-code) pre { position: relative; margin: 0; padding: .7rem .9rem; border: 0; border-radius: 0; background: none; font: inherit; line-height: inherit; overflow: visible; }
+  .dcode-bands i.add { background: var(--dk-ok-bg); box-shadow: inset 3px 0 var(--dk-ok); }
+  .dcode-bands i.del { background: var(--dk-bad-bg); box-shadow: inset 3px 0 var(--dk-bad); }
+  .dcode-bands i.focus { background: var(--dk-accent-soft); box-shadow: inset 3px 0 var(--dk-accent); }
+  .dcode-veil { z-index: 2; }
+  .dcode-veil i { position: absolute; left: 0; right: 0; height: 1.6em; background: color-mix(in srgb, var(--dk-code) 58%, transparent); transition: opacity .18s; }
+  .dcode-body:hover .dcode-veil i { opacity: 0; }
+  :is(dk-code, doc-code) pre { position: relative; z-index: 1; margin: 0; padding: .7rem .9rem; border: 0; border-radius: 0; background: none; font: inherit; line-height: inherit; overflow: visible; }
   :is(dk-code, doc-code) pre code, :is(dk-code, doc-code) pre code.hljs { display: block; padding: 0; border: 0; background: none; white-space: pre; font: inherit; }
 }

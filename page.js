@@ -32,6 +32,27 @@
   const hasFlag = name => SCRIPT?.hasAttribute(name) || root.hasAttribute(name);
   const density = SCRIPT?.dataset.density || root.dataset.density || (window.DK_CONFIG || window.DOCS_CONFIG || {}).density;
   if (density && !root.dataset.density) root.dataset.density = density;
+  else if (!root.dataset.density) {
+    try {
+      const savedDensity = localStorage.getItem('dk:density');
+      if (savedDensity && savedDensity !== 'default') root.dataset.density = savedDensity;
+    } catch {}
+  }
+
+  const THEMES = [
+    { id: 'light', label: 'Light', bg: '#ffffff', accent: '#1d4ed8' },
+    { id: 'paper', label: 'Paper', bg: '#faf8f4', accent: '#0f766e' },
+    { id: 'mono', label: 'Mono', bg: '#ffffff', accent: '#111111' },
+    { id: 'sepia', label: 'Sepia', bg: '#faf6ef', accent: '#b45309' },
+    { id: 'dark', label: 'Dark', bg: '#0c0d0f', accent: '#60a5fa' },
+    { id: 'blueprint', label: 'Blueprint', bg: '#0a1628', accent: '#38bdf8' },
+  ];
+  const DENSITIES = [
+    { id: 'compact', label: 'Compact' },
+    { id: 'default', label: 'Default' },
+    { id: 'airy', label: 'Airy' },
+  ];
+  const TOC_EXCLUDE = '.uc, .card, details, .footnotes, .sr-only, dk-tabs, doc-tabs, dk-steps, doc-steps, dk-drawer, doc-drawer, dk-device, doc-device, dk-mock, doc-mock, .mock-web, dk-preview, doc-preview, dk-scrolly, doc-scrolly';
 
   // Restore saved theme before paint (unless page explicitly set data-theme)
   if (!root.dataset.theme) {
@@ -159,6 +180,18 @@
     if (kind === 'table' || kind === 'csv' || kind === 'tsv') {
       return `<dk-table${attrs}><script type="${kind === 'tsv' ? 'text/tab-separated-values' : 'text/csv'}">${scriptText(text)}</script></dk-table>`;
     }
+    if (kind === 'api') {
+      return `<dk-api${attrs}><script type="text/plain">${scriptText(text)}</script></dk-api>`;
+    }
+    if (kind === 'tree') {
+      return `<dk-tree${flags.includes('collapsed') ? ' collapsed' : ''}${attrs}><script type="text/plain">${scriptText(text)}</script></dk-tree>`;
+    }
+    if (kind === 'schema') {
+      return `<dk-schema${attrs}><script type="text/plain">${scriptText(text)}</script></dk-schema>`;
+    }
+    if (kind === 'kpi') {
+      return `<dk-kpi${flags.includes('compact') ? ' compact' : ''}${attrs}><script type="text/plain">${scriptText(text)}</script></dk-kpi>`;
+    }
     if (kind) return `<dk-code lang="${DK.esc(kind)}"${attrs}><script type="text/plain">${scriptText(text)}</script></dk-code>`;
     return false;
   }
@@ -185,7 +218,15 @@
     const blocks = $$('dk-md, doc-md, script[type="text/markdown"]').filter(el =>
       el.tagName === 'DK-MD' || el.tagName === 'DOC-MD' || !el.parentElement?.matches('dk-md, doc-md'));
     if (!blocks.length) return;
-    const all = blocks.map(el => el.textContent).join('\n');
+    const rawList = blocks.map(el => {
+      const inner = (el.tagName === 'DK-MD' || el.tagName === 'DOC-MD') ? el.querySelector(':scope > script[type="text/markdown"]') : el;
+      return DK.dedent(inner ? inner.textContent : sourceOf(el));
+    });
+    // Snapshot raw Markdown before replacement for <dk-copy-md> / DK.toMarkdown()
+    if (!window.__DK_RAW_MD && !$('h1') && rawList.some(s => s.trim())) {
+      window.__DK_RAW_MD = rawList.join('\n\n');
+    }
+    const all = rawList.join('\n');
     const useFootnotes = /\[\^[^\]]+\]/.test(all), useMath = /\$[^\s$]/.test(all);
     try {
       await Promise.all([DK.lib('marked'), useFootnotes && DK.lib('footnote'), useMath && DK.lib('mdmath')]);
@@ -197,15 +238,15 @@
     if (useFootnotes) md.use(markedFootnote());
     if (useMath) md.use(markedKatex({ throwOnError: false, nonStandard: false }));
     const bodyStart = document.body.firstChild;
-    for (const el of blocks) {
-      const inner = (el.tagName === 'DK-MD' || el.tagName === 'DOC-MD') ? el.querySelector(':scope > script[type="text/markdown"]') : el;
+    blocks.forEach((el, idx) => {
       const box = document.createElement('div');
       box.className = 'doc-md';
-      box.innerHTML = md.parse(DK.dedent(inner ? inner.textContent : sourceOf(el)));
+      box._dkRawMd = rawList[idx];
+      box.innerHTML = md.parse(rawList[idx]);
       convertAlerts(DK, box);
       if (el.closest('head')) { document.body.insertBefore(box, bodyStart); el.remove(); }
       else el.replaceWith(box);
-    }
+    });
   }
 
   // ---------- Shell Layouts ----------
@@ -253,9 +294,20 @@
     }
     const pill = document.createElement('div');
     pill.className = 'dk-float-tools';
-    pill.innerHTML = `<button class="dk-btn icon sm" type="button" data-action="theme" aria-label="${DK.esc(DK.t('themeButton'))}" title="${DK.esc(DK.t('themeButton'))}">${DK.icon('sun')}</button>`
+    pill.innerHTML = `<button class="dk-btn icon sm" type="button" data-action="palette" aria-label="Quick jump" title="Quick jump (⌘K)">${DK.icon('search')}</button>`
+      + `<button class="dk-btn icon sm" type="button" data-action="copy-md" aria-label="Copy as Markdown" title="Copy page as Markdown">${DK.icon('copy')}</button>`
+      + `<button class="dk-btn icon sm" type="button" data-action="theme" aria-label="${DK.esc(DK.t('themeButton'))}" title="${DK.esc(DK.t('themeButton'))}">${DK.icon('sun')}</button>`
       + `<button class="dk-btn icon sm" type="button" data-action="print" aria-label="${DK.esc(DK.t('printButton'))}" title="${DK.esc(DK.t('printButton'))}">${DK.icon('printer')}</button>`;
     document.body.append(pill);
+  }
+
+  function headingParts(h) {
+    const num = h.querySelector('.num');
+    const numText = num ? num.textContent.trim() : '';
+    const label = [...h.childNodes]
+      .filter(n => n !== num && !(n.nodeType === 1 && n.classList?.contains('anchor')))
+      .map(n => n.textContent).join('').trim();
+    return { numText, label };
   }
 
   function buildDocShell(DK) {
@@ -268,9 +320,7 @@
       else { main = document.createElement('main'); moveBodyInto(main); document.body.prepend(page); }
       const aside = document.createElement('aside');
       aside.className = 'toc';
-      aside.innerHTML = `<p class="toc-title">${DK.esc(DK.t('toc'))}</p><nav></nav><div class="tools">`
-        + `<button class="btn" type="button" data-action="theme">${DK.esc(DK.t('themeButton'))}</button>`
-        + `<button class="btn" type="button" data-action="print">${DK.esc(DK.t('printButton'))}</button></div>`;
+      aside.innerHTML = `<p class="toc-title">${DK.esc(DK.t('toc'))}</p><nav></nav><div class="tools"></div>`;
       page.append(aside, main);
       wrapHeader(main);
     }
@@ -280,50 +330,212 @@
   function buildToc(DK) {
     const main = $('main'), toc = $('.toc nav');
     if (!main || !toc || chromeMode === 'none') return;
-    const hs = $$('h2, h3', main).filter(h => !h.closest('.uc, .card, details, dk-tabs, doc-tabs, dk-steps, doc-steps, dk-drawer, doc-drawer'));
-    hs.forEach(h => {
-      const id = ensureId(DK, h);
-      const a = document.createElement('a');
-      const num = h.querySelector('.num');
-      const label = [...h.childNodes].filter(n => n !== num).map(n => n.textContent).join('').trim();
-      a.href = '#' + id; a.textContent = num ? `${num.textContent.trim()}  ${label}` : label;
-      a.className = h.tagName === 'H3' ? 'l3' : 'l2';
-      toc.append(a);
-      const link = document.createElement('a');
-      link.href = '#' + id; link.className = 'anchor'; link.textContent = '#'; link.setAttribute('aria-hidden', 'true');
-      h.append(link);
-    });
-    const links = $$('a', toc);
-    const byId = new Map(links.map(a => [a.hash.slice(1), a]));
     const panel = toc.closest('.toc');
     const page = panel.closest('.page') || document.body;
+    panel.setAttribute('aria-label', DK.t('toc'));
+
+    const hs = $$('h2, h3', main).filter(h => !h.closest(TOC_EXCLUDE));
+
+    // Static pinned header (.toc-head): title, section count, collapse toggle, and auto filter (>= 6 headings)
+    let head = panel.querySelector(':scope > .toc-head');
+    if (!head) {
+      head = document.createElement('div');
+      head.className = 'toc-head';
+      const row = document.createElement('div');
+      row.className = 'toc-head-row';
+      const title = panel.querySelector(':scope > .toc-title') || Object.assign(document.createElement('p'), { className: 'toc-title', textContent: DK.t('toc') });
+      row.append(title);
+      if (hs.length >= 6) {
+        const countBadge = Object.assign(document.createElement('span'), { className: 'toc-count', textContent: String(hs.length) });
+        countBadge.setAttribute('aria-hidden', 'true');
+        row.append(countBadge);
+      }
+      const collapseBtn = document.createElement('button');
+      collapseBtn.className = 'toc-collapse';
+      collapseBtn.type = 'button';
+      collapseBtn.dataset.action = 'toc-collapse';
+      collapseBtn.setAttribute('aria-label', 'Collapse sidebar');
+      collapseBtn.title = 'Collapse sidebar';
+      collapseBtn.innerHTML = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/></svg>';
+      row.append(collapseBtn);
+      head.append(row);
+      if (hs.length >= 6) {
+        const searchWrap = document.createElement('div');
+        searchWrap.className = 'toc-search';
+        searchWrap.innerHTML = '<input type="search" class="toc-filter" placeholder="Filter sections..." aria-label="Filter contents">';
+        head.append(searchWrap);
+      }
+      panel.insertBefore(head, toc);
+    }
+
+    if (!page.querySelector(':scope > .toc-reopen')) {
+      const reopen = document.createElement('button');
+      reopen.className = 'toc-reopen';
+      reopen.type = 'button';
+      reopen.dataset.action = 'toc-expand';
+      reopen.setAttribute('aria-label', 'Show contents');
+      reopen.title = 'Show contents';
+      reopen.innerHTML = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m14 9 3 3-3 3"/></svg>';
+      page.append(reopen);
+    }
+
+    hs.forEach(h => {
+      const id = ensureId(DK, h);
+      const { numText, label } = headingParts(h);
+      const a = document.createElement('a');
+      a.href = '#' + id;
+      a.className = h.tagName === 'H3' ? 'l3' : 'l2';
+      a.title = numText ? `${numText} ${label}` : label;
+      a.innerHTML = (numText ? `<span class="toc-num">${DK.esc(numText)}</span> ` : '') + `<span class="toc-lbl">${DK.esc(label)}</span>`;
+      toc.append(a);
+      if (!h.querySelector(':scope > .anchor')) {
+        const link = document.createElement('a');
+        link.href = '#' + id; link.className = 'anchor'; link.textContent = '#'; link.setAttribute('aria-hidden', 'true');
+        h.append(link);
+      }
+    });
+
+    const emptyMsg = Object.assign(document.createElement('p'), { className: 'toc-empty', textContent: 'No matching sections', hidden: true });
+    toc.append(emptyMsg);
+
+    const links = $$('a', toc);
+    if (links[0]) links[0].classList.add('active');
+    const byId = new Map(links.map(a => [a.hash.slice(1), a]));
+
+    // Wire TOC filter input (when >= 6 headings)
+    const filterInput = head.querySelector('.toc-filter');
+    const countBadge = head.querySelector('.toc-count');
+    if (filterInput) {
+      const applyFilter = () => {
+        const q = DK.norm(filterInput.value.trim());
+        const show = links.map(a => !q || DK.norm(a.textContent).includes(q));
+        if (q) {
+          let lastL2 = -1;
+          links.forEach((a, idx) => {
+            if (a.classList.contains('l2')) lastL2 = idx;
+            else if (show[idx] && lastL2 >= 0) show[lastL2] = true;
+          });
+        }
+        let shown = 0;
+        links.forEach((a, idx) => { a.hidden = !show[idx]; if (show[idx]) shown++; });
+        emptyMsg.hidden = shown > 0;
+        if (countBadge) countBadge.textContent = q ? `${shown}/${links.length}` : String(links.length);
+      };
+      filterInput.addEventListener('input', applyFilter);
+      filterInput.addEventListener('keydown', e => {
+        if (e.key === 'Escape') { filterInput.value = ''; applyFilter(); filterInput.blur(); }
+        if (e.key === 'Enter') { const first = links.find(a => !a.hidden); if (first) { e.preventDefault(); first.click(); } }
+      });
+    }
+
+    // Static pinned bottom toolbar (.toc-foot): Theme selector + Print + Cmd+K + any preserved custom actions
+    const oldTools = panel.querySelector(':scope > .tools, :scope > .toc-foot');
+    const extras = oldTools ? [...oldTools.children].filter(el => {
+      const act = el.dataset?.action;
+      return act !== 'theme' && act !== 'print' && act !== 'palette' && act !== 'copy-md' && !el.classList.contains('toc-foot-row');
+    }) : [];
+    const foot = document.createElement('div');
+    foot.className = 'toc-foot tools';
+    const footRow = document.createElement('div');
+    footRow.className = 'toc-foot-row';
+    const themeOpts = THEMES.map(th => `<option value="${th.id}">${th.label}</option>`).join('');
+    footRow.innerHTML = `<label class="toc-theme-wrap" title="${DK.esc(DK.t('themeButton'))}">${DK.icon('sun')}`
+      + `<select class="toc-theme" aria-label="${DK.esc(DK.t('themeButton'))}">${themeOpts}</select></label>`
+      + `<button class="toc-tool toc-kbd" type="button" data-action="copy-md" aria-label="Copy as Markdown" title="Copy page as Markdown">MD</button>`
+      + `<button class="toc-tool icon" type="button" data-action="print" aria-label="${DK.esc(DK.t('printButton'))}" title="${DK.esc(DK.t('printButton'))}">${DK.icon('printer')}</button>`
+      + `<button class="toc-tool toc-kbd" type="button" data-action="palette" aria-label="Quick jump" title="Quick jump (⌘K)">⌘K</button>`;
+    foot.append(footRow);
+    if (extras.length) {
+      const extraRow = document.createElement('div');
+      extraRow.className = 'toc-foot-extra';
+      extraRow.append(...extras);
+      foot.append(extraRow);
+    }
+    if (oldTools) oldTools.replaceWith(foot);
+    else panel.append(foot);
+
+    const themeSel = foot.querySelector('.toc-theme');
+    const syncThemeSel = () => {
+      const cur = DK.theme();
+      if (![...themeSel.options].some(o => o.value === cur)) {
+        themeSel.add(new Option(cur.charAt(0).toUpperCase() + cur.slice(1), cur));
+      }
+      themeSel.value = cur;
+    };
+    syncThemeSel();
+    themeSel.addEventListener('change', () => DK.setTheme(themeSel.value));
+    document.addEventListener('dk:theme', syncThemeSel);
+
     const btn = document.createElement('button');
     btn.className = 'toc-toggle'; btn.type = 'button'; btn.innerHTML = `${DK.icon('menu')}<span>${DK.esc(DK.t('toc'))}</span>`;
     btn.setAttribute('aria-expanded', 'false');
     document.body.append(btn);
-    const centerIn = a => { if (panel.scrollHeight > panel.clientHeight) panel.scrollTop = a.offsetTop - panel.clientHeight / 2; };
+
+    const closeDrawer = () => {
+      page.classList.remove('toc-open');
+      btn.setAttribute('aria-expanded', 'false');
+    };
+    const centerIn = a => {
+      if (toc.scrollHeight > toc.clientHeight) {
+        const top = a.offsetTop - toc.offsetTop - toc.clientHeight / 2 + a.offsetHeight / 2;
+        toc.scrollTop = Math.max(0, top);
+      }
+    };
     btn.addEventListener('click', () => {
       const open = page.classList.toggle('toc-open');
       btn.setAttribute('aria-expanded', String(open));
-      const active = panel.querySelector('nav a.active');
+      const active = toc.querySelector('a.active');
       if (open && active) centerIn(active);
     });
+    let activeId = links[0]?.hash.slice(1) || '';
+    const setActive = id => {
+      if (!id || id === activeId) return;
+      const a = byId.get(id);
+      if (!a) return;
+      activeId = id;
+      links.forEach(x => x.classList.toggle('active', x === a));
+      centerIn(a);
+    };
+    const updateActive = () => {
+      if (!hs.length) return;
+      const atBottom = scrollY > 40 && innerHeight + scrollY >= document.documentElement.scrollHeight - 24;
+      if (atBottom) { setActive(hs[hs.length - 1].id); return; }
+      let cur = hs[0].id;
+      for (const h of hs) {
+        if (h.getBoundingClientRect().top <= 120) cur = h.id;
+        else break;
+      }
+      setActive(cur);
+    };
+    let spyRaf = 0;
+    const scheduleSpy = () => {
+      if (spyRaf) return;
+      spyRaf = requestAnimationFrame(() => { spyRaf = 0; updateActive(); });
+    };
+
+    toc.addEventListener('click', e => {
+      const a = e.target.closest('a');
+      if (!a) return;
+      setActive(a.hash.slice(1));
+      if (innerWidth < 1024) closeDrawer();
+    });
+    document.addEventListener('click', e => {
+      if (innerWidth < 1024 && page.classList.contains('toc-open') && !e.target.closest('.toc, .toc-toggle')) closeDrawer();
+    });
+
     let lastY = scrollY;
     addEventListener('scroll', () => {
+      scheduleSpy();
       const y = scrollY, d = y - lastY;
       if (Math.abs(d) < 8) return;
       const edge = y < 80 || innerHeight + y > document.documentElement.scrollHeight - 80;
       btn.classList.toggle('tuck', d > 0 && !edge && btn.getAttribute('aria-expanded') !== 'true');
       lastY = y;
     }, { passive: true });
-    const io = new IntersectionObserver(entries => entries.forEach(e => {
-      if (!e.isIntersecting) return;
-      links.forEach(a => a.classList.remove('active'));
-      const a = byId.get(e.target.id);
-      if (!a) return;
-      a.classList.add('active'); centerIn(a);
-    }), { rootMargin: '0px 0px -75% 0px' });
-    hs.forEach(h => io.observe(h));
+    addEventListener('resize', scheduleSpy, { passive: true });
+    addEventListener('hashchange', scheduleSpy);
+    document.addEventListener('dk:rendered', scheduleSpy);
+    updateActive();
   }
 
   function buildArticleShell(DK, cls) {
@@ -376,6 +588,7 @@
       try { history.replaceState(null, '', `#s${i + 1}`); } catch {}
       document.dispatchEvent(new Event('dk:rendered'));
     };
+    deck._dkGo = go;
     const toggleGrid = () => document.body.classList.toggle('dk-slides-grid');
     slides.forEach((s, idx) => s.addEventListener('click', () => {
       if (document.body.classList.contains('dk-slides-grid')) { document.body.classList.remove('dk-slides-grid'); go(idx); }
@@ -599,12 +812,243 @@
     map.forEach((_, el) => io.observe(el));
   }
 
-  function setupActions(DK) {
+  function setDensity(DK, mode) {
+    if (mode === 'default') delete root.dataset.density;
+    else root.dataset.density = mode;
+    try { localStorage.setItem('dk:density', mode); } catch {}
+    DK.toast(`Density: ${mode}`);
+  }
+
+  async function runPrint(DK) {
+    await DK.loadAll();
+    await new Promise(r => setTimeout(r, 800));
+    window.print();
+  }
+
+  async function runCopyMd(DK, btn = null) {
+    try {
+      await DK.use('dk-copy-md');
+      const target = btn?.dataset?.target
+        ? $(btn.dataset.target)
+        : ($('main') || $('.page') || document.body);
+      const md = DK.toMarkdown(target);
+      if (!md.trim()) { DK.toast(DK.t('copyFailed')); return false; }
+      const ok = await DK.copy(md);
+      DK.toast(ok ? DK.t('copied', { what: 'Markdown' }) : DK.t('copyFailed'));
+      if (ok && btn) {
+        if (!btn._dkOrigHtml) btn._dkOrigHtml = btn.innerHTML;
+        btn.innerHTML = btn.classList.contains('icon') ? DK.icon('check') : 'Copied';
+        clearTimeout(btn._dkCopyTimer);
+        btn._dkCopyTimer = setTimeout(() => { btn.innerHTML = btn._dkOrigHtml; }, 1600);
+      }
+      return ok;
+    } catch (e) {
+      console.error('[dk] copy-md', e);
+      DK.toast(DK.t('copyFailed'));
+      return false;
+    }
+  }
+
+  // ---------- Lightweight Quick-Jump Command Palette (Cmd/Ctrl+K) ----------
+  function setupPalette(DK) {
+    if (chromeMode === 'none' || shellName === 'none') return () => {};
+    let dlg = null;
+
+    const collectItems = () => {
+      const items = [];
+      const deck = $('.dk-deck');
+      const scope = deck || $('main') || document.body;
+      const sel = deck ? '.dk-slide h1, .dk-slide h2' : 'h2, h3';
+      $$(sel, scope).filter(h => !h.closest(TOC_EXCLUDE)).forEach(h => {
+        const id = ensureId(DK, h);
+        const { numText, label } = headingParts(h);
+        const text = numText ? `${numText} ${label}` : label;
+        const slide = h.closest('.dk-slide');
+        items.push({
+          group: deck ? 'Slides' : 'Sections',
+          tag: slide ? `S${slide.dataset.slide}` : h.tagName,
+          label: text,
+          search: `${text} section heading jump`,
+          run: () => {
+            if (slide && deck?._dkGo) {
+              document.body.classList.remove('dk-slides-grid');
+              deck._dkGo((parseInt(slide.dataset.slide, 10) || 1) - 1);
+            } else {
+              h.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              try { history.replaceState(null, '', '#' + id); } catch {}
+            }
+          },
+        });
+      });
+
+      const curTheme = DK.theme();
+      THEMES.forEach(th => {
+        items.push({
+          group: 'Themes',
+          swatch: th,
+          label: `Theme: ${th.label}`,
+          meta: curTheme === th.id ? 'active' : '',
+          search: `theme ${th.id} ${th.label} color mode`,
+          run: () => DK.setTheme(th.id),
+        });
+      });
+
+      const curDensity = root.dataset.density || 'default';
+      DENSITIES.forEach(d => {
+        items.push({
+          group: 'Density',
+          tag: d.id === 'compact' ? 'S' : d.id === 'airy' ? 'L' : 'M',
+          label: `Density: ${d.label}`,
+          meta: curDensity === d.id ? 'active' : '',
+          search: `density spacing layout ${d.id} ${d.label}`,
+          run: () => setDensity(DK, d.id),
+        });
+      });
+
+      const page = $('.page');
+      if (page) {
+        items.push({
+          group: 'Actions',
+          tag: 'TOC',
+          label: page.classList.contains('toc-collapsed') ? 'Show contents sidebar' : 'Collapse contents sidebar',
+          search: 'toggle sidebar contents toc collapse expand',
+          run: () => page.classList.toggle('toc-collapsed'),
+        });
+      }
+      items.push({
+        group: 'Actions',
+        tag: 'MD',
+        label: 'Copy page as Markdown',
+        search: 'copy markdown md llm export raw',
+        run: () => runCopyMd(DK),
+      });
+      items.push({
+        group: 'Actions',
+        tag: 'PDF',
+        label: 'Print / Save PDF',
+        search: 'print pdf export page',
+        run: () => runPrint(DK),
+      });
+      return items;
+    };
+
+    const open = () => {
+      if (dlg?.open) { dlg.close(); return; }
+      const all = collectItems();
+      dlg = document.createElement('dialog');
+      dlg.className = 'dk-cmd';
+      dlg.setAttribute('aria-label', 'Quick jump');
+      dlg.innerHTML = `<div class="dk-cmd-head">${DK.icon('search')}`
+        + '<input type="text" class="dk-cmd-input" placeholder="Jump to section, theme, density, or print..." autocomplete="off" spellcheck="false">'
+        + '<button type="button" class="dk-cmd-esc" aria-label="Close">ESC</button></div>'
+        + '<div class="dk-cmd-list" role="listbox"></div>'
+        + '<div class="dk-cmd-foot"><span><kbd>↑</kbd><kbd>↓</kbd> navigate</span><span><kbd>↵</kbd> select</span><span><kbd>esc</kbd> close</span></div>';
+      const input = dlg.querySelector('.dk-cmd-input');
+      const list = dlg.querySelector('.dk-cmd-list');
+      let shown = [], active = 0;
+
+      const setActive = idx => {
+        if (!shown.length) return;
+        active = ((idx % shown.length) + shown.length) % shown.length;
+        const btns = $$('.dk-cmd-item', list);
+        btns.forEach((b, k) => {
+          const on = k === active;
+          b.classList.toggle('on', on);
+          b.setAttribute('aria-selected', String(on));
+          if (on) b.scrollIntoView({ block: 'nearest' });
+        });
+      };
+
+      const render = () => {
+        const q = DK.norm(input.value.trim());
+        shown = q ? all.filter(it => DK.norm(`${it.label} ${it.group} ${it.search}`).includes(q)) : all;
+        active = 0;
+        if (!shown.length) {
+          list.innerHTML = '<div class="dk-cmd-empty">No matching sections or commands</div>';
+          return;
+        }
+        let html = '', curGroup = '';
+        shown.forEach((it, idx) => {
+          if (it.group !== curGroup) {
+            curGroup = it.group;
+            html += `<div class="dk-cmd-group">${DK.esc(curGroup)}</div>`;
+          }
+          const badge = it.swatch
+            ? `<span class="dk-cmd-swatch" style="background:${it.swatch.bg};--sw-a:${it.swatch.accent}" aria-hidden="true"></span>`
+            : `<span class="dk-cmd-tag" aria-hidden="true">${DK.esc(it.tag || '#')}</span>`;
+          html += `<button type="button" class="dk-cmd-item${idx === 0 ? ' on' : ''}" role="option" aria-selected="${idx === 0}" data-idx="${idx}">`
+            + `${badge}<span class="dk-cmd-lbl">${DK.esc(it.label)}</span>`
+            + (it.meta ? `<span class="dk-cmd-meta">${DK.esc(it.meta)}</span>` : '')
+            + '</button>';
+        });
+        list.innerHTML = html;
+      };
+
+      const runActive = () => {
+        const item = shown[active];
+        if (!item) return;
+        dlg.close();
+        item.run();
+      };
+
+      input.addEventListener('input', render);
+      input.addEventListener('keydown', e => {
+        if (e.key === 'ArrowDown') { e.preventDefault(); setActive(active + 1); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(active - 1); }
+        else if (e.key === 'Enter') { e.preventDefault(); runActive(); }
+      });
+      list.addEventListener('mouseover', e => {
+        const b = e.target.closest('.dk-cmd-item');
+        if (b) setActive(+b.dataset.idx);
+      });
+      list.addEventListener('click', e => {
+        const b = e.target.closest('.dk-cmd-item');
+        if (!b) return;
+        active = +b.dataset.idx;
+        runActive();
+      });
+      dlg.querySelector('.dk-cmd-esc').addEventListener('click', () => dlg.close());
+      dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+      dlg.addEventListener('close', () => { dlg?.remove(); dlg = null; });
+
+      document.body.append(dlg);
+      render();
+      dlg.showModal();
+      input.focus();
+    };
+
+    addEventListener('keydown', e => {
+      if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        open();
+      }
+    });
+    DK.openPalette = open;
+    return open;
+  }
+
+  function setupActions(DK, openPalette) {
     document.addEventListener('click', async e => {
       const b = e.target.closest('[data-action]'); if (!b) return;
       const a = b.dataset.action;
       if (a === 'theme') DK.cycleTheme();
-      if (a === 'print') { await DK.loadAll(); await new Promise(r => setTimeout(r, 800)); window.print(); }
+      if (a === 'print') await runPrint(DK);
+      if (a === 'copy-md') { e.preventDefault(); await runCopyMd(DK, b); }
+      if (a === 'palette') openPalette?.();
+      if (a === 'toc-collapse') {
+        const page = b.closest('.page') || $('.page');
+        if (!page) return;
+        if (innerWidth < 1024) {
+          page.classList.remove('toc-open');
+          $('.toc-toggle')?.setAttribute('aria-expanded', 'false');
+        } else {
+          page.classList.add('toc-collapsed');
+        }
+      }
+      if (a === 'toc-expand') {
+        const page = b.closest('.page') || $('.page');
+        page?.classList.remove('toc-collapsed');
+      }
       if (a === 'export') DK.toast(DK.t(await DK.copy(exportMarkdown()) ? 'feedbackCopied' : 'copyFailed'));
       if (a === 'reset') {
         store.save({});
@@ -630,7 +1074,8 @@
     DK.enhance(document);
     setupFilters();
     setupPersistence();
-    setupActions(DK);
+    const openPalette = setupPalette(DK);
+    setupActions(DK, openPalette);
     setupReveal();
     $$('input[type=range]').forEach(DK.rangeFill);
     document.addEventListener('input', e => { if (e.target.matches?.('input[type=range]')) DK.rangeFill(e.target); });

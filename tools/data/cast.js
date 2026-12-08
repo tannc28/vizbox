@@ -44,31 +44,30 @@
     async connectedCallback() {
       if (this._ready) return;
       this._ready = true;
-      const holder = this.querySelector(':scope > script');
-      const raw = (holder ? holder.textContent : this.textContent).replace(/^\s*\n|\s+$/g, '');
-      const pad = Math.min(...raw.split('\n').filter(l => l.trim()).map(l => l.match(/^\s*/)[0].length));
-      const text = raw.split('\n').map(l => l.slice(pad)).join('\n');
-      const lines = text.split('\n').length;
-      const cols = parseInt(this.getAttribute('cols'), 10) || Math.min(120, Math.max(60, ...text.split('\n').map(l => l.length + 2)));
-      const rows = parseInt(this.getAttribute('rows'), 10) || Math.min(24, Math.max(4, lines + 2))   // one spare row: the control bar overlaps the last one;
+      let text;
+      try { text = DK.payload(this).text; } catch (e) { return DK.fail(this, `dk-cast: ${e.message}`); }
+      const splitLines = text ? text.split('\n') : [''];
+      const lines = splitLines.length;
+      const cols = parseInt(this.getAttribute('cols'), 10) || Math.min(120, Math.max(60, ...splitLines.map(l => l.length + 2)));
+      const rows = parseInt(this.getAttribute('rows'), 10) || Math.min(24, Math.max(4, lines + 2)); // one spare row: the control bar overlaps the last one
       let cast;
-      try { cast = /^\s*\{/.test(text) && JSON.parse(text.split('\n')[0]).version ? text : fromTranscript(text, cols, rows); }
+      try { cast = /^\s*\{/.test(text) && JSON.parse(splitLines[0]).version ? text : fromTranscript(text, cols, rows); }
       catch { cast = fromTranscript(text, cols, rows); }
       const box = document.createElement('div');
       box.className = 'dcast-box';
       const title = this.getAttribute('title');
       this.replaceChildren(...(title ? [Object.assign(document.createElement('div'), { className: 'dcast-title', textContent: title })] : []), box);
       try {
-        await Docs.lib('cast');
+        await DK.lib('cast');
         const end = lastTime(cast);
         AsciinemaPlayer.create({ data: cast }, box, {
           autoPlay: this.hasAttribute('autoplay'), loop: this.hasAttribute('loop'), speed: parseFloat(this.getAttribute('speed')) || 1,
           idleTimeLimit: 2, fit: false, terminalFontSize: '13px',
-          terminalFontFamily: getComputedStyle(document.documentElement).getPropertyValue('--mono').trim() || 'monospace',
+          terminalFontFamily: DK.token('--dk-mono') || 'monospace',
           poster: `npt:${Math.max(0, end - 0.05).toFixed(2)}`, theme: 'asciinema', controls: true,
         });
       } catch (e) {
-        Docs.fail(this, `doc-cast: ${e.message}`);
+        DK.fail(this, `dk-cast: ${e.message}`);
       }
     }
   }

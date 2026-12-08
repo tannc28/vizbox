@@ -5,9 +5,7 @@
   }
   .dkpv-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; padding: .45rem .7rem; border-bottom: 1px solid var(--dk-line); background: var(--dk-code); }
   .dkpv-dots { display: inline-flex; gap: 5px; margin-right: .3rem; }
-  .dkpv-dots i { width: 10px; height: 10px; border-radius: 50%; background: #ff5f57; display: block; }
-  .dkpv-dots i:nth-child(2) { background: #febc2e; }
-  .dkpv-dots i:nth-child(3) { background: #28c840; }
+  .dkpv-dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--dk-line-strong); display: block; }
   .dkpv-title { font-size: 12.5px; font-weight: 600; color: var(--dk-ink2); }
   .dkpv-bar .sp { flex: 1; }
   .dkpv-seg { display: inline-flex; gap: 2px; }

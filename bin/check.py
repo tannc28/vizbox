@@ -41,11 +41,16 @@ def check_page(chrome, page_path, expect_errors=0, headless_check=False):
     # Strip raw-text containers (<script>, <template>, <textarea>) before checking rendered visual widgets
     visible_dom = re.sub(r"<(script|template|textarea)\b[^>]*>.*?</\1>", "", dom, flags=re.S | re.I)
 
-    # Verify visual widgets actually rendered SVG or canvas
+    # Verify visual & spec widgets actually rendered expected markup
     for tag, marker in [
         ("dk-scene", "<svg"), ("dk-diagram", "<svg"), ("dk-excalidraw", "<svg"),
         ("dk-flow", 'class="df-node'), ("doc-flow", 'class="df-node'),
         ("dk-chart", "<svg"), ("doc-chart", "<svg"),
+        ("dk-kpi", "<svg"), ("doc-kpi", "<svg"),
+        ("dk-api", 'class="dapi-card"'), ("doc-api", 'class="dapi-card"'),
+        ("dk-tree", 'class="dtree-card"'), ("doc-tree", 'class="dtree-card"'),
+        ("dk-schema", 'class="dsch-card"'), ("doc-schema", 'class="dsch-card"'),
+        ("dk-copy-md", 'class="dk-btn'), ("doc-copy-md", 'class="dk-btn'),
     ]:
         for m in re.finditer(rf"<{tag}\b[^>]*>(.*?)</{tag}>", visible_dom, re.S):
             if marker not in m.group(1):

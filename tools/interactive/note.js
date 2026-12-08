@@ -64,7 +64,9 @@
       if (getComputedStyle(target).position === 'static') target.style.position = 'relative';
       const stackIndex = target.querySelectorAll(':scope > dk-note, :scope > doc-note').length;
       target.dataset.dnTarget = '';
+      this._moving = true;
       target.append(this);
+      this._moving = false;
       this.className = `dn dn-${tone}`;
       this.replaceChildren();
 
@@ -95,8 +97,9 @@
       const card = document.createElement('div');
       card.className = `dn-card dn-${tone}`;
       card.hidden = true;
-      card.innerHTML = `<div class="dn-title"><span>${num}</span>${title}</div><div class="dn-body">${body}</div>`;
+      card.innerHTML = `<div class="dn-title"><span>${num}</span>${DK.esc(title)}</div><div class="dn-body">${body}</div>`;
       document.body.append(card);
+      this._card = card;
 
       if (svg) this.append(svg);
       this.append(marker);
@@ -121,6 +124,7 @@
       let timer;
       const enter = () => { clearTimeout(timer); show(); };
       const leave = () => { timer = setTimeout(() => { if (!this._pinned && open === this) closeOpen(); }, 180); };
+      this._clearTimer = () => clearTimeout(timer);
 
       marker.addEventListener('mouseenter', enter);
       marker.addEventListener('mouseleave', leave);
@@ -138,6 +142,13 @@
         if (target.querySelector(':scope > dk-note, :scope > doc-note') === this) enter();
       });
       target.addEventListener('mouseleave', leave);
+    }
+
+    disconnectedCallback() {
+      if (this._moving) return;
+      this._clearTimer?.();
+      if (open === this) closeOpen();
+      this._card?.remove();
     }
   }
   DK.define('dk-note', DocNote, 'doc-note');

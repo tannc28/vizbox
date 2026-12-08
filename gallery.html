@@ -66,7 +66,7 @@
     </doc-steps>
 
     <h2 id="figure"><span class="num">03</span>doc-figure — an image with numbered notes, click to zoom</h2>
-    <doc-figure caption="Illustrative checkout layout — Alt+click the image to copy coordinates for a new pin">
+    <doc-figure style="max-width:720px" caption="Illustrative checkout layout — Alt+click the image to copy coordinates for a new pin">
       <svg viewBox="0 0 640 260" role="img" aria-label="Illustrative checkout layout">
         <rect width="640" height="260" style="fill:var(--bg)"/>
         <rect x="30" y="30" width="370" height="200" rx="12" style="fill:var(--accent-soft)"/><text x="215" y="135" text-anchor="middle" font-size="16" style="fill:var(--accent)">Shipping + payment form</text>
@@ -74,8 +74,8 @@
         <rect x="430" y="190" width="180" height="40" rx="10" style="fill:var(--accent)"/><text x="520" y="216" text-anchor="middle" font-size="15" style="fill:var(--on-accent)">Pay now</text>
       </svg>
       <doc-pin x="20%" y="30%" title="Address">Validated on blur; errors show inline.</doc-pin>
-      <doc-pin x="81%" y="25%" title="Summary">Recomputed by the server, never trusted from the client.</doc-pin>
-      <doc-pin x="81%" y="81%" title="Pay now">Disabled while a request is in flight — no double charge.</doc-pin>
+      <doc-pin x="81%" y="22%" title="Summary">Recomputed by the server, never trusted from the client.</doc-pin>
+      <doc-pin x="91%" y="81%" title="Pay now">Disabled while a request is in flight — no double charge.</doc-pin>
     </doc-figure>
 
     <h2 id="compare"><span class="num">04</span>doc-compare — side by side, and a slider</h2>
@@ -85,7 +85,7 @@ WHERE status = 'PENDING';   -- full scan</code></pre></div>
       <div><pre><code>CREATE INDEX orders_pending
   ON orders (created_at) WHERE status = 'PENDING';</code></pre></div>
     </doc-compare>
-    <doc-compare mode="slider" labels="Before|After">
+    <doc-compare mode="slider" labels="Before|After" style="max-width:720px">
       <svg viewBox="0 0 640 180"><rect width="640" height="180" style="fill:var(--bad-bg)"/><text x="320" y="100" text-anchor="middle" font-size="26" style="fill:var(--bad)">p95 820 ms</text></svg>
       <svg viewBox="0 0 640 180"><rect width="640" height="180" style="fill:var(--ok-bg)"/><text x="320" y="100" text-anchor="middle" font-size="26" style="fill:var(--ok)">p95 140 ms</text></svg>
     </doc-compare>
@@ -153,12 +153,13 @@ flowchart LR
     <p class="small muted">Illustrative code, not an excerpt of a real file.</p>
 
     <h2 id="chart"><span class="num">11</span>doc-chart — a chart (ECharts)</h2>
-    <p class="small">Illustrative data: orders and failed payments per hour.</p>
-    <doc-chart height="320">
+    <p class="small">Illustrative data: raw ECharts JSON on the left, CSV shorthand on the right.</p>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(360px,1fr))">
+      <doc-chart height="250">
 <script type="application/json">{
   "tooltip": { "trigger": "axis" },
   "legend": { "data": ["Orders", "Failed"] },
-  "grid": { "left": 48, "right": 16, "top": 40, "bottom": 32 },
+  "grid": { "left": 48, "right": 16, "top": 36, "bottom": 28 },
   "xAxis": { "type": "category", "data": ["08","09","10","11","12","13","14","15","16","17","18","19","20","21"] },
   "yAxis": { "type": "value" },
   "series": [
@@ -166,10 +167,8 @@ flowchart LR
     { "name": "Failed", "type": "line", "smooth": true, "data": [1,2,31,4,2,1,1,0,2,3,2,4,2,1] }
   ]
 }</script>
-    </doc-chart>
-
-    <p class="small">The same kind of chart from CSV — a type plus data, no ECharts option to write:</p>
-    <doc-chart type="line" title="Orders and failed payments" height="280">
+      </doc-chart>
+      <doc-chart type="line" title="Orders and failed payments (CSV)" height="250">
 <script type="text/csv">
 Hour,Orders,Failed
 08,40,1
@@ -178,7 +177,8 @@ Hour,Orders,Failed
 11,88,4
 12,140,2
 </script>
-    </doc-chart>
+      </doc-chart>
+    </div>
 
     <h2 id="diff"><span class="num">12</span>doc-diff — before / after</h2>
     <doc-diff file="application.yaml">
@@ -241,8 +241,9 @@ flowchart LR
       </pre>
     </doc-zoom>
 
-    <h2 id="sketch"><span class="num">17</span>doc-sketch — a hand-drawn mock</h2>
-    <doc-sketch>
+    <h2 id="sketch"><span class="num">17</span>dk-svg sketch — optional hand-drawn style</h2>
+    <p class="small muted">Optional Rough.js hand-drawn style via <code>&lt;dk-svg sketch&gt;</code> (legacy alias: <code>&lt;doc-sketch&gt;</code>); leave <code>sketch</code> off for crisp vector output.</p>
+    <dk-svg sketch style="max-width:600px">
       <svg viewBox="0 0 520 240">
         <rect x="10" y="10" width="220" height="220" rx="16" fill="none"/>
         <rect x="30" y="40" width="180" height="40" fill="#e0e7ff"/>
@@ -256,7 +257,7 @@ flowchart LR
         <text x="415" y="115" text-anchor="middle" font-size="16">Payment page</text>
         <text x="415" y="140" text-anchor="middle" font-size="13">3-D Secure</text>
       </svg>
-    </doc-sketch>
+    </dk-svg>
 
     <h2 id="arrow"><span class="num">18</span>doc-arrow — arrows between elements</h2>
     <div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1.2rem,6vw,4rem)">
@@ -312,7 +313,7 @@ flowchart LR
     </doc-flow>
 
     <h2 id="map"><span class="num">21</span>doc-map — a real map with a camera tour (MapLibre + Turf)</h2>
-    <doc-map id="map-demo" height="400">
+    <doc-map id="map-demo" height="320">
 <script type="application/json">[
   { "type": "Feature", "properties": { "id": "zone", "label": "Delivery zone" }, "geometry": { "type": "Polygon", "coordinates": [[[105.8480,21.0330],[105.8560,21.0335],[105.8585,21.0275],[105.8530,21.0240],[105.8470,21.0270],[105.8480,21.0330]]] } },
   { "type": "Feature", "properties": { "id": "box", "derive": "bbox", "of": "zone", "style": "outline", "tone": "warn" } },
@@ -327,10 +328,10 @@ flowchart LR
     </doc-map>
     <p class="small muted">Illustrative shapes. Basemap: OpenFreeMap vector tiles (needs network; falls back to a plain background offline).</p>
 
-    <h2 id="device"><span class="num">22</span>doc-device — real device frames (devices.css)</h2>
+    <h2 id="device"><span class="num">22</span>doc-device — native CSS device frames</h2>
     <div class="device-row">
       <doc-device model="iphone-14-pro" width="260" caption="iPhone 14 Pro · 390 px wide, scaled">
-        <div style="padding:64px 18px 18px">
+        <div style="padding:14px 16px 16px">
           <p class="small muted" style="margin:0">Order A-1024</p>
           <h3 style="margin:.2rem 0 1rem;font-size:24px">On its way</h3>
           <div class="mock-card ok" style="margin-bottom:.6rem"><b>Paid</b><br><span class="small muted">09:31 · card ending 4242</span></div>
@@ -348,7 +349,7 @@ flowchart LR
         </div>
       </doc-device>
     </div>
-    <p class="mock-note">Illustration. Phone, tablet and laptop frames come from devices.css; the browser window is a light frame from the kit.</p>
+    <p class="mock-note">Illustration. Phone, tablet, laptop and browser window frames are pure native CSS built into the kit.</p>
 
     <h2 id="scrolly"><span class="num">23</span>doc-scrolly — scrollytelling: scroll the text, the visual follows</h2>
     <doc-scrolly>
@@ -493,18 +494,20 @@ sequenceDiagram
     </doc-drawer>
 
     <h2 id="v1-tools"><span class="num">33</span>v1.0 Creative Tools — scenes, conceptual diagrams, Excalidraw, sandbox &amp; reactive state</h2>
-    <dk-scene style="sketch" layout="strip" cols="2" caption="Parametric characters &amp; auto-measured speech bubbles">
-      <dk-panel title="1 · Before"><dk-actor body="bean" pose="tired" prop="phone" at="50,70" say="Endless feed…"></dk-actor></dk-panel>
-      <dk-panel title="2 · After"><dk-actor body="bean" pose="celebrate" mood="happy" at="50,70" tone="ok" say="Phone docked at the door!"></dk-actor></dk-panel>
-    </dk-scene>
-    <dk-diagram type="cycle" style="sketch" title="Order lifecycle loop">
-      <script type="text/plain">
-        1. Cart | Customer checks out
-        2. Payment | Provider authorizes
-        3. Outbox | Event stored atomically
-        4. Fulfill | Worker notifies buyer
-      </script>
-    </dk-diagram>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(420px,1fr));align-items:start">
+      <dk-scene style="clean" layout="strip" cols="2" caption="Parametric characters &amp; auto-measured speech bubbles">
+        <dk-panel title="1 · Before"><dk-actor body="bean" pose="tired" prop="phone" at="50,74" say="Endless feed…"></dk-actor></dk-panel>
+        <dk-panel title="2 · After"><dk-actor body="bean" pose="celebrate" mood="happy" at="50,74" tone="ok" say="Phone docked at the door!"></dk-actor></dk-panel>
+      </dk-scene>
+      <dk-diagram type="cycle" style="clean" title="Order lifecycle loop">
+        <script type="text/plain">
+          1. Cart | Customer checks out
+          2. Payment | Provider authorizes
+          3. Outbox | Event stored atomically
+          4. Fulfill | Worker notifies buyer
+        </script>
+      </dk-diagram>
+    </div>
     <dk-state rps="200" latency="50">
       <dk-slider bind="rps" min="20" max="1000" step="20" unit=" req/s" label="Traffic"></dk-slider>
       <dk-slider bind="latency" min="10" max="300" step="10" unit=" ms" label="Latency"></dk-slider>
@@ -514,7 +517,63 @@ sequenceDiagram
       <template><div style="padding:10px;border-radius:10px;background:var(--dk-accent-soft);color:var(--dk-accent);font-weight:600">Isolated iframe sandbox — zero CSS bleed!</div></template>
     </dk-preview>
 
-    <h2 id="errors"><span class="num">34</span>Errors show inside the page</h2>
+    <h2 id="dev-specs"><span class="num">34</span>Developer &amp; data specs — dk-kpi, dk-api, dk-schema, dk-tree, dk-copy-md</h2>
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;margin:.35rem 0 .5rem">
+      <p style="margin:0">Zero-dependency Swiss hairline specs for metrics, schemas, repo trees, HTTP contracts, and one-click Markdown export for LLMs.</p>
+      <dk-copy-md label="Copy page as Markdown" compact></dk-copy-md>
+    </div>
+    <dk-kpi>
+      <script type="text/plain">
+        p95 checkout | 42 ms | -98% ok   | 48,310,2840,1920,95,42
+        Error rate   | 0.1%  | -6.1pp ok | 0.1,0.4,6.2,3.8,0.2,0.1
+        Lost orders  | 0     | 0%        | 0,0,0,0,0,0
+      </script>
+    </dk-kpi>
+    <div class="dk-cols-2">
+      <div>
+        <dk-schema name="sites" badge="Postgres">
+          <script type="text/plain">
+            id        varchar(32)  PK   Site identifier
+            timezone  text         REQ  IANA timezone name
+          </script>
+        </dk-schema>
+        <dk-schema name="group_ticket_session" badge="Postgres">
+          <script type="text/plain">
+            id        uuid         PK       Session primary key
+            site_id   varchar(32)  IDX,REQ  FK -> sites.id
+            scans     int          =0       QR scan count
+            passes    int          =0       Physical sensor count
+            mismatch  int          GEN      passes - scans
+          </script>
+        </dk-schema>
+      </div>
+      <dk-tree title="docs-kit/">
+        <script type="text/plain">
+          core.js            # Headless runtime *
+          page.js            # Instant shells & Markdown fences
+          tools/data/
+            + api.js         # Interactive HTTP endpoint card
+            + schema.js      # Data model & cross-table FK links
+            + tree.js        # Collapsible file tree
+            + kpi.js         # Inline SVG sparkline strip
+            - legacy.js      # Removed
+          !vendor/           # Offline libraries (collapsed)
+        </script>
+      </dk-tree>
+    </div>
+    <dk-api>
+      <script type="text/plain">
+        POST /v1/orders  "Create order"  auth=Bearer  try="https://api.example.com"
+        header Idempotency-Key  string!  Unique retry key
+        body   items[]          object!  Cart items
+          .sku                  string!  Product SKU
+          .qty                  int=1    Quantity
+        res 201 { "id": "ord_981", "status": "PAID" }
+        res 409 { "error": "idempotency_conflict" }
+      </script>
+    </dk-api>
+
+    <h2 id="errors"><span class="num">35</span>Errors show inside the page</h2>
     <doc-json>{ not JSON }</doc-json>
   </main>
 </div>

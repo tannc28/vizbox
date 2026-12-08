@@ -25,20 +25,19 @@
     connectedCallback() {
       if (this._ready) return;
       this._ready = true;
-      const srcId = this.getAttribute('src');
-      const raw = srcId ? document.getElementById(srcId)?.textContent : this.textContent;
-      if (raw == null) return Docs.fail(this, `doc-json: no element with id="${srcId}"`);
+      let raw;
+      try { raw = DK.payload(this).text; } catch (e) { return DK.fail(this, `dk-json: ${e.message}`); }
       let data;
-      try { data = JSON.parse(raw); } catch (e) { return Docs.fail(this, `doc-json: invalid JSON — ${e.message}`); }
+      try { data = JSON.parse(raw); } catch (e) { return DK.fail(this, `dk-json: invalid JSON — ${e.message}`); }
       const open = this.hasAttribute('open') ? +this.getAttribute('open') : 1;
-      this.innerHTML = '<div class="dj-bar">' + Docs.button('expand', 'down', Docs.t('expandAll'))
-        + Docs.button('collapse', 'up', Docs.t('collapseAll')) + Docs.button('copy', 'copy', Docs.t('copy')) + '</div>'
+      this.innerHTML = '<div class="dj-bar">' + DK.button('expand', 'down', DK.t('expandAll'), { sm: true })
+        + DK.button('collapse', 'up', DK.t('collapseAll'), { sm: true }) + DK.button('copy', 'copy', DK.t('copy'), { sm: true }) + '</div>'
         + `<div class="dj-tree">${node(null, data, 0, open)}</div>`;
       this.querySelector('.dj-bar').addEventListener('click', async e => {
         const a = e.target.closest('[data-a]')?.dataset.a;
         if (a === 'copy') {
-          await navigator.clipboard?.writeText(JSON.stringify(data, null, 2)).catch(() => {});
-          Docs.toast(Docs.t('copied', { what: 'JSON' }));
+          const ok = await DK.copy(JSON.stringify(data, null, 2));
+          DK.toast(ok ? DK.t('copied', { what: 'JSON' }) : DK.t('copyFailed'));
         } else if (a) {
           this.querySelectorAll('details').forEach(d => { d.open = a === 'expand'; });
         }

@@ -1,12 +1,12 @@
 @layer dk.components {
-:is(dk-steps,doc-steps){display:block;margin: .55rem 0;border:1px solid var(--dk-line);border-radius:var(--dk-radius);background:var(--dk-surface);outline:none;box-shadow:var(--dk-elev)}
-:is(dk-steps,doc-steps):focus-visible{box-shadow:0 0 0 3px var(--dk-ring)}
-.ds-stage{padding:1rem 1.1rem;min-height:5rem}
-.ds-step{display:none}
-.ds-step.on{display:block;animation:ds-in .35s ease}
-.ds-step>:first-child{margin-top:0}
-.ds-step>:last-child{margin-bottom:0}
-@keyframes ds-in{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.ds-step.on{animation:none}}
-@media print{.ds-step{display:block!important;margin-bottom:1rem}}
+  :is(dk-steps, doc-steps) { display: block; margin: .55rem 0; border: 1px solid var(--dk-line); border-radius: var(--dk-radius); background: var(--dk-surface); outline: none; box-shadow: var(--dk-elev); overflow: hidden; font-family: var(--dk-sans); }
+  :is(dk-steps, doc-steps):focus-visible { box-shadow: 0 0 0 3px var(--dk-ring); }
+  .ds-stage { padding: .55rem .85rem; min-height: 0; font-size: 13.5px; line-height: 1.5; }
+  .ds-step { display: none; }
+  .ds-step.on { display: block; animation: ds-in .2s ease; }
+  .ds-step > :first-child { margin-top: 0; }
+  .ds-step > :last-child { margin-bottom: 0; }
+  @keyframes ds-in { from { opacity: 0; transform: translateX(6px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .ds-step.on { animation: none; } }
+  @media print { .ds-step { display: block !important; margin-bottom: .75rem; } }
 }

@@ -51,6 +51,7 @@ Opt out of specific behaviors anytime via `data-chrome="none"`, `data-no-autolay
 | **Charts from CSV or full ECharts JSON** | ```` ```chart bar\|line\|area\|hbar\|pie\|donut\|scatter ```` | `<dk-chart type="…">` |
 | **Vega-Lite analytical chart** | ```` ```vega-lite ```` | `<dk-vega>` |
 | **Sortable / filterable table** | Markdown table or ```` ```table ```` + CSV | `<dk-table>` |
+| **HTTP API contract, DB/type schema, repo file tree, sparkline KPI strip, Copy as Markdown** | ```` ```api ````, ```` ```schema ````, ```` ```tree ````, ```` ```kpi ```` | `<dk-api>`, `<dk-schema>`, `<dk-tree>`, `<dk-kpi>`, `<dk-copy-md>` |
 | **Highlighted code / Before-After diff / JSON tree / Terminal / Cron / Math** | ```` ```lang ````, ```` ```terminal ````, ```` ```cron ````, ```` ```math ```` | `<dk-code>`, `<dk-diff>`, `<dk-json>`, `<dk-cast>`, `<dk-cron>`, `<dk-math>` |
 | **Annotated image/SVG, Comparison, Tabs, Drawer, Deep-dive card, Sidenote, Glossary, Map, Scrolly** | HTML inside Markdown | `<dk-figure>`+`<dk-pin>`, `<dk-compare>`, `<dk-tabs>`, `<dk-drawer>`, `<dk-peek>`, `<dk-note>`, `<dk-sidenote>`, `<dk-term>`+`<dk-glossary>`, `<dk-timeline>`, `<dk-map>`, `<dk-scrolly>`, `<dk-video>`, `<dk-icon>` |
 
@@ -300,6 +301,16 @@ side (default): two labelled columns, stacked on narrow screens — code, config
 slider: B lies over A; drag the handle (or ← → when focused) to reveal — two same-size screens or images.
 ```
 
+### dk-copy-md
+
+```text
+dk-copy-md — one-click "Copy as Markdown" button and DK.toMarkdown(root) LLM serializer.
+<dk-copy-md [label="Copy as Markdown"] [target="#selector"] [compact]></dk-copy-md>
+Uses window.__DK_RAW_MD when present for whole-page copy, or cleanly serializes headings, paragraphs,
+lists, tables, code blocks, callouts, and raw DSLs from <dk-flow>, <dk-scene>, <dk-diagram>, <dk-api>,
+<dk-tree>, <dk-schema>, <dk-kpi>, <dk-code>, <dk-diff>, and Mermaid while stripping SVGs and UI chrome.
+```
+
 ### dk-drawer
 
 ```text
@@ -401,11 +412,11 @@ Safe recursive-descent expression evaluator (ZERO eval / new Function). Fires `d
 
 ```text
 dk-steps — a step-by-step explanation with a stepper, player and highlights.
-<doc-steps [autoplay] [interval="4"] [for="#diagram"]>
+<doc-steps [autoplay] [interval="4"] [for="#diagram"] [caption="…"]>
   <section data-title="Submit the form" data-highlight="#form, .submit">…</section>
   <section data-title="Save the order">…</section>
 </doc-steps>
-One section at a time: a stepper (numbered steps joined by a progress line), a player (◀ ▶/❚❚ ▶ + progress),
+One section at a time: a stepper (numbered steps joined by a progress line), a compact player (◀ ▶/❚❚ ▶ + progress),
 keyboard ← → when focused. data-highlight = CSS selector; the matching elements inside `for` (default: the
 whole page) get .doc-hl while the step is active — walk through a diagram, mock or table. Print shows every step.
 ```
@@ -413,10 +424,11 @@ whole page) get .doc-hl while the step is active — walk through a diagram, moc
 ### dk-tabs
 
 ```text
-dk-tabs — several views in one place, one tab each.
-<doc-tabs [selected="0"]> <section data-tab="Overview">…</section> <section data-tab="SQL">…</section> </doc-tabs>
+dk-tabs — several views in one place, one tab each, with optional cross-group localStorage sync.
+<dk-tabs [selected="0"] [sync="pkg"]> <section data-tab="Overview">…</section> <section data-tab="SQL">…</section> </dk-tabs>
 Inactive panels are moved off-screen instead of display:none, because Mermaid and the wide table
 measure their content while drawing and would lay out wrongly inside a hidden element.
+Pass sync="key" to synchronize matching tab labels across multiple <dk-tabs sync="key"> groups (and persist via localStorage).
 ```
 
 ### dk-glossary, dk-term
@@ -469,8 +481,27 @@ Click-to-load poster for YouTube embeds (zero third-party tracker scripts until 
 
 ```text
 dk-zoom — pan and zoom around a large diagram or image.
-<doc-zoom [height="480"]> …large content: pre.mermaid, <svg>, <img>, a wide mock… </doc-zoom>
+<dk-zoom [height="340"]> …large content: pre.mermaid, <svg>, <img>, a wide mock… </dk-zoom>
 Drag to pan, Ctrl + wheel or the buttons to zoom, "Reset" to reset. Plain wheel still scrolls the page.
+```
+
+### dk-api
+
+```text
+dk-api — compact interactive HTTP endpoint contract card with Copy cURL/fetch and optional Try panel.
+<dk-api [method="POST"] [path="/v1/orders"] [summary="Create order"] [auth="Bearer"] [try="https://api.example.com"]>
+  <script type="text/plain">
+    POST /v1/orders  "Create order"  auth=Bearer  try="https://api.example.com"
+    header Idempotency-Key  string!  Unique retry key
+    body   items[]          object!  Cart items
+      .sku                  string!  Product SKU
+      .qty                  int=1    Quantity
+    res 201 { "id": "ord_981", "status": "PAID" }
+    res 409 { "error": "idempotency_conflict" }
+  </script>
+</dk-api>
+In Markdown: ```api fence. Supports header/path/query/cookie/body params, string!/int=1 types, nested .field rows,
+status response tabs, 1-click Copy cURL/fetch() switcher, and optional native fetch() Try panel. Reuses hljs.
 ```
 
 ### dk-cast
@@ -505,11 +536,12 @@ and reactive updates via el.setData(rows) / el.setOption(opt).
 ### dk-code
 
 ```text
-dk-code — highlighted code with file name, line numbers, marked lines and a copy button.
+dk-code — highlighted code with file name, line numbers, marked/diff/focus lines and a copy button.
 <dk-code lang="java" [file="OrderService.java"] [start="42"] [mark="45,47-48"]>
   <script type="text/plain">…code…</script>
 </dk-code>
-Uses DK.t('copy') for i18n, swaps syntax theme automatically on dk:theme without reloading.
+Supports Shiki-style inline line markers: // [!code ++], // [!code --], // [!code focus], // [!code highlight]
+(also # / -- / block or HTML comments). Uses DK.t('copy') for i18n, swaps syntax theme automatically on dk:theme.
 ```
 
 ### dk-cron
@@ -551,17 +583,32 @@ Collapsible tree; `open` = how many levels start expanded (default 1). Use src f
 or anything containing "<". Toolbar: expand all, collapse all, copy.
 ```
 
+### dk-kpi
+
+```text
+dk-kpi — headless-safe metric strip with inline SVG sparklines and semantic delta pills.
+<dk-kpi [cols="3"] [compact]>
+  <script type="text/plain">
+    p95 checkout | 42 ms   | -98% ok   | 48,310,2840,1920,95,42
+    Error rate   | 0.1%    | -6.1pp ok | 0.1,0.4,6.2,3.8,0.2,0.1
+    Lost orders  | 0       | 0%        | 0,0,0,0,0,0
+  </script>
+</dk-kpi>
+In Markdown: ```kpi fence. Zero external dependencies: renders smooth inline SVG sparklines
+with subtle area fill, tabular-nums values, and ok/warn/bad/info delta pills.
+```
+
 ### dk-map
 
 ```text
 dk-map — a real interactive map from GeoJSON, with an optional camera tour.
-<doc-map [height="440"] [basemap="openfreemap|none"] [autoplay] [interval="4"]>
+<doc-map [height="320"] [basemap="openfreemap|none"] [autoplay] [interval="4"]>
   <script type="application/json">[
     { "type": "Feature", "properties": { "id": "park", "label": "Park" }, "geometry": { "type": "Polygon", "coordinates": [[…]] } },
     { "type": "Feature", "properties": { "id": "box", "derive": "bbox", "of": "park", "style": "outline", "tone": "warn" } },
     { "type": "Feature", "properties": { "id": "gate", "label": "North gate", "marker": "pulse", "tone": "bad" }, "geometry": { "type": "Point", "coordinates": [lon, lat] } }
   ]</script>
-  <doc-view title="The polygon" fit="park" [padding="60"] [offset="-80,-140"] [show="park,gate"]>What this view shows (HTML).</doc-view>
+  <doc-view title="The polygon" fit="park" [padding="40"] [offset="-80,-140"] [show="park,gate"]>What this view shows (HTML).</doc-view>
   <doc-view title="Fly in" fly="105.75,21.007,17.5[,pitch[,bearing]]">…</doc-view>
 </doc-map>
 A real interactive map (MapLibre GL) with an optional camera tour. Features are plain GeoJSON; properties:
@@ -583,6 +630,24 @@ dk-math — a LaTeX formula, inline or as a block.
 The page must start with <!doctype html> (KaTeX refuses quirks mode).
 ```
 
+### dk-schema
+
+```text
+dk-schema — compact data model, database table, and type schema card with cross-table FK links.
+<dk-schema name="group_ticket_session" [badge="Postgres"] [caption="…"]>
+  <script type="text/plain">
+    id          uuid        PK       Session primary key
+    site_id     varchar(32) IDX,REQ  FK -> sites.id
+    scans       int         =0       QR scan count
+    passes      int         =0       Physical sensor count
+    mismatch    int         GEN      passes - scans
+  </script>
+</dk-schema>
+In Markdown: ```schema name="group_ticket_session" badge="Postgres" fence.
+Supports PK/FK/IDX/UQ/REQ/OPT/GEN/DEPRECATED pills, =default values, nested .field rows,
+and hover/click highlighting for -> other_table.col links across sibling <dk-schema> cards.
+```
+
 ### dk-table
 
 ```text
@@ -600,6 +665,23 @@ src="id" reads it from a <script> elsewhere on the page. Columns whose values ar
 and sort as numbers. Headers sort on click (sort="off" disables it). More than 5 columns, or `wide`, gives the
 wide-table box: row filter, column scrolling, `freeze` pinned leading columns. Cells are text; `html` lets them
 carry markup (only for your own data). In Markdown, a ```table or ```csv fence becomes this element.
+```
+
+### dk-tree
+
+```text
+dk-tree — compact collapsible file and repository tree with diff markers and inline comments.
+<dk-tree [title="docs-kit/"] [target="#tabs"] [collapsed]>
+  <script type="text/plain">
+    core.js            # Headless runtime *
+    tools/data/
+      + api.js         # Added endpoint card
+      - legacy.js      # Removed
+    !vendor/           # Offline libs (collapsed)
+  </script>
+</dk-tree>
+In Markdown: ```tree title="docs-kit/" fence. Uses native <details> for folders (! starts collapsed),
++/-/* diff and focus badges, right-aligned # notes, and optional target="#tabs" click-to-switch sync.
 ```
 
 ### dk-vega

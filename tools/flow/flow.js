@@ -126,8 +126,7 @@
   function hitsAny(p0, p1, rects, skipKeys) {
     for (const [k, r] of rects) {
       if (skipKeys.has(k)) continue;
-      // Sample 5 interior points along the segment
-      for (const t of [0.2, 0.35, 0.5, 0.65, 0.8]) {
+      for (const t of [0.15, 0.3, 0.5, 0.7, 0.85]) {
         const x = p0.x + (p1.x - p0.x) * t, y = p0.y + (p1.y - p0.y) * t;
         if (x > r.x - 4 && x < r.x + r.w + 4 && y > r.y - 4 && y < r.y + r.h + 4) return true;
       }
@@ -139,7 +138,14 @@
 
   class DkFlow extends HTMLElement {
     async connectedCallback() {
-      if (this._ready) return;
+      // Re-attach observers and recompute geometry if moved in the DOM (e.g. wrapped by <doc-scrolly>)
+      if (this._ready) {
+        if (this._built && this.stage) {
+          this._observe();
+          this._scheduleLayout();
+        }
+        return;
+      }
       this._ready = true;
       const isLegacy = this.tagName.toLowerCase() === 'doc-flow';
       const hasHtml = [...this.children].some(c => /^(DK|DOC)-(NODE|ZONE|HOP)$/.test(c.tagName));
@@ -161,8 +167,10 @@
       this._route = this.getAttribute('route') || 'curve';
       this._sketch = this.getAttribute('style') === 'sketch' || this.hasAttribute('sketch');
       this._interactive = isLegacy || this.hasAttribute('interactive') || this.hasAttribute('autoplay');
+      this._caption = (this.getAttribute('caption') || '').trim();
       this.hops = parsed.hops;
       this._build();
+      document.fonts?.ready?.then(() => { if (this.isConnected && this._built) this._scheduleLayout(); });
     }
 
     _makeNodeEl(n) {
@@ -218,7 +226,7 @@
         const mk = document.createElementNS(NS, 'marker');
         mk.setAttribute('id', `${this._id}-arr-${k}`);
         mk.setAttribute('viewBox', '0 0 10 10'); mk.setAttribute('refX', '8.5'); mk.setAttribute('refY', '5');
-        mk.setAttribute('markerWidth', '6.5'); mk.setAttribute('markerHeight', '6.5'); mk.setAttribute('orient', 'auto-start-reverse');
+        mk.setAttribute('markerWidth', '6'); mk.setAttribute('markerHeight', '6'); mk.setAttribute('orient', 'auto-start-reverse');
         mk.innerHTML = `<path d="M0,1 L10,5 L0,9 z" fill="${color}"/>`;
         defs.append(mk);
       }
@@ -228,19 +236,20 @@
       this.active.setAttribute('class', 'df-active');
       this.dot = document.createElementNS(NS, 'circle');
       this.dot.setAttribute('class', 'df-dot');
-      this.dot.setAttribute('r', '7');
+      this.dot.setAttribute('r', '5.5');
       this.svg.append(defs, this.edgeG, this.active, this.labelG, this.dot);
       this.chip = document.createElement('div');
       this.chip.className = 'df-chip';
       this.chip.hidden = true;
       stage.append(this.svg, this.chip);
 
-      // Top bar with mode switcher (Static <-> Walkthrough)
+      // Top bar (shown in static mode; in interactive mode modeBtn merges into .dk-player to avoid a 4-bar stack)
       const headBar = document.createElement('div');
       headBar.className = 'df-headbar';
-      const cap = this.getAttribute('caption') || '';
-      headBar.innerHTML = `<span class="df-cap">${DK.esc(cap)}</span>`
-        + DK.button('mode', 'play', this._interactive ? DK.t('staticView') : DK.t('walkthrough'), { sm: true, cls: 'df-mode-btn' });
+      headBar.innerHTML = `<span class="df-cap">${DK.esc(this._caption)}</span>`
+        + DK.button('mode', this._interactive ? 'grid' : 'play', this._interactive ? DK.t('staticView') : DK.t('walkthrough'), { sm: true, cls: 'df-mode-btn' });
+      this.headBar = headBar;
+      this.modeBtn = headBar.querySelector('.df-mode-btn');
 
       this.nav = DK.stepper(hops.map(h => h.label || `${h.from} → ${h.to}`));
       this.panel = document.createElement('div');
@@ -250,6 +259,7 @@
       this.replaceChildren(headBar, this.nav.el, stage, this.panel, this.player.el);
       this.stage = stage;
       this.tabIndex = 0;
+      this._built = true;
 
       // Hover node highlights connected hops in static mode
       stage.addEventListener('pointerover', e => {
@@ -267,9 +277,7 @@
         this.edgeG.querySelectorAll('.df-edge').forEach(p => p.classList.remove('lit', 'fade'));
       });
 
-      headBar.addEventListener('click', e => {
-        if (e.target.closest('[data-a="mode"]')) this.setInteractive(!this._interactive);
-      });
+      this.modeBtn.addEventListener('click', () => this.setInteractive(!this._interactive));
       this.nav.el.addEventListener('click', e => {
         const p = e.target.closest('.dk-step');
         if (p) { this.stop(); this.go(+p.dataset.i); }
@@ -287,11 +295,28 @@
         if (e.key === 'ArrowLeft') { this.stop(); this.go(this.i - 1); e.preventDefault(); }
       });
 
-      this.ro = new ResizeObserver(() => { this.layout(); if (this._interactive) this.place(this.i, true); });
-      this.ro.observe(stage);
+      this._observe();
       this.i = 0;
       this.setInteractive(this._interactive, true);
+      this._scheduleLayout();
       if (this.hasAttribute('autoplay')) this.play();
+    }
+
+    _observe() {
+      this.ro?.disconnect();
+      if (!this.stage) return;
+      this.ro = new ResizeObserver(() => this._scheduleLayout());
+      this.ro.observe(this.stage);
+      this.nodeEls.forEach(el => this.ro.observe(el));
+    }
+
+    _scheduleLayout() {
+      cancelAnimationFrame(this._layoutRaf);
+      this._layoutRaf = requestAnimationFrame(() => {
+        if (!this.isConnected || !this.stage) return;
+        this.layout();
+        if (this._interactive && !this.classList.contains('all')) this.place(this.i, true);
+      });
     }
 
     setInteractive(on, initial = false) {
@@ -301,8 +326,20 @@
       this.nav.el.hidden = !on;
       this.panel.hidden = !on;
       this.player.el.hidden = !on;
-      const btn = this.querySelector('.df-mode-btn span');
-      if (btn) btn.textContent = on ? DK.t('staticView') : DK.t('walkthrough');
+      const lbl = on ? DK.t('staticView') : DK.t('walkthrough');
+      const ico = on ? 'grid' : 'play';
+      this.modeBtn.innerHTML = `${DK.icon(ico)}<span>${DK.esc(lbl)}</span>`;
+      this.modeBtn.setAttribute('aria-label', lbl);
+      if (on) {
+        this.player.el.append(this.modeBtn);
+        this.player.text(this._caption);
+        const txt = this.player.el.querySelector('.dk-text');
+        if (txt) txt.title = this._caption;
+        this.headBar.hidden = true;
+      } else {
+        this.headBar.append(this.modeBtn);
+        this.headBar.hidden = false;
+      }
       this.stop();
       this.layout();
       if (on) this.go(this.i || 0, initial);
@@ -314,65 +351,253 @@
       }
     }
 
-    disconnectedCallback() { clearInterval(this.timer); cancelAnimationFrame(this.raf); this.ro?.disconnect(); }
+    disconnectedCallback() {
+      clearInterval(this.timer);
+      this.timer = null;
+      cancelAnimationFrame(this.raf);
+      cancelAnimationFrame(this._layoutRaf);
+      this.ro?.disconnect();
+    }
 
     allRects() {
-      const s = this.stage.getBoundingClientRect(), m = new Map();
+      const st = this.stage, sv = this.svg;
+      if (!st || !sv) return new Map();
+      const s = sv.getBoundingClientRect();
+      if (!s.width || !s.height) return new Map();
+      const sx = (st.clientWidth || s.width) / s.width;
+      const sy = (st.clientHeight || s.height) / s.height;
+      const m = new Map();
       this.nodeEls.forEach((el, k) => {
         const r = el.getBoundingClientRect();
-        m.set(k, { x: r.left - s.left, y: r.top - s.top, w: r.width, h: r.height });
+        m.set(k, {
+          x: (r.left - s.left) * sx,
+          y: (r.top - s.top) * sy,
+          w: r.width * sx,
+          h: r.height * sy,
+        });
       });
       return m;
     }
 
-    routeEdge(h, rects, idx) {
+    _sig(rects) {
+      let out = `${this.stage.clientWidth}x${this.stage.clientHeight}`;
+      rects.forEach((r, k) => { out += `|${k}:${Math.round(r.x)},${Math.round(r.y)},${Math.round(r.w)},${Math.round(r.h)}`; });
+      return out;
+    }
+
+    _routePlan(rects) {
+      const lanes = [];
+      const ports = new Map();
+      const bypass = new Map();
+      const addPort = (key, entry) => {
+        if (!ports.has(key)) ports.set(key, []);
+        ports.get(key).push(entry);
+      };
+
+      this.hops.forEach((h, idx) => {
+        if (h.from === h.to) return;
+        const a = rects.get(h.from), b = rects.get(h.to);
+        if (!a || !b) return;
+        const acx = a.x + a.w / 2, acy = a.y + a.h / 2;
+        const bcx = b.x + b.w / 2, bcy = b.y + b.h / 2;
+        const p0 = border(a, bcx, bcy), p1 = border(b, acx, acy);
+        const blocked = hitsAny(p0, p1, rects, new Set([h.from, h.to]));
+        if (!h.back && !blocked) return;
+
+        const minX = Math.min(a.x, b.x) - 4, maxX = Math.max(a.x + a.w, b.x + b.w) + 4;
+        let maxBot = Math.max(a.y + a.h, b.y + b.h);
+        rects.forEach(r => {
+          if (r.x + r.w > minX && r.x < maxX && r.y + r.h > maxBot) maxBot = r.y + r.h;
+        });
+
+        const s0 = Math.min(acx, bcx), s1 = Math.max(acx, bcx);
+        let laneIdx = lanes.findIndex(iv => iv.every(([x1, x2]) => s1 + 10 < x1 || s0 - 10 > x2));
+        if (laneIdx < 0) { laneIdx = lanes.length; lanes.push([]); }
+        lanes[laneIdx].push([s0, s1]);
+
+        const info = { laneIdx, maxBot, sx: acx, ex: bcx };
+        bypass.set(idx, info);
+        addPort(h.from, { idx, side: 'from', otherX: bcx, nodeX: acx, laneIdx });
+        addPort(h.to, { idx, side: 'to', otherX: acx, nodeX: bcx, laneIdx });
+      });
+
+      // Spread multiple bottom-edge connectors on the same node so outer lanes drop outside inner turns
+      ports.forEach((list, key) => {
+        if (list.length <= 1) return;
+        const r = rects.get(key);
+        const cx = r.x + r.w / 2;
+        list.sort((u, v) => {
+          const uDir = Math.sign(u.otherX - cx), vDir = Math.sign(v.otherX - cx);
+          if (uDir !== vDir) return uDir - vDir;
+          // Both go to the same side: inner (lower laneIdx) sits closer to target, outer sits away from target
+          return uDir < 0 ? u.laneIdx - v.laneIdx : v.laneIdx - u.laneIdx;
+        });
+        list.forEach((p, k) => {
+          const frac = 0.3 + (k / (list.length - 1)) * 0.4;
+          const px = r.x + r.w * frac;
+          const info = bypass.get(p.idx);
+          if (p.side === 'from') info.sx = px;
+          else info.ex = px;
+        });
+      });
+
+      return { bypass, laneCount: lanes.length };
+    }
+
+    routeEdge(h, rects, idx, offset = 0, plan = null) {
       const a = rects.get(h.from), b = rects.get(h.to);
-      if (!a || !b) return { d: '', mid: [0, 0] };
+      if (!a || !b) return { d: '', mid: [0, 0], pad: null };
+
+      // Self-loop above the node
       if (h.from === h.to) {
         const x = a.x + a.w / 2, y = a.y;
-        return { d: `M${x - 14} ${y} C${x - 24} ${y - 34} ${x + 24} ${y - 34} ${x + 14} ${y}`, mid: [x, y - 28] };
-      }
-      const p0 = border(a, b.x + b.w / 2, b.y + b.h / 2), p1 = border(b, a.x + a.w / 2, a.y + a.h / 2);
-      const dx = p1.x - p0.x, dy = p1.y - p0.y, len = Math.hypot(dx, dy) || 1;
-      const blocked = hitsAny(p0, p1, rects, new Set([h.from, h.to]));
-
-      // Back / return edge or blocked hop: cleanly arch outside nodes instead of cutting through!
-      if (h.back || blocked) {
-        const below = h.back || (idx % 2 === 1);
-        const yEdge = below ? Math.max(a.y + a.h, b.y + b.h) + 28 : Math.min(a.y, b.y) - 28;
-        const sx = a.x + a.w / 2, sy = below ? a.y + a.h : a.y;
-        const ex = b.x + b.w / 2, ey = below ? b.y + b.h : b.y;
-        if (this._route === 'ortho') {
-          return { d: `M${sx.toFixed(1)} ${sy.toFixed(1)} V${yEdge.toFixed(1)} H${ex.toFixed(1)} V${ey.toFixed(1)}`, mid: [(sx + ex) / 2, yEdge + (below ? 14 : -8)] };
-        }
         return {
-          d: `M${sx.toFixed(1)} ${sy.toFixed(1)} C${sx.toFixed(1)} ${yEdge.toFixed(1)} ${ex.toFixed(1)} ${yEdge.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`,
-          mid: [(sx + ex) / 2, yEdge + (below ? 6 : -6)],
+          d: `M${(x - 13).toFixed(1)} ${(y - 1).toFixed(1)} C${(x - 20).toFixed(1)} ${(y - 26).toFixed(1)} ${(x + 20).toFixed(1)} ${(y - 26).toFixed(1)} ${(x + 13).toFixed(1)} ${(y - 2).toFixed(1)}`,
+          mid: [x, y - 22],
+          pad: 'self',
         };
       }
 
-      if (this._route === 'ortho') {
-        if (Math.abs(dx) >= Math.abs(dy)) {
-          const mx = (p0.x + p1.x) / 2;
-          return { d: `M${p0.x.toFixed(1)} ${p0.y.toFixed(1)} H${mx.toFixed(1)} V${p1.y.toFixed(1)} H${p1.x.toFixed(1)}`, mid: [mx, Math.min(a.y, b.y) - 11] };
+      const acx = a.x + a.w / 2, acy = a.y + a.h / 2;
+      const bcx = b.x + b.w / 2, bcy = b.y + b.h / 2;
+      const p0 = border(a, bcx, bcy), p1 = border(b, acx, acy);
+      const bp = plan?.bypass.get(idx);
+
+      // Back / return edge or blocked hop: staggered non-overlapping below lanes
+      if (bp || h.back || hitsAny(p0, p1, rects, new Set([h.from, h.to]))) {
+        const laneIdx = bp ? bp.laneIdx : 0;
+        const baseBot = bp ? bp.maxBot : Math.max(a.y + a.h, b.y + b.h);
+        const yEdge = baseBot + 20 + laneIdx * 28;
+        const sx = bp ? bp.sx : acx, sy = a.y + a.h + 1;
+        const ex = bp ? bp.ex : bcx, ey = b.y + b.h + 2;
+        if (this._route === 'ortho') {
+          return {
+            d: `M${sx.toFixed(1)} ${sy.toFixed(1)} V${yEdge.toFixed(1)} H${ex.toFixed(1)} V${ey.toFixed(1)}`,
+            mid: [(sx + ex) / 2, yEdge],
+            pad: 'below',
+            laneY: yEdge,
+          };
         }
-        const my = (p0.y + p1.y) / 2;
-        return { d: `M${p0.x.toFixed(1)} ${p0.y.toFixed(1)} V${my.toFixed(1)} H${p1.x.toFixed(1)} V${p1.y.toFixed(1)}`, mid: [(p0.x + p1.x) / 2, my - 12] };
+        return {
+          d: `M${sx.toFixed(1)} ${sy.toFixed(1)} C${sx.toFixed(1)} ${yEdge.toFixed(1)} ${ex.toFixed(1)} ${yEdge.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`,
+          mid: [(sx + ex) / 2, yEdge - 3],
+          pad: 'below',
+          laneY: yEdge,
+        };
       }
 
-      const mx = (p0.x + p1.x) / 2, my = (p0.y + p1.y) / 2;
-      const bend = Math.min(44, len * 0.14) * (dy < -10 ? -1 : 1);
-      const cx = mx - (dy / len) * bend, cy = my + (dx / len) * bend;
-      const lx = 0.25 * p0.x + 0.5 * cx + 0.25 * p1.x, ly = 0.25 * p0.y + 0.5 * cy + 0.25 * p1.y;
-      return { d: `M${p0.x.toFixed(1)} ${p0.y.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`, mid: [lx, ly - 14] };
+      const sameRow = Math.abs(acy - bcy) < Math.min(a.h, b.h) * 0.45;
+      const sameCol = Math.abs(acx - bcx) < Math.min(a.w, b.w) * 0.45;
+
+      // Clean straight horizontal arrow between adjacent nodes on the same row
+      if (sameRow && (b.x >= a.x + a.w - 2 || a.x >= b.x + b.w - 2)) {
+        const right = b.x >= a.x;
+        const sx = right ? a.x + a.w + 1 : a.x - 1;
+        const ex = right ? b.x - 2 : b.x + b.w + 2;
+        const y = (acy + bcy) / 2 + offset;
+        const topY = Math.min(a.y, b.y) - 11;
+        const botY = Math.max(a.y + a.h, b.y + b.h) + 12;
+        return { d: `M${sx.toFixed(1)} ${y.toFixed(1)} L${ex.toFixed(1)} ${y.toFixed(1)}`, mid: [(sx + ex) / 2, topY], altMid: [(sx + ex) / 2, botY], pad: null };
+      }
+
+      // Clean straight vertical arrow between adjacent nodes in the same column
+      if (sameCol && (b.y >= a.y + a.h - 2 || a.y >= b.y + b.h - 2)) {
+        const down = b.y >= a.y;
+        const sy = down ? a.y + a.h + 1 : a.y - 1;
+        const ey = down ? b.y - 2 : b.y + b.h + 2;
+        const x = (acx + bcx) / 2 + offset;
+        return { d: `M${x.toFixed(1)} ${sy.toFixed(1)} L${x.toFixed(1)} ${ey.toFixed(1)}`, mid: [x, (sy + ey) / 2 - 4], pad: null };
+      }
+
+      // Clean corridor routing across rows (e.g., 2x2 grid top-right -> bottom-left: stays strictly in gap)
+      if (b.y >= a.y + a.h + 4 || a.y >= b.y + b.h + 4) {
+        const down = b.y >= a.y + a.h + 4;
+        const sy = down ? a.y + a.h + 1 : a.y - 1;
+        const ey = down ? b.y - 2 : b.y + b.h + 2;
+        const my = down ? (a.y + a.h + b.y) / 2 : (b.y + b.h + a.y) / 2;
+        const goLeft = bcx < acx;
+        const sx = a.x + a.w * (goLeft ? 0.35 : 0.65) + offset;
+        const ex = b.x + b.w * (goLeft ? 0.65 : 0.35) + offset;
+        if (this._route === 'ortho') {
+          return {
+            d: `M${sx.toFixed(1)} ${sy.toFixed(1)} V${my.toFixed(1)} H${ex.toFixed(1)} V${ey.toFixed(1)}`,
+            mid: [(sx + ex) / 2, my - 9],
+            pad: null,
+          };
+        }
+        return {
+          d: `M${sx.toFixed(1)} ${sy.toFixed(1)} C${sx.toFixed(1)} ${my.toFixed(1)} ${ex.toFixed(1)} ${my.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`,
+          mid: [(sx + ex) / 2, my - 6],
+          pad: null,
+        };
+      }
+
+      // Clean corridor routing across columns (e.g., staggered zones side-by-side)
+      if (b.x >= a.x + a.w + 4 || a.x >= b.x + b.w + 4) {
+        const right = b.x >= a.x + a.w + 4;
+        const sx = right ? a.x + a.w + 1 : a.x - 1;
+        const ex = right ? b.x - 2 : b.x + b.w + 2;
+        const mx = right ? (a.x + a.w + b.x) / 2 : (b.x + b.w + a.x) / 2;
+        const sy = acy + offset, ey = bcy + offset;
+        if (this._route === 'ortho') {
+          return {
+            d: `M${sx.toFixed(1)} ${sy.toFixed(1)} H${mx.toFixed(1)} V${ey.toFixed(1)} H${ex.toFixed(1)}`,
+            mid: [mx, (sy + ey) / 2 - 9],
+            pad: null,
+          };
+        }
+        return {
+          d: `M${sx.toFixed(1)} ${sy.toFixed(1)} C${mx.toFixed(1)} ${sy.toFixed(1)} ${mx.toFixed(1)} ${ey.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`,
+          mid: [mx, (sy + ey) / 2 - 9],
+          pad: null,
+        };
+      }
+
+      const dx = p1.x - p0.x, dy = p1.y - p0.y;
+      return {
+        d: `M${p0.x.toFixed(1)} ${p0.y.toFixed(1)} L${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`,
+        mid: [(p0.x + p1.x) / 2, (p0.y + p1.y) / 2 - (Math.abs(dx) > Math.abs(dy) ? 11 : 4)],
+        pad: null,
+      };
     }
 
-    layout() {
-      const rects = this.allRects();
-      const paths = [], labels = [];
+    _edgeOffsets() {
+      const counts = new Map(), seen = new Map();
+      this.hops.forEach(h => {
+        if (h.from === h.to || h.back) return;
+        const k = [h.from, h.to].sort().join('\0');
+        counts.set(k, (counts.get(k) || 0) + 1);
+      });
+      return this.hops.map(h => {
+        if (h.from === h.to || h.back) return 0;
+        const k = [h.from, h.to].sort().join('\0');
+        const total = counts.get(k) || 1;
+        if (total <= 1) return 0;
+        const n = seen.get(k) || 0;
+        seen.set(k, n + 1);
+        return (n - (total - 1) / 2) * 10;
+      });
+    }
+
+    layout(existingRects = null) {
+      const rects = existingRects || this.allRects();
+      if (!rects.size) return;
+      this._lastSig = this._sig(rects);
+      const offsets = this._edgeOffsets();
+      const plan = this._routePlan(rects);
+      const paths = [], labels = [], placed = [];
+      let needSelf = false, needAbove = false, needBelow = false, needLblTop = false, needLblBot = false;
+      let maxLaneY = 0, maxNodeBot = 0;
+      rects.forEach(r => { if (r.y + r.h > maxNodeBot) maxNodeBot = r.y + r.h; });
+
       this.hops.forEach((h, idx) => {
-        const { d, mid } = this.routeEdge(h, rects, idx);
+        const { d, mid, altMid, pad, laneY } = this.routeEdge(h, rects, idx, offsets[idx], plan);
         if (!d) return;
+        if (pad === 'self') needSelf = true;
+        if (pad === 'above') needAbove = true;
+        if (pad === 'below') needBelow = true;
+        if (laneY && laneY > maxLaneY) maxLaneY = laneY;
+
         const tone = h.tone in TONE_VAR ? (['accent', 'info', 'ok', 'warn', 'bad', 'muted'].includes(h.tone) ? h.tone : 'accent') : 'default';
         const p = document.createElementNS(NS, 'path');
         p.setAttribute('class', `df-edge tone-${tone}${h.dashed ? ' dashed' : ''}${h.back ? ' back' : ''}`);
@@ -388,19 +613,47 @@
           const txt = /^\d+\./.test(cleanLbl) ? cleanLbl : `${idx + 1}. ${cleanLbl}`;
           const shown = txt.length > 26 ? `${txt.slice(0, 24)}…` : txt;
           const pw = Math.min(176, shown.length * 6.1 + 14);
+          let [lx, ly] = mid;
+          const overlaps = (cx, cy) => placed.some(([x1, y1, x2, y2]) => cx - pw / 2 < x2 + 4 && cx + pw / 2 > x1 - 4 && cy - 10 < y2 + 2 && cy + 8 > y1 - 2);
+          if (altMid) {
+            if (overlaps(lx, ly)) { [lx, ly] = altMid; needLblBot = true; }
+            else if (!this.stage.classList.contains('has-zones')) needLblTop = true;
+          }
+          placed.push([lx - pw / 2, ly - 10, lx + pw / 2, ly + 8]);
           const bg = document.createElementNS(NS, 'rect');
-          bg.setAttribute('x', (mid[0] - pw / 2).toFixed(1)); bg.setAttribute('y', (mid[1] - 10).toFixed(1));
+          bg.setAttribute('x', (lx - pw / 2).toFixed(1)); bg.setAttribute('y', (ly - 10).toFixed(1));
           bg.setAttribute('width', pw.toFixed(1)); bg.setAttribute('height', '17'); bg.setAttribute('rx', '6');
           const tEl = document.createElementNS(NS, 'text');
-          tEl.setAttribute('x', mid[0].toFixed(1)); tEl.setAttribute('y', (mid[1] + 2).toFixed(1));
+          tEl.setAttribute('x', lx.toFixed(1)); tEl.setAttribute('y', (ly + 2).toFixed(1));
           tEl.setAttribute('text-anchor', 'middle');
           tEl.textContent = shown;
           g.append(bg, tEl);
           labels.push(g);
         }
       });
+
       this.edgeG.replaceChildren(...paths);
       this.labelG.replaceChildren(...labels);
+
+      // Expand stage padding only when edges or static labels actually need extra clearance
+      const wantPadB = needBelow && maxLaneY ? `${Math.max(40, Math.ceil(maxLaneY - maxNodeBot) + 22)}px` : '';
+      const curPadB = this.stage.style.getPropertyValue('--df-pad-b');
+      const padChanged = this.stage.classList.contains('has-self') !== needSelf
+        || this.stage.classList.contains('has-above') !== needAbove
+        || this.stage.classList.contains('has-below') !== needBelow
+        || this.stage.classList.contains('has-lbl-top') !== needLblTop
+        || this.stage.classList.contains('has-lbl-bot') !== needLblBot
+        || curPadB !== wantPadB;
+      if (padChanged) {
+        this.stage.classList.toggle('has-self', needSelf);
+        this.stage.classList.toggle('has-above', needAbove);
+        this.stage.classList.toggle('has-below', needBelow);
+        this.stage.classList.toggle('has-lbl-top', needLblTop);
+        this.stage.classList.toggle('has-lbl-bot', needLblBot);
+        if (wantPadB) this.stage.style.setProperty('--df-pad-b', wantPadB);
+        else this.stage.style.removeProperty('--df-pad-b');
+        this._scheduleLayout();
+      }
     }
 
     go(i, instant = false) {
@@ -419,7 +672,7 @@
       this.player.at(this.i, n);
       const title = this.nodeEls.get(h.from).querySelector('b').textContent;
       const dest = this.nodeEls.get(h.to).querySelector('b').textContent;
-      this.panel.innerHTML = `<div class="df-route">${DK.esc(h.from === h.to ? dest : `${title} → ${dest}`)}</div>`
+      this.panel.innerHTML = `<span class="df-route">${DK.esc(h.from === h.to ? dest : `${title} → ${dest}`)}</span>`
         + (h.label ? `<h4>${DK.esc(h.label)}</h4>` : '') + (h.html ? `<div class="df-body">${h.html}</div>` : '');
       this.place(this.i, instant || reduced());
     }
@@ -428,11 +681,16 @@
       cancelAnimationFrame(this.raf);
       const h = this.hops[i];
       if (!h || this.classList.contains('all') || !this._interactive) return;
+      const rects = this.allRects();
+      if (!rects.size) return;
+      if (this._sig(rects) !== this._lastSig) this.layout(rects);
+
       this.chip.textContent = h.label;
       this.chip.hidden = !h.label;
-      const rects = this.allRects();
       const target = this.nodeEls.get(h.to);
-      const { d } = this.routeEdge(h, rects, i);
+      const offsets = this._edgeOffsets();
+      const plan = this._routePlan(rects);
+      const { d } = this.routeEdge(h, rects, i, offsets[i], plan);
       if (h.from === h.to) {
         const r = rects.get(h.to);
         this.active.setAttribute('d', d);
@@ -476,7 +734,7 @@
       this.player.whole(this.hops.length);
       const name = k => DK.esc(this.nodeEls.get(k).querySelector('b').textContent);
       this.panel.innerHTML = '<ol class="df-all">' + this.hops.map(h =>
-        `<li><div class="df-route">${h.from === h.to ? name(h.to) : `${name(h.from)} → ${name(h.to)}`}</div>`
+        `<li><span class="df-route">${h.from === h.to ? name(h.to) : `${name(h.from)} → ${name(h.to)}`}</span> `
         + (h.label ? `<b>${DK.esc(h.label)}</b>` : '') + (h.html ? `<div class="df-body">${h.html}</div>` : '') + '</li>').join('') + '</ol>';
     }
 

@@ -38,6 +38,11 @@ need gallery "$(count 'class="dcron-say"')" 2 "doc-cron explained fewer than 2 e
 need gallery "$(count '<(doc|dk)-tour><button')" 1 "doc-tour has no button"
 need gallery "$(count 'class="katex')" 1 "Markdown maths did not render"
 need gallery "$(count 'footnote')" 1 "Markdown footnotes did not render"
+need gallery "$(count 'class="dapi-card"')" 1 "dk-api did not render"
+need gallery "$(count 'class="dtree-card"')" 1 "dk-tree did not render"
+need gallery "$(count 'class="dsch-card"')" 2 "dk-schema did not render both cards"
+need gallery "$(count 'class="dkpi-spark')" 3 "dk-kpi did not render sparklines"
+need gallery "$(count 'dcmd-btn')" 1 "dk-copy-md did not render"
 
 for page in "$KIT"/examples/*.html; do
   render "$page"

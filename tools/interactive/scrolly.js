@@ -50,9 +50,9 @@
     enter(i) {
       this.steps.forEach((s, k) => s.classList.toggle('on', k === i));
       const step = this.steps[i];
-      this.visual.querySelectorAll('.doc-hl').forEach(e => e.classList.remove('doc-hl'));
+      this.visual.querySelectorAll('.dk-hl, .doc-hl').forEach(e => e.classList.remove('dk-hl', 'doc-hl'));
       const hl = step.dataset.highlight;
-      if (hl) this.visual.querySelectorAll(hl).forEach(e => e.classList.add('doc-hl'));
+      if (hl) this.visual.querySelectorAll(hl).forEach(e => e.classList.add('dk-hl', 'doc-hl'));
       const go = step.dataset.go;
       if (go) {
         const at = go.lastIndexOf(':');
@@ -66,7 +66,7 @@
     focusStage() {
       const stage = this.visual.parentElement;
       if (stage.scrollHeight <= stage.clientHeight + 1) return;
-      const t = stage.querySelector('[data-current]') || stage.querySelector('.doc-hl');
+      const t = stage.querySelector('[data-current]') || stage.querySelector('.dk-hl, .doc-hl');
       if (!t) return;
       const top = t.getBoundingClientRect().top - stage.getBoundingClientRect().top + stage.scrollTop;
       stage.scrollTo({ top: Math.max(0, top - 12), behavior: 'smooth' });

@@ -10,10 +10,10 @@
     connectedCallback() {
       if (this._ready) return;
       this._ready = true;
-      const stops = [...this.querySelectorAll(':scope > doc-stop')].map(s => ({
+      const stops = [...this.querySelectorAll(':scope > dk-stop, :scope > doc-stop')].map(s => ({
         sel: s.getAttribute('for'), title: s.getAttribute('title') || '', html: s.innerHTML.trim(),
       }));
-      if (!stops.length) return Docs.fail(this, 'doc-tour: needs at least one <doc-stop for="…">');
+      if (!stops.length) return DK.fail(this, 'dk-tour: needs at least one <dk-stop for="…">');
       this.innerHTML = Docs.button('tour', 'play', this.getAttribute('label') || Docs.t('tour'), { cls: 'primary' });
       const btn = this.firstElementChild;
       btn.addEventListener('click', async () => {

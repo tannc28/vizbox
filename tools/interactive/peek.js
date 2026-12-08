@@ -14,8 +14,8 @@
   function loadDict() {
     if (cache) return cache;
     cache = {};
-    document.querySelectorAll('script[type="application/json"][id="doc-peeks"], script[type="application/json"][data-doc-peeks]').forEach(s => {
-      try { Object.assign(cache, JSON.parse(s.textContent || '{}')); } catch (e) { console.error('[docs] doc-peeks JSON error:', e); }
+    document.querySelectorAll('script[type="application/json"][id="doc-peeks"], script[type="application/json"][data-doc-peeks], script[type="application/json"][id="dk-peeks"], script[type="application/json"][data-dk-peeks]').forEach(s => {
+      try { Object.assign(cache, JSON.parse(s.textContent || '{}')); } catch (e) { console.error('[dk] peeks JSON error:', e); }
     });
     return cache;
   }

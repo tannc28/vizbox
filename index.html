@@ -148,7 +148,7 @@
 
 <header class="tb-bar">
   <div class="tb-brand"><span class="tb-mark">dk</span>docs-kit <span class="tb-ver">v1.0.0</span></div>
-  <input id="q" class="tb-search" type="search" placeholder="Search 40 tools, tags, fences...  ( / )" aria-label="Filter tools">
+  <input id="q" class="tb-search" type="search" placeholder="Search 47 tools, tags, fences...  ( / )" aria-label="Filter tools">
   <div class="tb-cdn-group">
     <button type="button" class="dk-btn sm" data-copy-raw='<script src="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/core.js" defer></script>' data-msg="Headless core.js CDN copied">core.js</button>
     <button type="button" class="dk-btn sm" data-copy-raw='<script src="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/page.js" data-shell="doc"></script>' data-msg="Instant page.js CDN copied">page.js</button>
@@ -177,12 +177,12 @@
     <div>
       <div class="tb-sec-h">Tools</div>
       <div class="tb-cat-list" id="cat-list">
-        <button type="button" class="tb-cat on" data-cat="all">All tools <span>40</span></button>
+        <button type="button" class="tb-cat on" data-cat="all">All tools <span>47</span></button>
         <button type="button" class="tb-cat" data-cat="illustrate">Illustrate &amp; draw <span>6</span></button>
         <button type="button" class="tb-cat" data-cat="flow">Flows &amp; diagrams <span>4</span></button>
         <button type="button" class="tb-cat" data-cat="web">Web UI &amp; sandbox <span>4</span></button>
-        <button type="button" class="tb-cat" data-cat="interactive">Interactive &amp; docs <span>13</span></button>
-        <button type="button" class="tb-cat" data-cat="data">Data, charts &amp; code <span>13</span></button>
+        <button type="button" class="tb-cat" data-cat="interactive">Interactive &amp; docs <span>16</span></button>
+        <button type="button" class="tb-cat" data-cat="data">Data, charts &amp; code <span>17</span></button>
       </div>
     </div>
 
@@ -364,12 +364,12 @@
           <div data-pane="live">
             <dk-scene style="clean" layout="stage">
               <script type="text/plain">
-zone z1 "Secure interior (Alert)" @0,6..100,26 tone=bad
-zone z2 "Gate lane (Count ROI)" @0,36..100,62 tone=ok
-prop fence kind=fence @0,52..100,52
-prop cam kind=camera fov=right @14,19 label="Cam 01"
-prop gate kind=gate @50,52 label="Lane 02"
-actor grp body=flat pose=crowd prop=qr @80,74 tone=accent label="Group (12)"
+zone z1 "Secure interior (Alert)" @0,3..100,35 tone=bad
+zone z2 "Gate lane (Count ROI)" @0,40..100,66 tone=ok
+prop fence kind=fence @0,55..100,55
+prop cam kind=camera fov=right @14,23 label="Cam 01"
+prop gate kind=gate @50,55 label="Lane 02"
+actor grp body=flat pose=crowd prop=qr @80,75 tone=accent label="Group (12)"
 cam -> gate : "Track count" (info, dashed)
 grp -> gate : "10 QR scans" (up, warn)
               </script>
@@ -377,12 +377,12 @@ grp -> gate : "10 QR scans" (up, warn)
           </div>
           <pre class="tb-code-view" data-pane="code" hidden id="snip-stage">&lt;dk-scene style="clean" layout="stage"&gt;
   &lt;script type="text/plain"&gt;
-zone z1 "Secure interior (Alert)" @0,6..100,26 tone=bad
-zone z2 "Gate lane (Count ROI)" @0,36..100,62 tone=ok
-prop fence kind=fence @0,52..100,52
-prop cam kind=camera fov=right @14,19 label="Cam 01"
-prop gate kind=gate @50,52 label="Lane 02"
-actor grp body=flat pose=crowd prop=qr @80,74 tone=accent label="Group (12)"
+zone z1 "Secure interior (Alert)" @0,3..100,35 tone=bad
+zone z2 "Gate lane (Count ROI)" @0,40..100,66 tone=ok
+prop fence kind=fence @0,55..100,55
+prop cam kind=camera fov=right @14,23 label="Cam 01"
+prop gate kind=gate @50,55 label="Lane 02"
+actor grp body=flat pose=crowd prop=qr @80,75 tone=accent label="Group (12)"
 cam -&gt; gate : "Track count" (info, dashed)
 grp -&gt; gate : "10 QR scans" (up, warn)
   &lt;/script&gt;
@@ -589,17 +589,155 @@ orch -&gt; gate : "Cancel on recount" (bad, dashed, back)
           <pre class="tb-code-view" data-pane="code" hidden id="snip-svg">&lt;dk-svg sketch&gt;
   &lt;svg viewBox="0 0 320 135"&gt;...any raw SVG...&lt;/svg&gt;
 &lt;/dk-svg&gt;
-&lt;dk-device type="phone"&gt;...mobile UI...&lt;/dk-device&gt;</pre>
+&lt;dk-device model="phone"&gt;...mobile UI...&lt;/dk-device&gt;</pre>
+        </div>
+      </article>
+
+      <!-- Card 9: API Endpoint Contract & Sparkline KPI Strip (span 2) -->
+      <article class="tb-card span-2" data-cat="data" data-tags="dk-api dk-kpi api endpoint contract curl fetch try sparkline metrics delta">
+        <div class="tb-ch">
+          <h3>API Contract &amp; Sparkline KPIs</h3>
+          <code>&lt;dk-api&gt;</code>
+          <code>&lt;dk-kpi&gt;</code>
+          <span class="sp"></span>
+          <div class="tb-pill-seg" data-flip>
+            <button type="button" class="on" data-v="live">Live</button>
+            <button type="button" data-v="code">Code</button>
+          </div>
+          <button type="button" class="dk-btn sm" data-copy-snip="snip-api">Copy</button>
+          <button type="button" class="dk-btn sm" data-copy-ai="Document an HTTP endpoint with docs-kit <dk-api> and key SLO metrics with <dk-kpi>.">AI</button>
+        </div>
+        <div class="tb-cb">
+          <div data-pane="live">
+            <dk-kpi style="margin-top:0">
+              <script type="text/plain">
+p95 checkout | 42 ms | -98% ok   | 48,310,2840,1920,95,42
+Error rate   | 0.1%  | -6.1pp ok | 0.1,0.4,6.2,3.8,0.2,0.1
+Lost orders  | 0     | 0%        | 0,0,0,0,0,0
+              </script>
+            </dk-kpi>
+            <dk-api style="margin-bottom:0">
+              <script type="text/plain">
+POST /v1/orders  "Create order"  auth=Bearer  try="https://api.example.com"
+header Idempotency-Key  string!  Unique retry key
+body   items[]          object!  Cart items
+  .sku                  string!  Product SKU
+  .qty                  int=1    Quantity
+res 201 { "id": "ord_981", "status": "PAID" }
+res 409 { "error": "idempotency_conflict" }
+              </script>
+            </dk-api>
+          </div>
+          <pre class="tb-code-view" data-pane="code" hidden id="snip-api">&lt;dk-kpi&gt;
+  &lt;script type="text/plain"&gt;
+p95 checkout | 42 ms | -98% ok   | 48,310,2840,1920,95,42
+Error rate   | 0.1%  | -6.1pp ok | 0.1,0.4,6.2,3.8,0.2,0.1
+  &lt;/script&gt;
+&lt;/dk-kpi&gt;
+&lt;dk-api&gt;
+  &lt;script type="text/plain"&gt;
+POST /v1/orders  "Create order"  auth=Bearer  try="https://api.example.com"
+header Idempotency-Key  string!  Unique retry key
+body   items[]          object!  Cart items
+  .sku                  string!  Product SKU
+  .qty                  int=1    Quantity
+res 201 { "id": "ord_981", "status": "PAID" }
+res 409 { "error": "idempotency_conflict" }
+  &lt;/script&gt;
+&lt;/dk-api&gt;</pre>
+        </div>
+      </article>
+
+      <!-- Card 10: Data Model & Cross-Table FK Schema -->
+      <article class="tb-card" data-cat="data" data-tags="dk-schema postgres table model typetable fk pk foreign key database">
+        <div class="tb-ch">
+          <h3>Data Schema &amp; FK Links</h3>
+          <code>&lt;dk-schema&gt;</code>
+          <span class="sp"></span>
+          <div class="tb-pill-seg" data-flip>
+            <button type="button" class="on" data-v="live">Live</button>
+            <button type="button" data-v="code">Code</button>
+          </div>
+          <button type="button" class="dk-btn sm" data-copy-snip="snip-schema">Copy</button>
+        </div>
+        <div class="tb-cb">
+          <div data-pane="live">
+            <dk-schema name="sites" badge="Postgres" style="margin-top:0">
+              <script type="text/plain">
+id        varchar(32)  PK   Site identifier
+timezone  text         REQ  IANA timezone
+              </script>
+            </dk-schema>
+            <dk-schema name="group_ticket_session" badge="Postgres" style="margin-bottom:0">
+              <script type="text/plain">
+id        uuid         PK       Session primary key
+site_id   varchar(32)  IDX,REQ  FK -> sites.id
+scans     int          =0       QR scan count
+mismatch  int          GEN      passes - scans
+              </script>
+            </dk-schema>
+          </div>
+          <pre class="tb-code-view" data-pane="code" hidden id="snip-schema">&lt;dk-schema name="group_ticket_session" badge="Postgres"&gt;
+  &lt;script type="text/plain"&gt;
+id        uuid         PK       Session primary key
+site_id   varchar(32)  IDX,REQ  FK -&gt; sites.id
+scans     int          =0       QR scan count
+mismatch  int          GEN      passes - scans
+  &lt;/script&gt;
+&lt;/dk-schema&gt;</pre>
+        </div>
+      </article>
+
+      <!-- Card 11: Collapsible Repo Tree & Copy as Markdown -->
+      <article class="tb-card" data-cat="data" data-tags="dk-tree dk-copy-md file repo tree diff markers copy markdown llm">
+        <div class="tb-ch">
+          <h3>Repo Tree &amp; Copy as Markdown</h3>
+          <code>&lt;dk-tree&gt;</code>
+          <code>&lt;dk-copy-md&gt;</code>
+          <span class="sp"></span>
+          <div class="tb-pill-seg" data-flip>
+            <button type="button" class="on" data-v="live">Live</button>
+            <button type="button" data-v="code">Code</button>
+          </div>
+          <button type="button" class="dk-btn sm" data-copy-snip="snip-tree">Copy</button>
+        </div>
+        <div class="tb-cb">
+          <div data-pane="live">
+            <dk-tree title="docs-kit/" style="margin-top:0">
+              <script type="text/plain">
+core.js            # Headless runtime *
+tools/data/
+  + api.js         # Added endpoint card
+  + schema.js      # Cross-table FK links
+  - legacy.js      # Removed
+!vendor/           # Offline libs (collapsed)
+              </script>
+            </dk-tree>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-top:.55rem;padding-top:.5rem;border-top:1px solid var(--dk-line);font-size:12px;color:var(--dk-muted)">
+              <span>Export raw DSLs + prose for LLMs (zero SVG bloat):</span>
+              <dk-copy-md label="Copy as Markdown" compact></dk-copy-md>
+            </div>
+          </div>
+          <pre class="tb-code-view" data-pane="code" hidden id="snip-tree">&lt;dk-tree title="docs-kit/"&gt;
+  &lt;script type="text/plain"&gt;
+core.js            # Headless runtime *
+tools/data/
+  + api.js         # Added endpoint card
+  - legacy.js      # Removed
+!vendor/           # Offline libs (collapsed)
+  &lt;/script&gt;
+&lt;/dk-tree&gt;
+&lt;dk-copy-md label="Copy as Markdown"&gt;&lt;/dk-copy-md&gt;</pre>
         </div>
       </article>
 
     </section>
 
-    <!-- Complete 40-Tool Searchable Directory (borderless Swiss rows) -->
+    <!-- Complete 47-Tool Searchable Directory (borderless Swiss rows) -->
     <section class="tb-matrix" id="matrix-sec">
       <div class="tb-mh">
         <h2>Complete tool directory</h2>
-        <span id="tool-count">40 tools</span>
+        <span id="tool-count">47 tools</span>
       </div>
       <div class="tb-tbl-wrap">
         <table class="tb-tbl">
@@ -622,45 +760,52 @@ const DIAGRAMS = {
 };
 
 const TOOLS = [
-  ['<dk-scene>', 'illustrate', '```scene sketch strip', 'Stick/bean/flat characters, 16 poses, comic strips & spatial ROI stages', '<dk-scene style="sketch" layout="strip" cols="2">\n  <dk-panel title="Before"><dk-actor pose="tired" at="50,70" say="Stuck..."></dk-actor></dk-panel>\n  <dk-panel title="After"><dk-actor pose="celebrate" at="50,70" tone="ok" say="Fixed!"></dk-actor></dk-panel>\n</dk-scene>'],
-  ['<dk-diagram>', 'illustrate', '```diagram cycle|iceberg|scale|venn', '7 conceptual diagrams (cycle, iceberg, quadrant, pyramid, funnel, venn, scale)', '<dk-diagram type="cycle" style="sketch" title="Loop">\n  <script type="text/plain">\n1. Plan | Define scope\n2. Build | Ship small\n3. Measure | Watch traces\n  <\/script>\n</dk-diagram>'],
+  ['<dk-scene>', 'illustrate', '```scene clean|sketch strip', 'Stick/bean/flat characters, 16 poses, comic strips & spatial ROI stages', '<dk-scene style="clean" layout="strip" cols="2">\n  <dk-panel title="Before"><dk-actor pose="tired" at="50,70" say="Stuck..."></dk-actor></dk-panel>\n  <dk-panel title="After"><dk-actor pose="celebrate" at="50,70" tone="ok" say="Fixed!"></dk-actor></dk-panel>\n</dk-scene>'],
+  ['<dk-diagram>', 'illustrate', '```diagram cycle|iceberg|scale|venn', '7 conceptual diagrams (cycle, iceberg, quadrant, pyramid, funnel, venn, scale)', '<dk-diagram type="cycle" style="clean" title="Loop">\n  <script type="text/plain">\n1. Plan | Define scope\n2. Build | Ship small\n3. Measure | Watch traces\n  <\/script>\n</dk-diagram>'],
   ['<dk-svg>', 'illustrate', 'sketch | exportable', 'Upgrade any raw SVG with Rough.js hand-drawn look, lightbox zoom & SVG export', '<dk-svg sketch><svg viewBox="0 0 280 90"><rect x="10" y="15" width="260" height="60" rx="10" fill="var(--dk-info-bg)" stroke="var(--dk-accent)" stroke-width="2"/><text x="140" y="50" text-anchor="middle" fill="var(--dk-ink)">Hand-drawn SVG</text></svg></dk-svg>'],
-  ['<dk-excalidraw>', 'illustrate', '```excalidraw | src="…"', 'Render .excalidraw JSON natively with Rough.js + live theme adaptation', '<dk-excalidraw src="arch.excalidraw"></dk-excalidraw>'],
-  ['<dk-figure>', 'illustrate', 'caption | dark="dim|paper|invert"', 'Image/SVG frame with unified Panzoom lightbox zoom and dark-mode modes', '<dk-figure caption="Architecture overview" dark="paper"><img src="diagram.png" alt="Diagram"></dk-figure>'],
+  ['<dk-excalidraw>', 'illustrate', '```excalidraw | src="#id"', 'Render .excalidraw JSON natively with Rough.js + live theme adaptation', '<dk-excalidraw caption="Draft"><script type="application/json">{"type":"excalidraw","elements":[{"type":"rectangle","x":20,"y":20,"width":160,"height":60,"strokeColor":"#1d4ed8","backgroundColor":"#f3f7ff","fillStyle":"solid","roundness":{"type":3}},{"type":"text","x":52,"y":40,"width":96,"height":22,"text":"API Gateway","fontSize":16}]}<\/script></dk-excalidraw>'],
+  ['<dk-figure>', 'illustrate', 'caption | dark="dim|paper|invert"', 'Image/SVG frame with numbered pins, Panzoom lightbox zoom and dark-mode modes', '<dk-figure caption="Architecture overview" dark="paper"><img src="diagram.png" alt="Diagram"></dk-figure>'],
   ['DK_STAMPS', 'illustrate', 'DK.registerStamp(name, fn)', 'Parametric 12-joint character & 17-prop registry (extensible)', 'DK.registerStamp("robot", (el) => el("circle", { cx: 50, cy: 50, r: 24 }));'],
   ['<dk-flow>', 'flow', '```flow static ortho', 'Multi-zone architecture flows with arrowheads, return loops & walkthrough mode', '<dk-flow route="ortho">\n  <script type="text/plain">\nzone app "App"\n  api [service] "API" : Handles traffic\n  db [db] "Postgres" : Stores state\napi -> db : "Query" (ok)\n  <\/script>\n</dk-flow>'],
-  ['<dk-seq>', 'flow', 'step-by-step sequence', 'Interactive message-by-message sequence diagram with timeline player', '<dk-seq><dk-actor id="a">Client</dk-actor><dk-actor id="b">API</dk-actor><dk-msg from="a" to="b">POST /order</dk-msg></dk-seq>'],
-  ['<dk-graph>', 'flow', 'Cytoscape / D3 graph', 'Interactive node-link dependency / topology graph with search & zoom', '<dk-graph><script type="application/json">{"nodes":[{"id":"a","label":"API"},{"id":"b","label":"DB"}],"edges":[{"source":"a","target":"b"}]}<\/script></dk-graph>'],
-  ['<dk-arrow>', 'flow', 'from="#a" to="#b" elbow', 'Printable SVG connector arrow between any two DOM elements (scoped container)', '<dk-arrow from="#box-a" to="#box-b" elbow label="sync"></dk-arrow>'],
+  ['<dk-seq>', 'flow', '```seq | Mermaid sequence', 'Interactive message-by-message Mermaid sequence diagram with timeline player', '<dk-seq caption="Checkout flow">\n  participant Web\n  participant API\n  Web->>API: POST /orders\n  API-->>Web: 201 Created\n</dk-seq>'],
+  ['<dk-graph>', 'flow', 'Cytoscape / dagre JSON', 'Interactive node-link dependency & compound cluster graph with click notes', '<dk-graph height="340"><script type="application/json">{"nodes":[{"id":"a","label":"API","group":"service"},{"id":"b","label":"Postgres","group":"db"}],"edges":[{"from":"a","to":"b","label":"SQL"}]}<\/script></dk-graph>'],
+  ['<dk-arrow>', 'flow', 'from="#a" to="#b" route="elbow"', 'Printable SVG connector arrow between any two DOM elements (scoped container)', '<dk-arrow from="#box-a" to="#box-b" route="elbow" label="sync"></dk-arrow>'],
   ['<dk-preview>', 'web', '```preview editable height="240"', 'Isolated iframe HTML/CSS/JS sandbox with Desktop/Tablet/Mobile toggles', '<dk-preview title="Demo" editable height="180"><template><div style="padding:12px">Hello!</div></template></dk-preview>'],
   ['<dk-mock>', 'web', 'url="…" | wireframe', 'Zero-JS multi-state Web UI mockup (Filled/Empty/Loading pills in top bar)', '<dk-mock url="app.example.com"><section data-state="Filled" data-default>Content</section><section data-state="Empty"><div class="m-empty"><b>Empty</b></div></section></dk-mock>'],
-  ['<dk-device>', 'web', 'type="phone|tablet|laptop|browser"', 'Pure-CSS crisp modern device frames (zero external CSS bloat)', '<dk-device type="phone"><div class="mm-app"><div class="mm-top"><b>App</b></div></div></dk-device>'],
+  ['<dk-device>', 'web', 'model="phone|tablet|laptop|browser"', 'Pure-CSS crisp modern device frames (zero external CSS bloat)', '<dk-device model="phone"><div class="mm-app"><div class="mm-top"><b>App</b></div></div></dk-device>'],
   ['<dk-compare>', 'web', 'Before / After slider', 'Interactive split-pane image or HTML comparison slider', '<dk-compare><img src="before.png" alt="Before"><img src="after.png" alt="After"></dk-compare>'],
   ['<dk-state>', 'interactive', '<dk-slider> <dk-toggle> <dk-out>', 'Zero-JS reactive state container with safe math/logic expression evaluator', '<dk-state x="5"><dk-slider bind="x" min="1" max="20" label="X"></dk-slider> Square: <dk-out expr="x * x"></dk-out></dk-state>'],
-  ['<dk-tabs>', 'interactive', '<dk-tab label="…">', 'Accessible tabbed content switcher (deep-linkable, keyboard navigable)', '<dk-tabs><dk-tab label="cURL">curl /api</dk-tab><dk-tab label="JS">fetch("/api")</dk-tab></dk-tabs>'],
-  ['<dk-steps>', 'interactive', '<dk-step title="…">', 'Guided multi-step walkthrough with transport player and progress bar', '<dk-steps><dk-step title="1. Install">Run npm i</dk-step><dk-step title="2. Run">Open HTML</dk-step></dk-steps>'],
+  ['<dk-tabs>', 'interactive', '<section data-tab="…"> | sync="key"', 'Accessible tabbed content switcher with cross-group localStorage sync', '<dk-tabs sync="client">\n  <section data-tab="cURL"><pre>curl https://api.example.com/v1/orders</pre></section>\n  <section data-tab="JS"><pre>fetch("https://api.example.com/v1/orders")</pre></section>\n</dk-tabs>'],
+  ['<dk-steps>', 'interactive', '<section data-title="…">', 'Guided multi-step walkthrough with stepper, player and element highlights', '<dk-steps>\n  <section data-title="1. Install">Load <code>core.js</code> with one script tag.</section>\n  <section data-title="2. Render">Drop any <code>&lt;dk-*&gt;</code> tag into HTML.</section>\n</dk-steps>'],
   ['<dk-drawer>', 'interactive', 'for="selector" title="…"', 'Slide-over detail drawer attached to any table row, button, or element', '<dk-drawer for="#btn" title="Payload Details"><pre>{"ok":true}</pre></dk-drawer>'],
-  ['<dk-peek>', 'interactive', 'Hover / click popover', 'Inline glossary tooltip or preview popover attached to prose terms', '<dk-peek term="SLA">99.95% monthly uptime target.</dk-peek>'],
+  ['<dk-peek>', 'interactive', 'title="…" body="…" | key="…"', 'Bite-sized inline deep-dive modal card opened from prose without leaving the page', '<dk-peek kicker="Concept" title="Idempotency" body="Retrying the same request produces the exact same state." point="Always send Idempotency-Key on POST.">idempotent retries</dk-peek>'],
+  ['<dk-note>', 'interactive', 'for="#id" title="…" tone="info|new|warn|bad"', 'Numbered annotation badge anchored to any element with hover/tap note card', '<dk-note for="#target" title="Retry budget" tone="warn">Caps exponential backoff at 3 attempts.</dk-note>'],
   ['<dk-sidenote>', 'interactive', 'Margin note', 'Tufte-style margin sidenote (collapses cleanly to inline toggle on mobile)', '<dk-sidenote>Margin commentary without breaking prose rhythm.</dk-sidenote>'],
-  ['<dk-scrolly>', 'interactive', 'Sticky visual + beats', 'Scroll-driven storytelling layout pairing sticky graphics with narrative steps', '<dk-scrolly><div slot="visual">Sticky diagram</div><section>Step 1</section><section>Step 2</section></dk-scrolly>'],
-  ['<dk-tour>', 'interactive', 'Guided spotlight tour', 'Interactive spotlight walkthrough highlighting elements across the page', '<dk-tour><dk-stop target="#hero" title="Start here">Welcome!</dk-stop></dk-tour>'],
-  ['<dk-timeline>', 'interactive', 'Chronological events', 'Clean horizontal or vertical timeline of releases, incidents, or milestones', '<dk-timeline><dk-event date="09:00" tone="bad">Alert fired</dk-event><dk-event date="09:12" tone="ok">Mitigated</dk-event></dk-timeline>'],
-  ['<dk-zoom>', 'interactive', 'Panzoom wrapper', 'Wrap any oversized diagram or HTML block in interactive pan + zoom controls', '<dk-zoom><svg viewBox="0 0 600 200">...</svg></dk-zoom>'],
-  ['<dk-mark>', 'interactive', 'Notation highlight', 'Rough Notation animated underline, box, circle, or highlight on key words', '<dk-mark type="highlight">key insight</dk-mark>'],
-  ['<dk-video>', 'interactive', 'Chaptered video', 'Video player with clickable timestamp chapters and keyboard shortcuts', '<dk-video src="demo.mp4"></dk-video>'],
-  ['<dk-cast>', 'interactive', 'Asciinema replay', 'Interactive terminal screencast player for .cast recordings', '<dk-cast src="session.cast"></dk-cast>'],
-  ['<dk-code>', 'data', 'lang="…" file="…" hl="2-4"', 'Syntax-highlighted code block with line highlight, copy button & live theme', '<dk-code lang="js" file="app.js" hl="2"><script type="text/plain">const a = 1;\nconsole.log(a);<\/script></dk-code>'],
+  ['<dk-scrolly>', 'interactive', 'Sticky visual + <section> beats', 'Scroll-driven storytelling layout pairing sticky graphics with narrative steps', '<dk-scrolly><div>Sticky diagram</div><section data-highlight="#part">Step 1</section><section>Step 2</section></dk-scrolly>'],
+  ['<dk-tour>', 'interactive', '<dk-stop for="#id" title="…">', 'Interactive spotlight walkthrough highlighting elements across the page', '<dk-tour label="Take the tour"><dk-stop for="#hero" title="Start here">Welcome to the walkthrough.</dk-stop></dk-tour>'],
+  ['<dk-timeline>', 'interactive', '<dk-event time="…" title="…">', 'Clean horizontal or vertical timeline of releases, incidents, or milestones', '<dk-timeline><dk-event time="09:00" tone="bad" title="Alert fired">Checkout p95 crossed 2s.</dk-event><dk-event time="09:12" tone="ok" title="Mitigated">Rolled back pool change.</dk-event></dk-timeline>'],
+  ['<dk-zoom>', 'interactive', 'height="340" Panzoom wrapper', 'Wrap any oversized diagram or HTML block in interactive pan + zoom controls', '<dk-zoom height="340"><svg viewBox="0 0 600 200">...</svg></dk-zoom>'],
+  ['<dk-mark>', 'interactive', 'type="highlight|underline|box"', 'Rough Notation animated underline, box, circle, or highlight on key words', '<dk-mark type="highlight">key insight</dk-mark>'],
+  ['<dk-term>', 'interactive', 'def="…"', 'Inline glossary term with dotted underline and hover/keyboard definition tooltip', '<dk-term def="Sending the same request twice has the same effect as sending it once">idempotent</dk-term>'],
+  ['<dk-glossary>', 'interactive', '<dk-glossary></dk-glossary>', 'Auto-collected, alphabetically sorted glossary listing every <dk-term> on the page', '<dk-glossary></dk-glossary>'],
+  ['<dk-video>', 'interactive', 'src="…" + <dk-chapter at="…">', 'Video/YouTube player with clickable timestamp chapters and zero-tracker poster', '<dk-video src="demo.mp4" title="Walkthrough"><dk-chapter at="0:15">Setup</dk-chapter></dk-video>'],
+  ['<dk-copy-md>', 'interactive', 'label="…" target="#id" | DK.toMarkdown()', 'One-click Copy as Markdown for LLMs — preserves raw DSLs, strips SVGs & chrome', '<dk-copy-md label="Copy as Markdown"></dk-copy-md>'],
+  ['<dk-api>', 'data', '```api | auth= try="…" | cURL/fetch', 'Compact 2-column HTTP endpoint contract card with params, status tabs, Copy cURL/fetch & Try', '<dk-api>\n  <script type="text/plain">\nPOST /v1/orders  "Create order"  auth=Bearer  try="https://api.example.com"\nheader Idempotency-Key  string!  Unique retry key\nbody   items[]          object!  Cart items\n  .sku                  string!  Product SKU\n  .qty                  int=1    Quantity\nres 201 { "id": "ord_981", "status": "PAID" }\nres 409 { "error": "idempotency_conflict" }\n  <\/script>\n</dk-api>'],
+  ['<dk-tree>', 'data', '```tree | !dir/ | +/-/* | target="#tabs"', 'Collapsible native <details> file/repo tree with diff badges, inline notes & tab sync', '<dk-tree title="docs-kit/">\n  <script type="text/plain">\ncore.js            # Headless runtime *\ntools/data/\n  + api.js         # Added endpoint card\n  - legacy.js      # Removed\n!vendor/           # Offline libs (collapsed)\n  <\/script>\n</dk-tree>'],
+  ['<dk-schema>', 'data', '```schema name="…" badge="Postgres"', 'Compact DB table / type model card with PK/FK/IDX/GEN pills & cross-table -> hover', '<dk-schema name="group_ticket_session" badge="Postgres">\n  <script type="text/plain">\nid        uuid        PK       Session primary key\nsite_id   varchar(32) IDX,REQ  FK -> sites.id\nscans     int         =0       QR scan count\nmismatch  int         GEN      passes - scans\n  <\/script>\n</dk-schema>'],
+  ['<dk-kpi>', 'data', '```kpi | Label | Value | Delta | series', 'Headless metric strip with zero-dep inline SVG sparklines & semantic delta pills', '<dk-kpi>\n  <script type="text/plain">\np95 checkout | 42 ms | -98% ok   | 48,310,2840,1920,95,42\nError rate   | 0.1%  | -6.1pp ok | 0.1,0.4,6.2,3.8,0.2,0.1\nLost orders  | 0     | 0%        | 0,0,0,0,0,0\n  <\/script>\n</dk-kpi>'],
+  ['<dk-code>', 'data', 'lang="…" file="…" mark="…" | [!code ++/--/focus]', 'Syntax-highlighted code block with line/diff/focus markers, copy & live theme', '<dk-code lang="js" file="app.js" mark="2"><script type="text/plain">const a = 1;\nconsole.log(a); // [!code ++]\n<\/script></dk-code>'],
   ['<dk-diff>', 'data', '<template data-before/after>', 'Side-by-side or unified code diff (auto-responsive + live theme switch)', '<dk-diff file="cfg.yml"><template data-before>port: 80</template><template data-after>port: 443</template></dk-diff>'],
-  ['<dk-table>', 'data', 'search | sort | freeze', 'Searchable, sortable, wide-scrolling data table with frozen columns', '<dk-table search><table><thead><tr><th>Name</th><th>Latency</th></tr></thead><tbody><tr><td>API</td><td>12ms</td></tr></tbody></table></dk-table>'],
+  ['<dk-table>', 'data', '```table | CSV/JSON | wide freeze="1"', 'Sortable CSV/TSV/JSON data table with numeric alignment, filter & frozen columns', '<dk-table caption="Service latency"><script type="text/csv">\nService,p95 (ms),Status\nAPI,12,OK\nWorker,48,OK\n<\/script></dk-table>'],
   ['<dk-chart>', 'data', 'ECharts CSV / JSON', 'Interactive Apache ECharts bar, line, area, pie & donut charts', '<dk-chart type="line" title="Latency"><script type="text/csv">Hour,p95\n08,40\n09,95\n10,60<\/script></dk-chart>'],
   ['<dk-vega>', 'data', 'Vega-Lite spec', 'Declarative Vega-Lite statistical visualizations & layered plots', '<dk-vega><script type="application/json">{"mark":"bar","data":{"values":[{"a":"A","b":28}]}}<\/script></dk-vega>'],
-  ['<dk-json>', 'data', 'Collapsible JSON', 'Interactive collapsible JSON tree inspector with path copy', '<dk-json><script type="application/json">{"status":"ok","items":[1,2,3]}<\/script></dk-json>'],
-  ['<dk-term>', 'data', 'Terminal session', 'Styled CLI command + output transcript block with copyable commands', '<dk-term><script type="text/plain">$ npm test\nPASS 4/4 tests<\/script></dk-term>'],
-  ['<dk-cron>', 'data', 'expr="*/5 * * * *"', 'Human-readable cron schedule explainer with next run timestamps', '<dk-cron expr="0 9 * * 1-5"></dk-cron>'],
-  ['<dk-math>', 'data', 'KaTeX formula', 'Fast offline KaTeX display & inline mathematical typesetting', '<dk-math>L = \\lambda \\cdot W</dk-math>'],
-  ['<dk-map>', 'data', 'MapLibre GL map', 'Interactive vector/tile map with markers, paths & route stepping', '<dk-map lat="21.0285" lng="105.8542" zoom="12"></dk-map>'],
+  ['<dk-json>', 'data', 'open="1" | src="#id"', 'Interactive collapsible JSON tree inspector with expand/collapse & copy', '<dk-json><script type="application/json">{"status":"ok","items":[1,2,3]}<\/script></dk-json>'],
+  ['<dk-cast>', 'data', '```terminal | ```cast | src="#id"', 'Interactive asciinema terminal replay from plain transcript or asciicast v2', '<dk-cast title="Deploy check"><script type="text/plain">\n$ kubectl get pods\napi-7d9f8   1/1   Running\n<\/script></dk-cast>'],
+  ['<dk-cron>', 'data', '<dk-cron [tz="UTC"]>0 9 * * 1-5</dk-cron>', 'Human-readable cron schedule explainer from inline cron expression text', '<dk-cron tz="UTC">0 9 * * 1-5</dk-cron>'],
+  ['<dk-math>', 'data', 'KaTeX formula | [display]', 'Fast offline KaTeX display & inline mathematical typesetting', '<dk-math>L = \\lambda \\cdot W</dk-math>'],
+  ['<dk-map>', 'data', 'GeoJSON + <dk-view fit|fly>', 'Interactive MapLibre GL vector/tile map with GeoJSON features & camera tour', '<dk-map height="320" basemap="openfreemap"><script type="application/json">[{"type":"Feature","properties":{"id":"hq","label":"HQ","marker":"pulse","tone":"accent"},"geometry":{"type":"Point","coordinates":[105.8542,21.0285]}}]<\/script></dk-map>'],
   ['<dk-icon>', 'data', 'name="rocket" (172 packed)', 'Crisp Lucide SVG icon (172 common icons bundled in 29KB, full fallback)', '<dk-icon name="rocket"></dk-icon>'],
-  ['pre.mermaid', 'data', '```mermaid sketch|elk', 'Mermaid v11 with hand-drawn sketch mode, ELK layout & live theme sync', '<pre class="mermaid" data-look="handDrawn">flowchart LR\n  A[Start] --> B[Ship]</pre>'],
+  ['pre.mermaid', 'data', '```mermaid | elk | sketch', 'Mermaid v11 diagrams with ELK layout, optional hand-drawn look & live theme sync', '<pre class="mermaid">flowchart LR\n  A[Start] --> B[Ship]</pre>'],
   ['bin/bake.py', 'data', 'python3 bin/bake.py in.html', 'Zero-CDN static HTML compiler — outputs self-contained offline HTML', 'python3 bin/bake.py page.html -o dist/page-standalone.html'],
 ];
 
@@ -669,6 +814,14 @@ const bootPortal = () => {
   const countEl = document.getElementById('tool-count');
   const qEl = document.getElementById('q');
   let activeCat = 'all';
+
+  // Keep sidebar category badges and search placeholder in sync with TOOLS automatically
+  const catCounts = TOOLS.reduce((m, [, cat]) => { m[cat] = (m[cat] || 0) + 1; return m; }, { all: TOOLS.length });
+  document.querySelectorAll('#cat-list .tb-cat').forEach(b => {
+    const sp = b.querySelector('span');
+    if (sp && b.dataset.cat in catCounts) sp.textContent = String(catCounts[b.dataset.cat]);
+  });
+  qEl.placeholder = `Search ${TOOLS.length} tools, tags, fences...  ( / )`;
 
   function renderMatrix() {
     const q = (qEl.value || '').trim().toLowerCase();

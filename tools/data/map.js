@@ -1,11 +1,11 @@
 /* dk-map — a real interactive map from GeoJSON, with an optional camera tour.
-   <doc-map [height="440"] [basemap="openfreemap|none"] [autoplay] [interval="4"]>
+   <doc-map [height="320"] [basemap="openfreemap|none"] [autoplay] [interval="4"]>
      <script type="application/json">[
        { "type": "Feature", "properties": { "id": "park", "label": "Park" }, "geometry": { "type": "Polygon", "coordinates": [[…]] } },
        { "type": "Feature", "properties": { "id": "box", "derive": "bbox", "of": "park", "style": "outline", "tone": "warn" } },
        { "type": "Feature", "properties": { "id": "gate", "label": "North gate", "marker": "pulse", "tone": "bad" }, "geometry": { "type": "Point", "coordinates": [lon, lat] } }
      ]</script>
-     <doc-view title="The polygon" fit="park" [padding="60"] [offset="-80,-140"] [show="park,gate"]>What this view shows (HTML).</doc-view>
+     <doc-view title="The polygon" fit="park" [padding="40"] [offset="-80,-140"] [show="park,gate"]>What this view shows (HTML).</doc-view>
      <doc-view title="Fly in" fly="105.75,21.007,17.5[,pitch[,bearing]]">…</doc-view>
    </doc-map>
    A real interactive map (MapLibre GL) with an optional camera tour. Features are plain GeoJSON; properties:
@@ -33,13 +33,13 @@
       if (!Array.isArray(feats)) feats = feats.features || [];
       const views = [...this.children].filter(c => /^(?:DK|DOC)-VIEW$/.test(c.tagName)).map(v => ({
         title: v.getAttribute('title') || '', html: v.innerHTML, fit: v.getAttribute('fit'), fly: num(v.getAttribute('fly')),
-        padding: parseInt(v.getAttribute('padding'), 10) || 60, offset: num(v.getAttribute('offset')),
+        padding: parseInt(v.getAttribute('padding'), 10) || 40, offset: num(v.getAttribute('offset')),
         show: v.hasAttribute('show') ? new Set(v.getAttribute('show').split(',').map(s => s.trim()).filter(Boolean)) : null,
       }));
 
       const box = document.createElement('div');
       box.className = 'dmap-box';
-      box.style.height = `${parseInt(this.getAttribute('height'), 10) || 440}px`;
+      box.style.height = `${parseInt(this.getAttribute('height'), 10) || 320}px`;
       this.replaceChildren(box);
       try { await Promise.all([Docs.lib('maplibre'), Docs.lib('turf')]); } catch (e) { return Docs.fail(this, `doc-map: ${e.message}`); }
 
@@ -68,7 +68,7 @@
       const blank = { version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': cssVar('--code') || '#f5f3ee' } }] };
       const style = this.getAttribute('basemap') === 'none' ? blank : OFM;
       const all = turf.bbox({ type: 'FeatureCollection', features: feats });
-      const map = this.map = new maplibregl.Map({ container: box, style, bounds: all, fitBoundsOptions: { padding: 50 }, attributionControl: { compact: true }, cooperativeGestures: true });
+      const map = this.map = new maplibregl.Map({ container: box, style, bounds: all, fitBoundsOptions: { padding: 36 }, attributionControl: { compact: true }, cooperativeGestures: true });
       map.addControl(new maplibregl.NavigationControl({ showCompass: true, visualizePitch: true }), 'top-right');
       map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left');
       let fellBack = false;
@@ -148,7 +148,9 @@
       const v = this.views[this.i];
       this.nav.at(this.i);
       this.player.at(this.i, n);
-      this.panel.innerHTML = (v.title ? `<h4>${Docs.esc(v.title)}</h4>` : '') + `<div class="dmap-body">${v.html}</div>`;
+      const bodyHtml = v.html.trim();
+      this.panel.hidden = !v.title && !bodyHtml;
+      this.panel.innerHTML = (v.title ? `<h4>${Docs.esc(v.title)}</h4>` : '') + (bodyHtml ? `<div class="dmap-body">${bodyHtml}</div>` : '');
       this.visible(v.show);
       const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
       const duration = instant || reduce ? 0 : 1600;

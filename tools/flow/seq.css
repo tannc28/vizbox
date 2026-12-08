@@ -1,12 +1,13 @@
 @layer dk.components {
-  :is(dk-seq, doc-seq) { display: block; margin: .55rem 0; border: 1px solid var(--dk-line); border-radius: var(--dk-radius); background: var(--dk-surface); outline: none; box-shadow: var(--dk-elev); }
+  :is(dk-seq, doc-seq) { display: block; margin: .55rem 0; border: 1px solid var(--dk-line); border-radius: var(--dk-radius); background: var(--dk-surface); outline: none; box-shadow: var(--dk-elev); overflow: hidden; }
   :is(dk-seq, doc-seq):focus-visible { box-shadow: 0 0 0 3px var(--dk-ring); }
-  .dseq-stage { overflow-x: auto; padding: .9rem; text-align: center; }
-  .dseq-caption { font-size: 12.5px; color: var(--dk-muted); padding: 0 .9rem .6rem; text-align: center; }
+  .dseq-stage { overflow-x: auto; padding: .5rem .75rem .35rem; text-align: center; }
+  .dseq-stage svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+  .dseq-caption { font-size: 11.5px; color: var(--dk-muted); padding: .2rem .75rem .4rem; text-align: center; }
   :is(dk-seq, doc-seq) .dseq-future { opacity: .12; transition: opacity .3s; }
   :is(dk-seq, doc-seq) text.dseq-now { fill: var(--dk-accent) !important; font-weight: 700; }
   :is(dk-seq, doc-seq) :is(line, path).dseq-now { stroke: var(--dk-accent) !important; stroke-width: 3px !important; }
-  :is(dk-seq, doc-seq) svg rect.actor { rx: 10px; ry: 10px; }
+  :is(dk-seq, doc-seq) svg rect.actor { rx: 8px; ry: 8px; }
   :is(dk-seq, doc-seq) svg .messageText { font-weight: 500; }
   @media print { :is(dk-seq, doc-seq) .dseq-future { opacity: 1; } }
 }

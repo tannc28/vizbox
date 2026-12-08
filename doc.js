@@ -7,10 +7,11 @@
   window.__DK_DEFAULT_SHELL ||= 'doc';
   if (s?.dataset.shell && !document.documentElement.dataset.shell) document.documentElement.dataset.shell = s.dataset.shell;
   if (s?.dataset.chrome && !document.documentElement.dataset.chrome) document.documentElement.dataset.chrome = s.dataset.chrome;
+  if (s?.dataset.density && !document.documentElement.dataset.density) document.documentElement.dataset.density = s.dataset.density;
   if (!base || window.__DK_PAGE_LOADED) return;
   const next = document.createElement('script');
   next.src = `${base}/page.js`;
-  for (const attr of ['data-shell', 'data-chrome', 'data-no-autolayout', 'data-no-autotable', 'data-no-persist']) {
+  for (const attr of ['data-shell', 'data-chrome', 'data-density', 'data-no-autolayout', 'data-no-autotable', 'data-no-persist']) {
     if (s?.hasAttribute(attr)) next.setAttribute(attr, s.getAttribute(attr));
   }
   (document.head || document.documentElement).append(next);

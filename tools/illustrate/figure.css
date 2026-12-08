@@ -1,11 +1,13 @@
 @layer dk.components {
   :is(dk-figure, doc-figure) { display: block; margin: .55rem 0; font-family: var(--dk-sans); }
   :is(dk-figure, doc-figure):not(:defined) > :is(dk-pin, doc-pin) { display: none; }
-  .df-box { position: relative; display: inline-block; max-width: 100%; vertical-align: top; border: 1px solid var(--dk-line); border-radius: var(--dk-radius); overflow: hidden; background: var(--dk-surface); cursor: zoom-in; line-height: 0; }
+  .df-box { position: relative; display: inline-block; max-width: min(100%, 860px); vertical-align: top; border: 1px solid var(--dk-line); border-radius: var(--dk-radius); overflow: hidden; background: var(--dk-surface); cursor: zoom-in; line-height: 0; }
   .df-box > img, .df-box > svg { display: block; max-width: 100%; height: auto; }
-  .df-box:has(> svg) { display: block; }
+  .df-box > img { max-height: 440px; width: auto; }
+  .df-box:has(> svg) { display: block; max-width: min(100%, 860px); margin: 0 auto; }
   .df-box > svg { width: 100%; }
-  .df-pin { position: absolute; transform: translate(-50%, -50%); width: 1.75rem; height: 1.75rem; padding: 0; border-radius: 50%; border: 2px solid #fff; background: var(--dk-accent); color: #fff; font: 700 12px/1 var(--dk-sans); cursor: pointer; box-shadow: 0 2px 6px rgba(0, 0, 0, .35); animation: df-pulse 2.6s ease-out infinite; }
+  .df-pin { position: absolute; transform: translate(-50%, -50%); width: 1.75rem; height: 1.75rem; padding: 0; border-radius: 50%; border: 2px solid #fff; background: var(--dk-accent); color: #fff; font: 700 12px/1 var(--dk-sans); cursor: pointer; box-shadow: 0 2px 6px rgba(0, 0, 0, .35); }
+  .df-pin:hover, .df-pin:focus-visible { animation: df-pulse 1.6s ease-out infinite; }
   .df-pin:focus-visible { outline: 3px solid var(--dk-accent2); outline-offset: 2px; }
   @keyframes df-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--dk-accent) 55%, transparent); } 70% { box-shadow: 0 0 0 12px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
   .df-bubble { position: absolute; z-index: 2; max-width: min(320px, 70%); background: var(--dk-surface); color: var(--dk-ink); border: 1px solid var(--dk-line); border-radius: 10px; box-shadow: var(--dk-shadow); padding: .55rem .75rem; font: 13.5px/1.5 var(--dk-sans); text-align: left; cursor: auto; }

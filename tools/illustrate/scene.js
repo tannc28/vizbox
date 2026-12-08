@@ -169,19 +169,35 @@
     g.append(rect);
 
     // Tail pointing smoothly toward actor head
-    const tailX = Math.max(bx - estW / 2 + 14, Math.min(bx + estW / 2 - 14, targetX));
-    const tailY = by + estH / 2;
+    let dot1, dot2, tailPath, seamLine;
     if (kind === 'think') {
-      g.append(el('circle', { cx: tailX, cy: tailY + 6, r: 2.8, fill: 'var(--dk-surface)', stroke: 'var(--dk-line-strong)', 'stroke-width': 1.25 }));
-      g.append(el('circle', { cx: (tailX + targetX) / 2, cy: tailY + 12.5, r: 1.8, fill: 'var(--dk-surface)', stroke: 'var(--dk-line-strong)', 'stroke-width': 1.15 }));
+      dot1 = el('circle', { r: 2.8, fill: 'var(--dk-surface)', stroke: 'var(--dk-line-strong)', 'stroke-width': 1.25 });
+      dot2 = el('circle', { r: 1.8, fill: 'var(--dk-surface)', stroke: 'var(--dk-line-strong)', 'stroke-width': 1.15 });
+      g.append(dot1, dot2);
     } else {
-      g.append(el('path', {
-        d: `M${tailX - 5.5} ${tailY - 1} L${targetX} ${Math.min(targetY - 2, tailY + 12)} L${tailX + 5.5} ${tailY - 1}`,
-        fill: 'var(--dk-surface)', stroke: 'var(--dk-line-strong)', 'stroke-width': 1.35, 'stroke-linejoin': 'round',
-      }));
+      tailPath = el('path', { fill: 'var(--dk-surface)', stroke: 'var(--dk-line-strong)', 'stroke-width': 1.35, 'stroke-linejoin': 'round' });
       // Mask seam line inside bubble
-      g.append(el('line', { x1: tailX - 4.5, y1: tailY, x2: tailX + 4.5, y2: tailY, stroke: 'var(--dk-surface)', 'stroke-width': 2.2, 'data-keep': '1' }));
+      seamLine = el('line', { stroke: 'var(--dk-surface)', 'stroke-width': 2.2, 'data-keep': '1' });
+      g.append(tailPath, seamLine);
     }
+    const positionTail = (cx, cy, bw, bh) => {
+      const tx = Math.max(cx - bw / 2 + 14, Math.min(cx + bw / 2 - 14, targetX));
+      const ty = cy + bh / 2;
+      if (kind === 'think') {
+        dot1.setAttribute('cx', tx.toFixed(1));
+        dot1.setAttribute('cy', (ty + 6).toFixed(1));
+        dot2.setAttribute('cx', ((tx + targetX) / 2).toFixed(1));
+        dot2.setAttribute('cy', (ty + 12.5).toFixed(1));
+      } else {
+        const tipY = Math.max(ty + 6, Math.min(targetY - 2, ty + 12));
+        tailPath.setAttribute('d', `M${(tx - 5.5).toFixed(1)} ${(ty - 1).toFixed(1)} L${targetX.toFixed(1)} ${tipY.toFixed(1)} L${(tx + 5.5).toFixed(1)} ${(ty - 1).toFixed(1)}`);
+        seamLine.setAttribute('x1', (tx - 4.5).toFixed(1));
+        seamLine.setAttribute('y1', ty.toFixed(1));
+        seamLine.setAttribute('x2', (tx + 4.5).toFixed(1));
+        seamLine.setAttribute('y2', ty.toFixed(1));
+      }
+    };
+    positionTail(bx, by, estW, estH);
     textEl.setAttribute('transform', `translate(${bx}, ${by - ((lines.length - 1) * lineH) / 2 + 4.5})`);
     g.append(textEl);
     g._measure = () => {
@@ -191,11 +207,15 @@
         const pw = Math.min(W - 20, bb.width + 26);
         const ph = bb.height + 16;
         const nbx = Math.max(pw / 2 + 10, Math.min(W - pw / 2 - 10, targetX));
+        const nby = Math.max(ph / 2 + 10, targetY - ph / 2 - 22);
         rect.setAttribute('x', (nbx - pw / 2).toFixed(1));
-        rect.setAttribute('y', (by - ph / 2).toFixed(1));
+        rect.setAttribute('y', (nby - ph / 2).toFixed(1));
         rect.setAttribute('width', pw.toFixed(1));
         rect.setAttribute('height', ph.toFixed(1));
-        textEl.setAttribute('transform', `translate(${nbx.toFixed(1)}, ${(by - ((lines.length - 1) * lineH) / 2 + 4.5).toFixed(1)})`);
+        positionTail(nbx, nby, pw, ph);
+        const tcx = nbx - (bb.x + bb.width / 2);
+        const tcy = nby - (bb.y + bb.height / 2);
+        textEl.setAttribute('transform', `translate(${tcx.toFixed(1)}, ${tcy.toFixed(1)})`);
       } catch {}
     };
     svg.append(g);

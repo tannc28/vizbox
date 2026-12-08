@@ -20,8 +20,8 @@ GROUPS = [
     ("illustrate", "Illustrations, Stick Figures, Storyboards & Conceptual Diagrams"),
     ("flow", "System Flows, Swimlanes, Diagrams & Arrows"),
     ("web", "Web & Mobile UI Mockups, Device Frames & Live Sandboxes"),
-    ("interactive", "Reactive State, Tabs, Compare, Drawers, Sidenotes & Scrollytelling"),
-    ("data", "Charts, Tables, Code, Diffs, JSON, Maps, Math & Icons"),
+    ("interactive", "Reactive State, Tabs, Compare, Drawers, Sidenotes, Scrollytelling & Copy-MD"),
+    ("data", "APIs, Schemas, File Trees, KPIs, Charts, Tables, Code, Diffs, JSON, Maps, Math & Icons"),
 ]
 
 def pinned(text):

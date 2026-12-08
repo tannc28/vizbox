@@ -20,7 +20,17 @@
   main.dk-blog > .doc-md > * { grid-column: text; min-width: 0; }
 
   /* Visuals & data blocks automatically break out wider than the prose column for clarity */
-  main.dk-blog :is(.dk-wide, dk-scene, dk-flow, dk-diagram, dk-excalidraw, dk-preview, dk-mock, dk-compare, dk-scrolly, dk-chart, dk-map, dk-graph, .wide, .split, .dk-bento) {
+  main.dk-blog :is(
+    .dk-wide, .wide, .split, .dk-bento,
+    dk-scene, doc-scene, dk-flow, doc-flow, dk-seq, doc-seq,
+    dk-diagram, doc-diagram, dk-excalidraw, doc-excalidraw,
+    dk-preview, doc-preview, dk-mock, doc-mock,
+    dk-compare, doc-compare, dk-scrolly, doc-scrolly,
+    dk-chart, doc-chart, dk-map, doc-map, dk-graph, doc-graph,
+    dk-diff, doc-diff, dk-vega, doc-vega, dk-table, doc-table,
+    dk-tabs, doc-tabs, dk-zoom, doc-zoom, dk-figure, doc-figure,
+    dk-video, doc-video, dk-cast, doc-cast
+  ) {
     grid-column: wide;
   }
   main.dk-blog .dk-full { grid-column: full; }

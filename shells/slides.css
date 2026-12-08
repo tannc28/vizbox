@@ -4,7 +4,7 @@
   body.dk-slides-mode { overflow: hidden; background: var(--dk-bg); }
   .dk-deck { position: relative; width: 100vw; height: 100dvh; overflow: hidden; }
   .dk-slide {
-    position: absolute; inset: 0; display: none; flex-direction: column; justify-content: center;
+    position: absolute; inset: 0; display: none; flex-direction: column; justify-content: safe center;
     padding: clamp(2rem, 5vw, 4.5rem) clamp(2rem, 7vw, 7rem) 4.5rem;
     overflow-y: auto; max-width: 1320px; margin: 0 auto; font-size: clamp(16px, 1.45vw, 22px); line-height: 1.55;
   }

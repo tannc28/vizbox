@@ -4,9 +4,7 @@
   :is(dk-mock, doc-mock) { display: block; margin: .55rem 0; font-family: var(--dk-sans); }
   .dkmk-chrome { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .45rem .75rem; background: var(--dk-code); border-bottom: 1px solid var(--dk-line); border-radius: 11px 11px 0 0; }
   .dkmk-dots { display: inline-flex; gap: 5px; }
-  .dkmk-dots i { width: 10px; height: 10px; border-radius: 50%; background: #ff5f57; display: block; }
-  .dkmk-dots i:nth-child(2) { background: #febc2e; }
-  .dkmk-dots i:nth-child(3) { background: #28c840; }
+  .dkmk-dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--dk-line-strong); display: block; }
   .dkmk-url { flex: 1 1 140px; min-width: 0; padding: .16rem .65rem; border-radius: 7px; background: var(--dk-surface); border: 1px solid var(--dk-line); font: 12px var(--dk-mono); color: var(--dk-ink2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .dkmk-sp { flex: 1; }
   .dkmk-states { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 2px; border-radius: 8px; background: var(--dk-surface); border: 1px solid var(--dk-line); }
@@ -131,6 +129,7 @@
 
   /* Compact shorthand mockup primitives (.m-bar, .m-seg, .m-btn, .m-table, .m-tr, .m-pill, .m-empty, .m-skel) */
   .dkmk-pane { padding: .65rem .75rem; background: var(--dk-bg); }
+  .dkmk-pane:has(> .mw-shell, > .mw-bar) { padding: 0; }
   .m-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin-bottom: .55rem; }
   .m-seg { display: inline-flex; background: var(--dk-surface); border: 1px solid var(--dk-line); border-radius: 6px; padding: 2px; gap: 2px; font-size: 11.5px; }
   .m-seg > span { padding: .15rem .5rem; border-radius: 4px; color: var(--dk-muted); }

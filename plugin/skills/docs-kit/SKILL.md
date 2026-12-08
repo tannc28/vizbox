@@ -56,6 +56,7 @@ Opt out of specific behaviors anytime via `data-chrome="none"`, `data-no-autolay
 | **Charts from CSV or full ECharts JSON** | ```` ```chart bar\|line\|area\|hbar\|pie\|donut\|scatter ```` | `<dk-chart type="…">` |
 | **Vega-Lite analytical chart** | ```` ```vega-lite ```` | `<dk-vega>` |
 | **Sortable / filterable table** | Markdown table or ```` ```table ```` + CSV | `<dk-table>` |
+| **HTTP API contract, DB/type schema, repo file tree, sparkline KPI strip, Copy as Markdown** | ```` ```api ````, ```` ```schema ````, ```` ```tree ````, ```` ```kpi ```` | `<dk-api>`, `<dk-schema>`, `<dk-tree>`, `<dk-kpi>`, `<dk-copy-md>` |
 | **Highlighted code / Before-After diff / JSON tree / Terminal / Cron / Math** | ```` ```lang ````, ```` ```terminal ````, ```` ```cron ````, ```` ```math ```` | `<dk-code>`, `<dk-diff>`, `<dk-json>`, `<dk-cast>`, `<dk-cron>`, `<dk-math>` |
 | **Annotated image/SVG, Comparison, Tabs, Drawer, Deep-dive card, Sidenote, Glossary, Map, Scrolly** | HTML inside Markdown | `<dk-figure>`+`<dk-pin>`, `<dk-compare>`, `<dk-tabs>`, `<dk-drawer>`, `<dk-peek>`, `<dk-note>`, `<dk-sidenote>`, `<dk-term>`+`<dk-glossary>`, `<dk-timeline>`, `<dk-map>`, `<dk-scrolly>`, `<dk-video>`, `<dk-icon>` |
 

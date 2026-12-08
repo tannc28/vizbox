@@ -1,4 +1,4 @@
-# docs-kit v1.0.0 — Reactive State, Tabs, Compare, Drawers, Sidenotes & Scrollytelling
+# docs-kit v1.0.0 — Reactive State, Tabs, Compare, Drawers, Sidenotes, Scrollytelling & Copy-MD
 
 ## dk-compare
 
@@ -7,6 +7,16 @@ dk-compare — two things side by side, or one over the other with a drag slider
 <doc-compare labels="Before|After" [mode="slider"] [start="50"]> <div>…A…</div> <div>…B…</div> </doc-compare>
 side (default): two labelled columns, stacked on narrow screens — code, config, text, tables.
 slider: B lies over A; drag the handle (or ← → when focused) to reveal — two same-size screens or images.
+```
+
+## dk-copy-md
+
+```text
+dk-copy-md — one-click "Copy as Markdown" button and DK.toMarkdown(root) LLM serializer.
+<dk-copy-md [label="Copy as Markdown"] [target="#selector"] [compact]></dk-copy-md>
+Uses window.__DK_RAW_MD when present for whole-page copy, or cleanly serializes headings, paragraphs,
+lists, tables, code blocks, callouts, and raw DSLs from <dk-flow>, <dk-scene>, <dk-diagram>, <dk-api>,
+<dk-tree>, <dk-schema>, <dk-kpi>, <dk-code>, <dk-diff>, and Mermaid while stripping SVGs and UI chrome.
 ```
 
 ## dk-drawer
@@ -110,11 +120,11 @@ Safe recursive-descent expression evaluator (ZERO eval / new Function). Fires `d
 
 ```text
 dk-steps — a step-by-step explanation with a stepper, player and highlights.
-<doc-steps [autoplay] [interval="4"] [for="#diagram"]>
+<doc-steps [autoplay] [interval="4"] [for="#diagram"] [caption="…"]>
   <section data-title="Submit the form" data-highlight="#form, .submit">…</section>
   <section data-title="Save the order">…</section>
 </doc-steps>
-One section at a time: a stepper (numbered steps joined by a progress line), a player (◀ ▶/❚❚ ▶ + progress),
+One section at a time: a stepper (numbered steps joined by a progress line), a compact player (◀ ▶/❚❚ ▶ + progress),
 keyboard ← → when focused. data-highlight = CSS selector; the matching elements inside `for` (default: the
 whole page) get .doc-hl while the step is active — walk through a diagram, mock or table. Print shows every step.
 ```
@@ -122,10 +132,11 @@ whole page) get .doc-hl while the step is active — walk through a diagram, moc
 ## dk-tabs
 
 ```text
-dk-tabs — several views in one place, one tab each.
-<doc-tabs [selected="0"]> <section data-tab="Overview">…</section> <section data-tab="SQL">…</section> </doc-tabs>
+dk-tabs — several views in one place, one tab each, with optional cross-group localStorage sync.
+<dk-tabs [selected="0"] [sync="pkg"]> <section data-tab="Overview">…</section> <section data-tab="SQL">…</section> </dk-tabs>
 Inactive panels are moved off-screen instead of display:none, because Mermaid and the wide table
 measure their content while drawing and would lay out wrongly inside a hidden element.
+Pass sync="key" to synchronize matching tab labels across multiple <dk-tabs sync="key"> groups (and persist via localStorage).
 ```
 
 ## dk-glossary, dk-term
@@ -178,6 +189,6 @@ Click-to-load poster for YouTube embeds (zero third-party tracker scripts until 
 
 ```text
 dk-zoom — pan and zoom around a large diagram or image.
-<doc-zoom [height="480"]> …large content: pre.mermaid, <svg>, <img>, a wide mock… </doc-zoom>
+<dk-zoom [height="340"]> …large content: pre.mermaid, <svg>, <img>, a wide mock… </dk-zoom>
 Drag to pan, Ctrl + wheel or the buttons to zoom, "Reset" to reset. Plain wheel still scrolls the page.
 ```

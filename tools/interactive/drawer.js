@@ -36,8 +36,8 @@
       const w = this.getAttribute('width');
       if (w) dlg.style.setProperty('--dd-w', w);
       dlg.innerHTML = `<div class="dd-head"><div class="dd-title" id="${this.id}-title" role="heading" aria-level="2">${Docs.esc(title)}</div>`
-        + `<button type="button" class="btn icon dd-max-btn" aria-pressed="false" aria-label="${Docs.esc(Docs.t('maximize'))}" title="${Docs.esc(Docs.t('maximize'))}">${Docs.icon('maximize')}</button>`
-        + `<button type="button" class="btn icon dd-close" aria-label="${Docs.esc(Docs.t('close'))}" title="${Docs.esc(Docs.t('close'))}">${Docs.icon('close')}</button></div>`
+        + `<button type="button" class="dk-btn btn icon dd-max-btn" aria-pressed="false" aria-label="${Docs.esc(Docs.t('maximize'))}" title="${Docs.esc(Docs.t('maximize'))}">${Docs.icon('maximize')}</button>`
+        + `<button type="button" class="dk-btn btn icon dd-close" aria-label="${Docs.esc(Docs.t('close'))}" title="${Docs.esc(Docs.t('close'))}">${Docs.icon('close')}</button></div>`
         + '<div class="dd-body"></div>';
       dlg.querySelector('.dd-body').append(...this.childNodes);
       this.append(dlg);

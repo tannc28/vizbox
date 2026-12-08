@@ -1,0 +1,208 @@
+@layer dk.components {
+  :is(dk-schema, doc-schema) {
+    display: block;
+    margin: .55rem 0;
+    font-family: var(--dk-sans);
+    color: var(--dk-ink);
+  }
+  .dsch-card {
+    border: 1px solid var(--dk-line);
+    border-radius: var(--dk-radius);
+    background: var(--dk-bg);
+    overflow: hidden;
+    transition: border-color .16s, box-shadow .16s;
+  }
+  :is(dk-schema, doc-schema).dsch-ref-card .dsch-card {
+    border-color: var(--dk-accent);
+    box-shadow: 0 0 0 2px var(--dk-ring);
+  }
+
+  /* Header */
+  .dsch-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    padding: .36rem .65rem;
+    background: var(--dk-surface);
+    border-bottom: 1px solid var(--dk-line);
+  }
+  .dsch-title {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    min-width: 0;
+  }
+  .dsch-ico {
+    width: 14px;
+    height: 14px;
+    color: var(--dk-accent);
+    flex: none;
+  }
+  :is(dk-schema, doc-schema) code.dsch-tname {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: 660 12.5px/1.25 var(--dk-mono);
+    color: var(--dk-ink);
+    overflow-wrap: anywhere;
+  }
+  .dsch-badge {
+    display: inline-flex;
+    align-items: center;
+    height: 18px;
+    padding: 0 .42rem;
+    border-radius: 999px;
+    border: 1px solid var(--dk-line);
+    background: var(--dk-bg);
+    font: 580 10.5px/1 var(--dk-sans);
+    color: var(--dk-ink2);
+    white-space: nowrap;
+  }
+  .dsch-hmeta {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    flex: none;
+  }
+  .dsch-count {
+    font: 500 11px/1 var(--dk-mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--dk-muted);
+  }
+
+  /* Field rows */
+  .dsch-list { display: flex; flex-direction: column; }
+  .dsch-row {
+    display: grid;
+    grid-template-columns: minmax(120px, 1.15fr) minmax(95px, .85fr) minmax(88px, auto) minmax(0, 1.6fr);
+    align-items: center;
+    gap: .25rem .65rem;
+    padding: .32rem .65rem;
+    border-bottom: 1px solid var(--dk-line);
+    font-size: 12.5px;
+    line-height: 1.38;
+    transition: background .12s;
+  }
+  .dsch-row:last-child { border-bottom: 0; }
+  .dsch-row:hover { background: var(--dk-surface); }
+  .dsch-row.dsch-ref-row {
+    background: var(--dk-accent-soft);
+    box-shadow: inset 2.5px 0 0 var(--dk-accent);
+  }
+  .dsch-row.dsch-ref-src { background: color-mix(in srgb, var(--dk-info-bg) 75%, transparent); }
+  .dsch-row.dsch-flash, :is(dk-schema, doc-schema).dsch-flash .dsch-card {
+    animation: dsch-pulse .85s ease-out;
+  }
+  @keyframes dsch-pulse {
+    0% { background: color-mix(in srgb, var(--dk-accent) 22%, var(--dk-bg)); }
+    100% { background: transparent; }
+  }
+
+  .dsch-row.is-nested .dsch-c-name {
+    padding-left: calc(var(--dsch-d, 1) * .85rem);
+    position: relative;
+  }
+  .dsch-row.is-nested .dsch-c-name::before {
+    content: "";
+    position: absolute;
+    left: calc((var(--dsch-d, 1) - 1) * .85rem + .3rem);
+    top: -4px;
+    bottom: -4px;
+    width: 1px;
+    background: var(--dk-line);
+  }
+
+  .dsch-c-name, .dsch-c-type, .dsch-c-meta, .dsch-c-desc { min-width: 0; }
+  .dsch-name {
+    font: 600 12px/1.3 var(--dk-mono);
+    color: var(--dk-ink);
+    overflow-wrap: anywhere;
+  }
+  .dsch-name.is-dep {
+    color: var(--dk-muted);
+    text-decoration: line-through;
+  }
+  .dsch-dot { color: var(--dk-muted); font-weight: 400; }
+  .dsch-type {
+    font: 500 11.5px/1.3 var(--dk-mono);
+    color: var(--dk-accent2);
+    overflow-wrap: anywhere;
+  }
+  .dsch-c-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .22rem;
+  }
+  .dsch-desc {
+    color: var(--dk-ink2);
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  /* Constraint & default pills */
+  .dsch-pill {
+    display: inline-flex;
+    align-items: center;
+    height: 17px;
+    padding: 0 .35rem;
+    border-radius: 4px;
+    border: 1px solid var(--dk-line);
+    background: var(--dk-surface);
+    color: var(--dk-ink2);
+    font: 640 10px/1 var(--dk-mono);
+    letter-spacing: .02em;
+    white-space: nowrap;
+  }
+  .dsch-pill.p-pk { background: var(--dk-info-bg); color: var(--dk-accent); border-color: var(--dk-info-line, var(--dk-line)); }
+  .dsch-pill.p-fk { background: color-mix(in srgb, var(--dk-accent2) 11%, transparent); color: var(--dk-accent2); border-color: color-mix(in srgb, var(--dk-accent2) 30%, var(--dk-line)); }
+  .dsch-pill.p-idx { background: var(--dk-code); color: var(--dk-ink2); }
+  .dsch-pill.p-req { background: var(--dk-warn-bg); color: var(--dk-warn); border-color: var(--dk-warn-line, var(--dk-line)); }
+  .dsch-pill.p-gen { background: var(--dk-idea-bg); color: var(--dk-idea); border-color: var(--dk-idea-line, var(--dk-line)); }
+  .dsch-pill.p-dep { background: var(--dk-bad-bg); color: var(--dk-bad); border-color: var(--dk-bad-line, var(--dk-line)); }
+  .dsch-pill.p-opt { background: transparent; color: var(--dk-muted); }
+  .dsch-pill.p-def { background: var(--dk-code); color: var(--dk-ink); font-weight: 550; }
+
+  /* Interactive FK reference chip */
+  .dsch-ref {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: .2rem;
+    height: 19px;
+    padding: 0 .4rem;
+    margin: 0;
+    border: 1px solid var(--dk-info-line, var(--dk-line));
+    border-radius: 4px;
+    background: var(--dk-info-bg);
+    color: var(--dk-accent);
+    font: 600 10.5px/1 var(--dk-mono);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background .12s, border-color .12s;
+  }
+  .dsch-ref:hover, .dsch-ref:focus-visible {
+    outline: none;
+    background: var(--dk-accent);
+    border-color: var(--dk-accent);
+    color: var(--dk-on-accent);
+  }
+  .dsch-ref-ico { width: 10px; height: 10px; flex: none; }
+
+  .dsch-cap {
+    padding: .3rem .65rem;
+    border-top: 1px solid var(--dk-line);
+    background: var(--dk-surface);
+    font-size: 11.5px;
+    color: var(--dk-muted);
+  }
+
+  @media (max-width: 600px) {
+    .dsch-row {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: .18rem .45rem;
+    }
+    .dsch-c-meta, .dsch-c-desc { grid-column: 1 / -1; }
+  }
+}
