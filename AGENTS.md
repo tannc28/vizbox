@@ -65,11 +65,16 @@ Set `data-shell="doc|blog|magazine|slides|bento|none"` and optional `data-theme=
 All VizBox styles live inside `@layer vz.*`, so ANY `<style>` you write overrides the kit cleanly without `!important`.
 Opt out of specific behaviors anytime via `data-chrome="none"`, `data-no-autolayout`, `data-no-autotable`, `data-no-persist`.
 
-## 2. Visual Decision Tree — Pick the Right Tool Fast (51 Tools)
+## 2. Visual Decision Tree — Pick the Right Tool Fast (56 Tools)
 
 | What you want to show | Markdown fence | HTML tag |
 |---|---|---|
 | **Studio vector illustrations** (Open Doodles, Humaaans, GitLab Tech Spots, Flowbite 3D) | ```` ```illust ```` (`name: doodle:coffee`) | `<vz-illust name="doodle:*\|human:*\|spot:*\|flowbite:*\|gitlab:*" tone="accent" height="200">` (46 offline CC0/MIT + 300+ CDN, auto Light/Dark, Export SVG/PNG) |
+| **On-demand 3D scenes** (stacked architecture layers, 3D math/ML surface, network globe, `.glb` model) | ```` ```3d layers\|surface\|globe\|model ```` | `<vz-3d type="layers\|surface\|globe\|model" height="340">` (lazy-loads Three.js ESM from CDN + instant offline/print vector fallback) |
+| **Interactive collapsible mindmap** from indented bullets | ```` ```mindmap [both\|right] ```` | `<vz-mindmap layout="both\|right">` |
+| **Project roadmap / sprint / release Gantt chart** | ```` ```gantt ```` (`Label \| 2026-12-01..2026-12-06 \| 80% \| ok` or `W1..W4`) | `<vz-gantt today="2026-12-09">` |
+| **Relational database ER diagram** (Crow's Foot `1:1`, `1:N`, `N:M`) | ```` ```erd ```` (`table name` + `a.id 1:N b.a_id : "label"`) | `<vz-erd>` |
+| **Kanban / sprint / brainstorm column board** | ```` ```board [compact] ```` (`col Title (tone)` + `- Item \| tone \| badge`) | `<vz-board cols="3">` |
 | **Editorial characters / storyboard / physical scene / camera ROI** | ```` ```scene clean\|sketch strip cols=3 ```` or ```` ```scene clean stage ```` | `<vz-scene>` (`body="editorial\|flat\|bean\|stick"`, `hair=short\|bob\|part\|wave\|bun\|cap`, `glasses`, 16 poses, 19+ props, speech bubbles, Export SVG/PNG) |
 | **Conceptual diagram** (feedback loop, iceberg, 2×2 matrix, pyramid, funnel, Venn, trade-off scale) | ```` ```diagram cycle\|iceberg\|quadrant\|pyramid\|funnel\|venn\|scale [sketch] ```` | `<vz-diagram type="…">` |
 | **System / business flow with zones, real arrowheads & return loops** | ```` ```flow static\|interactive ortho\|curve [sketch] ```` | `<vz-flow>` + `<vz-zone>` + `<vz-node icon="…">` + `<vz-hop back dashed>` |

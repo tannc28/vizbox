@@ -1,0 +1,75 @@
+/* vz-3d — on-demand declarative Three.js 3D scene + instant vector fallback */
+@layer vz.components {
+  vz-3d { display: block; margin: .85rem 0; }
+  .vz3d-frame {
+    border: 1px solid var(--vz-line);
+    border-radius: var(--vz-radius);
+    background: var(--vz-surface);
+    overflow: hidden;
+  }
+  .vz3d-bar {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: .35rem;
+    padding: .42rem .62rem;
+    border-bottom: 1px solid var(--vz-line);
+    background: var(--vz-surface);
+  }
+  .vz3d-title {
+    font-size: 12.5px;
+    font-weight: 650;
+    color: var(--vz-ink);
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .vz3d-pill {
+    flex: none;
+    font: 600 10px/1 var(--vz-mono);
+    padding: .18rem .44rem;
+    border-radius: 999px;
+    background: var(--vz-accent-soft);
+    color: var(--vz-accent);
+    white-space: nowrap;
+  }
+  .vz3d-sp { flex: 1; }
+  .vz3d-stage {
+    position: relative;
+    width: 100%;
+    background-color: var(--vz-bg);
+    background-image: radial-gradient(color-mix(in srgb, var(--vz-line-strong) 55%, transparent) 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+  .vz3d-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+  .vz3d-svg:active { cursor: grabbing; }
+  .vz3d-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100% !important;
+    height: 100% !important;
+    display: block;
+    cursor: grab;
+  }
+  .vz3d-canvas:active { cursor: grabbing; }
+  .vz3d-print-only { opacity: 0; pointer-events: none; }
+  .vz3d-cap {
+    margin-top: .4rem;
+    font-size: 12px;
+    color: var(--vz-muted);
+    text-align: center;
+  }
+  @media print {
+    .vz3d-bar { display: none !important; }
+    .vz3d-canvas { display: none !important; }
+    .vz3d-print-only { opacity: 1 !important; pointer-events: auto; }
+  }
+}

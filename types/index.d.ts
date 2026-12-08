@@ -806,6 +806,13 @@ export interface VZIntrinsicElements {
   'vz-icon': VZIconAttributes;
   'vz-command': VZCommandAttributes;
 
+  // Illustrate & 3D
+  'vz-mindmap': VZBaseAttributes & { layout?: 'both' | 'right'; title?: string; caption?: string; exportable?: boolean | string };
+  'vz-3d': VZBaseAttributes & { type?: 'layers' | 'surface' | 'globe' | 'model'; height?: number | string; title?: string; caption?: string; src?: string; rotate?: boolean | string; vector?: boolean | string; renderer?: 'webgl' | 'svg' };
+  'vz-gantt': VZBaseAttributes & { title?: string; today?: string; caption?: string; exportable?: boolean | string };
+  'vz-erd': VZBaseAttributes & { title?: string; caption?: string; exportable?: boolean | string };
+  'vz-board': VZBaseAttributes & { cols?: number | string; compact?: boolean | string };
+
   // Markdown container
   'vz-md': VZMdAttributes;
 }
@@ -909,6 +916,11 @@ declare global {
     'vz-view': HTMLElement;
     'vz-icon': HTMLElement;
     'vz-command': HTMLElement;
+    'vz-mindmap': HTMLElement;
+    'vz-3d': HTMLElement;
+    'vz-gantt': HTMLElement;
+    'vz-erd': HTMLElement;
+    'vz-board': HTMLElement;
     'vz-md': HTMLElement;
   }
 

@@ -104,7 +104,7 @@ def build():
     router = [
         "# VizBox",
         "",
-        "> Headless visual toolbox for web pages & fast AI artifacts — 51 zero-build CDN `<vz-*>` web components for",
+        "> Headless visual toolbox for web pages & fast AI artifacts — 56 zero-build on-demand CDN `<vz-*>` web components for",
         "> editorial illustrations, storyboards, conceptual diagrams, multi-zone flows, API contracts, interactive web mockups,",
         "> live HTML sandboxes, reactive explainers, charts, and opt-in page shells. Zero CSS lock-in. Apache-2.0.",
         "",
@@ -144,7 +144,7 @@ def build():
         "## Complete Single-File Reference & Live Portal",
         "",
         f"- [Full reference]({CDN}/llms-full.txt): guide + runtime + every tool reference in one file",
-        f"- [Public Portal]({PAGES}/): interactive 51-tool catalog & live theme playground",
+        f"- [Public Portal]({PAGES}/): interactive 56-tool catalog & live theme playground",
         f"- [Visual Studio Builder]({PAGES}/portal/builder.html): shareable `#s=` diagrams, illustrations & 2x PNG export",
         f"- [Gallery]({PAGES}/gallery.html): every component running live",
         "",

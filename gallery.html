@@ -594,7 +594,83 @@ sequenceDiagram
       <section data-title="Bake or export standalone assets"><p>Bake a single zero-CDN HTML file or export Light + Dark SVGs for GitHub READMEs.</p></section>
     </vz-steps>
 
-    <h2 id="errors"><span class="num">35</span>Errors show inside the page</h2>
+    <h2 id="ondemand-tools"><span class="num">35</span>On-Demand AI Artifact Tools — mindmap, gantt, board, ERD &amp; declarative 3D</h2>
+    <vz-mindmap title="VizBox Architecture" layout="both">
+      <script type="text/plain">
+        VizBox v0.1
+          - Headless Core (accent)
+            - @layer vz.*
+            - Zero CSS lock-in
+          - On-Demand Tools (ok)
+            - 3D Three.js ESM
+            - Mindmap & Gantt
+            - ERD & Board
+          - AI Native (idea)
+            - Zero-dep MCP Server
+            - Progressive llms.txt
+      </script>
+    </vz-mindmap>
+    <vz-gantt title="Release Roadmap" today="2026-12-09">
+      <script type="text/plain">
+        group Phase 1 · Core & CLI
+          Headless core.js | 2026-12-01..2026-12-05 | 100% | ok
+          CLI + MCP Server | 2026-12-04..2026-12-08 | 100% | accent
+        group Phase 2 · On-Demand Visuals
+          3D, Mindmap, ERD | 2026-12-08..2026-12-11 | 70%  | info | +5 tools
+          Public Launch    | 2026-12-12 | milestone | warn | v0.1.0
+      </script>
+    </vz-gantt>
+    <vz-board cols="3">
+      <script type="text/plain">
+        col Next (muted)
+          - SQLite WASM pack | idea | Plugin
+          - Slide PDF helper | info | CLI
+        col Building (accent)
+          - Declarative 3D scenes | accent | Three.js ESM
+          - Relational ERD | info | Crow's Foot
+        col Shipped (ok)
+          - Headless core.js | ok | 0% lock-in
+          - 56 On-Demand Tools | ok | Apache-2.0
+      </script>
+    </vz-board>
+    <vz-erd title="Multi-Site Ticketing Schema">
+      <script type="text/plain">
+        table sites (info)
+          id uuid PK
+          code varchar(32) UQ
+          name text
+        table sessions (accent)
+          id uuid PK
+          site_id uuid FK
+          scans int
+          passes int
+        table alerts (bad)
+          id uuid PK
+          session_id uuid FK
+          severity varchar(16)
+        sites.id 1:N sessions.site_id : "hosts"
+        sessions.id 1:N alerts.session_id : "triggers"
+      </script>
+    </vz-erd>
+    <div class="grid">
+      <vz-3d type="layers" height="320" title="3D Edge-to-Cloud Stack">
+        <script type="text/plain">
+          layer Edge (info)    : QR Gate, Sync Agent
+          layer API  (accent)  : Gateway, Ticket Service
+          layer Data (ok)      : Postgres, Redis
+          link QR Gate -> Gateway (info)
+          link Ticket Service -> Postgres (ok)
+        </script>
+      </vz-3d>
+      <vz-3d type="surface" height="320" title="3D Loss Surface z = cos(r) * exp(-0.18*r)">
+        <script type="text/plain">
+          fn: cos(r) * exp(-0.18 * r)
+          range: -3.2..3.2
+        </script>
+      </vz-3d>
+    </div>
+
+    <h2 id="errors"><span class="num">36</span>Errors show inside the page</h2>
     <vz-json>{ not JSON }</vz-json>
   </main>
 </div>

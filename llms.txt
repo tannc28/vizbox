@@ -1,6 +1,6 @@
 # VizBox
 
-> Headless visual toolbox for web pages & fast AI artifacts — 51 zero-build CDN `<vz-*>` web components for
+> Headless visual toolbox for web pages & fast AI artifacts — 56 zero-build on-demand CDN `<vz-*>` web components for
 > editorial illustrations, storyboards, conceptual diagrams, multi-zone flows, API contracts, interactive web mockups,
 > live HTML sandboxes, reactive explainers, charts, and opt-in page shells. Zero CSS lock-in. Apache-2.0.
 
@@ -12,15 +12,15 @@
 
 - [Guide & Decision Tree](https://cdn.jsdelivr.net/npm/vizbox@0.1.0/AGENTS.md): start here — creative freedom modes, compact DSLs, rules
 - [Shells, Themes & Extension API](https://cdn.jsdelivr.net/npm/vizbox@0.1.0/llms/shells.txt): 5 shells + `artifact`, 6 themes (`light|paper|mono|sepia|dark|blueprint`), headless opt-outs, `window.VZ` hooks
-- [Editorial Illustrations, Storyboards & Conceptual Diagrams](https://cdn.jsdelivr.net/npm/vizbox@0.1.0/llms/illustrate.txt): `<vz-diagram>`, `<vz-excalidraw>`, `<vz-figure>`, `<vz-illust>`, `<vz-scene>`, `VZ_STAMPS`, `<vz-svg>`
+- [Editorial Illustrations, Storyboards & Conceptual Diagrams](https://cdn.jsdelivr.net/npm/vizbox@0.1.0/llms/illustrate.txt): `<vz-diagram>`, `<vz-excalidraw>`, `<vz-figure>`, `<vz-illust>`, `<vz-mindmap>`, `<vz-scene>`, `<vz-3d>`, `VZ_STAMPS`, `<vz-svg>`
 - [System Flows, Swimlanes, Diagrams & Arrows](https://cdn.jsdelivr.net/npm/vizbox@0.1.0/llms/flow.txt): `<vz-arrow>`, `<vz-flow>`, `<vz-graph>`, `<vz-seq>`, `pre.mermaid`
 - [Web & Mobile UI Mockups, Device Frames & Live Sandboxes](https://cdn.jsdelivr.net/npm/vizbox@0.1.0/llms/web.txt): `<vz-device>`, `<vz-mock>`, `<vz-preview>`
-- [Callouts, Cards, Steps, Reactive State, Tabs, Drawers, Sidenotes, Scrollytelling & Copy-MD](https://cdn.jsdelivr.net/npm/vizbox@0.1.0/llms/interactive.txt): `<vz-callout>`, `<vz-cards>`, `<vz-card>`, `<vz-compare>`, `<vz-copy-md>`, `<vz-drawer>`, `<vz-mark>`, `<vz-note>`, `<vz-peek>`, `<vz-scrolly>`, `<vz-sidenote>`, `<vz-state>`, `<vz-slider>`, `<vz-toggle>`, `<vz-select>`, `<vz-out>`, `<vz-steps>`, `<vz-tabs>`, `<vz-term>`, `<vz-glossary>`, `<vz-timeline>`, `<vz-tour>`, `<vz-video>`, `<vz-zoom>`
-- [Commands, APIs, Schemas, File Trees, KPIs, Charts, Tables, Code, Diffs, JSON, Maps, Math & Icons](https://cdn.jsdelivr.net/npm/vizbox@0.1.0/llms/data.txt): `<vz-api>`, `<vz-cast>`, `<vz-chart>`, `<vz-code>`, `<vz-command>`, `<vz-cron>`, `<vz-diff>`, `<vz-icon>`, `<vz-json>`, `<vz-kpi>`, `<vz-map>`, `<vz-math>`, `<vz-schema>`, `<vz-table>`, `<vz-tree>`, `<vz-vega>`
+- [Callouts, Cards, Steps, Reactive State, Tabs, Drawers, Sidenotes, Scrollytelling & Copy-MD](https://cdn.jsdelivr.net/npm/vizbox@0.1.0/llms/interactive.txt): `<vz-board>`, `<vz-callout>`, `<vz-cards>`, `<vz-card>`, `<vz-compare>`, `<vz-copy-md>`, `<vz-drawer>`, `<vz-mark>`, `<vz-note>`, `<vz-peek>`, `<vz-scrolly>`, `<vz-sidenote>`, `<vz-state>`, `<vz-slider>`, `<vz-toggle>`, `<vz-select>`, `<vz-out>`, `<vz-steps>`, `<vz-tabs>`, `<vz-term>`, `<vz-glossary>`, `<vz-timeline>`, `<vz-tour>`, `<vz-video>`, `<vz-zoom>`
+- [Commands, APIs, Schemas, File Trees, KPIs, Charts, Tables, Code, Diffs, JSON, Maps, Math & Icons](https://cdn.jsdelivr.net/npm/vizbox@0.1.0/llms/data.txt): `<vz-api>`, `<vz-cast>`, `<vz-chart>`, `<vz-code>`, `<vz-command>`, `<vz-cron>`, `<vz-diff>`, `<vz-erd>`, `<vz-gantt>`, `<vz-icon>`, `<vz-json>`, `<vz-kpi>`, `<vz-map>`, `<vz-math>`, `<vz-schema>`, `<vz-table>`, `<vz-tree>`, `<vz-vega>`
 
 ## Complete Single-File Reference & Live Portal
 
 - [Full reference](https://cdn.jsdelivr.net/npm/vizbox@0.1.0/llms-full.txt): guide + runtime + every tool reference in one file
-- [Public Portal](https://tannc28.github.io/vizbox/): interactive 51-tool catalog & live theme playground
+- [Public Portal](https://tannc28.github.io/vizbox/): interactive 56-tool catalog & live theme playground
 - [Visual Studio Builder](https://tannc28.github.io/vizbox/portal/builder.html): shareable `#s=` diagrams, illustrations & 2x PNG export
 - [Gallery](https://tannc28.github.io/vizbox/gallery.html): every component running live

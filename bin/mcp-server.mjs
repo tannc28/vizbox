@@ -738,7 +738,7 @@ ${md.trimEnd()}
  * shared with portal/builder.html (CompressionStream('deflate-raw')).
  */
 export function studioUrl({ mode = 'scene', source = '', style, theme, opts } = {}) {
-  const validModes = new Set(['scene', 'illust', 'diagram', 'flow', 'api', 'schema', 'kpi', 'tree']);
+  const validModes = new Set(['scene', 'illust', 'diagram', 'flow', 'mindmap', '3d', 'gantt', 'erd', 'board', 'api', 'schema', 'kpi', 'tree']);
   const m = String(mode || 'scene').toLowerCase();
   if (!validModes.has(m)) {
     throw new Error(`Invalid studio mode "${mode}". Choose one of: ${[...validModes].join(', ')}`);
@@ -1299,7 +1299,7 @@ const MCP_TOOLS = [
       properties: {
         mode: {
           type: 'string',
-          enum: ['scene', 'illust', 'diagram', 'flow', 'api', 'schema', 'kpi', 'tree'],
+          enum: ['scene', 'illust', 'diagram', 'flow', 'mindmap', '3d', 'gantt', 'erd', 'board', 'api', 'schema', 'kpi', 'tree'],
           description: 'Visual Studio mode (default: "scene").',
         },
         source: {

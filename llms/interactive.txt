@@ -1,5 +1,24 @@
 # VizBox v0.1.0 — Callouts, Cards, Steps, Reactive State, Tabs, Drawers, Sidenotes, Scrollytelling & Copy-MD
 
+## vz-board
+
+```text
+vz-board — zero-dependency responsive Kanban, sprint, brainstorm & matrix column board.
+<vz-board [cols="3"] [compact]>
+  <script type="text/plain">
+    col Backlog (muted)
+      - Offline SQLite WASM | idea | Plugin pack
+      - PDF slide export    | info | v0.2
+    col In Progress (accent)
+      - Declarative 3D      | accent | Three.js on-demand
+    col Shipped (ok)
+      - Headless core.js    | ok | 0% CSS lock-in
+  </script>
+</vz-board>
+In Markdown: ```board [compact] fence.
+Each column starts with `col Title (tone)` and each card is `- Title | tone | tag | optional note`.
+```
+
 ## vz-callout
 
 ```text

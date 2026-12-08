@@ -439,6 +439,27 @@
       }
       return args ? fence('bash', args) : '';
     }
+    if (tag === 'VZ-MINDMAP') {
+      const raw = readRawScript(node);
+      return raw.trim() ? fence('mindmap', raw) : '';
+    }
+    if (tag === 'VZ-GANTT') {
+      const raw = readRawScript(node);
+      return raw.trim() ? fence('gantt', raw) : '';
+    }
+    if (tag === 'VZ-ERD') {
+      const raw = readRawScript(node);
+      return raw.trim() ? fence('erd', raw) : '';
+    }
+    if (tag === 'VZ-BOARD') {
+      const raw = readRawScript(node);
+      return raw.trim() ? fence('board', raw) : '';
+    }
+    if (tag === 'VZ-3D') {
+      const type = node.getAttribute?.('type') || 'layers';
+      const raw = readRawScript(node);
+      return raw.trim() ? fence(`3d ${type}`, raw) : '';
+    }
 
     // Mermaid pre blocks
     if (tag === 'PRE' && hasClass(node, 'mermaid')) {

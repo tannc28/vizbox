@@ -8,9 +8,9 @@
 
 **Headless Visual Toolbox for Web Pages & Fast AI Artifacts — Zero Build · Zero Lock-In · Apache-2.0.**
 
-51 zero-build CDN `<vz-*>` web components for editorial illustrations, storyboards, multi-zone system flows, HTTP API contracts, live sandboxes, sparklines, charts, and interactive explainers — plus 5 opt-in page shells, a zero-dependency CLI, and an MCP server.
+56 zero-build on-demand CDN `<vz-*>` web components for editorial illustrations, declarative Three.js 3D scenes, mindmaps, multi-zone system flows, Gantt roadmaps, ERDs, Kanban boards, HTTP API contracts, live sandboxes, sparklines, charts, and interactive explainers — plus 5 opt-in page shells, a zero-dependency CLI, and an MCP server.
 
-Explore all 51 live components in the **[Interactive Toolbox](https://tannc28.github.io/vizbox/)** or craft shareable `#s=` visuals with 1-click 2x PNG export in **[Visual Studio](https://tannc28.github.io/vizbox/portal/builder.html)**.
+Explore all 56 live components in the **[Interactive Toolbox](https://tannc28.github.io/vizbox/)** or craft shareable `#s=` visuals with 1-click 2x PNG export in **[Visual Studio](https://tannc28.github.io/vizbox/portal/builder.html)**.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
@@ -133,7 +133,7 @@ Exposes 7 focused tools (`list_tools`, `get_tool_docs`, `list_illustrations`, `s
 | --- | --- | --- | --- | --- | --- |
 | **Build step / `node_modules`** | **None (1 `<script>` tag)** | Managed SaaS | Full SSG build | None | None |
 | **Creative & CSS freedom** | **Headless `@layer vz.*` (0% lock-in)** | No (hosted) | No (owns site) | Static embed | Static embed |
-| **Visual scope** | **51 tools** (art, flows, API, charts, UI mocks, reactive) | Docs UI + OpenAPI | Docs UI + Markdown | Graph diagrams | Freehand canvas |
+| **Visual scope** | **56 tools** (art, 3D, mindmap, flows, Gantt, ERD, API, charts, UI mocks, reactive) | Docs UI + OpenAPI | Docs UI + Markdown | Graph diagrams | Freehand canvas |
 | **Fast AI Artifacts** | **Built-in (`--shell artifact` + MCP)** | No | No | Manual | Manual |
 | **Offline single-file HTML** | **Yes (`file://` & `bake`)** | No | No | No | `.excalidraw` only |
 | **Shareable links + 2x PNG** | **Yes (`#s=` + `VZ.exportPNG`)** | No | No | Yes | Yes |
@@ -142,15 +142,15 @@ Exposes 7 focused tools (`list_tools`, `get_tool_docs`, `list_illustrations`, `s
 
 ---
 
-## 51-Tool Toolbox at a Glance
+## 56-Tool On-Demand Toolbox at a Glance
 
 | Group | Components | Highlights |
 | --- | --- | --- |
-| **Illustrations (7)** | `<vz-illust>`, `<vz-scene>`, `<vz-diagram>`, `<vz-svg>`, `<vz-excalidraw>`, `<vz-figure>`, `VZ_STAMPS` | **46 offline** CC0/MIT SVGs (Open Doodles, Humaaans, GitLab Spots) + **300+ CDN** Flowbite 3D & GitLab SVGs; Swiss `editorial` characters (`hair`, `glasses`, 16 poses, 19+ props); 7 conceptual diagrams (`cycle`, `iceberg`, `quadrant`, `pyramid`, `funnel`, `venn`, `scale`). |
+| **Illustrations & 3D (9)** | `<vz-illust>`, `<vz-scene>`, `<vz-diagram>`, `<vz-mindmap>`, `<vz-3d>`, `<vz-svg>`, `<vz-excalidraw>`, `<vz-figure>`, `VZ_STAMPS` | **46 offline** CC0/MIT SVGs + **300+ CDN** Flowbite 3D & GitLab SVGs; Swiss `editorial` characters; 7 conceptual diagrams; zero-dep collapsible **mindmap**; on-demand **Three.js 3D** (`layers`, `surface`, `globe`, `.glb` + instant offline vector fallback). |
 | **Flows & Graphs (4)** | `<vz-flow>`, `<vz-seq>`, `<vz-graph>`, `<vz-arrow>` | Multi-zone `<vz-zone>` swimlanes, obstacle-avoiding ortho/curve arrows, mobile gutter return loops, interactive walkthroughs, Cytoscape compound clusters, plus Mermaid v11 (`sketch` / `elk` / live theme swap). |
 | **Web & Mockups (4)** | `<vz-preview>`, `<vz-mock>`, `<vz-device>`, `<vz-compare>` | Sandboxed `iframe` HTML/CSS/JS playground (Desktop/Tablet/Mobile + live editor), zero-JS multi-state UI mockups, pure-CSS device frames (`phone`/`tablet`/`laptop`/`browser`), before/after comparison slider. |
-| **Interactive (18)** | `<vz-callout>`, `<vz-cards>` / `<vz-card>`, `<vz-steps>` (+ `static`), `<vz-state>` / `<vz-slider>` / `<vz-toggle>` / `<vz-select>` / `<vz-out>`, `<vz-tabs>`, `<vz-drawer>`, `<vz-peek>`, `<vz-note>`, `<vz-sidenote>`, `<vz-scrolly>`, `<vz-tour>`, `<vz-timeline>`, `<vz-zoom>`, `<vz-mark>`, `<vz-term>` / `<vz-glossary>`, `<vz-video>`, `<vz-copy-md>` | Headless admonitions, responsive feature/bento card grids, static & interactive step rails, zero-`eval` reactive sliders/formulas, Tufte sidenotes, scrollytelling, spotlight tours, and 1-click **Copy as Markdown** for LLMs. |
-| **Data, Specs & Code (18)** | `<vz-command>`, `<vz-api>`, `<vz-schema>`, `<vz-tree>`, `<vz-kpi>`, `<vz-code>`, `<vz-diff>`, `<vz-table>`, `<vz-chart>`, `<vz-vega>`, `<vz-json>`, `<vz-cast>`, `<vz-cron>`, `<vz-math>`, `<vz-map>`, `<vz-icon>`, `pre.mermaid`, `bin/bake.py` | Synced `npm`/`pnpm`/`yarn`/`bun` command bars, 2-column HTTP API cards with cURL/fetch & live Try, DB schema cards with PK/FK/IDX/GEN pills, collapsible diffable file trees, zero-dep SVG sparklines, Apache ECharts, Vega-Lite, MapLibre GL, KaTeX, asciinema, and 172 bundled Lucide icons. |
+| **Interactive (19)** | `<vz-callout>`, `<vz-cards>` / `<vz-card>`, `<vz-board>`, `<vz-steps>` (+ `static`), `<vz-state>` / `<vz-slider>` / `<vz-toggle>` / `<vz-select>` / `<vz-out>`, `<vz-tabs>`, `<vz-drawer>`, `<vz-peek>`, `<vz-note>`, `<vz-sidenote>`, `<vz-scrolly>`, `<vz-tour>`, `<vz-timeline>`, `<vz-zoom>`, `<vz-mark>`, `<vz-term>` / `<vz-glossary>`, `<vz-video>`, `<vz-copy-md>` | Headless admonitions, responsive card grids, Kanban/matrix boards, static & interactive step rails, zero-`eval` reactive sliders/formulas, Tufte sidenotes, scrollytelling, spotlight tours, and 1-click **Copy as Markdown** for LLMs. |
+| **Data, Specs & Code (20)** | `<vz-command>`, `<vz-api>`, `<vz-schema>`, `<vz-erd>`, `<vz-gantt>`, `<vz-tree>`, `<vz-kpi>`, `<vz-code>`, `<vz-diff>`, `<vz-table>`, `<vz-chart>`, `<vz-vega>`, `<vz-json>`, `<vz-cast>`, `<vz-cron>`, `<vz-math>`, `<vz-map>`, `<vz-icon>`, `pre.mermaid`, `bin/bake.py` | Synced `npm`/`pnpm`/`yarn`/`bun` bars, 2-column HTTP API cards, DB schemas, Crow's Foot **ERDs**, project **Gantt** roadmaps, diffable file trees, zero-dep sparklines, Apache ECharts, Vega-Lite, MapLibre GL, KaTeX, asciinema, and 172 bundled Lucide icons. |
 
 ---
 

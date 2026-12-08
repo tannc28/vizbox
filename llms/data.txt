@@ -95,6 +95,48 @@ vz-diff — side-by-side or unified before/after diff; switches theme live witho
 </vz-diff>
 ```
 
+## vz-erd
+
+```text
+vz-erd — zero-dependency relational database ER diagram with Crow's Foot connectors (1:1, 1:N, N:M).
+<vz-erd [title="…"] [exportable]>
+  <script type="text/plain">
+    table sites (info)
+      id uuid PK
+      code varchar(32) UQ
+      name text
+    table sessions (accent)
+      id uuid PK
+      site_id uuid FK
+      scans int
+    sites.id 1:N sessions.site_id : "hosts"
+  </script>
+</vz-erd>
+In Markdown: ```erd [exportable] fence.
+Auto-lays out tables in topological columns, draws Crow's Foot cardinality connectors,
+highlights connected foreign keys on hover, and exports standalone SVG / 2x PNG.
+```
+
+## vz-gantt
+
+```text
+vz-gantt — zero-dependency SVG project roadmap, sprint & release Gantt chart.
+<vz-gantt [title="…"] [today="2026-12-10"] [exportable]>
+  <script type="text/plain">
+    today: 2026-12-10
+    group Phase 1 · Core
+      Rebrand VizBox | 2026-12-01..2026-12-06 | 100% | ok
+      CLI + MCP      | 2026-12-04..2026-12-08 | 100% | accent
+    group Phase 2 · Launch
+      Publish v0.1   | 2026-12-09..2026-12-12 | 40%  | info | npm
+      Go-Live        | 2026-12-12 | milestone | warn
+  </script>
+</vz-gantt>
+In Markdown: ```gantt [exportable] fence.
+Supports ISO dates (YYYY-MM-DD..YYYY-MM-DD) or abstract units (W1..W3, D1..D5, 0..10),
+group headers, progress fills, diamond milestones, vertical today marker, SVG & 2x PNG export.
+```
+
 ## vz-icon
 
 ```text

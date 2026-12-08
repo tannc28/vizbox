@@ -9,7 +9,7 @@
     {
       "name": "vizbox",
       "source": "./plugin",
-      "description": "Build fast interactive AI artifacts, visual docs, explainers, and custom HTML pages with 51 zero-build <vz-*> web components (diagrams, illustrations, flows, charts, tables, sandboxes, API cards) and zero CSS lock-in."
+      "description": "Build fast interactive AI artifacts, visual docs, explainers, and custom HTML pages with 56 zero-build on-demand <vz-*> web components (diagrams, 3D scenes, mindmaps, illustrations, flows, Gantt, ERDs, charts, tables, sandboxes, API cards) and zero CSS lock-in."
     }
   ]
 }

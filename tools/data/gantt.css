@@ -1,0 +1,23 @@
+/* vz-gantt — zero-dependency SVG Gantt roadmap chart */
+@layer vz.components {
+  vz-gantt { display: block; margin: .85rem 0; }
+  .vzgt-frame {
+    position: relative;
+    overflow-x: auto;
+    border: 1px solid var(--vz-line);
+    border-radius: var(--vz-radius);
+    background: var(--vz-bg);
+  }
+  .vzgt-svg {
+    display: block;
+    width: 100%;
+    min-width: 680px;
+    height: auto;
+  }
+  .vzgt-cap {
+    margin-top: .4rem;
+    font-size: 12px;
+    color: var(--vz-muted);
+    text-align: center;
+  }
+}

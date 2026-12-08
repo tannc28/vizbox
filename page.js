@@ -208,6 +208,25 @@
       const mode = !/\bmode=/.test(attrs) ? flags.find(f => ['npx', 'add', 'dev', 'run', 'exec', 'install'].includes(f.toLowerCase())) : '';
       return `<vz-command${mode ? ` mode="${VZ.esc(mode.toLowerCase())}"` : ''}${attrs}><script type="text/plain">${scriptText(text)}</script></vz-command>`;
     }
+    if (kind === 'mindmap') {
+      const layout = !/\blayout=/.test(attrs) ? flags.find(f => ['both', 'right'].includes(f.toLowerCase())) : '';
+      return `<vz-mindmap${layout ? ` layout="${VZ.esc(layout.toLowerCase())}"` : ''}${attrs}><script type="text/plain">${scriptText(text)}</script></vz-mindmap>`;
+    }
+    if (kind === 'gantt') {
+      return `<vz-gantt${attrs}><script type="text/plain">${scriptText(text)}</script></vz-gantt>`;
+    }
+    if (kind === 'erd') {
+      return `<vz-erd${attrs}><script type="text/plain">${scriptText(text)}</script></vz-erd>`;
+    }
+    if (kind === 'board' || kind === 'kanban') {
+      const compact = flags.includes('compact') ? ' compact' : '';
+      return `<vz-board${compact}${attrs}><script type="text/plain">${scriptText(text)}</script></vz-board>`;
+    }
+    if (kind === '3d' || kind === 'scene3d') {
+      const type = !/\btype=/.test(attrs) ? flags.find(f => ['layers', 'surface', 'globe', 'model'].includes(f.toLowerCase())) : '';
+      const rot = flags.includes('rotate') ? ' rotate' : '';
+      return `<vz-3d${type ? ` type="${VZ.esc(type.toLowerCase())}"` : ''}${rot}${attrs}><script type="text/plain">${scriptText(text)}</script></vz-3d>`;
+    }
     if (kind) return `<vz-code lang="${VZ.esc(kind)}"${attrs}><script type="text/plain">${scriptText(text)}</script></vz-code>`;
     return false;
   }

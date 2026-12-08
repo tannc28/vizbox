@@ -191,7 +191,7 @@
 
 <header class="tb-bar">
   <div class="tb-brand"><span class="tb-mark">vz</span>vizbox <span class="tb-ver">v0.1.0</span></div>
-  <input id="q" class="tb-search" type="search" placeholder="Search 51 tools, tags, fences...  ( ⌘K / )" aria-label="Filter tools">
+  <input id="q" class="tb-search" type="search" placeholder="Search 56 tools, tags, fences...  ( ⌘K / )" aria-label="Filter tools">
   <div class="tb-cdn-group">
     <button type="button" class="vz-btn sm" data-copy-raw='<script src="https://cdn.jsdelivr.net/npm/vizbox@0.1.0/core.js" defer></script>' data-msg="Headless core.js CDN copied">core.js</button>
     <button type="button" class="vz-btn sm" data-copy-raw='<script src="https://cdn.jsdelivr.net/npm/vizbox@0.1.0/page.js" data-shell="doc"></script>' data-msg="Instant page.js CDN copied">page.js</button>
@@ -221,12 +221,12 @@
     <div class="tb-nav-tools">
       <div class="tb-sec-h">Tools</div>
       <div class="tb-cat-list" id="cat-list">
-        <button type="button" class="tb-cat on" data-cat="all">All tools <span>51</span></button>
-        <button type="button" class="tb-cat" data-cat="illustrate">Illustrate &amp; draw <span>7</span></button>
+        <button type="button" class="tb-cat on" data-cat="all">All tools <span>56</span></button>
+        <button type="button" class="tb-cat" data-cat="illustrate">Illustrate &amp; 3D <span>9</span></button>
         <button type="button" class="tb-cat" data-cat="flow">Flows &amp; diagrams <span>4</span></button>
         <button type="button" class="tb-cat" data-cat="web">Web UI &amp; sandbox <span>4</span></button>
-        <button type="button" class="tb-cat" data-cat="interactive">Interactive &amp; prose <span>18</span></button>
-        <button type="button" class="tb-cat" data-cat="data">Data, charts &amp; code <span>18</span></button>
+        <button type="button" class="tb-cat" data-cat="interactive">Interactive &amp; prose <span>19</span></button>
+        <button type="button" class="tb-cat" data-cat="data">Data, charts &amp; code <span>20</span></button>
       </div>
     </div>
 
@@ -871,13 +871,144 @@ tools/data/
         </div>
       </article>
 
+      <!-- 13. On-Demand 3D Scene (Three.js ESM + Vector Fallback) -->
+      <article class="tb-card span-6" data-cat="illustrate" data-tags="vz-3d three.js 3d layers surface globe model webgl artifact">
+        <div class="tb-ch">
+          <h3>On-Demand 3D Scenes (Three.js)</h3><code>&lt;vz-3d&gt;</code>
+          <span class="tb-sp"></span>
+          <div class="tb-seg"><button type="button" class="on" data-v="live">Live</button><button type="button" data-v="code">Code</button></div>
+          <button type="button" class="vz-btn sm" data-copy-code>Copy</button>
+          <button type="button" class="vz-btn sm" data-copy-ai="Use vizbox <vz-3d type='layers|surface|globe|model'> for interactive on-demand Three.js 3D scenes with zero vendor bloat.">AI</button>
+        </div>
+        <div class="tb-cb">
+          <div data-pane="live">
+            <vz-3d type="layers" height="270" title="3D Edge-to-Cloud Stack">
+              <script type="text/plain">
+                layer Edge (info)    : QR Gate, Sync Agent
+                layer API  (accent)  : Gateway, Ticket Service
+                layer Data (ok)      : Postgres, Redis
+                link QR Gate -> Gateway (info)
+                link Ticket Service -> Postgres (ok)
+              </script>
+            </vz-3d>
+          </div>
+          <pre class="tb-code" data-pane="code">&lt;vz-3d type="layers" height="320" title="3D Stack"&gt;
+  &lt;script type="text/plain"&gt;
+    layer Edge (info)   : QR Gate, Sync Agent
+    layer API  (accent) : Gateway, Ticket Service
+    layer Data (ok)     : Postgres, Redis
+    link QR Gate -&gt; Gateway (info)
+  &lt;/script&gt;
+&lt;/vz-3d&gt;</pre>
+        </div>
+      </article>
+
+      <!-- 14. Mindmap & ERD -->
+      <article class="tb-card span-6" data-cat="illustrate" data-tags="vz-mindmap vz-erd mindmap database erd crowfoot schema artifact">
+        <div class="tb-ch">
+          <h3>Mindmap &amp; Relational ERD</h3><code>&lt;vz-mindmap&gt;</code><code>&lt;vz-erd&gt;</code>
+          <span class="tb-sp"></span>
+          <div class="tb-seg"><button type="button" class="on" data-v="live">Live</button><button type="button" data-v="code">Code</button></div>
+          <button type="button" class="vz-btn sm" data-copy-code>Copy</button>
+        </div>
+        <div class="tb-cb">
+          <div data-pane="live">
+            <vz-mindmap layout="both">
+              <script type="text/plain">
+                VizBox v0.1
+                  - Headless Core (accent)
+                    - @layer vz.*
+                    - Zero lock-in
+                  - On-Demand (ok)
+                    - Three.js 3D
+                    - Mindmap & Gantt
+                  - AI Native (idea)
+                    - Stdio MCP
+                    - llms.txt packs
+              </script>
+            </vz-mindmap>
+          </div>
+          <pre class="tb-code" data-pane="code">&lt;vz-mindmap layout="both"&gt;
+  &lt;script type="text/plain"&gt;
+    VizBox v0.1
+      - Headless Core (accent)
+        - @layer vz.*
+      - On-Demand (ok)
+        - Three.js 3D
+  &lt;/script&gt;
+&lt;/vz-mindmap&gt;</pre>
+        </div>
+      </article>
+
+      <!-- 15. Gantt & Kanban Board -->
+      <article class="tb-card span-6" data-cat="data" data-tags="vz-gantt gantt roadmap sprint schedule milestone timeline">
+        <div class="tb-ch">
+          <h3>Roadmap Gantt Chart</h3><code>&lt;vz-gantt&gt;</code>
+          <span class="tb-sp"></span>
+          <div class="tb-seg"><button type="button" class="on" data-v="live">Live</button><button type="button" data-v="code">Code</button></div>
+          <button type="button" class="vz-btn sm" data-copy-code>Copy</button>
+        </div>
+        <div class="tb-cb">
+          <div data-pane="live">
+            <vz-gantt today="W2">
+              <script type="text/plain">
+                group Release v0.1
+                  Headless Core | W1..W2 | 100% | ok
+                  CLI + MCP     | W1..W3 | 100% | accent
+                  3D & Mindmap  | W2..W4 | 80%  | info
+                  Public Launch | W4 | milestone | warn
+              </script>
+            </vz-gantt>
+          </div>
+          <pre class="tb-code" data-pane="code">&lt;vz-gantt today="W2"&gt;
+  &lt;script type="text/plain"&gt;
+    group Release v0.1
+      Headless Core | W1..W2 | 100% | ok
+      Public Launch | W4 | milestone | warn
+  &lt;/script&gt;
+&lt;/vz-gantt&gt;</pre>
+        </div>
+      </article>
+
+      <!-- 16. Kanban Board & ERD -->
+      <article class="tb-card span-6" data-cat="interactive" data-tags="vz-board kanban columns sprint matrix brainstorm">
+        <div class="tb-ch">
+          <h3>Kanban &amp; Matrix Board</h3><code>&lt;vz-board&gt;</code>
+          <span class="tb-sp"></span>
+          <div class="tb-seg"><button type="button" class="on" data-v="live">Live</button><button type="button" data-v="code">Code</button></div>
+          <button type="button" class="vz-btn sm" data-copy-code>Copy</button>
+        </div>
+        <div class="tb-cb">
+          <div data-pane="live">
+            <vz-board cols="3" compact>
+              <script type="text/plain">
+                col Next (muted)
+                  - WASM SQL pack | idea | Plugin
+                col Building (accent)
+                  - Three.js 3D | accent | On-demand
+                col Shipped (ok)
+                  - 56 Tools | ok | Apache-2.0
+              </script>
+            </vz-board>
+          </div>
+          <pre class="tb-code" data-pane="code">&lt;vz-board cols="3"&gt;
+  &lt;script type="text/plain"&gt;
+    col Building (accent)
+      - Three.js 3D | accent | On-demand
+    col Shipped (ok)
+      - 56 Tools | ok | Apache-2.0
+  &lt;/script&gt;
+&lt;/vz-board&gt;</pre>
+        </div>
+      </article>
+
     </section>
 
-    <!-- Complete 51-Tool Searchable Directory (borderless Swiss rows) -->
+    <!-- Complete 56-Tool Searchable Directory (borderless Swiss rows) -->
     <section class="tb-matrix" id="matrix-sec">
       <div class="tb-mh">
         <h2>Complete tool directory</h2>
-        <span id="tool-count">51 tools</span>
+        <span id="tool-count">56 tools</span>
       </div>
       <div class="tb-tbl-wrap">
         <table class="tb-tbl">
@@ -896,13 +1027,15 @@ const DIAGRAMS = {
   cycle: { title: 'Habit Loop', raw: '1. Cue | Arrive home tired\n2. Craving | Fast dopamine\n3. Action | Autoplay feed\n4. Debt | Sleep late, repeat' },
   iceberg: { title: 'Latency Iceberg', raw: 'above: Slow API | Customer ticket\nbelow: Missing index | Sync retries | Pool limit' },
   scale: { title: 'Sync vs Async', raw: 'left: Sync retries | Cascading timeouts | weight=8\nright: Outbox queue | Smooths spikes | weight=3' },
-  venn: { title: 'Sweet Spot', raw: 'A: Zero lock-in | core.js\nB: Fast DSL | AI ready\nAB: vizbox v1' },
+  venn: { title: 'Sweet Spot', raw: 'A: Zero lock-in | core.js\nB: Fast DSL | AI ready\nAB: vizbox v0.1' },
 };
 
 const TOOLS = [
   ['<vz-illust>', 'illustrate', 'name="doodle:*|human:*|spot:*|flowbite:*"', '46 offline CC0/MIT studio illustrations (Open Doodles, Humaaans, GitLab Spots) + 300+ CDN scenes', '<vz-illust name="doodle:sitting-reading" tone="accent" height="200" caption="Focus time"></vz-illust>'],
   ['<vz-scene>', 'illustrate', '```scene clean|sketch strip', 'Editorial vector characters (hair, glasses, tailored outfits), 16 poses, comic strips & ROI stages', '<vz-scene style="clean" layout="strip" cols="2">\n  <vz-panel title="Before"><vz-actor hair="short" pose="tired" at="50,70" say="Stuck..."></vz-actor></vz-panel>\n  <vz-panel title="After"><vz-actor hair="bob" pose="celebrate" at="50,70" tone="ok" say="Fixed!"></vz-actor></vz-panel>\n</vz-scene>'],
   ['<vz-diagram>', 'illustrate', '```diagram cycle|iceberg|scale|venn', '7 conceptual diagrams (cycle, iceberg, quadrant, pyramid, funnel, venn, scale)', '<vz-diagram type="cycle" style="clean" title="Loop">\n  <script type="text/plain">\n1. Plan | Define scope\n2. Build | Ship small\n3. Measure | Watch traces\n  <\/script>\n</vz-diagram>'],
+  ['<vz-mindmap>', 'illustrate', '```mindmap [both|right]', 'Zero-dep interactive collapsible vector mindmap from indented Markdown bullets', '<vz-mindmap layout="both">\n  <script type="text/plain">\nVizBox\n  - Headless Core (accent)\n    - Zero lock-in\n  - AI Native (ok)\n    - MCP + CLI\n  <\/script>\n</vz-mindmap>'],
+  ['<vz-3d>', 'illustrate', '```3d layers|surface|globe|model', 'On-demand Three.js ESM 3D scenes (layers, math surfaces, globes, .glb) + offline vector fallback', '<vz-3d type="layers" height="320">\n  <script type="text/plain">\nlayer Edge (info) : Client, CDN\nlayer API (accent) : Gateway, Auth\nlink Client -> Gateway\n  <\/script>\n</vz-3d>'],
   ['<vz-svg>', 'illustrate', 'sketch | exportable', 'Upgrade any raw SVG with Rough.js hand-drawn look, lightbox zoom & SVG export', '<vz-svg sketch><svg viewBox="0 0 280 90"><rect x="10" y="15" width="260" height="60" rx="10" fill="var(--vz-info-bg)" stroke="var(--vz-accent)" stroke-width="2"/><text x="140" y="50" text-anchor="middle" fill="var(--vz-ink)">Hand-drawn SVG</text></svg></vz-svg>'],
   ['<vz-excalidraw>', 'illustrate', '```excalidraw | src="#id"', 'Render .excalidraw JSON natively with Rough.js + live theme adaptation', '<vz-excalidraw caption="Draft"><script type="application/json">{"type":"excalidraw","elements":[{"type":"rectangle","x":20,"y":20,"width":160,"height":60,"strokeColor":"#1d4ed8","backgroundColor":"#f3f7ff","fillStyle":"solid","roundness":{"type":3}},{"type":"text","x":52,"y":40,"width":96,"height":22,"text":"API Gateway","fontSize":16}]}<\/script></vz-excalidraw>'],
   ['<vz-figure>', 'illustrate', 'caption | dark="dim|paper|invert"', 'Image/SVG frame with numbered pins, Panzoom lightbox zoom and dark-mode modes', '<vz-figure caption="Architecture overview" dark="paper"><img src="diagram.png" alt="Diagram"></vz-figure>'],
@@ -920,6 +1053,7 @@ const TOOLS = [
   ['<vz-steps>', 'interactive', '<section data-title="…"> | [static]', 'Guided interactive stepper or static vertical numbered step list with element highlights', '<vz-steps static>\n  <section data-title="Install">Load <code>core.js</code> with one script tag.</section>\n  <section data-title="Render">Drop any <code>&lt;vz-*&gt;</code> tag into HTML.</section>\n</vz-steps>'],
   ['<vz-callout>', 'interactive', '```callout tone="note|tip|info|warn|danger|ok" [collapsible]', 'Headless admonition / callout box with semantic tone, Lucide icon & optional collapsible details', '<vz-callout tone="tip" title="Zero lock-in">Works in Astro, Next.js, Tailwind, AI artifacts, or plain HTML with zero layout CSS.</vz-callout>'],
   ['<vz-cards>', 'interactive', '```cards cols="2|3|4" | <vz-card icon title href badge>', 'Headless responsive feature, bento & navigation card grid (HTML children or pipe DSL)', '<vz-cards cols="3">\n  <vz-card icon="rocket" title="Quick Start" badge="1 tag">Drop core.js into any page or AI artifact.</vz-card>\n  <vz-card icon="code" title="CLI & MCP" href="#mcp">npx -y vizbox mcp</vz-card>\n  <vz-card icon="layers" title="5 Shells">doc, blog, magazine, slides, bento.</vz-card>\n</vz-cards>'],
+  ['<vz-board>', 'interactive', '```board | col Title (tone)', 'Zero-dep responsive Kanban, sprint, brainstorm & matrix column board', '<vz-board cols="3">\n  <script type="text/plain">\ncol Next (muted)\n  - Idea | info | v0.2\ncol Done (ok)\n  - Shipped | ok | v0.1\n  <\/script>\n</vz-board>'],
   ['<vz-drawer>', 'interactive', 'for="selector" title="…"', 'Slide-over detail drawer attached to any table row, button, or element', '<vz-drawer for="#btn" title="Payload Details"><pre>{"ok":true}</pre></vz-drawer>'],
   ['<vz-peek>', 'interactive', 'title="…" body="…" | key="…"', 'Bite-sized inline deep-dive modal card opened from prose without leaving the page', '<vz-peek kicker="Concept" title="Idempotency" body="Retrying the same request produces the exact same state." point="Always send Idempotency-Key on POST.">idempotent retries</vz-peek>'],
   ['<vz-note>', 'interactive', 'for="#id" title="…" tone="info|new|warn|bad"', 'Numbered annotation badge anchored to any element with hover/tap note card', '<vz-note for="#target" title="Retry budget" tone="warn">Caps exponential backoff at 3 attempts.</vz-note>'],
@@ -937,6 +1071,8 @@ const TOOLS = [
   ['<vz-api>', 'data', '```api | auth= try="…" | cURL/fetch', 'Compact 2-column HTTP endpoint contract card with params, status tabs, Copy cURL/fetch & Try', '<vz-api>\n  <script type="text/plain">\nPOST /v1/orders  "Create order"  auth=Bearer  try="https://api.example.com"\nheader Idempotency-Key  string!  Unique retry key\nbody   items[]          object!  Cart items\n  .sku                  string!  Product SKU\n  .qty                  int=1    Quantity\nres 201 { "id": "ord_981", "status": "PAID" }\nres 409 { "error": "idempotency_conflict" }\n  <\/script>\n</vz-api>'],
   ['<vz-tree>', 'data', '```tree | !dir/ | +/-/* | target="#tabs"', 'Collapsible native <details> file/repo tree with diff badges, inline notes & tab sync', '<vz-tree title="vizbox/">\n  <script type="text/plain">\ncore.js            # Headless runtime *\ntools/data/\n  + api.js         # Added endpoint card\n  - legacy.js      # Removed\n!vendor/           # Offline libs (collapsed)\n  <\/script>\n</vz-tree>'],
   ['<vz-schema>', 'data', '```schema name="…" badge="Postgres"', 'Compact DB table / type model card with PK/FK/IDX/GEN pills & cross-table -> hover', '<vz-schema name="group_ticket_session" badge="Postgres">\n  <script type="text/plain">\nid        uuid        PK       Session primary key\nsite_id   varchar(32) IDX,REQ  FK -> sites.id\nscans     int         =0       QR scan count\nmismatch  int         GEN      passes - scans\n  <\/script>\n</vz-schema>'],
+  ['<vz-erd>', 'data', '```erd | table + 1:N / 1:1 / N:M', 'Zero-dep relational database ER diagram with Crow\'s Foot connectors & FK hover highlight', '<vz-erd>\n  <script type="text/plain">\ntable users (info)\n  id uuid PK\ntable orders (accent)\n  id uuid PK\n  user_id uuid FK\nusers.id 1:N orders.user_id : "places"\n  <\/script>\n</vz-erd>'],
+  ['<vz-gantt>', 'data', '```gantt | ISO dates or W1..W4', 'Zero-dep SVG project roadmap, sprint & release Gantt chart with milestones & today marker', '<vz-gantt today="W2">\n  <script type="text/plain">\ngroup Launch\n  Build | W1..W3 | 100% | ok\n  Ship  | W4 | milestone | warn\n  <\/script>\n</vz-gantt>'],
   ['<vz-kpi>', 'data', '```kpi | Label | Value | Delta | series', 'Headless metric strip with zero-dep inline SVG sparklines & semantic delta pills', '<vz-kpi>\n  <script type="text/plain">\np95 checkout | 42 ms | -98% ok   | 48,310,2840,1920,95,42\nError rate   | 0.1%  | -6.1pp ok | 0.1,0.4,6.2,3.8,0.2,0.1\nLost orders  | 0     | 0%        | 0,0,0,0,0,0\n  <\/script>\n</vz-kpi>'],
   ['<vz-code>', 'data', 'lang="…" file="…" mark="…" | [!code ++/--/focus]', 'Syntax-highlighted code block with line/diff/focus markers, copy & live theme', '<vz-code lang="js" file="app.js" mark="2"><script type="text/plain">const a = 1;\nconsole.log(a); // [!code ++]\n<\/script></vz-code>'],
   ['<vz-diff>', 'data', '<template data-before/after>', 'Side-by-side or unified code diff (auto-responsive + live theme switch)', '<vz-diff file="cfg.yml"><template data-before>port: 80</template><template data-after>port: 443</template></vz-diff>'],

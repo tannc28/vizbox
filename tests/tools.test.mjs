@@ -581,3 +581,137 @@ test('VZ.toMarkdown spaces heading .num and inline badges, skips form controls, 
   assert.ok(md.includes('```bash\nnpx vizbox init demo.html\n```'), `pkg vz-command mismatch:\n${md}`);
   assert.ok(md.includes('```cmd\nnpm | npx vizbox init\nbrew | brew install vizbox\n```'), `custom vz-command mismatch:\n${md}`);
 });
+
+// ---------- 9. On-Demand AI Artifact Tools (mindmap, gantt, board, erd, 3d) ----------
+test('VZ.parseMindmapDSL parses indented bullets, branch tones, and !collapsed markers', () => {
+  const { VZ } = loadModule('tools/illustrate/mindmap.js');
+  const root = VZ.parseMindmapDSL(`
+    VizBox v0.1
+      - Headless Core (accent)
+        - @layer vz.*
+        - !Zero CSS lock-in
+      - On-Demand Visuals (ok)
+        - Three.js 3D
+  `);
+  assert.equal(root.label, 'VizBox v0.1');
+  assert.equal(root.children.length, 2);
+  assert.equal(root.children[0].tone, 'accent');
+  assert.equal(root.children[0].children[1].collapsed, true);
+  assert.equal(root.children[0].children[1].tone, 'accent');
+  assert.equal(root.children[1].tone, 'ok');
+  assert.equal(root.children[1].children[0].label, 'Three.js 3D');
+});
+
+test('VZ.parseGanttDSL parses ISO date ranges, abstract unit ranges, milestones & today marker', () => {
+  const { VZ } = loadModule('tools/data/gantt.js');
+  const iso = VZ.parseGanttDSL(`
+    today: 2026-12-09
+    group Phase 1
+      Core | 2026-12-01..2026-12-06 | 100% | ok
+      Ship | 2026-12-12 | milestone | warn | v0.1.0
+  `);
+  assert.equal(iso.isDate, true);
+  assert.equal(iso.tasks.length, 2);
+  assert.equal(iso.tasks[0].progress, 100);
+  assert.equal(iso.tasks[1].milestone, true);
+  assert.equal(iso.tasks[1].note, 'v0.1.0');
+  assert.ok(iso.today > iso.minVal && iso.today < iso.maxVal);
+
+  const abs = VZ.parseGanttDSL(`
+    today: W2
+    group Sprint
+      API | W1..W3 | 50% | accent
+  `);
+  assert.equal(abs.isDate, false);
+  assert.equal(abs.unitPrefix, 'W');
+  assert.equal(abs.tasks[0].start, 1);
+  assert.equal(abs.tasks[0].end, 3);
+});
+
+test('VZ.parseBoardDSL parses columns, tones, badges, and notes', () => {
+  const { VZ } = loadModule('tools/interactive/board.js');
+  const cols = VZ.parseBoardDSL(`
+    col Backlog (muted)
+      - Offline SQLite | idea | Plugin | WASM pack
+    col Shipped (ok)
+      - Headless core | ok | 0% lock-in
+  `);
+  assert.equal(cols.length, 2);
+  assert.equal(cols[0].title, 'Backlog');
+  assert.equal(cols[0].items[0].tone, 'idea');
+  assert.equal(cols[0].items[0].badge, 'Plugin');
+  assert.equal(cols[0].items[0].note, 'WASM pack');
+  assert.equal(cols[1].items[0].title, 'Headless core');
+});
+
+test('VZ.parseErdDSL parses tables, column badges, and cardinality relations', () => {
+  const { VZ } = loadModule('tools/data/erd.js');
+  const erd = VZ.parseErdDSL(`
+    table sites (info)
+      id uuid PK
+      code varchar(32) UQ
+    table sessions (accent)
+      id uuid PK
+      site_id uuid FK
+    sites.id 1:N sessions.site_id : "hosts"
+  `);
+  assert.equal(erd.tables.length, 2);
+  assert.deepEqual([...erd.tables[0].cols[0].badges], ['PK']);
+  assert.deepEqual([...erd.tables[1].cols[1].badges], ['FK']);
+  assert.equal(erd.rels.length, 1);
+  assert.equal(erd.rels[0].fromTable, 'sites');
+  assert.equal(erd.rels[0].fromCol, 'id');
+  assert.equal(erd.rels[0].toTable, 'sessions');
+  assert.equal(erd.rels[0].toCol, 'site_id');
+  assert.equal(erd.rels[0].card, '1:N');
+  assert.equal(erd.rels[0].label, 'hosts');
+});
+
+test('VZ.parse3dDSL & compileMathExpr parse 3D layers/surface/globe safely without eval', () => {
+  const { VZ } = loadModule('tools/illustrate/scene3d.js');
+  const layers = VZ.parse3dDSL(`
+    layer Edge (info) : Gate, Agent
+    layer API (accent) : Gateway
+    link Gate -> Gateway (ok)
+  `, 'layers');
+  assert.equal(layers.type, 'layers');
+  assert.equal(layers.layers.length, 2);
+  assert.equal(layers.links[0].from, 'Gate');
+  assert.equal(layers.links[0].tone, 'ok');
+
+  const surface = VZ.parse3dDSL(`
+    type: surface
+    fn: cos(r) * exp(-0.2 * r)
+    range: -4..4
+  `);
+  assert.equal(surface.type, 'surface');
+  assert.deepEqual([...surface.range], [-4, 4]);
+  const fn = VZ.compileMathExpr(surface.expr);
+  assert.ok(Math.abs(fn(0, 0) - 1) < 1e-6);
+
+  const globe = VZ.parse3dDSL(`
+    type: globe
+    pin Hanoi | 21.03, 105.85 | accent
+    pin Tokyo | 35.68, 139.69 | info
+    arc Hanoi -> Tokyo | 68 ms
+  `);
+  assert.equal(globe.points.length, 2);
+  assert.equal(globe.arcs[0].label, '68 ms');
+});
+
+test('VZ.toMarkdown serializes mindmap, gantt, erd, board, and 3d DSL fences', () => {
+  const { VZ } = loadModule('tools/interactive/copy-md.js');
+  const root = h('main', {}, [
+    h('vz-mindmap', {}, [], { _raw: 'Root\n  - A\n  - B' }),
+    h('vz-gantt', {}, [], { _raw: 'Task | W1..W2 | 50%' }),
+    h('vz-erd', {}, [], { _raw: 'table a\n  id uuid PK' }),
+    h('vz-board', {}, [], { _raw: 'col Done (ok)\n  - Ship' }),
+    h('vz-3d', { type: 'surface' }, [], { _raw: 'fn: sin(x) + cos(y)' }),
+  ]);
+  const md = VZ.toMarkdown(root, { ignoreRaw: true });
+  assert.ok(md.includes('```mindmap\nRoot\n  - A\n  - B\n```'));
+  assert.ok(md.includes('```gantt\nTask | W1..W2 | 50%\n```'));
+  assert.ok(md.includes('```erd\ntable a\n  id uuid PK\n```'));
+  assert.ok(md.includes('```board\ncol Done (ok)\n  - Ship\n```'));
+  assert.ok(md.includes('```3d surface\nfn: sin(x) + cos(y)\n```'));
+});

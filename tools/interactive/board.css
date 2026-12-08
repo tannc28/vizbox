@@ -1,0 +1,99 @@
+/* vz-board — zero-dependency responsive Kanban / swimlane column board */
+@layer vz.components {
+  vz-board { display: block; margin: .85rem 0; }
+  .vzbd-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+    gap: .75rem;
+    align-items: start;
+  }
+  .vzbd-col {
+    background: var(--vz-surface);
+    border: 1px solid var(--vz-line);
+    border-radius: var(--vz-radius);
+    padding: .62rem;
+    min-width: 0;
+  }
+  .vzbd-head {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+    padding: .12rem .2rem .55rem;
+    border-bottom: 1px solid var(--vz-line);
+    margin-bottom: .55rem;
+  }
+  .vzbd-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex: none;
+    background: var(--vz-muted);
+  }
+  .vzbd-tone-accent .vzbd-dot { background: var(--vz-accent); }
+  .vzbd-tone-info .vzbd-dot   { background: var(--vz-accent2); }
+  .vzbd-tone-ok .vzbd-dot     { background: var(--vz-ok); }
+  .vzbd-tone-warn .vzbd-dot   { background: var(--vz-warn); }
+  .vzbd-tone-bad .vzbd-dot    { background: var(--vz-bad); }
+  .vzbd-tone-idea .vzbd-dot   { background: var(--vz-idea); }
+  .vzbd-title {
+    font-size: 12.5px;
+    font-weight: 660;
+    color: var(--vz-ink);
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .vzbd-cnt {
+    font: 600 11px/1 var(--vz-mono);
+    color: var(--vz-muted);
+    background: var(--vz-bg);
+    border: 1px solid var(--vz-line);
+    border-radius: 999px;
+    padding: .16rem .46rem;
+  }
+  .vzbd-list { display: grid; gap: .45rem; }
+  .vzbd-card {
+    background: var(--vz-surface-2, var(--vz-bg));
+    border: 1px solid var(--vz-line);
+    border-radius: calc(var(--vz-radius) - 2px);
+    padding: .55rem .68rem;
+    box-shadow: var(--vz-elev);
+  }
+  .vzbd-grid.is-compact .vzbd-card { padding: .42rem .55rem; }
+  .vzbd-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: .4rem;
+  }
+  .vzbd-card-title {
+    font-size: 13px;
+    font-weight: 560;
+    line-height: 1.38;
+    color: var(--vz-ink);
+  }
+  .vzbd-badge {
+    flex: none;
+    font: 600 10.5px/1.3 var(--vz-mono);
+    padding: .1rem .42rem;
+    border-radius: 999px;
+    background: var(--vz-surface);
+    color: var(--vz-muted);
+    border: 1px solid var(--vz-line);
+    white-space: nowrap;
+  }
+  .vzbd-b-accent { background: var(--vz-accent-soft); color: var(--vz-accent); border-color: transparent; }
+  .vzbd-b-info   { background: var(--vz-info-bg); color: var(--vz-accent2); border-color: var(--vz-info-line); }
+  .vzbd-b-ok     { background: var(--vz-ok-bg); color: var(--vz-ok); border-color: var(--vz-ok-line); }
+  .vzbd-b-warn   { background: var(--vz-warn-bg); color: var(--vz-warn); border-color: var(--vz-warn-line); }
+  .vzbd-b-bad    { background: var(--vz-bad-bg); color: var(--vz-bad); border-color: var(--vz-bad-line); }
+  .vzbd-b-idea   { background: var(--vz-idea-bg); color: var(--vz-idea); border-color: var(--vz-idea-line); }
+  .vzbd-note {
+    margin-top: .28rem;
+    font-size: 12px;
+    line-height: 1.42;
+    color: var(--vz-ink2);
+  }
+}

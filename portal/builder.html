@@ -118,6 +118,11 @@
           <option value="illust">Studio Illustrations (46+ SVGs)</option>
           <option value="diagram">Conceptual Diagram</option>
           <option value="flow">Multi-Zone Flow</option>
+          <option value="mindmap">Interactive Mindmap</option>
+          <option value="3d">On-Demand 3D Scene (Three.js)</option>
+          <option value="gantt">Project Gantt Roadmap</option>
+          <option value="erd">Relational ERD (Crow's Foot)</option>
+          <option value="board">Kanban / Matrix Board</option>
           <option value="api">HTTP API Endpoint</option>
           <option value="schema">Data Schema / Table</option>
           <option value="kpi">Sparkline KPIs</option>
@@ -256,7 +261,7 @@
 <script>
 const VALID_THEMES = ['light', 'paper', 'mono', 'sepia', 'dark', 'blueprint'];
 const STYLE_MODES = new Set(['scene', 'diagram', 'flow']);
-const SVG_MODES = new Set(['scene', 'illust', 'diagram', 'flow']);
+const SVG_MODES = new Set(['scene', 'illust', 'diagram', 'flow', 'mindmap', 'gantt', 'erd']);
 
 const PRESETS = {
   scene: [
@@ -302,6 +307,26 @@ const PRESETS = {
   tree: [
     { name: 'vizbox Layout', ttitle: 'vizbox/', text: `core.js              # Headless runtime *\npage.js              # Instant shells & Markdown fences\nbin/\n  + cli.mjs          # Zero-dep CLI (init, dev, check, bake)\n  + mcp-server.mjs   # Stdio JSON-RPC 2.0 MCP server\ntools/\n  interactive/\n    + callout.js     # Headless callouts\n    + cards.js       # Responsive card grids\n  data/\n    + command.js     # Synced npm/pnpm/yarn/bun bar\n!vendor/             # Offline libraries (collapsed)` },
     { name: 'Feature PR Diff', ttitle: 'order-service/', text: `src/orders/\n  + idempotency.ts   # Deduplicate retries by header *\n  OrderService.ts    # Wrap order + outbox in single TX\n  - LegacyRetry.ts   # Removed sync retry loop\nmigrations/\n  + 042_pending_idx.sql  # Partial index on PENDING orders` },
+  ],
+  mindmap: [
+    { name: 'VizBox Overview', text: `VizBox v0.1\n  - Headless Core (accent)\n    - @layer vz.*\n    - Zero CSS lock-in\n  - On-Demand Visuals (ok)\n    - 3D Three.js ESM\n    - Mindmap & Gantt\n    - ERD & Board\n  - AI Native (idea)\n    - Zero-dep MCP Server\n    - Progressive llms.txt` },
+    { name: 'System Design Notes', text: `Checkout Resilience\n  - Idempotency (accent)\n    - Header key\n    - Unique DB index\n  - Async Outbox (ok)\n    - Atomic write\n    - Relay worker\n  - Observability (warn)\n    - p95 latency\n    - Trace correlation` },
+  ],
+  '3d': [
+    { name: '3D Architecture Layers', text: `type: layers\nlayer Edge (info)    : QR Gate, Sync Agent\nlayer API  (accent)  : Gateway, Ticket Service\nlayer Data (ok)      : Postgres, Redis\nlink QR Gate -> Gateway (info)\nlink Ticket Service -> Postgres (ok)` },
+    { name: '3D Loss Surface', text: `type: surface\nfn: cos(r) * exp(-0.18 * r)\nrange: -3.2..3.2` },
+    { name: '3D Network Globe', text: `type: globe\npin Hanoi | 21.03, 105.85 | accent\npin Singapore | 1.35, 103.82 | ok\npin Tokyo | 35.68, 139.69 | info\npin Frankfurt | 50.11, 8.68 | idea\narc Hanoi -> Singapore | 32 ms\narc Singapore -> Tokyo | 68 ms\narc Hanoi -> Frankfurt | 158 ms` },
+  ],
+  gantt: [
+    { name: 'Release Roadmap', text: `today: 2026-12-09\ngroup Phase 1 · Core\n  Headless core.js | 2026-12-01..2026-12-05 | 100% | ok\n  CLI + MCP Server | 2026-12-04..2026-12-08 | 100% | accent\ngroup Phase 2 · Visuals\n  3D, Mindmap, ERD | 2026-12-08..2026-12-11 | 70%  | info | +5 tools\n  Launch v0.1.0    | 2026-12-12 | milestone | warn` },
+    { name: '4-Week Sprint', text: `today: W2\ngroup Backend\n  Schema migration | W1..W2 | 100% | ok\n  Stream endpoint  | W2..W3 | 55%  | accent\ngroup Frontend\n  Video player UI  | W2..W4 | 30%  | idea\n  Production cut   | W4     | milestone | warn` },
+  ],
+  erd: [
+    { name: 'Multi-Site Ticketing', text: `table sites (info)\n  id uuid PK\n  code varchar(32) UQ\n  name text\ntable sessions (accent)\n  id uuid PK\n  site_id uuid FK\n  scans int\n  passes int\ntable alerts (bad)\n  id uuid PK\n  session_id uuid FK\n  severity varchar(16)\nsites.id 1:N sessions.site_id : "hosts"\nsessions.id 1:N alerts.session_id : "triggers"` },
+    { name: 'Orders + Outbox', text: `table orders (accent)\n  id uuid PK\n  status varchar(24)\n  total bigint\ntable order_items (info)\n  id uuid PK\n  order_id uuid FK\n  sku varchar(48)\ntable outbox (ok)\n  id bigint PK\n  order_id uuid FK\n  topic text\norders.id 1:N order_items.order_id : "contains"\norders.id 1:N outbox.order_id : "emits"` },
+  ],
+  board: [
+    { name: 'Roadmap Kanban', text: `col Backlog (muted)\n  - SQLite WASM pack | idea | Plugin\n  - Slide PDF helper | info | CLI\ncol In Progress (accent)\n  - Declarative 3D | accent | Three.js ESM\n  - Mindmap & Gantt | info | Zero-dep SVG\ncol Shipped (ok)\n  - Headless core.js | ok | 0% lock-in\n  - CLI + MCP Server | ok | Apache-2.0` },
   ],
 };
 
@@ -463,6 +488,43 @@ const bootBuilder = async () => {
       return {
         html: `<vz-kpi>\n  <script type="text/plain">\n${safe}\n  <\/script>\n</vz-kpi>`,
         md: `\`\`\`kpi\n${srcEl.value}\n\`\`\``,
+        pic,
+      };
+    }
+    if (mode === 'mindmap') {
+      return {
+        html: `<vz-mindmap layout="both">\n  <script type="text/plain">\n${safe}\n  <\/script>\n</vz-mindmap>`,
+        md: `\`\`\`mindmap\n${srcEl.value}\n\`\`\``,
+        pic,
+      };
+    }
+    if (mode === '3d') {
+      const m = srcEl.value.match(/^type\s*:\s*(layers|surface|globe|model)/im);
+      const t3 = m ? m[1].toLowerCase() : 'layers';
+      return {
+        html: `<vz-3d type="${t3}" height="340">\n  <script type="text/plain">\n${safe}\n  <\/script>\n</vz-3d>`,
+        md: `\`\`\`3d ${t3}\n${srcEl.value}\n\`\`\``,
+        pic,
+      };
+    }
+    if (mode === 'gantt') {
+      return {
+        html: `<vz-gantt>\n  <script type="text/plain">\n${safe}\n  <\/script>\n</vz-gantt>`,
+        md: `\`\`\`gantt\n${srcEl.value}\n\`\`\``,
+        pic,
+      };
+    }
+    if (mode === 'erd') {
+      return {
+        html: `<vz-erd>\n  <script type="text/plain">\n${safe}\n  <\/script>\n</vz-erd>`,
+        md: `\`\`\`erd\n${srcEl.value}\n\`\`\``,
+        pic,
+      };
+    }
+    if (mode === 'board') {
+      return {
+        html: `<vz-board>\n  <script type="text/plain">\n${safe}\n  <\/script>\n</vz-board>`,
+        md: `\`\`\`board\n${srcEl.value}\n\`\`\``,
         pic,
       };
     }

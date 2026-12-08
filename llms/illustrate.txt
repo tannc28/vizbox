@@ -47,6 +47,26 @@ Packs:
 API: VZ.listIllusts(), VZ.registerIllust(name, { vb, svg, pack, label }).
 ```
 
+## vz-mindmap
+
+```text
+vz-mindmap — zero-dependency interactive vector mindmap from plain indented Markdown bullets.
+<vz-mindmap [layout="both|right"] [title="…"] [exportable]>
+  <script type="text/plain">
+    VizBox Core
+      - Headless Runtime (accent)
+        - @layer vz.*
+        - Zero CSS lock-in
+      - On-Demand Tools (ok)
+        - 3D & Illustrations
+        - Flows & Schemas
+  </script>
+</vz-mindmap>
+In Markdown: ```mindmap [right|both] [exportable] fence.
+Supports semantic branch tones (accent|ok|warn|bad|info|idea), click-to-collapse subtrees,
+live 6-theme adaptation, lightbox zoom, and standalone SVG / 2x PNG export.
+```
+
 ## vz-scene
 
 ```text
@@ -65,6 +85,25 @@ Markdown fence (```scene clean strip cols=3):
     prop door kind=door @76,66 label="Charger shelf"
     u -> door : "Plug in here" (up)
 Auto-measures Latin/Unicode speech bubbles (zero text clipping), adapts to all 6 themes, exports standalone SVG.
+```
+
+## vz-3d
+
+```text
+vz-3d — on-demand declarative 3D scenes (layers, surface, globe, model) powered by Three.js ESM + instant vector fallback.
+<vz-3d type="layers|surface|globe|model" [height="360"] [title="…"] [rotate] [src="model.glb"]>
+  <script type="text/plain">
+    layer Edge (info)    : QR Gate, Sync Agent
+    layer API  (accent)  : Gateway, Auth, Ticket Service
+    layer Data (ok)      : Postgres, Redis, Object Store
+    link QR Gate -> Gateway
+    link Ticket Service -> Postgres
+  </script>
+</vz-3d>
+In Markdown: ```3d layers|surface|globe|model fence.
+Zero bytes bundled into vendor/ — dynamically imports Three.js ESM from jsDelivr only when scrolled into view,
+renders an interactive rotatable 3D vector projection immediately (works offline over file:// & in PDF print),
+auto-pauses off-screen to save GPU, adapts live across all 6 themes, and exports 2x PNG snapshots.
 ```
 
 ## stamps

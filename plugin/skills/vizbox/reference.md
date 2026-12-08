@@ -49,6 +49,26 @@ Packs:
 API: VZ.listIllusts(), VZ.registerIllust(name, { vb, svg, pack, label }).
 ```
 
+### vz-mindmap
+
+```text
+vz-mindmap — zero-dependency interactive vector mindmap from plain indented Markdown bullets.
+<vz-mindmap [layout="both|right"] [title="…"] [exportable]>
+  <script type="text/plain">
+    VizBox Core
+      - Headless Runtime (accent)
+        - @layer vz.*
+        - Zero CSS lock-in
+      - On-Demand Tools (ok)
+        - 3D & Illustrations
+        - Flows & Schemas
+  </script>
+</vz-mindmap>
+In Markdown: ```mindmap [right|both] [exportable] fence.
+Supports semantic branch tones (accent|ok|warn|bad|info|idea), click-to-collapse subtrees,
+live 6-theme adaptation, lightbox zoom, and standalone SVG / 2x PNG export.
+```
+
 ### vz-scene
 
 ```text
@@ -67,6 +87,25 @@ Markdown fence (```scene clean strip cols=3):
     prop door kind=door @76,66 label="Charger shelf"
     u -> door : "Plug in here" (up)
 Auto-measures Latin/Unicode speech bubbles (zero text clipping), adapts to all 6 themes, exports standalone SVG.
+```
+
+### vz-3d
+
+```text
+vz-3d — on-demand declarative 3D scenes (layers, surface, globe, model) powered by Three.js ESM + instant vector fallback.
+<vz-3d type="layers|surface|globe|model" [height="360"] [title="…"] [rotate] [src="model.glb"]>
+  <script type="text/plain">
+    layer Edge (info)    : QR Gate, Sync Agent
+    layer API  (accent)  : Gateway, Auth, Ticket Service
+    layer Data (ok)      : Postgres, Redis, Object Store
+    link QR Gate -> Gateway
+    link Ticket Service -> Postgres
+  </script>
+</vz-3d>
+In Markdown: ```3d layers|surface|globe|model fence.
+Zero bytes bundled into vendor/ — dynamically imports Three.js ESM from jsDelivr only when scrolled into view,
+renders an interactive rotatable 3D vector projection immediately (works offline over file:// & in PDF print),
+auto-pauses off-screen to save GPU, adapts live across all 6 themes, and exports 2x PNG snapshots.
 ```
 
 ### stamps
@@ -178,6 +217,25 @@ vz-preview — isolated HTML/CSS/JS live web sandbox inside an iframe with respo
   </template>
 </vz-preview>
 In Markdown: ```preview editable title="Live demo". Auto-syncs host theme tokens into the sandbox.
+```
+
+### vz-board
+
+```text
+vz-board — zero-dependency responsive Kanban, sprint, brainstorm & matrix column board.
+<vz-board [cols="3"] [compact]>
+  <script type="text/plain">
+    col Backlog (muted)
+      - Offline SQLite WASM | idea | Plugin pack
+      - PDF slide export    | info | v0.2
+    col In Progress (accent)
+      - Declarative 3D      | accent | Three.js on-demand
+    col Shipped (ok)
+      - Headless core.js    | ok | 0% CSS lock-in
+  </script>
+</vz-board>
+In Markdown: ```board [compact] fence.
+Each column starts with `col Title (tone)` and each card is `- Title | tone | tag | optional note`.
 ```
 
 ### vz-callout
@@ -492,6 +550,48 @@ vz-diff — side-by-side or unified before/after diff; switches theme live witho
   <script type="text/plain" data-before>…old…</script>   (or <template data-before> inside Markdown)
   <script type="text/plain" data-after>…new…</script>
 </vz-diff>
+```
+
+### vz-erd
+
+```text
+vz-erd — zero-dependency relational database ER diagram with Crow's Foot connectors (1:1, 1:N, N:M).
+<vz-erd [title="…"] [exportable]>
+  <script type="text/plain">
+    table sites (info)
+      id uuid PK
+      code varchar(32) UQ
+      name text
+    table sessions (accent)
+      id uuid PK
+      site_id uuid FK
+      scans int
+    sites.id 1:N sessions.site_id : "hosts"
+  </script>
+</vz-erd>
+In Markdown: ```erd [exportable] fence.
+Auto-lays out tables in topological columns, draws Crow's Foot cardinality connectors,
+highlights connected foreign keys on hover, and exports standalone SVG / 2x PNG.
+```
+
+### vz-gantt
+
+```text
+vz-gantt — zero-dependency SVG project roadmap, sprint & release Gantt chart.
+<vz-gantt [title="…"] [today="2026-12-10"] [exportable]>
+  <script type="text/plain">
+    today: 2026-12-10
+    group Phase 1 · Core
+      Rebrand VizBox | 2026-12-01..2026-12-06 | 100% | ok
+      CLI + MCP      | 2026-12-04..2026-12-08 | 100% | accent
+    group Phase 2 · Launch
+      Publish v0.1   | 2026-12-09..2026-12-12 | 40%  | info | npm
+      Go-Live        | 2026-12-12 | milestone | warn
+  </script>
+</vz-gantt>
+In Markdown: ```gantt [exportable] fence.
+Supports ISO dates (YYYY-MM-DD..YYYY-MM-DD) or abstract units (W1..W3, D1..D5, 0..10),
+group headers, progress fills, diamond milestones, vertical today marker, SVG & 2x PNG export.
 ```
 
 ### vz-icon

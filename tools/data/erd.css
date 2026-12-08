@@ -1,0 +1,33 @@
+/* vz-erd — zero-dependency relational database ER diagram */
+@layer vz.components {
+  vz-erd { display: block; margin: .85rem 0; }
+  .vzerd-frame {
+    position: relative;
+    overflow-x: auto;
+    border: 1px solid var(--vz-line);
+    border-radius: var(--vz-radius);
+    background-color: var(--vz-surface);
+    background-image: radial-gradient(color-mix(in srgb, var(--vz-line-strong) 60%, transparent) 1px, transparent 1px);
+    background-size: 16px 16px;
+    padding: .75rem;
+    text-align: center;
+  }
+  .vzerd-svg {
+    display: inline-block;
+    max-width: 100%;
+    height: auto;
+  }
+  .vzerd-table { cursor: default; }
+  .vzerd-table:hover > rect:first-child { stroke: var(--vz-accent); stroke-width: 1.6; }
+  .vzerd-rel { transition: opacity .15s; }
+  .vzerd-rel.is-dim { opacity: .28; }
+  .vzerd-rel.is-hl .vzerd-path { stroke: var(--vz-accent); stroke-width: 2.3; }
+  .vzerd-rel.is-hl line, .vzerd-rel.is-hl path { stroke: var(--vz-accent); }
+  .vzerd-rel.is-hl text { fill: var(--vz-accent); }
+  .vzerd-cap {
+    margin-top: .4rem;
+    font-size: 12px;
+    color: var(--vz-muted);
+    text-align: center;
+  }
+}

@@ -1,0 +1,31 @@
+/* vz-mindmap — zero-dependency interactive vector mindmap */
+@layer vz.components {
+  vz-mindmap { display: block; margin: .85rem 0; }
+  .vzmm-frame {
+    position: relative;
+    overflow-x: auto;
+    border: 1px solid var(--vz-line);
+    border-radius: var(--vz-radius);
+    background-color: var(--vz-surface);
+    background-image: radial-gradient(color-mix(in srgb, var(--vz-line-strong) 60%, transparent) 1px, transparent 1px);
+    background-size: 16px 16px;
+    padding: .75rem;
+    text-align: center;
+  }
+  .vzmm-svg {
+    display: inline-block;
+    max-width: 100%;
+    height: auto;
+    user-select: none;
+  }
+  .vzmm-node.is-parent { cursor: pointer; }
+  .vzmm-node.is-parent:hover rect { filter: brightness(0.97); stroke-width: 1.8; }
+  .vzmm-node:focus-visible { outline: none; }
+  .vzmm-node:focus-visible rect { stroke-width: 2.2; }
+  .vzmm-cap {
+    margin-top: .4rem;
+    font-size: 12px;
+    color: var(--vz-muted);
+    text-align: center;
+  }
+}
