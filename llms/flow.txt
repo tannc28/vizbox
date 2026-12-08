@@ -1,4 +1,4 @@
-# VizBox v1.0.0 — System Flows, Swimlanes, Diagrams & Arrows
+# VizBox v0.1.0 — System Flows, Swimlanes, Diagrams & Arrows
 
 ## vz-arrow
 

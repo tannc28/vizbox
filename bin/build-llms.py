@@ -166,7 +166,7 @@ def build():
         "name: vizbox",
         "description: Build fast interactive AI artifacts, visual HTML pages, blogs, explainers, specs, slide decks, or standalone illustrations"
         " (editorial illustrations, storyboards, conceptual diagrams, multi-zone flows, API contracts, web mockups, live sandboxes, charts) with"
-        " VizBox v1.0 CDN — headless core.js (0% CSS lock-in) or multi-shell page.js. Apache-2.0.",
+        f" VizBox v{VERSION} CDN — headless core.js (0% CSS lock-in) or multi-shell page.js. Apache-2.0.",
         "---",
         "",
         guide,

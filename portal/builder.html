@@ -281,7 +281,7 @@ const PRESETS = {
     { name: 'Iceberg', type: 'iceberg', title: 'Visible vs. Hidden Causes', text: `above: Slow checkout | Customer drop-off\nbelow: Missing DB partial index | Sync payment retries | No timeout budget | Cold cache after deploy` },
     { name: '2x2 Matrix', type: 'quadrant', title: 'Priority Matrix', text: `TL: Do now | Fix index, Add timeout\nTR: Schedule | Multi-region failover\nBL: Ignore | Micro-optimizing logs\nBR: Reconsider | Full rewrite` },
     { name: 'Trade-off Scale', type: 'scale', title: 'Sync vs. Async Queue', text: `left: Sync RPC retries | Cascading failure risk | weight=8\nright: Outbox + Queue | Absorbs spikes cleanly | weight=3` },
-    { name: 'Venn Diagram', type: 'venn', title: 'Sweet Spot', text: `A: Fast to write | Markdown & DSL\nB: Zero lock-in | Standalone SVG\nAB: vizbox v1.0` },
+    { name: 'Venn Diagram', type: 'venn', title: 'Sweet Spot', text: `A: Fast to write | Markdown & DSL\nB: Zero lock-in | Standalone SVG\nAB: vizbox v0.1` },
   ],
   flow: [
     { name: 'Edge -> Center', text: `zone edge "Edge Site" tone=info\n  gate [device] "QR Gate" : Scans + counts\n  agent [service] "Sync Agent" : Offline buffer\nzone center "Center Cloud" tone=accent\n  api [service] "Ticket API" : Reconciles\n  db [db] "Postgres" : group_session\n  alert [warn] "Orchestrator" : Mismatch alert\ngate -> agent : "Scan"\nagent -> api : "HTTPS"\napi -> db : "Save" (ok)\napi -> alert : "diff > 0" (warn, dashed)\nalert -> gate : "Cancel on recount" (bad, dashed, back)` },

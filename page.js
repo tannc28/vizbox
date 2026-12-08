@@ -1,6 +1,6 @@
-/* VizBox v1.0 — Full Instant Page Runtime (page.js).
+/* VizBox v0.1 — Full Instant Page Runtime (page.js).
    Turns Markdown or plain HTML into a finished page with an opt-in Shell:
-     <script src="https://cdn.jsdelivr.net/npm/vizbox@1.0.0/page.js" data-shell="blog"></script>
+     <script src="https://cdn.jsdelivr.net/npm/vizbox@0.1.0/page.js" data-shell="blog"></script>
    Shells: doc (default) | blog | magazine | slides | bento | none.
    Opt-outs on <html> or <script>: data-chrome="full|minimal|none", data-no-autolayout, data-no-autotable, data-no-persist. */
 (() => {
@@ -135,7 +135,7 @@
       if (out !== false && out != null) return out;
     }
 
-    // 2. Built-in v1.0 fences (canonical <vz-*> widgets only)
+    // 2. Built-in v0.1 fences (canonical <vz-*> widgets only)
     if (kind === 'mermaid') {
       const extra = [];
       if (flags.includes('sketch') || flags.includes('handdrawn')) extra.push('data-look="handDrawn"');

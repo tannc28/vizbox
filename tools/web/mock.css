@@ -1,4 +1,4 @@
-/* VizBox v1.0 — Web & Mobile UI Mockup Primitives (.mock-web, .mw-*, .mm-* + <vz-mock>).
+/* VizBox v0.1 — Web & Mobile UI Mockup Primitives (.mock-web, .mw-*, .mm-* + <vz-mock>).
    Wrapped in @layer vz.components; includes App Shell, Master-Detail, Modal, Empty/Skeleton & Mobile UI. */
 @layer vz.components {
   vz-mock { display: block; margin: .55rem 0; font-family: var(--vz-sans); }

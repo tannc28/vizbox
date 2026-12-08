@@ -1,4 +1,4 @@
-# VizBox v1.0.0 — Web & Mobile UI Mockups, Device Frames & Live Sandboxes
+# VizBox v0.1.0 — Web & Mobile UI Mockups, Device Frames & Live Sandboxes
 
 ## vz-device
 

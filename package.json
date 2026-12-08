@@ -1,6 +1,6 @@
 {
   "name": "vizbox",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "description": "Headless visual toolbox for web pages & fast AI artifacts — 51 zero-build <vz-*> web components (editorial illustrations, storyboards, multi-zone flows, API contracts, live sandboxes, charts, sparklines), 5 opt-in page shells, zero-dep CLI & MCP server.",
   "license": "Apache-2.0",
   "author": "Tan Nguyen",

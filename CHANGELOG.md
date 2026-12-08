@@ -4,7 +4,7 @@ All notable changes to **VizBox** (`vizbox`) are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.0.0] - 2026-12-08
+## [0.1.0] - 2026-12-08
 
 First public open-source release of **VizBox** — a headless visual toolbox for fast AI artifacts, interactive docs, and creative web pages, licensed under Apache-2.0.
 
@@ -37,4 +37,4 @@ First public open-source release of **VizBox** — a headless visual toolbox for
 - **Open-Source Governance & Licensing**:
   - Apache License 2.0 (`LICENSE` + `NOTICE`), verified 30-library + 5-pack `THIRD_PARTY_LICENSES.md`, `CONTRIBUTING.md`, `SECURITY.md`, GitHub issue forms, and PR template.
 
-[1.0.0]: https://github.com/tannc28/vizbox/releases/tag/v1.0.0
+[0.1.0]: https://github.com/tannc28/vizbox/releases/tag/v0.1.0

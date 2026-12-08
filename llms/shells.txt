@@ -1,7 +1,7 @@
-# VizBox v1.0.0 — Shells, Themes & Headless Mode
+# VizBox v0.1.0 — Shells, Themes & Headless Mode
 
-Headless / AI Artifacts (0% global CSS): `<script src="https://cdn.jsdelivr.net/npm/vizbox@1.0.0/core.js" defer></script>`
-Instant Page (opt-in shell): `<script src="https://cdn.jsdelivr.net/npm/vizbox@1.0.0/page.js" data-shell="blog"></script>`
+Headless / AI Artifacts (0% global CSS): `<script src="https://cdn.jsdelivr.net/npm/vizbox@0.1.0/core.js" defer></script>`
+Instant Page (opt-in shell): `<script src="https://cdn.jsdelivr.net/npm/vizbox@0.1.0/page.js" data-shell="blog"></script>`
 CLI Scaffold: `npx vizbox init artifact.html --shell artifact` (or `doc|blog|magazine|slides|bento|none`)
 MCP Server (zero-dep stdio): `claude mcp add vizbox -- npx -y vizbox mcp`
 

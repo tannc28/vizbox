@@ -1,9 +1,9 @@
 ---
 name: vizbox
-description: Build fast interactive AI artifacts, visual HTML pages, blogs, explainers, specs, slide decks, or standalone illustrations (editorial illustrations, storyboards, conceptual diagrams, multi-zone flows, API contracts, web mockups, live sandboxes, charts) with VizBox v1.0 CDN — headless core.js (0% CSS lock-in) or multi-shell page.js. Apache-2.0.
+description: Build fast interactive AI artifacts, visual HTML pages, blogs, explainers, specs, slide decks, or standalone illustrations (editorial illustrations, storyboards, conceptual diagrams, multi-zone flows, API contracts, web mockups, live sandboxes, charts) with VizBox v0.1.0 CDN — headless core.js (0% CSS lock-in) or multi-shell page.js. Apache-2.0.
 ---
 
-# Building Web Pages & Fast AI Artifacts with VizBox (v1.0.0)
+# Building Web Pages & Fast AI Artifacts with VizBox (v0.1.0)
 
 Instructions for any AI assistant (or human author) building an interactive AI artifact, custom web page, blog post,
 explainer, architecture spec, UX mockup, slide deck, or standalone visual widget with **VizBox** (`vizbox`, Apache-2.0).
@@ -19,8 +19,8 @@ Why use VizBox when generating artifacts or pages? Write **10 lines of `<vz-*>` 
 
 | Mode | Script tag | What VizBox touches | Best for |
 |---|---|---|---|
-| **Headless / Custom AI Artifact (`core.js`)** | `<script src="https://cdn.jsdelivr.net/npm/vizbox@1.0.0/core.js" defer></script>` | **Nothing outside `<vz-*>` tags.** Zero global CSS resets, zero TOC/layout injection. Widgets live inside `@layer vz.*` and inherit your `--vz-*` tokens. | Fast bespoke AI artifacts (`--shell artifact`), custom dashboards, portfolios, Tailwind/Astro/Next/VitePress/Ghost sites, 100% creative freedom. |
-| **Instant Page Shells (`page.js`)** | `<script src="https://cdn.jsdelivr.net/npm/vizbox@1.0.0/page.js" data-shell="blog"></script>` | Renders `<script type="text/markdown">` + loads ONE opt-in layered shell (`@layer vz.*`): `doc` \| `blog` \| `magazine` \| `slides` \| `bento` \| `none`. | Fast 1-file HTML docs, essays, specs, or slide decks by humans or AI in radically different visual styles. |
+| **Headless / Custom AI Artifact (`core.js`)** | `<script src="https://cdn.jsdelivr.net/npm/vizbox@0.1.0/core.js" defer></script>` | **Nothing outside `<vz-*>` tags.** Zero global CSS resets, zero TOC/layout injection. Widgets live inside `@layer vz.*` and inherit your `--vz-*` tokens. | Fast bespoke AI artifacts (`--shell artifact`), custom dashboards, portfolios, Tailwind/Astro/Next/VitePress/Ghost sites, 100% creative freedom. |
+| **Instant Page Shells (`page.js`)** | `<script src="https://cdn.jsdelivr.net/npm/vizbox@0.1.0/page.js" data-shell="blog"></script>` | Renders `<script type="text/markdown">` + loads ONE opt-in layered shell (`@layer vz.*`): `doc` \| `blog` \| `magazine` \| `slides` \| `bento` \| `none`. | Fast 1-file HTML docs, essays, specs, or slide decks by humans or AI in radically different visual styles. |
 
 ### Minimal Headless AI Artifact template (`core.js` — 100% custom layout)
 
@@ -30,7 +30,7 @@ Why use VizBox when generating artifacts or pages? Write **10 lines of `<vz-*>` 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Interactive artifact</title>
-<script src="https://cdn.jsdelivr.net/npm/vizbox@1.0.0/core.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/vizbox@0.1.0/core.js" defer></script>
 <style>
   :root { --vz-accent: #1d4ed8; }
   body { margin: 0; font-family: system-ui, sans-serif; padding: 2rem; max-width: 960px; margin-inline: auto; }
@@ -54,7 +54,7 @@ Why use VizBox when generating artifacts or pages? Write **10 lines of `<vz-*>` 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Page title</title>
-<script src="https://cdn.jsdelivr.net/npm/vizbox@1.0.0/page.js" data-shell="blog"></script>
+<script src="https://cdn.jsdelivr.net/npm/vizbox@0.1.0/page.js" data-shell="blog"></script>
 
 <script type="text/markdown">
 # Page title

@@ -1,4 +1,4 @@
-/* VizBox v1.0 — Shell: slides (Full-viewport presentation deck from the exact same Markdown/HTML).
+/* VizBox v0.1 — Shell: slides (Full-viewport presentation deck from the exact same Markdown/HTML).
    Arrow keys / Space navigate; G toggles overview grid; Print renders one slide per page. */
 @layer vz.shell {
   body.vz-slides-mode { overflow: hidden; background: var(--vz-bg); }

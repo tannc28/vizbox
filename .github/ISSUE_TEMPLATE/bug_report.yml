@@ -60,7 +60,7 @@ body:
     attributes:
       label: Environment
       description: VizBox version, browser/OS, or Node.js version.
-      placeholder: "e.g. vizbox 1.0.0, Chrome 134 on macOS 15, Node v24.x"
+      placeholder: "e.g. vizbox 0.1.0, Chrome 134 on macOS 15, Node v24.x"
     validations:
       required: true
 

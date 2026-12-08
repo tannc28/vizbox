@@ -1,4 +1,4 @@
-# VizBox v1.0.0 tool reference
+# VizBox v0.1.0 tool reference
 
 Generated from `tools/*/*.js` headers.
 

@@ -35,7 +35,7 @@ inputs:
     required: false
     default: '22'
   package-version:
-    description: 'npm version of vizbox (e.g. "latest", "1.0.0", or "local" to invoke ./bin/cli.mjs).'
+    description: 'npm version of vizbox (e.g. "latest", "0.1.0", or "local" to invoke ./bin/cli.mjs).'
     required: false
     default: 'latest'
 

@@ -35,7 +35,7 @@ Explore all 51 live components in the **[Interactive Toolbox](https://tannc28.gi
 Drop one `<script>` tag into **any** HTML page, AI artifact, or existing web app. Design freely around `<vz-*>` widgets — tools lazy-load only when scrolled into view:
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/vizbox@1.0.0/core.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/vizbox@0.1.0/core.js" defer></script>
 
 <main class="your-custom-layout">
   <vz-callout tone="tip" title="Zero CSS collisions">
@@ -61,7 +61,7 @@ Or publish a complete single-file Markdown page with opt-in **`page.js`** (`doc`
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Checkout architecture</title>
-<script src="https://cdn.jsdelivr.net/npm/vizbox@1.0.0/page.js" data-shell="blog"></script>
+<script src="https://cdn.jsdelivr.net/npm/vizbox@0.1.0/page.js" data-shell="blog"></script>
 
 <script type="text/markdown">
 # Checkout architecture
@@ -160,20 +160,20 @@ Exposes 7 focused tools (`list_tools`, `get_tool_docs`, `list_illustrations`, `s
 
 - **Astro / Starlight** (`astro.config.mjs`):
   ```js
-  head: [{ tag: 'script', attrs: { src: 'https://cdn.jsdelivr.net/npm/vizbox@1.0.0/core.js', defer: true } }]
+  head: [{ tag: 'script', attrs: { src: 'https://cdn.jsdelivr.net/npm/vizbox@0.1.0/core.js', defer: true } }]
   ```
 - **Next.js (App Router / React 19)**:
   ```tsx
-  <Script src="https://cdn.jsdelivr.net/npm/vizbox@1.0.0/core.js" strategy="afterInteractive" />
+  <Script src="https://cdn.jsdelivr.net/npm/vizbox@0.1.0/core.js" strategy="afterInteractive" />
   // Call window.VZ?.scan() in a route-change useEffect; import 'vizbox' for JSX types
   ```
 - **VitePress / Vue 3** (`.vitepress/config.ts`):
   ```ts
-  head: [['script', { src: 'https://cdn.jsdelivr.net/npm/vizbox@1.0.0/core.js', defer: '' }]],
+  head: [['script', { src: 'https://cdn.jsdelivr.net/npm/vizbox@0.1.0/core.js', defer: '' }]],
   vue: { template: { compilerOptions: { isCustomElement: (t) => t.startsWith('vz-') } } }
   ```
 - **Tailwind CSS v3 / v4**: Zero conflicts — map 3 tokens (`--vz-accent`, `--vz-bg`, `--vz-ink`) in your CSS to match your palette.
-- **Ghost CMS**: Paste `<script src="https://cdn.jsdelivr.net/npm/vizbox@1.0.0/core.js" defer></script>` in **Settings → Code Injection → Site Header**, then drop `<vz-*>` into any HTML card.
+- **Ghost CMS**: Paste `<script src="https://cdn.jsdelivr.net/npm/vizbox@0.1.0/core.js" defer></script>` in **Settings → Code Injection → Site Header**, then drop `<vz-*>` into any HTML card.
 - **GitHub README Automation**: Use the bundled composite action [`.github/actions/render-svg/action.yml`](.github/actions/render-svg/action.yml) to regenerate Light & Dark SVGs on push.
 
 ---

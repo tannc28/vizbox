@@ -1,4 +1,4 @@
-/* VizBox v1.0 — Headless Core Tokens & Scoped Widget Chrome.
+/* VizBox v0.1 — Headless Core Tokens & Scoped Widget Chrome.
    Loaded by core.js: ZERO bare element resets (never touches body, h1-h6, p, table, input, select).
    All rules sit inside low-priority CSS Cascade Layers so host-page styles ALWAYS win without !important. */
 @layer vz.tokens, vz.base, vz.shell, vz.components, vz.ui;

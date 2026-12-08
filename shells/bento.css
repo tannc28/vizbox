@@ -1,4 +1,4 @@
-/* VizBox v1.0 — Shell: bento (Full-width Dashboard, Feature Showcase, Product Brief for Laptop, Full HD & 2K). */
+/* VizBox v0.1 — Shell: bento (Full-width Dashboard, Feature Showcase, Product Brief for Laptop, Full HD & 2K). */
 @layer vz.shell {
   main.vz-bento-page { width: 100%; margin: 0; padding: clamp(1rem, 2vw, 1.8rem) clamp(16px, 2.5vw, 44px) 3.5rem; }
 

@@ -1,4 +1,4 @@
-/* VizBox v1.0 — Shell: blog (Personal blog, essay, deep-dive article).
+/* VizBox v0.1 — Shell: blog (Personal blog, essay, deep-dive article).
    Centered comfortable reading column (70ch) with wide-bleed breakouts (.vz-wide, .vz-full) for visuals. No forced sidebar! */
 @layer vz.shell {
   :root:not([data-density="compact"]):not([data-density="airy"]) body { font-size: 16px; line-height: 1.66; }
