@@ -1,4 +1,7 @@
 @layer dk.components {
-  :is(dk-chart, doc-chart) { display: block; margin: 1.2rem 0; padding: .6rem; border: 1px solid var(--dk-line); border-radius: var(--dk-radius); background: var(--dk-surface); }
+  :is(dk-chart, doc-chart) {
+    display: block; margin: .85rem 0; padding: .85rem 1rem .65rem;
+    border: 1px solid var(--dk-line); border-radius: var(--dk-radius); background: var(--dk-surface-2, var(--dk-bg));
+  }
   .dchart-box { width: 100%; }
 }

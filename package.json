@@ -17,7 +17,7 @@
     "llm",
     "ai"
   ],
-  "homepage": "https://github.com/tannc28/docs-kit",
+  "homepage": "https://tannc28.github.io/docs-kit/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/tannc28/docs-kit.git"
@@ -27,6 +27,7 @@
   },
   "jsdelivr": "core.js",
   "files": [
+    "index.html",
     "core.js",
     "page.js",
     "doc.js",
@@ -36,6 +37,7 @@
     "tools/",
     "vendor/",
     "recipes/",
+    "demos/",
     "starters/",
     "examples/",
     "portal/",

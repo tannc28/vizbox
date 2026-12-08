@@ -1,8 +1,10 @@
-# Publish the static Toolbox Portal, Starters, and Component Gallery to GitHub Pages on push to main.
+# Build & deploy the GitHub Pages Toolbox Web & Live CDN Showcase after CI publishes the latest version to npm + jsDelivr.
 name: pages
 
 on:
-  push:
+  workflow_run:
+    workflows: ["ci"]
+    types: [completed]
     branches: ["main"]
   workflow_dispatch:
 
@@ -17,15 +19,18 @@ concurrency:
 
 jobs:
   deploy:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - name: Build GitHub Pages site wired to latest jsDelivr CDN
+        run: python3 bin/build-pages.py -o _site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: "."
+          path: "_site"
       - id: deployment
         uses: actions/deploy-pages@v4

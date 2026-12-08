@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INC-412 Postmortem — Checkout Latency Spike (Compact Full-Width Doc)</title>
+<script src="../page.js" data-shell="doc" data-density="compact"></script>
+
+<script type="text/markdown">
+# INC-412 — Checkout p95 Latency Spike & Pool Exhaustion
+
+Postmortem written in Markdown with `data-shell="doc" data-density="compact"` — edge-to-edge on Full HD & 2K screens using side-by-side `.dk-cols-2` blocks so every key metric, diagram, and fix is scannable without scrolling.
+
+<div class="kpis">
+  <div class="kpi bad"><div class="v">14 min</div><div class="l">Customer-facing impact</div></div>
+  <div class="kpi warn"><div class="v">2 840 ms</div><div class="l">Peak p95 checkout latency</div></div>
+  <div class="kpi"><div class="v">0.0%</div><div class="l">Orders lost (outbox preserved)</div></div>
+  <div class="kpi ok"><div class="v">42 ms</div><div class="l">Post-fix p95 latency</div></div>
+</div>
+
+## 1. Request Path & Failure Loop
+
+```flow static ortho caption="Edge checkout flow — click Walk through to step through the failure cascade"
+zone ingress "Edge & API" tone=info
+  web [user] "Web Shop" : Checkout POST
+  gw [service] "API Gateway" : 30s timeout
+zone core "Core Services" tone=accent
+  order [service] "order-service" : Pool max 20 conns
+  pay [warn] "payment-cb" : 8s slow webhook
+  db [db] "Postgres" : orders + outbox
+web -> gw : "POST /orders"
+gw -> order : "Route request" (info)
+order -> db : "INSERT order" (ok)
+order -> pay : "Sync verify (blocked)" (warn, dashed)
+pay -> order : "Timeout → retry x3" (bad, dashed, back)
+```
+
+## 2. Latency Recovery & Root Cause Iceberg
+
+<div class="dk-cols-2">
+<div>
+
+```chart line title="Checkout p95 latency (ms)" height="260"
+Time,p95 ms,Error %
+14:00,48,0.1
+14:05,310,0.4
+14:10,2840,6.2
+14:15,1920,3.8
+14:20,95,0.2
+14:25,42,0.1
+```
+
+</div>
+<div>
+
+```diagram iceberg sketch title="Surface symptom vs. hidden causes"
+above: Checkout p95 hit 2.8s | 6.2% 504 gateway timeouts
+below: Sync HTTP call held open DB transaction | Unbounded 3x client retries | Missing partial index on tenant_id
+```
+
+</div>
+</div>
+
+## 3. Timeline & Config Fix
+
+<div class="dk-cols-2">
+<div>
+
+<dk-timeline>
+  <dk-event date="14:04" tone="warn"><b>Deploy v4.18</b> — Enabled synchronous fraud check inside checkout transaction.</dk-event>
+  <dk-event date="14:09" tone="bad"><b>Pool saturated</b> — All 20 Postgres connections blocked waiting on webhook.</dk-event>
+  <dk-event date="14:14" tone="info"><b>Mitigation</b> — Flipped feature flag to async outbox verification.</dk-event>
+  <dk-event date="14:18" tone="ok"><b>Recovered</b> — p95 returned to 42 ms, queue drained in 90 seconds.</dk-event>
+</dk-timeline>
+
+</div>
+<div>
+
+<dk-diff file="order-service.yaml">
+<template data-before>
+checkout:
+  fraud-check: sync
+  timeout-ms: 15000
+  retries: 3
+</template>
+<template data-after>
+checkout:
+  fraud-check: async-outbox
+  timeout-ms: 2000
+  retries: 0
+</template>
+</dk-diff>
+
+</div>
+</div>
+
+## 4. Action Items
+
+| Action | Owner | Target | Status |
+|---|---|---|---|
+| Enforce 2s hard budget on external HTTP calls | Platform Team | Next sprint | <span class="dk-badge low">Done</span> |
+| Add partial index `idx_orders_tenant_pending` | Core DB | Friday | <span class="dk-badge info">In review</span> |
+| Block DB transactions wrapping network I/O in CI | Architecture | Next week | <span class="dk-badge med">Planned</span> |
+</script>
+</html>

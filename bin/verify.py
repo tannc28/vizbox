@@ -60,11 +60,12 @@ VI = re.compile(r"[\u00c0-\u00c3\u00c8-\u00ca\u00cc\u00cd\u00d2-\u00d5\u00d9\u00
 
 def check_kit():
     files = [
-        KIT / "core.js", KIT / "page.js", KIT / "doc.js", KIT / "doc.css", KIT / "gallery.html",
+        KIT / "core.js", KIT / "page.js", KIT / "doc.js", KIT / "doc.css", KIT / "index.html", KIT / "gallery.html",
         *sorted((KIT / "tokens").glob("*.css")),
         *sorted((KIT / "shells").glob("*.css")),
         *sorted(p for p in (KIT / "tools").rglob("*") if p.is_file() and p.suffix in {".js", ".css"}),
         *sorted(p for p in (KIT / "bin").iterdir() if p.is_file()),
+        *sorted(p for p in (KIT / "demos").glob("*.html")),
         *sorted(p for p in (KIT / "starters").glob("*.html")),
         *sorted(p for p in (KIT / "recipes").glob("*.*")),
         *sorted(p for p in (KIT / "portal").glob("*") if p.is_file()),

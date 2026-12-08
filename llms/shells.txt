@@ -5,9 +5,9 @@ Instant Page (opt-in shell): `<script src="https://cdn.jsdelivr.net/npm/@tannc26
 
 ## Available Shells (`@layer dk.shell`)
 
-- `bento` (`shells/bento.css`): Shell: bento (Dashboard, Landing page, Feature showcase, Portfolio)
+- `bento` (`shells/bento.css`): Shell: bento (Full-width Dashboard, Feature Showcase, Product Brief for Laptop, Full HD & 2K)
 - `blog` (`shells/blog.css`): Shell: blog (Personal blog, essay, deep-dive article)
-- `doc` (`shells/doc.css`): Shell: doc (Technical specs, RFCs, runbooks, design docs)
+- `doc` (`shells/doc.css`): Shell: doc (Swiss Studio Crisp — Full-Width Edge-to-Edge for Laptop, Full HD & 2K)
 - `magazine` (`shells/magazine.css`): Shell: magazine (Editorial handbook, book summary, illustrated long-form)
 - `slides` (`shells/slides.css`): Shell: slides (Full-viewport presentation deck from the exact same Markdown/HTML)
 - `none`: Markdown + `<dk-*>` tools with zero layout CSS.

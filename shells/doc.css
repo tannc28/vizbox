@@ -1,50 +1,90 @@
-/* docs-kit v1.0 — Shell: doc (Technical specs, RFCs, runbooks, design docs). */
+/* docs-kit v1.0 — Shell: doc (Swiss Studio Crisp — Full-Width Edge-to-Edge for Laptop, Full HD & 2K).
+   Left sticky TOC rail anchored to the viewport edge + 100% fluid workspace.
+   Prose stays ergonomically readable (~80ch), while diagrams, flows, mockups, grids, and split layouts expand across the full screen. */
 @layer dk.shell {
-  .page { padding-inline: clamp(14px, 2.2vw, 32px); }
-  .page.toc-open { display: grid; grid-template-columns: min(250px, 24vw) minmax(0, 1fr); gap: clamp(14px, 2vw, 28px); }
-  main { padding-block: 1.15rem 3.8rem; min-width: 0; }
-  .toc { display: none; position: sticky; top: 0; align-self: start; max-height: 100vh; overflow: auto; padding: 1rem .4rem 4rem 0; font-size: 13px; border-right: 1px solid var(--dk-line); }
-  .page.toc-open .toc { display: block; }
-  @media (max-width: 900px) {
-    .page.toc-open { display: block; }
-    .page.toc-open .toc { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--dk-line); padding: .8rem 0; }
-    .toc nav { max-height: 50vh; overflow: auto; }
+  .page {
+    width: 100%; margin: 0;
+    display: grid; grid-template-columns: clamp(216px, 15vw, 260px) minmax(0, 1fr);
+    align-items: start;
   }
-  .toc-toggle {
-    position: fixed; left: 14px; bottom: 14px; z-index: 41;
-    display: inline-flex; align-items: center; gap: .4rem; height: 34px; padding: 0 .8rem 0 .7rem;
-    font: 600 12.5px/1 var(--dk-sans); color: var(--dk-ink); cursor: pointer; border-radius: 11px;
-    border: 1px solid color-mix(in srgb, var(--dk-line) 85%, transparent);
-    background: color-mix(in srgb, var(--dk-surface) 78%, transparent);
-    -webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4);
-    box-shadow: 0 8px 28px rgba(0, 0, 0, .12), 0 1px 2px rgba(0, 0, 0, .06);
-    transition: transform .2s, box-shadow .15s, color .15s, opacity .2s;
-  }
-  .toc-toggle .ico { width: 17px; height: 17px; }
-  @media (max-width: 640px) {
-    .toc-toggle { width: 44px; height: 44px; padding: 0; justify-content: center; border-radius: 50%; }
-    .toc-toggle span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-    .toc-toggle.tuck { transform: translateY(calc(100% + 24px)); opacity: 0; pointer-events: none; }
-    main { padding-bottom: 72px; }
-  }
-  .toc-toggle:hover { transform: translateY(-1px); box-shadow: 0 12px 32px rgba(0, 0, 0, .16); }
-  .toc-toggle[aria-expanded="true"] { color: var(--dk-accent); }
-  .toc .toc-title { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--dk-muted); margin: 0 0 .5rem; }
-  .toc a { display: block; color: var(--dk-ink2); text-decoration: none; padding: .22rem .6rem; border-left: 2px solid transparent; line-height: 1.35; }
-  .toc a.l3 { padding-left: 1.4rem; font-size: 12.5px; color: var(--dk-muted); }
-  .toc a:hover { color: var(--dk-ink); }
-  .toc a.active { border-left-color: var(--dk-accent); color: var(--dk-ink); background: var(--dk-code); }
-  .toc .tools { display: flex; gap: .4rem; flex-wrap: wrap; margin-top: 1rem; padding-top: .8rem; border-top: 1px solid var(--dk-line); }
+  .page.toc-collapsed { grid-template-columns: minmax(0, 1fr); }
+  .page.toc-collapsed .toc { display: none; }
 
-  /* Optional use-case card (legacy doc pattern) */
-  .uc { background: var(--dk-surface); border: 1px solid var(--dk-line); border-radius: 14px; margin: 1.2rem 0; box-shadow: var(--dk-shadow); overflow: hidden; }
-  .uc > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem .7rem; padding: .8rem 1.1rem; border-bottom: 1px solid var(--dk-line); background: var(--dk-code); }
-  .uc > header h3 { margin: 0; font-size: 1.05rem; }
+  .toc {
+    position: sticky; top: 0; align-self: start; min-height: 100vh; max-height: 100vh; overflow-y: auto;
+    padding: 1.35rem .85rem 2rem 1rem; font-size: 13px;
+    background: var(--dk-surface); border-right: 1px solid var(--dk-line);
+    scrollbar-width: thin;
+  }
+  .toc .toc-title {
+    font-size: 12px; font-weight: 620; color: var(--dk-ink); letter-spacing: -.01em;
+    margin: 0 0 .55rem; padding-left: .55rem;
+  }
+  .toc nav { display: flex; flex-direction: column; gap: 1px; }
+  .toc a {
+    display: block; color: var(--dk-muted); text-decoration: none;
+    padding: .26rem .55rem; border-left: 1.5px solid transparent;
+    line-height: 1.38; border-radius: 0 6px 6px 0; transition: color .12s, background .12s, border-color .12s;
+  }
+  .toc a.l3 { padding-left: 1.15rem; font-size: 12.5px; }
+  .toc a:hover { color: var(--dk-ink); background: var(--dk-hover); }
+  .toc a.active { border-left-color: var(--dk-accent); color: var(--dk-accent); font-weight: 560; background: var(--dk-accent-soft); }
+  .toc .tools {
+    display: flex; gap: .35rem; flex-wrap: wrap;
+    margin-top: 1.2rem; padding-top: .85rem; border-top: 1px solid var(--dk-line);
+  }
+  .toc .tools .btn { height: 27px; padding: 0 .6rem; font-size: 12px; border-radius: 6px; }
+
+  /* Fluid full-width workspace — zero wasted side margins on 1920px / 2560px 2K screens */
+  main { padding: 1.45rem clamp(20px, 3vw, 48px) 4rem; min-width: 0; width: 100%; }
+
+  /* Keep running prose comfortable to scan, while letting tables, visuals, grids, splits & flows use full fluid width */
+  main > :is(p, ul, ol, blockquote, .lede),
+  main > .doc-md > :is(p, ul, ol, blockquote, .lede),
+  main .doc-head .lede {
+    max-width: 82ch;
+  }
+
+  /* Side-by-side 2-column utility for Full HD / 2K density (e.g. text/table left, chart/diagram right) */
+  .dk-cols-2, .cols-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 1.8vw, 24px); align-items: start; margin: .85rem 0; }
+  .dk-cols-3, .cols-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.5vw, 20px); align-items: start; margin: .85rem 0; }
+  :is(.dk-cols-2, .cols-2, .dk-cols-3, .cols-3) > * { min-width: 0; margin-top: 0; }
+  @media (max-width: 1023px) { .dk-cols-2, .cols-2, .dk-cols-3, .cols-3 { grid-template-columns: 1fr; } }
+
+  /* Mobile / Tablet (< 1024px): collapse sidebar cleanly */
+  .toc-toggle { display: none; }
+  @media (max-width: 1023px) {
+    .page { display: block; }
+    .toc {
+      display: none; position: static; min-height: auto; max-height: none;
+      border-right: 0; border-bottom: 1px solid var(--dk-line); padding: .85rem 16px 1rem;
+    }
+    .page.toc-open .toc { display: block; }
+    .toc nav { max-height: 45vh; overflow: auto; }
+    .toc-toggle {
+      display: inline-flex; align-items: center; gap: .4rem;
+      position: fixed; right: 14px; bottom: 14px; z-index: 41;
+      height: 36px; padding: 0 .85rem 0 .7rem;
+      font: 580 12.5px/1 var(--dk-sans); color: var(--dk-ink); cursor: pointer; border-radius: 999px;
+      border: 1px solid var(--dk-line-strong);
+      background: color-mix(in srgb, var(--dk-bg) 90%, transparent);
+      -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+      box-shadow: var(--dk-shadow);
+    }
+    .toc-toggle .ico { width: 15px; height: 15px; }
+    .toc-toggle[aria-expanded="true"] { color: var(--dk-accent); border-color: var(--dk-accent); }
+    main { padding: 1.15rem 16px 64px; }
+  }
+
+  /* Optional use-case card */
+  .uc { background: var(--dk-surface-2, var(--dk-bg)); border: 1px solid var(--dk-line); border-radius: var(--dk-radius); margin: 1rem 0; overflow: hidden; }
+  .uc > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem .7rem; padding: .65rem .95rem; border-bottom: 1px solid var(--dk-line); background: var(--dk-surface); }
+  .uc > header h3 { margin: 0; font-size: 1rem; }
   .uc > header .id { font-family: var(--dk-mono); font-size: 12px; color: var(--dk-accent); font-weight: 600; }
   .uc > header .sp { flex: 1; }
-  .uc .body { padding: .3rem 1.1rem 1rem; }
-  .uc dl { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: .1rem 1rem; margin: .6rem 0; }
-  .uc dt { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--dk-muted); padding-top: .3rem; }
-  .uc dd { margin: 0; padding: .2rem 0 .45rem; border-bottom: 1px dashed var(--dk-line); }
+  .uc .body { padding: .35rem .95rem .85rem; }
+  .uc dl { display: grid; grid-template-columns: 145px minmax(0, 1fr); gap: .1rem .9rem; margin: .5rem 0; }
+  .uc dt { font-size: 12px; font-weight: 560; color: var(--dk-muted); padding-top: .25rem; }
+  .uc dd { margin: 0; padding: .2rem 0 .4rem; border-bottom: 1px dashed var(--dk-line); }
   .uc.is-hidden { display: none; }
 }

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Gate Pass — Product UX & Launch Brief (Bento Showcase)</title>
+<script src="../page.js" data-shell="bento"></script>
+<link rel="stylesheet" href="../tools/web/mock.css">
+
+<main class="dk-bento-page">
+  <header class="doc-head" style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1rem;border-bottom:1px solid var(--dk-line);padding-bottom:.9rem;margin-bottom:1rem">
+    <div>
+      <h1>Smart Gate Pass — Product &amp; UX Launch Brief</h1>
+      <p class="lede">Full-width Bento workspace combining user storyboard, live multi-state Web UI mockup, mobile companion frame, conversion funnel, and interactive ROI estimator.</p>
+    </div>
+    <a href="../index.html" class="dk-btn sm">← Back to Toolbox</a>
+  </header>
+
+  <div class="dk-bento">
+    <!-- Tile 1: 3-panel User Journey -->
+    <section class="dk-tile span-8">
+      <h3>1. Visitor Journey Storyboard</h3>
+      <dk-scene style="sketch" layout="strip" cols="3" body="bean">
+        <dk-panel title="1 · Group arrives">
+          <dk-actor id="g" pose="crowd" prop="qr" at="28,70">Tour group</dk-actor>
+          <dk-prop id="gate" kind="gate" at="76,66" tone="accent">QR Lane</dk-prop>
+          <dk-link from="g" to="gate" curve="up" tone="accent">1 group QR</dk-link>
+        </dk-panel>
+        <dk-panel title="2 · Auto count">
+          <dk-prop kind="camera" fov="down" at="50,24" tone="info"></dk-prop>
+          <dk-actor pose="walk" at="50,72" tone="ok" say="12 / 12 matched!"></dk-actor>
+        </dk-panel>
+        <dk-panel title="3 · Instant audit">
+          <dk-actor pose="celebrate" mood="happy" fx="check" at="50,70" tone="ok" say="Zero paper queues"></dk-actor>
+        </dk-panel>
+      </dk-scene>
+    </section>
+
+    <!-- Tile 2: Conversion Funnel -->
+    <section class="dk-tile span-4">
+      <h3>2. Gate Funnel</h3>
+      <dk-diagram type="funnel" style="clean" title="Daily Pass Flow">
+        <script type="text/plain">
+Booked online | 12 400
+QR pre-verified | 11 100
+Single-scan pass | 10 680
+Zero-alert exit | 10 510
+        </script>
+      </dk-diagram>
+    </section>
+
+    <!-- Tile 3: Multi-State Web UI Mockup -->
+    <section class="dk-tile span-8">
+      <h3>3. Operator Console — Click Filled / Empty / Loading in top bar</h3>
+      <dk-mock url="ops.example.com/gates/live">
+        <section data-state="Filled" data-default>
+          <div class="m-bar">
+            <span class="m-seg"><span>All gates</span><span class="on">Alerts (2)</span></span>
+            <span class="m-btn pri" style="margin-left:auto">Resolve all</span>
+          </div>
+          <div class="m-table">
+            <div class="m-tr m-th"><span>Time</span><span>Lane</span><span>QR Scans</span><span>Sensor</span><span>Status</span></div>
+            <div class="m-tr"><span>09:14</span><span>North-02</span><span>10</span><span>12</span><span><span class="m-pill bad">+2 Extra</span></span></div>
+            <div class="m-tr"><span>09:08</span><span>East-01</span><span>15</span><span>14</span><span><span class="m-pill warn">-1 Unused</span></span></div>
+            <div class="m-tr"><span>08:55</span><span>North-01</span><span>8</span><span>8</span><span><span class="m-pill ok">Matched</span></span></div>
+          </div>
+        </section>
+        <section data-state="Empty">
+          <div class="m-empty"><b>All lanes balanced</b><span>Every active group session matches physical pass count.</span></div>
+        </section>
+        <section data-state="Loading">
+          <div class="m-skel" style="width:40%;margin-bottom:.5rem"></div>
+          <div class="m-skel" style="height:26px;margin-bottom:.4rem"></div>
+          <div class="m-skel" style="height:26px"></div>
+        </section>
+      </dk-mock>
+    </section>
+
+    <!-- Tile 4: Mobile Guard Companion -->
+    <section class="dk-tile span-4">
+      <h3>4. Guard Mobile Companion</h3>
+      <dk-device type="phone" style="max-width:240px;margin:.4rem auto 0">
+        <div class="mm-app">
+          <div class="mm-top"><b>North-02 Alert</b><span class="m-pill bad">+2</span></div>
+          <div class="mm-card"><b>Group #GR-884</b><span>10 QR scanned · 12 passed</span></div>
+          <div class="mm-card"><b>Quick Action</b><span>Tap to capture count photo</span></div>
+          <div class="mm-nav"><span class="on">Live</span><span>History</span><span>Settings</span></div>
+        </div>
+      </dk-device>
+    </section>
+
+    <!-- Tile 5: Live Throughput & ROI Simulator -->
+    <section class="dk-tile span-12">
+      <h3>5. Interactive Gate Throughput &amp; Staffing Estimator (Zero JS)</h3>
+      <dk-state visitors="8000" lanes="6" sec="4">
+        <div style="display:flex;flex-wrap:wrap;gap:.55rem 1.3rem;margin-bottom:.75rem">
+          <dk-slider bind="visitors" min="1000" max="20000" step="500" label="Peak hour visitors"></dk-slider>
+          <dk-slider bind="lanes" min="2" max="16" step="1" label="Active QR lanes"></dk-slider>
+          <dk-slider bind="sec" min="2" max="12" step="1" unit=" s" label="Seconds per pass"></dk-slider>
+        </div>
+        <div class="dk-stat-strip" style="margin:0">
+          <div><div class="v"><dk-out expr="round((3600 / sec) * lanes)"></dk-out></div><div class="l">Max visitors / hour capacity</div></div>
+          <div><div class="v"><dk-out expr="round((visitors / ((3600 / sec) * lanes)) * 100)" unit="%"></dk-out></div><div class="l">Lane utilization</div></div>
+          <div><div class="v"><dk-out expr="visitors > (3600 / sec) * lanes ? 'Queue building' : 'Smooth flow'" tone-expr="visitors > (3600 / sec) * lanes ? 'bad' : 'ok'"></dk-out></div><div class="l">Gate experience</div></div>
+        </div>
+      </dk-state>
+    </section>
+  </div>
+</main>
+</html>

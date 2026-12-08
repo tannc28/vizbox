@@ -20,7 +20,7 @@
   .bd-top strong { font-size: 14px; letter-spacing: -.015em; }
   .bd-sp { flex: 1; }
 
-  .bd-main { display: grid; grid-template-columns: 340px minmax(0, 1fr); height: calc(100vh - 46px); }
+  .bd-main { display: grid; grid-template-columns: clamp(330px, 24vw, 460px) minmax(0, 1fr); height: calc(100vh - 46px); width: 100%; }
   @media (max-width: 900px) { .bd-main { grid-template-columns: 1fr; height: auto; } }
 
   .bd-side {
@@ -58,7 +58,7 @@
 </head>
 <body>
 <header class="bd-top">
-  <a href="index.html" class="dk-btn sm">← Toolbox</a>
+  <a href="../index.html" class="dk-btn sm">← Toolbox</a>
   <strong>Visual Illustration &amp; Diagram Studio</strong>
   <span class="bd-sp"></span>
   <button type="button" class="dk-btn sm" id="btn-theme">Cycle Theme</button>

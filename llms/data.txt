@@ -22,7 +22,7 @@ Played by asciinema-player; the recording is inline, so it works from file://. I
 
 ```text
 dk-chart — interactive chart from CSV + type or any Apache ECharts option; updates live on theme changes.
-<dk-chart type="bar|hbar|line|area|scatter|pie|donut" [stack] [title="…"] [height="320"] [exportable]>
+<dk-chart type="bar|hbar|line|area|scatter|pie|donut" [stack] [title="…"] [height="250"] [exportable]>
   <script type="text/csv">Hour,Orders,Failed\n08,40,1\n09,96,2</script>
 </dk-chart>
 Also accepts full ECharts JSON options (or <script type="text/x-echarts">). Supports live re-render on dk:theme

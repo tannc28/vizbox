@@ -1,32 +1,33 @@
-/* docs-kit v1.0 — Shell: bento (Dashboard, Landing page, Feature showcase, Portfolio). */
+/* docs-kit v1.0 — Shell: bento (Full-width Dashboard, Feature Showcase, Product Brief for Laptop, Full HD & 2K). */
 @layer dk.shell {
-  main.dk-bento-page { max-width: 1360px; margin: 0 auto; padding: clamp(1.5rem, 3vw, 3rem) clamp(16px, 3vw, 40px) 5rem; }
+  main.dk-bento-page { width: 100%; margin: 0; padding: clamp(1rem, 2vw, 1.8rem) clamp(16px, 2.5vw, 44px) 3.5rem; }
 
   .dk-hero {
-    padding: clamp(2rem, 5vw, 4rem) clamp(1.5rem, 4vw, 3rem);
-    border-radius: calc(var(--dk-radius) + 6px);
+    padding: clamp(1.4rem, 3vw, 2.4rem) clamp(1.2rem, 3vw, 2.2rem);
+    border-radius: calc(var(--dk-radius) + 2px);
     border: 1px solid var(--dk-line);
-    background: radial-gradient(circle at 85% 15%, var(--dk-accent-soft), transparent 55%), var(--dk-surface);
-    box-shadow: var(--dk-shadow); margin-bottom: 1.5rem;
+    background: var(--dk-surface);
+    margin-bottom: 1.15rem;
   }
-  .dk-hero .kicker { font: 700 12px/1 var(--dk-mono); text-transform: uppercase; letter-spacing: .1em; color: var(--dk-accent); margin-bottom: .7rem; }
-  .dk-hero h1 { font-size: clamp(2rem, 4.4vw, 3.2rem); margin: 0 0 .8rem; max-width: 22ch; }
-  .dk-hero p { font-size: 1.1rem; color: var(--dk-ink2); max-width: 62ch; margin: 0 0 1.2rem; }
-  .dk-hero-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+  .dk-hero .kicker { font: 600 12px/1 var(--dk-mono); color: var(--dk-accent); margin-bottom: .5rem; }
+  .dk-hero h1 { font-size: clamp(1.75rem, 3.2vw, 2.5rem); margin: 0 0 .55rem; max-width: 28ch; }
+  .dk-hero p { font-size: 1rem; color: var(--dk-ink2); max-width: 68ch; margin: 0 0 1rem; }
+  .dk-hero-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 
-  .dk-bento { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1rem; margin: 1.25rem 0; }
+  .dk-bento { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: .85rem; margin: .9rem 0; }
   .dk-bento > * {
     grid-column: span 4; min-width: 0;
-    background: var(--dk-surface); border: 1px solid var(--dk-line); border-radius: calc(var(--dk-radius) + 2px);
-    padding: 1.1rem 1.25rem; box-shadow: var(--dk-elev);
+    background: var(--dk-bg); border: 1px solid var(--dk-line); border-radius: var(--dk-radius);
+    padding: .9rem 1.05rem;
   }
+  .dk-bento > * > h3:first-child { margin-top: 0; margin-bottom: .55rem; font-size: 13.5px; font-weight: 650; }
   .dk-bento > .span-3 { grid-column: span 3; }
   .dk-bento > .span-4 { grid-column: span 4; }
   .dk-bento > .span-6 { grid-column: span 6; }
   .dk-bento > .span-8 { grid-column: span 8; }
   .dk-bento > .span-12 { grid-column: span 12; }
   .dk-bento > .row-2 { grid-row: span 2; }
-  .dk-bento > .accent { background: linear-gradient(145deg, var(--dk-accent-soft), var(--dk-surface)); border-color: color-mix(in srgb, var(--dk-accent) 32%, var(--dk-line)); }
-  @media (max-width: 960px) { .dk-bento > *, .dk-bento > .span-3, .dk-bento > .span-4, .dk-bento > .span-8 { grid-column: span 6; } .dk-bento > .span-12 { grid-column: span 12; } }
-  @media (max-width: 640px) { .dk-bento > * { grid-column: span 12 !important; grid-row: auto !important; } }
+  .dk-bento > .accent { background: var(--dk-accent-soft); border-color: color-mix(in srgb, var(--dk-accent) 30%, var(--dk-line)); }
+  @media (max-width: 1024px) { .dk-bento > *, .dk-bento > .span-3, .dk-bento > .span-4, .dk-bento > .span-8 { grid-column: span 6; } .dk-bento > .span-12 { grid-column: span 12; } }
+  @media (max-width: 680px) { .dk-bento > * { grid-column: span 12 !important; grid-row: auto !important; } }
 }

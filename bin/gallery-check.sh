@@ -64,13 +64,13 @@ for page in "$KIT"/starters/*.html; do
   fi
 done
 
-for page in "$KIT"/portal/index.html "$KIT"/portal/builder.html; do
+for page in "$KIT"/demos/*.html "$KIT"/index.html "$KIT"/portal/builder.html; do
   render "$page"
-  name="portal/$(basename "$page")"
+  name="${page#"$KIT"/}"
   errs=$(count 'class="[^"]*\b(doc|dk)-error\b')
   echo "$name: errors=$errs svgs=$(count '<svg ')"
   [ "$errs" -eq 0 ] || { echo "  FAIL $name: shows an error block"; fail=1; }
-  need "$name" "$(count '<svg ')" 1 "portal page rendered no SVG graphics"
+  need "$name" "$(count '<svg ')" 1 "$name rendered no SVG graphics"
 done
 
 exit $fail
