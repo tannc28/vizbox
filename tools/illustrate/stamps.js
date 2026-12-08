@@ -176,7 +176,7 @@
     if (!prop) return;
     const [x, y] = pt;
     if (prop === 'phone') {
-      g.append(el('rect', { x: x - 4, y: y - 9, width: 9, height: 15, rx: 2.2, fill: 'var(--dk-ink)', stroke: 'var(--dk-ink)', 'stroke-width': 0.8 }));
+      g.append(el('rect', { x: x - 4, y: y - 9, width: 9, height: 15, rx: 2.2, fill: '#2c3445', stroke: 'var(--dk-scene-trouser, #334155)', 'stroke-width': 0.9 }));
       g.append(el('rect', { x: x - 2.8, y: y - 7, width: 6.6, height: 11, rx: 1.2, fill: 'var(--dk-accent-soft)' }));
       g.append(el('line', { x1: x - 1, y1: y - 5.2, x2: x + 2.2, y2: y - 5.2, stroke: 'var(--dk-accent)', 'stroke-width': 1.2, 'stroke-linecap': 'round' }));
     } else if (prop === 'laptop') {
@@ -293,11 +293,12 @@
     const isFlat = body === 'flat';
     const isBean = body === 'bean';
     const skin = 'var(--dk-skin, #f0cdb4)';
+    const faceInk = 'var(--dk-scene-face-ink, #1e2028)';
     const hairStyle = pickHair(opts);
-    const hairColor = 'var(--dk-ink)';
-    const trouserFront = 'var(--dk-ink2)';
-    const trouserBack = 'color-mix(in srgb, var(--dk-ink2) 78%, var(--dk-ink))';
-    const shoeColor = 'var(--dk-ink)';
+    const hairColor = 'var(--dk-scene-hair, #222634)';
+    const trouserFront = 'var(--dk-scene-trouser, #334155)';
+    const trouserBack = 'color-mix(in srgb, var(--dk-scene-trouser, #334155) 80%, #000)';
+    const shoeColor = 'var(--dk-scene-shoe, #1e293b)';
     const shirtFill = isFlat ? accent : isBean ? soft : `color-mix(in srgb, ${accent} 18%, var(--dk-bg))`;
     const sleeveFill = isFlat ? accent : isBean ? `color-mix(in srgb, ${accent} 24%, var(--dk-bg))` : `color-mix(in srgb, ${accent} 26%, var(--dk-bg))`;
     const backSleeve = isFlat ? `color-mix(in srgb, ${accent} 80%, #000)` : `color-mix(in srgb, ${accent} 18%, var(--dk-surface))`;
@@ -356,7 +357,7 @@
     g.append(el('ellipse', {
       cx: hx, cy: hy, rx: 8.6, ry: 9.5,
       fill: skin,
-      stroke: isFlat ? 'none' : 'color-mix(in srgb, var(--dk-ink) 38%, transparent)',
+      stroke: isFlat ? 'none' : 'color-mix(in srgb, var(--dk-scene-face-ink, #1e2028) 32%, transparent)',
       'stroke-width': isFlat ? 0 : 1.1,
     }));
     // Subtle cheek blush tint on happy/celebrate
@@ -365,7 +366,7 @@
       g.append(el('ellipse', { cx: hx + 4.8, cy: hy + 3.2, rx: 1.9, ry: 1, fill: 'var(--dk-bad)', opacity: '0.16' }));
     }
     const useGlasses = opts.glasses || (poseName === 'think' && opts.glasses !== false);
-    drawEditorialFace(g, [hx, hy], mood, ink, useGlasses);
+    drawEditorialFace(g, [hx, hy], mood, faceInk, useGlasses);
     drawHairFront(g, [hx, hy], hairStyle, hairColor, accent);
 
     // 6. Front arm (rArm) layered cleanly over torso edge
@@ -610,6 +611,56 @@
       g.append(el('rect', { x: 35, y: 20, width: 30, height: 48, rx: 6, fill: 'var(--dk-bg)', stroke: 'var(--dk-ink2)', 'stroke-width': 1.5 }));
       g.append(el('rect', { x: 39, y: 27, width: 22, height: 34, rx: 3, fill: bg }));
       g.append(el('path', { d: 'M51 35 L46 44 H51 L49 52 L55 42 H50 Z', fill: c }));
+      return g;
+    },
+    sofa(o) {
+      const g = el('g'), c = colorOf(o.tone || 'accent'), bg = softOf(o.tone || 'accent');
+      g.append(el('ellipse', { cx: 50, cy: 86, rx: 40, ry: 3.5, fill: 'var(--dk-ink)', opacity: '0.07', 'data-keep': '1' }));
+      g.append(el('line', { x1: 18, y1: 75, x2: 18, y2: 84, stroke: 'var(--dk-ink2)', 'stroke-width': 2.2, 'stroke-linecap': 'round' }));
+      g.append(el('line', { x1: 82, y1: 75, x2: 82, y2: 84, stroke: 'var(--dk-ink2)', 'stroke-width': 2.2, 'stroke-linecap': 'round' }));
+      g.append(el('rect', { x: 14, y: 34, width: 72, height: 28, rx: 8, fill: bg, stroke: c, 'stroke-width': 1.5 }));
+      g.append(el('line', { x1: 50, y1: 36, x2: 50, y2: 54, stroke: c, 'stroke-width': 1.1, opacity: '0.45' }));
+      g.append(el('rect', { x: 18, y: 54, width: 31, height: 14, rx: 4.5, fill: 'var(--dk-bg)', stroke: c, 'stroke-width': 1.4 }));
+      g.append(el('rect', { x: 51, y: 54, width: 31, height: 14, rx: 4.5, fill: 'var(--dk-bg)', stroke: c, 'stroke-width': 1.4 }));
+      g.append(el('rect', { x: 14, y: 66, width: 72, height: 9, rx: 3, fill: 'var(--dk-surface)', stroke: 'var(--dk-line-strong)', 'stroke-width': 1.4 }));
+      g.append(el('rect', { x: 8, y: 46, width: 11, height: 29, rx: 5, fill: bg, stroke: c, 'stroke-width': 1.5 }));
+      g.append(el('rect', { x: 81, y: 46, width: 11, height: 29, rx: 5, fill: bg, stroke: c, 'stroke-width': 1.5 }));
+      return g;
+    },
+    bed(o) {
+      const g = el('g'), c = colorOf(o.tone || 'info'), bg = softOf(o.tone || 'info');
+      g.append(el('ellipse', { cx: 50, cy: 86, rx: 42, ry: 3.5, fill: 'var(--dk-ink)', opacity: '0.07', 'data-keep': '1' }));
+      g.append(el('rect', { x: 10, y: 32, width: 8, height: 52, rx: 3.5, fill: 'var(--dk-surface)', stroke: 'var(--dk-line-strong)', 'stroke-width': 1.5 }));
+      g.append(el('rect', { x: 84, y: 54, width: 6, height: 30, rx: 3, fill: 'var(--dk-surface)', stroke: 'var(--dk-line-strong)', 'stroke-width': 1.5 }));
+      g.append(el('rect', { x: 18, y: 54, width: 66, height: 13, rx: 4, fill: 'var(--dk-bg)', stroke: 'var(--dk-line-strong)', 'stroke-width': 1.4 }));
+      g.append(el('rect', { x: 20, y: 44, width: 19, height: 10, rx: 4.5, fill: 'var(--dk-bg)', stroke: c, 'stroke-width': 1.4 }));
+      g.append(el('rect', { x: 39, y: 52, width: 45, height: 16, rx: 5, fill: bg, stroke: c, 'stroke-width': 1.5 }));
+      g.append(el('line', { x1: 47, y1: 53, x2: 47, y2: 67, stroke: c, 'stroke-width': 1.2, opacity: '0.55' }));
+      g.append(el('rect', { x: 16, y: 66, width: 70, height: 9, rx: 2.5, fill: 'var(--dk-surface)', stroke: 'var(--dk-line-strong)', 'stroke-width': 1.4 }));
+      return g;
+    },
+    coffee(o) {
+      const g = el('g'), c = colorOf(o.tone || 'warn'), bg = softOf(o.tone || 'warn');
+      g.append(el('ellipse', { cx: 50, cy: 86, rx: 24, ry: 3, fill: 'var(--dk-ink)', opacity: '0.07', 'data-keep': '1' }));
+      g.append(el('path', { d: 'M41 26 Q38 20 42 15 M50 24 Q47 18 51 13 M59 26 Q56 20 60 15', fill: 'none', stroke: 'var(--dk-muted)', 'stroke-width': 1.5, 'stroke-linecap': 'round' }));
+      g.append(el('path', { d: 'M68 42 H75 C81 42 81 62 75 62 H66', fill: 'none', stroke: 'var(--dk-ink2)', 'stroke-width': 2.2, 'stroke-linecap': 'round' }));
+      g.append(el('path', { d: 'M28 36 H68 L64 80 C63.5 83 61 84 58 84 H38 C35 84 32.5 83 32 80 Z', fill: 'var(--dk-bg)', stroke: 'var(--dk-ink2)', 'stroke-width': 1.6, 'stroke-linejoin': 'round' }));
+      g.append(el('rect', { x: 30, y: 49, width: 36, height: 18, rx: 3, fill: bg, stroke: c, 'stroke-width': 1.3 }));
+      return g;
+    },
+    qr(o) {
+      const g = el('g'), c = colorOf(o.tone || 'accent'), bg = softOf(o.tone || 'accent');
+      g.append(el('rect', { x: 16, y: 16, width: 68, height: 68, rx: 10, fill: 'var(--dk-bg)', stroke: 'var(--dk-line-strong)', 'stroke-width': 1.6 }));
+      g.append(el('rect', { x: 25, y: 25, width: 18, height: 18, rx: 3, fill: bg, stroke: 'var(--dk-ink)', 'stroke-width': 2 }));
+      g.append(el('rect', { x: 30, y: 30, width: 8, height: 8, rx: 1, fill: 'var(--dk-ink)' }));
+      g.append(el('rect', { x: 57, y: 25, width: 18, height: 18, rx: 3, fill: bg, stroke: 'var(--dk-ink)', 'stroke-width': 2 }));
+      g.append(el('rect', { x: 62, y: 30, width: 8, height: 8, rx: 1, fill: 'var(--dk-ink)' }));
+      g.append(el('rect', { x: 25, y: 57, width: 18, height: 18, rx: 3, fill: bg, stroke: 'var(--dk-ink)', 'stroke-width': 2 }));
+      g.append(el('rect', { x: 30, y: 62, width: 8, height: 8, rx: 1, fill: 'var(--dk-ink)' }));
+      g.append(el('rect', { x: 56, y: 56, width: 9, height: 9, rx: 1.5, fill: c }));
+      g.append(el('rect', { x: 67, y: 66, width: 8, height: 8, rx: 1.5, fill: c }));
+      g.append(el('rect', { x: 56, y: 68, width: 7, height: 6, rx: 1, fill: 'var(--dk-ink2)' }));
+      g.append(el('rect', { x: 68, y: 56, width: 7, height: 6, rx: 1, fill: 'var(--dk-ink2)' }));
       return g;
     },
   };

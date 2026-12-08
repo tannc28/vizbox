@@ -1,19 +1,55 @@
 {
   "name": "@tannc26/docs-kit",
   "version": "1.0.0",
-  "description": "Zero-build CDN toolbox for illustrations (stick figures, storyboards, conceptual diagrams), flows, interactive web mockups, live sandboxes, charts, and multi-shell HTML/Markdown pages. Headless-first, zero lock-in, made for humans and AI assistants.",
+  "description": "51 zero-build CDN web components for interactive docs, editorial illustrations, multi-zone flows, API contracts, live sandboxes, charts, and multi-shell single-file HTML pages — plus a zero-dep CLI and MCP server.",
+  "license": "MIT",
+  "author": "Tan Nguyen",
+  "engines": {
+    "node": ">=20"
+  },
+  "main": "./core.js",
+  "types": "./types/index.d.ts",
+  "bin": {
+    "docs-kit": "./bin/cli.mjs"
+  },
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "default": "./core.js"
+    },
+    "./core.js": {
+      "types": "./types/index.d.ts",
+      "default": "./core.js"
+    },
+    "./page.js": "./page.js",
+    "./doc.js": "./doc.js",
+    "./tokens/core.css": "./tokens/core.css",
+    "./llms.txt": "./llms.txt",
+    "./llms-full.txt": "./llms-full.txt",
+    "./package.json": "./package.json"
+  },
   "keywords": [
     "documentation",
+    "web-components",
+    "zero-build",
+    "cdn",
     "html",
     "markdown",
-    "illustration",
-    "stick-figure",
+    "svg",
+    "svg-illustrations",
+    "open-doodles",
     "storyboard",
     "diagrams",
     "mermaid",
     "excalidraw",
     "charts",
-    "web-components",
+    "sparklines",
+    "api-docs",
+    "interactive-docs",
+    "single-file-html",
+    "mcp",
+    "llms-txt",
+    "claude-code",
     "llm",
     "ai"
   ],
@@ -27,11 +63,25 @@
   },
   "jsdelivr": "core.js",
   "files": [
+    "LICENSE",
+    "THIRD_PARTY_LICENSES.md",
+    "CHANGELOG.md",
+    "README.md",
+    "VERSION",
+    "AGENTS.md",
+    "llms.txt",
+    "llms/",
+    "llms-full.txt",
     "index.html",
+    "gallery.html",
     "core.js",
     "page.js",
     "doc.js",
     "doc.css",
+    "types/",
+    "assets/",
+    "bin/cli.mjs",
+    "bin/mcp-server.mjs",
     "tokens/",
     "shells/",
     "tools/",
@@ -40,12 +90,6 @@
     "demos/",
     "starters/",
     "examples/",
-    "portal/",
-    "gallery.html",
-    "AGENTS.md",
-    "llms.txt",
-    "llms/",
-    "llms-full.txt",
-    "VERSION"
+    "portal/"
   ]
 }

@@ -1,4 +1,4 @@
-/* dk-art-pack — Curated offline vector illustration library for <dk-illust> (48 SVGs).
+/* dk-art-pack — Curated offline vector illustration library for <dk-illust> (46 SVGs).
    Lazy-loaded ONLY when <dk-illust> is present on a page.
    Licenses:
      - doodle:*  Open Doodles by Pablo Stanley (CC0 Public Domain)

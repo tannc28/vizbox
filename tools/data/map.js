@@ -67,6 +67,7 @@
 
       const blank = { version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': cssVar('--code') || '#f5f3ee' } }] };
       const style = this.getAttribute('basemap') === 'none' ? blank : OFM;
+      this._isBlank = style === blank;
       const all = turf.bbox({ type: 'FeatureCollection', features: feats });
       const map = this.map = new maplibregl.Map({ container: box, style, bounds: all, fitBoundsOptions: { padding: 36 }, attributionControl: { compact: true }, cooperativeGestures: true });
       map.addControl(new maplibregl.NavigationControl({ showCompass: true, visualizePitch: true }), 'top-right');
@@ -75,8 +76,9 @@
       map.on('error', e => {
         if (fellBack || style === blank || map.isStyleLoaded()) return;
         fellBack = true;
+        this._isBlank = true;
         console.warn('[docs] doc-map: basemap unavailable, using a plain background —', e.error?.message || e);
-        map.setStyle(blank);
+        map.setStyle({ version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': cssVar('--code') || '#f5f3ee' } }] });
       });
       map.on('style.load', () => this.addLayers());
 
@@ -86,8 +88,11 @@
         el.className = `dmap-pt dmap-${p.marker || 'dot'}`;
         el.style.setProperty('--dmap-c', p._color);
         el.innerHTML = `<i></i>${p.label ? `<span>${Docs.esc(p.label)}</span>` : ''}`;
-        return { id: p.id, m: new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat(f.geometry.coordinates).addTo(map), el };
+        return { id: p.id, feat: f, m: new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat(f.geometry.coordinates).addTo(map), el };
       });
+
+      this._onTheme = () => this._refreshTheme();
+      document.addEventListener('dk:theme', this._onTheme);
 
       if (views.length) {
         this.views = views;
@@ -117,7 +122,29 @@
       }
     }
 
-    disconnectedCallback() { clearInterval(this.timer); this.map?.remove(); }
+    disconnectedCallback() {
+      clearInterval(this.timer);
+      if (this._onTheme) document.removeEventListener('dk:theme', this._onTheme);
+      this.map?.remove();
+    }
+
+    _refreshTheme() {
+      if (!this.feats) return;
+      for (const f of this.feats) {
+        const p = f.properties ||= {};
+        const tone = p.tone || (f.geometry.type === 'Point' ? 'accent' : 'accent2');
+        p._color = cssVar(`--${tone}`);
+      }
+      this.markers?.forEach(k => k.el.style.setProperty('--dmap-c', k.feat.properties._color));
+      if (this.map) {
+        const ok = f => !this.shown || this.shown.has(f.properties?.id);
+        const src = this.map.getSource('dmap');
+        if (src) src.setData({ type: 'FeatureCollection', features: this.feats.filter(f => f.geometry.type !== 'Point' && ok(f)) });
+        if (this._isBlank && this.map.getLayer('bg')) {
+          try { this.map.setPaintProperty('bg', 'background-color', cssVar('--code') || '#f5f3ee'); } catch {}
+        }
+      }
+    }
 
     addLayers() {
       const map = this.map;

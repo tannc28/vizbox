@@ -9,6 +9,7 @@
   .dkmk-sp { flex: 1; }
   .dkmk-states { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 2px; border-radius: 8px; background: var(--dk-surface); border: 1px solid var(--dk-line); }
   .dkmk-st { padding: .18rem .58rem; border: 0; border-radius: 6px; background: transparent; color: var(--dk-ink2); font: 550 11.5px var(--dk-sans); cursor: pointer; }
+  .dkmk-st:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--dk-ring); }
   .dkmk-st.on { background: var(--dk-accent); color: var(--dk-on-accent); }
   .dkmk-pane[hidden] { display: none; }
 
@@ -147,4 +148,8 @@
   .m-empty { padding: 1.5rem 1rem; text-align: center; display: grid; gap: .25rem; color: var(--dk-muted); font-size: 12.5px; }
   .m-empty b { color: var(--dk-ink); font-size: 13.5px; }
   .m-skel { height: 14px; border-radius: 6px; background: linear-gradient(90deg, var(--dk-code) 25%, var(--dk-line) 50%, var(--dk-code) 75%); background-size: 200% 100%; }
+  @media (prefers-reduced-motion: reduce) {
+    .mw-skel, .m-skel { animation: none; }
+    .mw-toggle::after { transition: none; }
+  }
 }

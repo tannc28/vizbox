@@ -2,7 +2,7 @@
 
 Short, battle-tested visual patterns ready to drop into any Markdown page (`page.js`) or custom HTML blog (`core.js`).
 
-- [`storyboard-3-panel.md`](storyboard-3-panel.md) — 3-panel hand-drawn stick/bean character comic strip
+- [`storyboard-3-panel.md`](storyboard-3-panel.md) — 3-panel editorial character comic strip
 - [`spatial-camera-roi.md`](spatial-camera-roi.md) — Spatial stage with ROI zones, fence, camera FOV & crowd
 - [`conceptual-diagrams.md`](conceptual-diagrams.md) — Cycle loop, iceberg, 2×2 quadrant, pyramid, funnel, Venn & trade-off scale
 - [`multi-zone-flow.md`](multi-zone-flow.md) — Static-first architecture flow with swimlane zones & dashed return loop

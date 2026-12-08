@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>docs-kit v1.0 — Creative Visual &amp; Interactive Web Toolbox</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%231d4ed8'/%3E%3Ctext x='12' y='16.5' text-anchor='middle' font-family='ui-monospace,monospace' font-size='12' font-weight='700' fill='%23ffffff'%3Edk%3C/text%3E%3C/svg%3E">
 <script src="core.js" defer></script>
 <link rel="stylesheet" href="tools/web/mock.css">
 <style>
@@ -24,8 +25,8 @@
 
   /* 46px Crisp Swiss Command Bar */
   .tb-bar {
-    position: sticky; top: 0; z-index: 40; height: 46px;
-    display: flex; align-items: center; gap: .5rem; padding: 0 .9rem;
+    position: sticky; top: 0; z-index: 40; min-height: 46px; height: auto;
+    display: flex; flex-wrap: wrap; align-items: center; gap: .42rem .5rem; padding: .35rem .9rem;
     background: color-mix(in srgb, var(--dk-bg) 92%, transparent);
     backdrop-filter: blur(10px); border-bottom: 1px solid var(--dk-line);
   }
@@ -33,26 +34,48 @@
   .tb-mark { width: 18px; height: 18px; border-radius: 5px; background: var(--dk-accent); color: var(--dk-on-accent); display: grid; place-items: center; font: 750 11px/1 var(--dk-mono); }
   .tb-ver { font: 600 10.5px var(--dk-mono); padding: .1rem .38rem; border-radius: 5px; background: var(--dk-surface); color: var(--dk-muted); border: 1px solid var(--dk-line); }
   .tb-search {
-    flex: 1 1 200px; max-width: 320px; height: 28px; padding: 0 .65rem 0 1.8rem;
+    flex: 1 1 180px; min-width: 0; max-width: 320px; height: 28px; padding: 0 .65rem 0 1.8rem;
     font: 12.5px var(--dk-sans); color: var(--dk-ink); border: 1px solid var(--dk-line); border-radius: 6px;
     background: var(--dk-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23767670' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E") no-repeat .52rem 50%/13px;
   }
   .tb-search:focus { outline: none; background-color: var(--dk-bg); border-color: var(--dk-accent); box-shadow: 0 0 0 3px var(--dk-ring); }
   .tb-cdn-group { display: flex; align-items: center; gap: 4px; }
   .tb-sp { flex: 1; }
-  .tb-swatches { display: flex; align-items: center; gap: 4px; }
-  .tb-swatches button { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--dk-bg); box-shadow: 0 0 0 1px var(--dk-line-strong); cursor: pointer; padding: 0; transition: transform .1s; }
+  .tb-swatches { display: flex; align-items: center; gap: 5px; }
+  .tb-swatches button { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--dk-bg); box-shadow: 0 0 0 1px var(--dk-line-strong); cursor: pointer; padding: 0; transition: transform .1s, box-shadow .12s; }
   .tb-swatches button:hover { transform: scale(1.15); }
+  .tb-swatches button.on { box-shadow: 0 0 0 2px var(--dk-bg), 0 0 0 3.5px var(--dk-accent); transform: scale(1.1); }
+  .tb-swatches button:focus-visible { outline: 2px solid var(--dk-accent); outline-offset: 2px; }
   .tb-themes { display: flex; background: var(--dk-surface); border: 1px solid var(--dk-line); padding: 2px; border-radius: 7px; gap: 1px; }
-  .tb-themes button { border: 0; background: transparent; color: var(--dk-muted); padding: .18rem .46rem; border-radius: 5px; font: 560 11px var(--dk-sans); cursor: pointer; }
+  .tb-themes button { border: 0; background: transparent; color: var(--dk-muted); padding: .18rem .44rem; border-radius: 5px; font: 560 11px var(--dk-sans); cursor: pointer; white-space: nowrap; }
   .tb-themes button:hover { color: var(--dk-ink); }
+  .tb-themes button:focus-visible { outline: 2px solid var(--dk-accent); outline-offset: 1px; }
   .tb-themes button.on { background: var(--dk-bg); color: var(--dk-ink); font-weight: 620; box-shadow: var(--dk-elev); }
 
   /* Full-width 2-Column App Shell */
   .tb-app { display: grid; grid-template-columns: 228px minmax(0, 1fr); min-height: calc(100vh - 46px); }
+  .tb-more-body { display: flex; flex-direction: column; gap: .95rem; }
+  @media (min-width: 961px) {
+    .tb-more-sum { display: none; }
+  }
   @media (max-width: 960px) {
+    .tb-bar { padding: .4rem .7rem; gap: .38rem .42rem; }
+    .tb-search { min-width: 0; flex: 1 1 140px; max-width: none; }
+    .tb-sp { display: none; }
+    .tb-themes { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+    .tb-themes button { padding: .18rem .38rem; font-size: 10.5px; }
     .tb-app { grid-template-columns: 1fr; }
-    .tb-nav { position: static !important; height: auto !important; border-right: 0 !important; border-bottom: 1px solid var(--dk-line); }
+    .tb-nav { position: static !important; height: auto !important; border-right: 0 !important; border-bottom: 1px solid var(--dk-line); padding: .5rem .7rem; gap: .45rem; overflow: visible; }
+    .tb-nav-tools .tb-sec-h { display: none; }
+    .tb-cat-list { flex-direction: row; flex-wrap: nowrap; overflow-x: auto; gap: .3rem; padding-bottom: 2px; scrollbar-width: none; }
+    .tb-cat { width: auto; flex: 0 0 auto; white-space: nowrap; gap: .35rem; padding: .24rem .55rem; border: 1px solid var(--dk-line); background: var(--dk-bg); }
+    .tb-nav-more { border-top: 1px solid var(--dk-line); padding-top: .38rem; }
+    .tb-more-sum { display: flex; align-items: center; justify-content: space-between; cursor: pointer; font: 600 12px var(--dk-sans); color: var(--dk-ink2); padding: .16rem .25rem; list-style: none; user-select: none; border-radius: 5px; }
+    .tb-more-sum::-webkit-details-marker { display: none; }
+    .tb-more-sum::after { content: '▸'; font-size: 11px; color: var(--dk-muted); transition: transform .15s; }
+    .tb-nav-more[open] .tb-more-sum::after { transform: rotate(90deg); }
+    .tb-more-sum:focus-visible { outline: 2px solid var(--dk-accent); outline-offset: 2px; }
+    .tb-nav-more[open] .tb-more-body { margin-top: .55rem; }
     .tb-cdn-group, .tb-swatches { display: none; }
   }
 
@@ -90,11 +113,12 @@
   .tb-main { padding: .85rem clamp(14px, 1.6vw, 28px) 2.5rem; display: flex; flex-direction: column; gap: .85rem; min-width: 0; width: 100%; }
 
   /* Slim 1-Row Quick Start Strip */
-  .tb-quick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; }
-  @media (max-width: 900px) { .tb-quick { grid-template-columns: 1fr; } }
+  .tb-quick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .65rem; }
+  @media (max-width: 1240px) { .tb-quick { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 680px) { .tb-quick { grid-template-columns: 1fr; } }
   .tb-qcard {
     display: flex; align-items: center; gap: .65rem; padding: .52rem .75rem;
-    background: var(--dk-surface); border: 1px solid var(--dk-line); border-radius: var(--dk-radius);
+    background: var(--dk-surface); border: 1px solid var(--dk-line); border-radius: var(--dk-radius); min-width: 0;
   }
   .tb-qcard > div { flex: 1; min-width: 0; }
   .tb-qcard strong { display: block; font-size: 12.5px; font-weight: 620; color: var(--dk-ink); line-height: 1.25; }
@@ -114,34 +138,40 @@
   .tb-card.span-2 { grid-column: span 2; }
   .tb-card.span-all { grid-column: 1 / -1; }
   @media (max-width: 1080px) { .tb-card.span-2, .tb-card.span-all { grid-column: auto; } }
+  .tb-svg-dev-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: .65rem; align-items: center; }
+  @media (max-width: 640px) { .tb-svg-dev-grid { grid-template-columns: 1fr; } }
   .tb-ill-grid {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: .55rem;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(min(156px, 100%), 1fr)); gap: .55rem;
   }
   .tb-ill-tile {
-    display: flex; flex-direction: column; align-items: center; gap: .25rem;
-    padding: .5rem .45rem .42rem; border: 1px solid var(--dk-line); border-radius: 6px;
+    display: flex; flex-direction: column; align-items: center; gap: .25rem; width: 100%;
+    padding: .5rem .48rem .44rem; border: 1px solid var(--dk-line); border-radius: 6px;
     background: var(--dk-surface); cursor: pointer; transition: border-color .12s, background .12s;
+    font: inherit; color: inherit; text-align: left; appearance: none;
   }
   .tb-ill-tile:hover { border-color: var(--dk-accent); background: var(--dk-bg); }
+  .tb-ill-tile:focus-visible { outline: 2px solid var(--dk-accent); outline-offset: 2px; }
   .tb-ill-tile dk-illust { margin: 0; pointer-events: none; }
-  .tb-ill-meta { display: flex; align-items: center; justify-content: space-between; width: 100%; gap: .25rem; font-size: 11px; color: var(--dk-ink2); padding-top: .2rem; border-top: 1px solid var(--dk-line); }
-  .tb-ill-meta code { font-size: 10px; padding: .02rem .25rem; border: 0; background: transparent; color: var(--dk-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tb-ill-meta { display: flex; flex-direction: column; align-items: flex-start; width: 100%; gap: 1px; font-size: 11px; color: var(--dk-ink2); padding-top: .28rem; border-top: 1px solid var(--dk-line); min-width: 0; }
+  .tb-ill-meta span { font-weight: 600; color: var(--dk-ink); line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .tb-ill-meta code { font-size: 10px; padding: 0; border: 0; background: transparent; color: var(--dk-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; display: block; }
   .tb-ch {
     display: flex; flex-wrap: wrap; align-items: center; gap: .38rem;
     padding: .38rem .7rem; border-bottom: 1px solid var(--dk-line); background: var(--dk-surface);
   }
   .tb-ch h3 { margin: 0; font-size: 12.5px; font-weight: 650; letter-spacing: -.01em; color: var(--dk-ink); }
   .tb-ch .sp { flex: 1; }
-  .tb-pill-seg { display: inline-flex; background: var(--dk-code); border: 1px solid var(--dk-line); border-radius: 6px; padding: 1px; gap: 1px; }
+  .tb-pill-seg { display: inline-flex; flex-wrap: wrap; max-width: 100%; background: var(--dk-code); border: 1px solid var(--dk-line); border-radius: 6px; padding: 1px; gap: 1px; }
   .tb-pill-seg button { border: 0; background: transparent; color: var(--dk-muted); font: 560 11px var(--dk-sans); padding: .14rem .42rem; border-radius: 4px; cursor: pointer; }
   .tb-pill-seg button:hover { color: var(--dk-ink); }
+  .tb-pill-seg button:focus-visible { outline: 2px solid var(--dk-accent); outline-offset: 1px; }
   .tb-pill-seg button.on { background: var(--dk-bg); color: var(--dk-accent); font-weight: 620; box-shadow: var(--dk-elev); }
-  .tb-cb { padding: .65rem .75rem; }
+  .tb-cb { padding: .65rem .75rem; min-width: 0; }
   .tb-cb > :first-child { margin-top: 0; }
   .tb-cb > :last-child { margin-bottom: 0; }
   .tb-code-view { margin: 0; padding: .65rem .75rem; background: var(--dk-surface); border-radius: 6px; border: 1px solid var(--dk-line); font: 12px/1.5 var(--dk-mono); overflow-x: auto; white-space: pre; color: var(--dk-ink); max-height: 270px; }
 
-  /* Complete 40-Tool Searchable Matrix (borderless Swiss rows inside hairline header) */
+  /* Complete 51-Tool Searchable Matrix (borderless Swiss rows inside hairline header) */
   .tb-matrix { padding-top: .25rem; }
   .tb-mh { display: flex; align-items: baseline; justify-content: space-between; gap: .6rem; padding: .35rem .15rem .5rem; }
   .tb-mh h2 { margin: 0; font-size: 14px; font-weight: 680; letter-spacing: -.015em; color: var(--dk-ink); }
@@ -161,89 +191,96 @@
 
 <header class="tb-bar">
   <div class="tb-brand"><span class="tb-mark">dk</span>docs-kit <span class="tb-ver">v1.0.0</span></div>
-  <input id="q" class="tb-search" type="search" placeholder="Search 47 tools, tags, fences...  ( / )" aria-label="Filter tools">
+  <input id="q" class="tb-search" type="search" placeholder="Search 51 tools, tags, fences...  ( ⌘K / )" aria-label="Filter tools">
   <div class="tb-cdn-group">
     <button type="button" class="dk-btn sm" data-copy-raw='<script src="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/core.js" defer></script>' data-msg="Headless core.js CDN copied">core.js</button>
     <button type="button" class="dk-btn sm" data-copy-raw='<script src="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/page.js" data-shell="doc"></script>' data-msg="Instant page.js CDN copied">page.js</button>
     <button type="button" class="dk-btn sm" data-copy-raw="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms.txt" data-msg="AI llms.txt URL copied">llms.txt</button>
   </div>
   <span class="tb-sp"></span>
-  <div class="tb-swatches" aria-label="Accent color">
-    <button type="button" style="background:#1d4ed8" data-accent="#1d4ed8" title="Deep Cobalt"></button>
-    <button type="button" style="background:#0f766e" data-accent="#0f766e" title="Pine Teal"></button>
-    <button type="button" style="background:#111110" data-accent="#111110" title="Graphite"></button>
-    <button type="button" style="background:#b45309" data-accent="#b45309" title="Amber"></button>
-    <button type="button" style="background:#be123c" data-accent="#be123c" title="Crimson"></button>
+  <div class="tb-swatches" role="group" aria-label="Accent color">
+    <button type="button" style="background:#1d4ed8" data-accent="cobalt" title="Deep Cobalt" aria-label="Accent: Deep Cobalt" aria-pressed="false"></button>
+    <button type="button" style="background:#0f766e" data-accent="teal" title="Pine Teal" aria-label="Accent: Pine Teal" aria-pressed="false"></button>
+    <button type="button" style="background:#111110" data-accent="graphite" title="Graphite" aria-label="Accent: Graphite" aria-pressed="false"></button>
+    <button type="button" style="background:#b45309" data-accent="amber" title="Amber" aria-label="Accent: Amber" aria-pressed="false"></button>
+    <button type="button" style="background:#be123c" data-accent="crimson" title="Crimson" aria-label="Accent: Crimson" aria-pressed="false"></button>
   </div>
   <div class="tb-themes" role="group" aria-label="Theme">
-    <button type="button" class="on" data-th="light">Light</button>
-    <button type="button" data-th="paper">Paper</button>
-    <button type="button" data-th="mono">Mono</button>
-    <button type="button" data-th="dark">Dark</button>
-    <button type="button" data-th="blueprint">Blue</button>
+    <button type="button" class="on" data-th="light" aria-pressed="true">Light</button>
+    <button type="button" data-th="paper" aria-pressed="false">Paper</button>
+    <button type="button" data-th="mono" aria-pressed="false">Mono</button>
+    <button type="button" data-th="sepia" aria-pressed="false">Sepia</button>
+    <button type="button" data-th="dark" aria-pressed="false">Dark</button>
+    <button type="button" data-th="blueprint" aria-pressed="false">Blue</button>
   </div>
   <a href="portal/builder.html" class="dk-btn sm primary">Visual Studio</a>
 </header>
 
 <div class="tb-app">
   <aside class="tb-nav">
-    <div>
+    <div class="tb-nav-tools">
       <div class="tb-sec-h">Tools</div>
       <div class="tb-cat-list" id="cat-list">
-        <button type="button" class="tb-cat on" data-cat="all">All tools <span>47</span></button>
-        <button type="button" class="tb-cat" data-cat="illustrate">Illustrate &amp; draw <span>6</span></button>
+        <button type="button" class="tb-cat on" data-cat="all">All tools <span>51</span></button>
+        <button type="button" class="tb-cat" data-cat="illustrate">Illustrate &amp; draw <span>7</span></button>
         <button type="button" class="tb-cat" data-cat="flow">Flows &amp; diagrams <span>4</span></button>
         <button type="button" class="tb-cat" data-cat="web">Web UI &amp; sandbox <span>4</span></button>
-        <button type="button" class="tb-cat" data-cat="interactive">Interactive &amp; docs <span>16</span></button>
-        <button type="button" class="tb-cat" data-cat="data">Data, charts &amp; code <span>17</span></button>
+        <button type="button" class="tb-cat" data-cat="interactive">Interactive &amp; docs <span>18</span></button>
+        <button type="button" class="tb-cat" data-cat="data">Data, charts &amp; code <span>18</span></button>
       </div>
     </div>
 
-    <div>
-      <div class="tb-sec-h">Live Showcase Demos</div>
-      <div class="tb-link-list">
-        <a class="tb-slink" href="demos/custom-portfolio.html"><b>Custom Dev Blog</b><span class="tb-tag hi">headless</span></a>
-        <a class="tb-slink" href="demos/incident-postmortem.html"><b>Incident Postmortem</b><span class="tb-tag hi">compact</span></a>
-        <a class="tb-slink" href="demos/product-launch.html"><b>Product UX Brief</b><span class="tb-tag hi">bento</span></a>
-      </div>
-    </div>
+    <details class="tb-nav-more" id="nav-more" open>
+      <summary class="tb-more-sum">Demos, 8 Starters, AI Packs &amp; Reference</summary>
+      <div class="tb-more-body">
+        <div>
+          <div class="tb-sec-h">Live Showcase Demos</div>
+          <div class="tb-link-list">
+            <a class="tb-slink" href="demos/custom-portfolio.html"><b>Custom Dev Blog</b><span class="tb-tag hi">headless</span></a>
+            <a class="tb-slink" href="demos/incident-postmortem.html"><b>Incident Postmortem</b><span class="tb-tag hi">compact</span></a>
+            <a class="tb-slink" href="demos/product-launch.html"><b>Product UX Brief</b><span class="tb-tag hi">bento</span></a>
+          </div>
+        </div>
 
-    <div>
-      <div class="tb-sec-h">8 Starter Templates</div>
-      <div class="tb-link-list">
-        <a class="tb-slink" href="starters/headless-blog.html"><b>Headless Blog</b><span class="tb-tag">core.js</span></a>
-        <a class="tb-slink" href="starters/blog.html"><b>Essay / Blog</b><span class="tb-tag">blog</span></a>
-        <a class="tb-slink" href="starters/tech-doc.html"><b>Tech / RFC Spec</b><span class="tb-tag">doc</span></a>
-        <a class="tb-slink" href="starters/ux-spec.html"><b>UX &amp; Screens</b><span class="tb-tag">mock</span></a>
-        <a class="tb-slink" href="starters/explainer.html"><b>Explorable Essay</b><span class="tb-tag">state</span></a>
-        <a class="tb-slink" href="starters/magazine.html"><b>Editorial Book</b><span class="tb-tag">magazine</span></a>
-        <a class="tb-slink" href="starters/slides.html"><b>Keyboard Deck</b><span class="tb-tag">slides</span></a>
-        <a class="tb-slink" href="starters/bento.html"><b>Bento Showcase</b><span class="tb-tag">bento</span></a>
-      </div>
-    </div>
+        <div>
+          <div class="tb-sec-h">8 Starter Templates</div>
+          <div class="tb-link-list">
+            <a class="tb-slink" href="starters/headless-blog.html"><b>Headless Blog</b><span class="tb-tag">core.js</span></a>
+            <a class="tb-slink" href="starters/blog.html"><b>Essay / Blog</b><span class="tb-tag">blog</span></a>
+            <a class="tb-slink" href="starters/tech-doc.html"><b>Tech / RFC Spec</b><span class="tb-tag">doc</span></a>
+            <a class="tb-slink" href="starters/ux-spec.html"><b>UX &amp; Screens</b><span class="tb-tag">mock</span></a>
+            <a class="tb-slink" href="starters/explainer.html"><b>Explorable Essay</b><span class="tb-tag">state</span></a>
+            <a class="tb-slink" href="starters/magazine.html"><b>Editorial Book</b><span class="tb-tag">magazine</span></a>
+            <a class="tb-slink" href="starters/slides.html"><b>Keyboard Deck</b><span class="tb-tag">slides</span></a>
+            <a class="tb-slink" href="starters/bento.html"><b>Bento Showcase</b><span class="tb-tag">bento</span></a>
+          </div>
+        </div>
 
-    <div>
-      <div class="tb-sec-h">AI Context Packs</div>
-      <div class="tb-link-list">
-        <div class="tb-ai-row"><span>llms.txt (Router 2.5K)</span><button type="button" data-copy-raw="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms.txt" data-msg="llms.txt URL copied">Copy</button></div>
-        <div class="tb-ai-row"><span>llms/illustrate.txt</span><button type="button" data-copy-raw="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms/illustrate.txt" data-msg="illustrate.txt URL copied">Copy</button></div>
-        <div class="tb-ai-row"><span>llms/flow.txt</span><button type="button" data-copy-raw="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms/flow.txt" data-msg="flow.txt URL copied">Copy</button></div>
-        <div class="tb-ai-row"><span>llms/web.txt</span><button type="button" data-copy-raw="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms/web.txt" data-msg="web.txt URL copied">Copy</button></div>
-        <div class="tb-ai-row"><span>llms/interactive.txt</span><button type="button" data-copy-raw="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms/interactive.txt" data-msg="interactive.txt URL copied">Copy</button></div>
-        <div class="tb-ai-row"><span>llms/data.txt</span><button type="button" data-copy-raw="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms/data.txt" data-msg="data.txt URL copied">Copy</button></div>
-        <div class="tb-ai-row"><span>llms/shells.txt</span><button type="button" data-copy-raw="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms/shells.txt" data-msg="shells.txt URL copied">Copy</button></div>
-      </div>
-    </div>
+        <div>
+          <div class="tb-sec-h">AI Context Packs</div>
+          <div class="tb-link-list">
+            <div class="tb-ai-row"><span>llms.txt (Router 2.5K)</span><button type="button" data-copy-raw="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms.txt" data-msg="llms.txt URL copied">Copy</button></div>
+            <div class="tb-ai-row"><span>llms/illustrate.txt</span><button type="button" data-copy-raw="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms/illustrate.txt" data-msg="illustrate.txt URL copied">Copy</button></div>
+            <div class="tb-ai-row"><span>llms/flow.txt</span><button type="button" data-copy-raw="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms/flow.txt" data-msg="flow.txt URL copied">Copy</button></div>
+            <div class="tb-ai-row"><span>llms/web.txt</span><button type="button" data-copy-raw="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms/web.txt" data-msg="web.txt URL copied">Copy</button></div>
+            <div class="tb-ai-row"><span>llms/interactive.txt</span><button type="button" data-copy-raw="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms/interactive.txt" data-msg="interactive.txt URL copied">Copy</button></div>
+            <div class="tb-ai-row"><span>llms/data.txt</span><button type="button" data-copy-raw="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms/data.txt" data-msg="data.txt URL copied">Copy</button></div>
+            <div class="tb-ai-row"><span>llms/shells.txt</span><button type="button" data-copy-raw="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms/shells.txt" data-msg="shells.txt URL copied">Copy</button></div>
+          </div>
+        </div>
 
-    <div>
-      <div class="tb-sec-h">Reference</div>
-      <div class="tb-link-list">
-        <a class="tb-slink" href="portal/builder.html"><b>Visual Studio Builder</b><span class="tb-tag">SVG</span></a>
-        <a class="tb-slink" href="gallery.html"><b>Full Component Gallery</b><span class="tb-tag">all</span></a>
-        <a class="tb-slink" href="examples/markdown.html"><b>Markdown Example</b><span class="tb-tag">doc</span></a>
+        <div>
+          <div class="tb-sec-h">Reference</div>
+          <div class="tb-link-list">
+            <a class="tb-slink" href="portal/builder.html"><b>Visual Studio Builder</b><span class="tb-tag">SVG</span></a>
+            <a class="tb-slink" href="gallery.html"><b>Full Component Gallery</b><span class="tb-tag">all</span></a>
+            <a class="tb-slink" href="examples/markdown.html"><b>Markdown Example</b><span class="tb-tag">doc</span></a>
+          </div>
+        </div>
       </div>
-    </div>
+    </details>
   </aside>
+  <script>if (window.innerWidth <= 960) document.getElementById('nav-more')?.removeAttribute('open');</script>
 
   <main class="tb-main">
     <!-- Slim 1-Row Mode Strip -->
@@ -264,8 +301,15 @@
       </div>
       <div class="tb-qcard">
         <div>
-          <strong>Zero-Runtime Export (.svg / Static Bake)</strong>
-          <span>Export standalone SVG or compile offline HTML via <code>bin/bake.py</code></span>
+          <strong>CLI &amp; AI MCP Server (Zero-Dep)</strong>
+          <span><code>claude mcp add docs-kit -- npx -y @tannc26/docs-kit mcp</code></span>
+        </div>
+        <button type="button" class="dk-btn sm" data-copy-raw="claude mcp add docs-kit -- npx -y @tannc26/docs-kit mcp" data-msg="Claude MCP setup command copied">Copy MCP</button>
+      </div>
+      <div class="tb-qcard">
+        <div>
+          <strong>Zero-Runtime Export (.svg / 2x PNG)</strong>
+          <span>Shareable <code>#s=</code> Playground, 2x PNG copy &amp; offline HTML bake</span>
         </div>
         <a href="portal/builder.html" class="dk-btn sm primary">Open Studio</a>
       </div>
@@ -579,7 +623,7 @@ orch -&gt; gate : "Cancel on recount" (bad, dashed, back)
           <button type="button" class="dk-btn sm" data-export-svg>SVG</button>
         </div>
         <div class="tb-cb">
-          <div data-pane="live" style="display:grid;grid-template-columns:1.25fr 1fr;gap:.65rem;align-items:center">
+          <div data-pane="live" class="tb-svg-dev-grid">
             <dk-svg sketch style="margin:0">
               <svg viewBox="0 0 320 135">
                 <rect x="14" y="34" width="96" height="58" rx="10" fill="var(--dk-info-bg)" stroke="var(--dk-accent)" stroke-width="2"/>
@@ -726,7 +770,7 @@ tools/data/
 !vendor/           # Offline libs (collapsed)
               </script>
             </dk-tree>
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-top:.55rem;padding-top:.5rem;border-top:1px solid var(--dk-line);font-size:12px;color:var(--dk-muted)">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;margin-top:.55rem;padding-top:.5rem;border-top:1px solid var(--dk-line);font-size:12px;color:var(--dk-muted)">
               <span>Export raw DSLs + prose for LLMs (zero SVG bloat):</span>
               <dk-copy-md label="Copy as Markdown" compact></dk-copy-md>
             </div>
@@ -744,7 +788,44 @@ tools/data/
         </div>
       </article>
 
-      <!-- Card 12: Studio Vector Illustration Library (span-all) -->
+      <!-- Card 12: Headless Docs Primitives (Command Bar, Callout & Card Grid) -->
+      <article class="tb-card span-2" data-cat="interactive" data-cats="interactive data" data-tags="dk-command dk-callout dk-cards dk-card npm pnpm yarn bun admonition tip note warn card grid cli mcp">
+        <div class="tb-ch">
+          <h3>Headless Docs Primitives</h3>
+          <code>&lt;dk-command&gt;</code>
+          <code>&lt;dk-callout&gt;</code>
+          <code>&lt;dk-cards&gt;</code>
+          <span class="sp"></span>
+          <div class="tb-pill-seg" data-flip>
+            <button type="button" class="on" data-v="live">Live</button>
+            <button type="button" data-v="code">Code</button>
+          </div>
+          <button type="button" class="dk-btn sm" data-copy-snip="snip-primitives">Copy</button>
+          <button type="button" class="dk-btn sm" data-copy-ai="Build a quickstart section using docs-kit <dk-command>, <dk-callout tone='tip'>, and <dk-cards cols='3'>.">AI</button>
+        </div>
+        <div class="tb-cb">
+          <div data-pane="live" style="display:flex;flex-direction:column;gap:.65rem">
+            <dk-command pkg="@tannc26/docs-kit" mode="npx">init demo.html</dk-command>
+            <dk-callout tone="tip" title="Zero-build headless components">Drop <code>core.js</code> into Astro, Next.js, VitePress, Tailwind, or plain HTML — zero CSS reset, automatic Light, Dark &amp; Blueprint tokens.</dk-callout>
+            <dk-cards cols="3">
+              <dk-card icon="rocket" title="Zero-Dep CLI" badge="npx">Scaffold pages, live-reload locally, validate DOM, or bake offline HTML.</dk-card>
+              <dk-card icon="sparkles" title="Shareable Studio" href="portal/builder.html" badge="#s= URL">Live DSL editor with URL hash sharing, 2x PNG copy &amp; standalone SVG.</dk-card>
+              <dk-card icon="code" title="AI MCP Server" href="gallery.html" badge="7 tools">Connect Claude Code, Cursor, or Windsurf via <code>npx -y @tannc26/docs-kit mcp</code>.</dk-card>
+            </dk-cards>
+          </div>
+          <pre class="tb-code-view" data-pane="code" hidden id="snip-primitives">&lt;dk-command pkg="@tannc26/docs-kit" mode="npx"&gt;init demo.html&lt;/dk-command&gt;
+&lt;dk-callout tone="tip" title="Zero-build headless components"&gt;
+  Works in Astro, Next.js, Tailwind, or plain HTML with zero CSS conflicts.
+&lt;/dk-callout&gt;
+&lt;dk-cards cols="3"&gt;
+  &lt;dk-card icon="rocket" title="Zero-Dep CLI" badge="npx"&gt;Scaffold, dev server, check &amp; bake.&lt;/dk-card&gt;
+  &lt;dk-card icon="sparkles" title="Shareable Studio" href="portal/builder.html"&gt;Live DSL editor + 2x PNG.&lt;/dk-card&gt;
+  &lt;dk-card icon="code" title="AI MCP Server" badge="7 tools"&gt;Connect Claude Code or Cursor directly.&lt;/dk-card&gt;
+&lt;/dk-cards&gt;</pre>
+        </div>
+      </article>
+
+      <!-- Card 13: Studio Vector Illustration Library (span-all) -->
       <article class="tb-card span-all" data-cat="illustrate" data-tags="dk-illust illustration open doodles humaaans gitlab flowbite art vector svg characters people spot">
         <div class="tb-ch">
           <h3>Studio Vector Illustrations (46 Offline CC0/MIT + 300+ CDN)</h3>
@@ -773,14 +854,14 @@ tools/data/
         <div class="tb-cb">
           <div data-pane="live">
             <div class="tb-ill-grid" id="ill-grid">
-              <div class="tb-ill-tile" data-ill-copy="doodle:sitting-reading"><dk-illust name="doodle:sitting-reading" height="116" exportable="false"></dk-illust><div class="tb-ill-meta"><span>Reading</span><code>doodle:sitting-reading</code></div></div>
-              <div class="tb-ill-tile" data-ill-copy="doodle:coffee"><dk-illust name="doodle:coffee" height="116" exportable="false"></dk-illust><div class="tb-ill-meta"><span>Coffee</span><code>doodle:coffee</code></div></div>
-              <div class="tb-ill-tile" data-ill-copy="human:standing-5"><dk-illust name="human:standing-5" height="116" exportable="false"></dk-illust><div class="tb-ill-meta"><span>Product Lead</span><code>human:standing-5</code></div></div>
-              <div class="tb-ill-tile" data-ill-copy="human:sitting-1"><dk-illust name="human:sitting-1" height="116" exportable="false"></dk-illust><div class="tb-ill-meta"><span>Laptop Work</span><code>human:sitting-1</code></div></div>
-              <div class="tb-ill-tile" data-ill-copy="spot:pipeline"><dk-illust name="spot:pipeline" height="116" exportable="false"></dk-illust><div class="tb-ill-meta"><span>CI Pipeline</span><code>spot:pipeline</code></div></div>
-              <div class="tb-ill-tile" data-ill-copy="spot:ai"><dk-illust name="spot:ai" height="116" exportable="false"></dk-illust><div class="tb-ill-meta"><span>AI Catalog</span><code>spot:ai</code></div></div>
+              <button type="button" class="tb-ill-tile" data-ill-copy="doodle:sitting-reading"><dk-illust name="doodle:sitting-reading" height="116" exportable="false"></dk-illust><div class="tb-ill-meta"><span>Reading</span><code>doodle:sitting-reading</code></div></button>
+              <button type="button" class="tb-ill-tile" data-ill-copy="doodle:coffee"><dk-illust name="doodle:coffee" height="116" exportable="false"></dk-illust><div class="tb-ill-meta"><span>Coffee</span><code>doodle:coffee</code></div></button>
+              <button type="button" class="tb-ill-tile" data-ill-copy="human:standing-5"><dk-illust name="human:standing-5" height="116" exportable="false"></dk-illust><div class="tb-ill-meta"><span>Product Lead</span><code>human:standing-5</code></div></button>
+              <button type="button" class="tb-ill-tile" data-ill-copy="human:sitting-1"><dk-illust name="human:sitting-1" height="116" exportable="false"></dk-illust><div class="tb-ill-meta"><span>Laptop Work</span><code>human:sitting-1</code></div></button>
+              <button type="button" class="tb-ill-tile" data-ill-copy="spot:pipeline"><dk-illust name="spot:pipeline" height="116" exportable="false"></dk-illust><div class="tb-ill-meta"><span>CI Pipeline</span><code>spot:pipeline</code></div></button>
+              <button type="button" class="tb-ill-tile" data-ill-copy="spot:ai"><dk-illust name="spot:ai" height="116" exportable="false"></dk-illust><div class="tb-ill-meta"><span>AI Catalog</span><code>spot:ai</code></div></button>
             </div>
-            <div style="margin-top:.45rem;font-size:11.5px;color:var(--dk-muted)">Click any tile to copy its <code>&lt;dk-illust&gt;</code> tag. All 46 offline SVGs adapt automatically to Light, Paper, Dark, Blueprint &amp; custom accents (CC0 / MIT).</div>
+            <div style="margin-top:.45rem;font-size:11.5px;color:var(--dk-muted)">Click any tile to copy its <code>&lt;dk-illust&gt;</code> tag. All 46 offline SVGs adapt automatically to Light, Paper, Mono, Sepia, Dark, Blueprint &amp; custom accents (CC0 / MIT).</div>
           </div>
           <pre class="tb-code-view" data-pane="code" hidden id="snip-illust">&lt;dk-illust name="doodle:sitting-reading" tone="accent" height="200" caption="Deep work"&gt;&lt;/dk-illust&gt;
 &lt;dk-illust name="human:standing-5" tone="info" height="200"&gt;&lt;/dk-illust&gt;
@@ -792,11 +873,11 @@ tools/data/
 
     </section>
 
-    <!-- Complete 48-Tool Searchable Directory (borderless Swiss rows) -->
+    <!-- Complete 51-Tool Searchable Directory (borderless Swiss rows) -->
     <section class="tb-matrix" id="matrix-sec">
       <div class="tb-mh">
         <h2>Complete tool directory</h2>
-        <span id="tool-count">47 tools</span>
+        <span id="tool-count">51 tools</span>
       </div>
       <div class="tb-tbl-wrap">
         <table class="tb-tbl">
@@ -836,7 +917,9 @@ const TOOLS = [
   ['<dk-compare>', 'web', 'Before / After slider', 'Interactive split-pane image or HTML comparison slider', '<dk-compare><img src="before.png" alt="Before"><img src="after.png" alt="After"></dk-compare>'],
   ['<dk-state>', 'interactive', '<dk-slider> <dk-toggle> <dk-out>', 'Zero-JS reactive state container with safe math/logic expression evaluator', '<dk-state x="5"><dk-slider bind="x" min="1" max="20" label="X"></dk-slider> Square: <dk-out expr="x * x"></dk-out></dk-state>'],
   ['<dk-tabs>', 'interactive', '<section data-tab="…"> | sync="key"', 'Accessible tabbed content switcher with cross-group localStorage sync', '<dk-tabs sync="client">\n  <section data-tab="cURL"><pre>curl https://api.example.com/v1/orders</pre></section>\n  <section data-tab="JS"><pre>fetch("https://api.example.com/v1/orders")</pre></section>\n</dk-tabs>'],
-  ['<dk-steps>', 'interactive', '<section data-title="…">', 'Guided multi-step walkthrough with stepper, player and element highlights', '<dk-steps>\n  <section data-title="1. Install">Load <code>core.js</code> with one script tag.</section>\n  <section data-title="2. Render">Drop any <code>&lt;dk-*&gt;</code> tag into HTML.</section>\n</dk-steps>'],
+  ['<dk-steps>', 'interactive', '<section data-title="…"> | [static]', 'Guided interactive stepper or static vertical numbered step list with element highlights', '<dk-steps static>\n  <section data-title="Install">Load <code>core.js</code> with one script tag.</section>\n  <section data-title="Render">Drop any <code>&lt;dk-*&gt;</code> tag into HTML.</section>\n</dk-steps>'],
+  ['<dk-callout>', 'interactive', '```callout tone="note|tip|info|warn|danger|ok" [collapsible]', 'Headless admonition / callout box with semantic tone, Lucide icon & optional collapsible details', '<dk-callout tone="tip" title="Zero lock-in">Works in Astro, Next.js, Tailwind, or plain HTML with zero layout CSS.</dk-callout>'],
+  ['<dk-cards>', 'interactive', '```cards cols="2|3|4" | <dk-card icon title href badge>', 'Headless responsive feature, bento & navigation card grid (HTML children or pipe DSL)', '<dk-cards cols="3">\n  <dk-card icon="rocket" title="Quick Start" badge="1 tag">Drop core.js into any page.</dk-card>\n  <dk-card icon="code" title="CLI & MCP" href="#mcp">npx @tannc26/docs-kit mcp</dk-card>\n  <dk-card icon="layers" title="5 Shells">doc, blog, magazine, slides, bento.</dk-card>\n</dk-cards>'],
   ['<dk-drawer>', 'interactive', 'for="selector" title="…"', 'Slide-over detail drawer attached to any table row, button, or element', '<dk-drawer for="#btn" title="Payload Details"><pre>{"ok":true}</pre></dk-drawer>'],
   ['<dk-peek>', 'interactive', 'title="…" body="…" | key="…"', 'Bite-sized inline deep-dive modal card opened from prose without leaving the page', '<dk-peek kicker="Concept" title="Idempotency" body="Retrying the same request produces the exact same state." point="Always send Idempotency-Key on POST.">idempotent retries</dk-peek>'],
   ['<dk-note>', 'interactive', 'for="#id" title="…" tone="info|new|warn|bad"', 'Numbered annotation badge anchored to any element with hover/tap note card', '<dk-note for="#target" title="Retry budget" tone="warn">Caps exponential backoff at 3 attempts.</dk-note>'],
@@ -850,6 +933,7 @@ const TOOLS = [
   ['<dk-glossary>', 'interactive', '<dk-glossary></dk-glossary>', 'Auto-collected, alphabetically sorted glossary listing every <dk-term> on the page', '<dk-glossary></dk-glossary>'],
   ['<dk-video>', 'interactive', 'src="…" + <dk-chapter at="…">', 'Video/YouTube player with clickable timestamp chapters and zero-tracker poster', '<dk-video src="demo.mp4" title="Walkthrough"><dk-chapter at="0:15">Setup</dk-chapter></dk-video>'],
   ['<dk-copy-md>', 'interactive', 'label="…" target="#id" | DK.toMarkdown()', 'One-click Copy as Markdown for LLMs — preserves raw DSLs, strips SVGs & chrome', '<dk-copy-md label="Copy as Markdown"></dk-copy-md>'],
+  ['<dk-command>', 'data', '```cmd | pkg="…" mode="npx|add|dev|run"', 'Synced npm / pnpm / yarn / bun install & CLI command bar with 1-click Copy & localStorage sync', '<dk-command pkg="@tannc26/docs-kit" mode="npx">init demo.html</dk-command>'],
   ['<dk-api>', 'data', '```api | auth= try="…" | cURL/fetch', 'Compact 2-column HTTP endpoint contract card with params, status tabs, Copy cURL/fetch & Try', '<dk-api>\n  <script type="text/plain">\nPOST /v1/orders  "Create order"  auth=Bearer  try="https://api.example.com"\nheader Idempotency-Key  string!  Unique retry key\nbody   items[]          object!  Cart items\n  .sku                  string!  Product SKU\n  .qty                  int=1    Quantity\nres 201 { "id": "ord_981", "status": "PAID" }\nres 409 { "error": "idempotency_conflict" }\n  <\/script>\n</dk-api>'],
   ['<dk-tree>', 'data', '```tree | !dir/ | +/-/* | target="#tabs"', 'Collapsible native <details> file/repo tree with diff badges, inline notes & tab sync', '<dk-tree title="docs-kit/">\n  <script type="text/plain">\ncore.js            # Headless runtime *\ntools/data/\n  + api.js         # Added endpoint card\n  - legacy.js      # Removed\n!vendor/           # Offline libs (collapsed)\n  <\/script>\n</dk-tree>'],
   ['<dk-schema>', 'data', '```schema name="…" badge="Postgres"', 'Compact DB table / type model card with PK/FK/IDX/GEN pills & cross-table -> hover', '<dk-schema name="group_ticket_session" badge="Postgres">\n  <script type="text/plain">\nid        uuid        PK       Session primary key\nsite_id   varchar(32) IDX,REQ  FK -> sites.id\nscans     int         =0       QR scan count\nmismatch  int         GEN      passes - scans\n  <\/script>\n</dk-schema>'],
@@ -869,11 +953,84 @@ const TOOLS = [
   ['bin/bake.py', 'data', 'python3 bin/bake.py in.html', 'Zero-CDN static HTML compiler — outputs self-contained offline HTML', 'python3 bin/bake.py page.html -o dist/page-standalone.html'],
 ];
 
+const ACCENTS = {
+  cobalt:   { label: 'Deep Cobalt', light: ['#1d4ed8', '#ffffff'], dark: ['#60a5fa', '#0b1220'] },
+  teal:     { label: 'Pine Teal',   light: ['#0f766e', '#ffffff'], dark: ['#2dd4bf', '#0b1220'] },
+  graphite: { label: 'Graphite',    light: ['#111110', '#ffffff'], dark: ['#e5e5e5', '#111110'] },
+  amber:    { label: 'Amber',       light: ['#b45309', '#ffffff'], dark: ['#fbbf24', '#111110'] },
+  crimson:  { label: 'Crimson',     light: ['#be123c', '#ffffff'], dark: ['#fb7185', '#111110'] },
+};
+const VALID_THEMES = ['light', 'paper', 'mono', 'sepia', 'dark', 'blueprint'];
+
 const bootPortal = () => {
   const tbody = document.getElementById('tool-rows');
   const countEl = document.getElementById('tool-count');
   const qEl = document.getElementById('q');
   let activeCat = 'all';
+  let activeSwatch = null;
+
+  // Keep mobile sidebar disclosure synced with viewport breakpoint
+  const navMore = document.getElementById('nav-more');
+  if (navMore && window.matchMedia) {
+    const mq = window.matchMedia('(max-width: 960px)');
+    const syncNavMore = () => { navMore.open = !mq.matches; };
+    syncNavMore();
+    mq.addEventListener?.('change', syncNavMore);
+  }
+
+  // Restore saved theme on boot & keep theme buttons synced with dk:theme
+  try {
+    const saved = localStorage.getItem('dk:theme');
+    if (saved && VALID_THEMES.includes(saved)) DK.setTheme(saved, { persist: false, silent: true });
+  } catch {}
+
+  function syncThemeBtns() {
+    const cur = DK.theme();
+    document.querySelectorAll('.tb-themes button').forEach(b => {
+      const active = b.dataset.th === cur;
+      b.classList.toggle('on', active);
+      b.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+  }
+
+  function clearAccent() {
+    activeSwatch = null;
+    const st = document.documentElement.style;
+    st.removeProperty('--dk-accent');
+    st.removeProperty('--dk-accent-soft');
+    st.removeProperty('--dk-on-accent');
+    document.querySelectorAll('.tb-swatches button').forEach(b => {
+      b.classList.remove('on');
+      b.setAttribute('aria-pressed', 'false');
+    });
+  }
+
+  function applyAccent(key, { notify = true } = {}) {
+    const cfg = ACCENTS[key];
+    if (!cfg) return;
+    activeSwatch = key;
+    const dark = DK.isDark();
+    const [accent, onAccent] = dark ? cfg.dark : cfg.light;
+    const st = document.documentElement.style;
+    st.setProperty('--dk-accent', accent);
+    st.setProperty('--dk-accent-soft', `color-mix(in srgb, ${accent} ${dark ? 16 : 10}%, transparent)`);
+    st.setProperty('--dk-on-accent', onAccent);
+    document.querySelectorAll('.tb-swatches button').forEach(b => {
+      const on = b.dataset.accent === key;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    if (notify) {
+      document.dispatchEvent(new CustomEvent('dk:theme', { detail: { theme: DK.theme(), dark, accentOnly: true } }));
+      DK.toast(`Accent: ${cfg.label}`);
+    }
+  }
+
+  document.addEventListener('dk:theme', e => {
+    syncThemeBtns();
+    if (!e.detail?.accentOnly && activeSwatch) applyAccent(activeSwatch, { notify: false });
+  });
+  syncThemeBtns();
 
   // Keep sidebar category badges and search placeholder in sync with TOOLS automatically
   const catCounts = TOOLS.reduce((m, [, cat]) => { m[cat] = (m[cat] || 0) + 1; return m; }, { all: TOOLS.length });
@@ -881,7 +1038,7 @@ const bootPortal = () => {
     const sp = b.querySelector('span');
     if (sp && b.dataset.cat in catCounts) sp.textContent = String(catCounts[b.dataset.cat]);
   });
-  qEl.placeholder = `Search ${TOOLS.length} tools, tags, fences...  ( / )`;
+  qEl.placeholder = `Search ${TOOLS.length} tools, tags, fences...  ( ⌘K / )`;
 
   function renderMatrix() {
     const q = (qEl.value || '').trim().toLowerCase();
@@ -905,8 +1062,9 @@ const bootPortal = () => {
     tbody._items = filtered;
 
     document.querySelectorAll('#showcase .tb-card').forEach(c => {
-      const catOk = activeCat === 'all' || c.dataset.cat === activeCat;
-      const qOk = !q || `${c.dataset.cat} ${c.dataset.tags} ${c.querySelector('h3')?.textContent}`.toLowerCase().includes(q);
+      const cats = (c.dataset.cats || c.dataset.cat || '').split(/\s+/);
+      const catOk = activeCat === 'all' || cats.includes(activeCat);
+      const qOk = !q || `${c.dataset.cats || c.dataset.cat} ${c.dataset.tags} ${c.querySelector('h3')?.textContent}`.toLowerCase().includes(q);
       c.hidden = !(catOk && qOk);
     });
   }
@@ -921,6 +1079,10 @@ const bootPortal = () => {
 
   qEl.addEventListener('input', renderMatrix);
   document.addEventListener('keydown', e => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault(); qEl.focus(); qEl.select();
+      return;
+    }
     if (e.key === '/' && document.activeElement !== qEl && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) {
       e.preventDefault(); qEl.focus();
     }
@@ -928,19 +1090,13 @@ const bootPortal = () => {
 
   document.querySelectorAll('.tb-themes button').forEach(btn => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('.tb-themes button').forEach(b => b.classList.remove('on'));
-      btn.classList.add('on');
+      clearAccent();
       DK.setTheme(btn.dataset.th);
     });
   });
 
   document.querySelectorAll('.tb-swatches button').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.documentElement.style.setProperty('--dk-accent', btn.dataset.accent);
-      document.documentElement.style.setProperty('--dk-accent-soft', `color-mix(in srgb, ${btn.dataset.accent} 10%, transparent)`);
-      document.dispatchEvent(new CustomEvent('dk:theme', { detail: { theme: DK.theme(), dark: DK.isDark() } }));
-      DK.toast(`Accent: ${btn.title}`);
-    });
+    btn.addEventListener('click', () => applyAccent(btn.dataset.accent));
   });
 
   document.addEventListener('click', async e => {
@@ -1047,7 +1203,7 @@ const bootPortal = () => {
       : all.filter(it => it.pack === pack);
     const tone = window.__dkIllTone || 'accent';
     grid.innerHTML = items.map(it =>
-      `<div class="tb-ill-tile" data-ill-copy="${DK.esc(it.name)}"><dk-illust name="${DK.esc(it.name)}" tone="${DK.esc(tone)}" height="116" exportable="false"></dk-illust><div class="tb-ill-meta"><span>${DK.esc(it.label)}</span><code>${DK.esc(it.name)}</code></div></div>`
+      `<button type="button" class="tb-ill-tile" data-ill-copy="${DK.esc(it.name)}"><dk-illust name="${DK.esc(it.name)}" tone="${DK.esc(tone)}" height="116" exportable="false"></dk-illust><div class="tb-ill-meta"><span>${DK.esc(it.label)}</span><code>${DK.esc(it.name)}</code></div></button>`
     ).join('');
     await DK.scan(grid);
   };

@@ -6,4 +6,5 @@
 .dz-view:active{cursor:grabbing}
 .dz-stage{padding:1rem;width:max-content;min-width:100%}
 .dz-stage pre.mermaid{margin:0}
+@media print{.dz-bar{display:none!important}}
 }

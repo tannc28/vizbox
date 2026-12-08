@@ -44,6 +44,10 @@ need gallery "$(count 'class="dtree-card"')" 1 "dk-tree did not render"
 need gallery "$(count 'class="dsch-card"')" 2 "dk-schema did not render both cards"
 need gallery "$(count 'class="dkpi-spark')" 3 "dk-kpi did not render sparklines"
 need gallery "$(count 'dcmd-btn')" 1 "dk-copy-md did not render"
+need gallery "$(count 'class="dkco-head"')" 2 "dk-callout did not render callouts"
+need gallery "$(count 'class="dkcd-card')" 3 "dk-cards did not render card grid"
+need gallery "$(count 'class="dkcmd-card"')" 1 "dk-command did not render command bar"
+need gallery "$(count 'class="ds-list"')" 1 "dk-steps[static] did not render static rail"
 
 for page in "$KIT"/examples/*.html; do
   render "$page"

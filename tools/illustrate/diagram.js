@@ -54,8 +54,8 @@
   function drawCycle(svg, raw, { title, font, id }) {
     const items = parseLines(raw);
     const n = Math.max(2, items.length);
-    const W = 740, H = 300, cx = W / 2, cy = H / 2 + (title ? 4 : 0);
-    const rx = 240, ry = 98, bw = 166, bh = 58;
+    const W = 740, H = 316, cx = W / 2, cy = H / 2 + (title ? 4 : 0);
+    const rx = 240, ry = 104, bw = 166, bh = 66;
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     const defs = el('defs');
     const mk = el('marker', { id: `${id}-arr`, viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto' });
@@ -87,7 +87,7 @@
       svg.append(el('rect', { x: p.x - bw / 2, y: p.y - bh / 2, width: bw, height: bh, rx: 12, fill: 'var(--dk-surface)', stroke: c, 'stroke-width': 2 }));
       svg.append(el('circle', { cx: p.x - bw / 2 + 16, cy: p.y - bh / 2 + 16, r: 10, fill: bg, stroke: c, 'stroke-width': 1.5 }));
       addText(svg, p.x - bw / 2 + 16, p.y - bh / 2 + 20, String(i + 1), { size: 11, weight: 700, fill: c, font });
-      addText(svg, p.x + 6, p.y - (it.sub ? 8 : -4), it.title.replace(/^\d+\.\s*/, ''), { size: 13.5, weight: 700, fill: 'var(--dk-ink)', font, maxChars: 17 });
+      addText(svg, p.x + 6, p.y - (it.sub ? 11 : -4), it.title.replace(/^\d+\.\s*/, ''), { size: 13.5, weight: 700, fill: 'var(--dk-ink)', font, maxChars: 17 });
       if (it.sub) addText(svg, p.x + 6, p.y + 13, it.sub, { size: 11.5, fill: 'var(--dk-ink2)', font, maxChars: 21, lineH: 14 });
     });
   }
@@ -169,15 +169,23 @@
     const cx = 240, maxW = 400;
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     if (title) addText(svg, W / 2, 24, title, { size: 16, weight: 700, fill: 'var(--dk-ink)', font });
+    const topW = 84;
     items.forEach((it, i) => {
       const y1 = topY + i * rowH, y2 = y1 + rowH - 5;
-      const w1 = (i / n) * maxW, w2 = ((i + 1) / n) * maxW;
+      const w1 = topW + (i / n) * (maxW - topW), w2 = topW + ((i + 1) / n) * (maxW - topW);
       const c = PALETTE[i % PALETTE.length], bg = SOFT[i % SOFT.length];
       svg.append(el('polygon', {
         points: `${(cx - w1 / 2).toFixed(1)},${y1} ${(cx + w1 / 2).toFixed(1)},${y1} ${(cx + w2 / 2).toFixed(1)},${y2} ${(cx - w2 / 2).toFixed(1)},${y2}`,
         fill: bg, stroke: c, 'stroke-width': 2, 'stroke-linejoin': 'round',
       }));
-      addText(svg, cx, (y1 + y2) / 2 + 5, it.title, { size: 13.5, weight: 700, fill: 'var(--dk-ink)', font, maxChars: Math.max(10, Math.round(w2 / 10)) });
+      const availW = w1 + (w2 - w1) * 0.38 - 18;
+      const baseSize = i === 0 ? 12.5 : 13.5;
+      const len = Math.max(1, it.title.length);
+      const fitSize = len * baseSize * 0.6 > availW
+        ? Math.max(10.5, Math.min(baseSize, Math.floor((availW / (len * 0.6)) * 10) / 10))
+        : baseSize;
+      const maxChars = Math.max(8, Math.floor(availW / (fitSize * 0.58)));
+      addText(svg, cx, (y1 + y2) / 2 + 4.5, it.title, { size: fitSize, weight: 700, fill: 'var(--dk-ink)', font, maxChars, lineH: Math.round(fitSize + 2.5) });
       if (it.sub) {
         svg.append(el('line', { x1: cx + (w1 + w2) / 4 + 8, y1: (y1 + y2) / 2, x2: 472, y2: (y1 + y2) / 2, stroke: 'var(--dk-line)', 'stroke-width': 1.5, 'stroke-dasharray': '4 3' }));
         addText(svg, 482, (y1 + y2) / 2 + 4, it.sub, { size: 13, fill: 'var(--dk-ink2)', anchor: 'start', font, maxChars: 34 });
@@ -248,7 +256,7 @@
     };
     const L = parseSide(k.left || ['Option A', 'weight=6']);
     const R = parseSide(k.right || ['Option B', 'weight=4']);
-    const W = 760, H = 232, cx = W / 2, pivotY = 162;
+    const W = 760, H = title ? 258 : 232, cx = W / 2, pivotY = title ? 186 : 162;
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     if (title) addText(svg, cx, 24, title, { size: 15.5, weight: 700, fill: 'var(--dk-ink)', font, maxChars: 54 });
 
@@ -345,6 +353,7 @@
 
       const wrap = document.createElement('div');
       wrap.className = 'dkdg-stage dk-viewable';
+      wrap.tabIndex = 0;
       wrap.append(svg);
       const parts = [wrap];
       const cap = this.getAttribute('caption');
@@ -352,9 +361,14 @@
       this.replaceChildren(...parts);
 
       if (sketch) sketchify(svg);
+      const openView = () => DK.openLightbox(wrap, { node: svg, exportable: true, filename: `${type}-diagram.svg` });
       wrap.addEventListener('click', e => {
         if (e.target.closest('.dk-tools-bar')) return;
-        DK.openLightbox(wrap, { node: svg, exportable: true, filename: `${type}-diagram.svg` });
+        openView();
+      });
+      wrap.addEventListener('keydown', e => {
+        if (e.target !== wrap) return;
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openView(); }
       });
       if (!this.hasAttribute('no-tools')) {
         DK.attachExportBar(wrap, () => svg, { filename: `${type}-diagram.svg`, lightbox: true });

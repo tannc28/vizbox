@@ -37,7 +37,7 @@ Legacy <doc-flow> starts in interactive walkthrough mode automatically.
 
 ```text
 dk-graph — auto-laid-out architecture & dependency graph with compound clusters (Cytoscape + dagre).
-<dk-graph height="420" [direction="LR|TB"]>
+<dk-graph height="340" [direction="LR|TB"]>
   <script type="application/json">{
     "groups": [{ "id": "edge", "label": "Edge Site" }],
     "nodes": [{ "id": "api", "label": "API", "group": "service", "parent": "edge", "note": "…" }],

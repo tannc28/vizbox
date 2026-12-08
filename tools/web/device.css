@@ -42,17 +42,17 @@
   }
   .ddev-tablet .ddev-screen-wrap { border-radius: 13px; overflow: hidden; background: var(--dk-bg); min-height: 260px; max-height: 480px; }
 
-  /* Laptop — refined precision aluminum lid + subtle lip */
+  /* Laptop — refined precision aluminum lid + subtle lip (zero horizontal overflow) */
   .ddev-laptop { width: min(720px, 100%); }
   .ddev-laptop .ddev-lid {
-    padding: 8px 8px 10px; border-radius: 14px 14px 3px 3px;
+    margin: 0 3.5%; padding: 8px 8px 10px; border-radius: 14px 14px 3px 3px;
     background: linear-gradient(165deg, #2b2d32, #18191c);
     box-shadow: 0 0 0 1px rgba(255, 255, 255, .1) inset;
   }
   .ddev-laptop .ddev-cam { width: 5px; height: 5px; border-radius: 50%; background: #4b4e57; margin: 0 auto 6px; }
   .ddev-laptop .ddev-screen-wrap { border-radius: 6px; overflow: hidden; background: var(--dk-bg); min-height: 240px; max-height: 440px; }
   .ddev-laptop .ddev-base {
-    height: 11px; margin: 0 -3.5%; border-radius: 0 0 10px 10px;
+    width: 100%; height: 11px; margin: 0; border-radius: 0 0 10px 10px;
     background: linear-gradient(180deg, #d4d4d8 0%, #a1a1aa 100%);
     box-shadow: 0 10px 22px -6px rgba(0, 0, 0, .2);
     display: grid; place-items: start center;

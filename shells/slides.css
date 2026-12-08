@@ -8,7 +8,10 @@
     padding: clamp(2rem, 5vw, 4.5rem) clamp(2rem, 7vw, 7rem) 4.5rem;
     overflow-y: auto; max-width: 1320px; margin: 0 auto; font-size: clamp(16px, 1.45vw, 22px); line-height: 1.55;
   }
-  .dk-slide.active { display: flex; animation: dk-slide-in .22s var(--dk-ease); }
+  .dk-slide.active { display: flex; }
+  @media (prefers-reduced-motion: no-preference) {
+    .dk-slide.active { animation: dk-slide-in .22s var(--dk-ease); }
+  }
   @keyframes dk-slide-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
   .dk-slide h1 { font-size: clamp(2.3rem, 5vw, 3.8rem); line-height: 1.08; margin-bottom: 1rem; }
   .dk-slide h2 { border-top: 0; padding-top: 0; margin: 0 0 1.2rem; font-size: clamp(1.6rem, 3vw, 2.4rem); color: var(--dk-ink); }
@@ -38,9 +41,9 @@
   body.dk-slides-grid .dk-slide h1, body.dk-slides-grid .dk-slide h2 { font-size: 1.15rem; margin-bottom: .4rem; }
 
   @media print {
-    body.dk-slides-mode { overflow: visible; }
+    body.dk-slides-mode { overflow: visible; background: #fff; color: #111110; }
     .dk-deck { height: auto; overflow: visible; }
-    .dk-slide { position: static; display: flex !important; min-height: 92vh; break-after: page; page-break-after: always; }
+    .dk-slide { position: static; display: flex !important; min-height: 92vh; break-after: page; page-break-after: always; color: var(--dk-ink); }
     .dk-slide-bar { display: none !important; }
   }
 }

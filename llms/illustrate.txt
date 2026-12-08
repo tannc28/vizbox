@@ -1,4 +1,4 @@
-# docs-kit v1.0.0 — Illustrations, Stick Figures, Storyboards & Conceptual Diagrams
+# docs-kit v1.0.0 — Editorial Illustrations, Storyboards & Conceptual Diagrams
 
 ## dk-diagram
 
@@ -34,12 +34,12 @@ dk-figure — image or SVG with numbered pins, unified Panzoom Lightbox zoom, da
 ## dk-illust
 
 ```text
-dk-illust — Studio-grade vector illustration library (48 offline CC0/MIT SVGs + 300+ on-demand CDN scenes).
+dk-illust — Studio-grade vector illustration library (46 offline CC0/MIT SVGs + 300+ on-demand CDN scenes).
 Attrs: name="doodle:coffee | human:standing-5 | spot:pipeline | flowbite:woman-working-servers | gitlab:empty-state/empty-ai-catalog-md"
        tone="accent|info|ok|warn|bad|idea|muted" height="210" align="center|left|right"
        caption="..." frame="card|none" (default frameless) flip exportable="true|false"
 Packs:
-  - doodle:*   14 offline Open Doodles editorial ink-and-accent scenes (CC0 Public Domain)
+  - doodle:*   12 offline Open Doodles editorial ink-and-accent scenes (CC0 Public Domain)
   - human:*    12 offline Humaaans flat editorial human figures (CC0 Public Domain)
   - spot:*     22 offline GitLab Pajamas technical spot illustrations (MIT License)
   - flowbite:* 54 on-demand Flowbite 3D product scenes via jsDelivr (MIT, auto Light/Dark)
@@ -50,21 +50,21 @@ API: DK.listIllusts(), DK.registerIllust(name, { vb, svg, pack, label }).
 ## dk-scene
 
 ```text
-dk-scene — declarative stick-figure / editorial character illustrations, comic storyboards & spatial scenes.
+dk-scene — declarative editorial character illustrations, comic storyboards & spatial scenes.
 HTML form:
-  <dk-scene style="sketch|clean|minimal" layout="strip|stage" [cols="3"] [backdrop="none|dots|grid|paper"] [exportable]>
+  <dk-scene style="clean|sketch|minimal" layout="strip|stage" [cols="3"] [backdrop="none|dots|grid|paper"] [exportable]>
     <dk-panel title="1 · Arriving home">
-      <dk-actor id="u" body="bean|stick|flat" pose="tired" prop="phone" at="25,70" say="Just 5 minutes…">You</dk-actor>
+      <dk-actor id="u" body="editorial|flat|bean|stick" hair="short|bob|part|wave|bun|cap|none" glasses pose="tired" prop="phone" at="25,70" say="Just 5 minutes…">You</dk-actor>
       <dk-prop id="door" kind="door" at="76,66">Charger shelf</dk-prop>
       <dk-link from="u" to="door" curve="up">Plug in here</dk-link>
     </dk-panel>
   </dk-scene>
-Markdown fence (```scene sketch strip cols=3):
+Markdown fence (```scene clean strip cols=3):
   [1 · Arriving home]
-    actor u body=bean pose=tired prop=phone @25,70 say="Just 5 minutes…" label="You"
+    actor u body=editorial hair=short glasses pose=tired prop=phone @25,70 say="Just 5 minutes…" label="You"
     prop door kind=door @76,66 label="Charger shelf"
     u -> door : "Plug in here" (up)
-Auto-measures Vietnamese/Latin speech bubbles (zero text clipping), adapts to Light/Sepia/Dark, exports standalone SVG.
+Auto-measures Latin/Unicode speech bubbles (zero text clipping), adapts to all 6 themes, exports standalone SVG.
 ```
 
 ## stamps

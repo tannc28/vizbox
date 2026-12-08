@@ -24,7 +24,8 @@
     if (dlg) return dlg;
     dlg = document.createElement('dialog');
     dlg.className = 'dpeek-dlg';
-    dlg.innerHTML = `<div class="dpeek-head"><div><div class="dpeek-kicker"></div><h3 class="dpeek-title"></h3></div>`
+    dlg.setAttribute('aria-labelledby', 'dpeek-title');
+    dlg.innerHTML = `<div class="dpeek-head"><div><div class="dpeek-kicker"></div><h3 class="dpeek-title" id="dpeek-title"></h3></div>`
       + `<button type="button" class="dpeek-x" aria-label="${Docs.esc(Docs.t('close'))}">✕</button></div>`
       + `<div class="dpeek-body"></div><div class="dpeek-point" hidden></div><div class="dpeek-src" hidden></div>`;
     dlg.querySelector('.dpeek-x').addEventListener('click', () => dlg.close());

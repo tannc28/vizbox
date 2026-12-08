@@ -434,3 +434,151 @@ test('DK.parseIllustDSL parses single-line and key-value blocks & DK_ART_PACK ha
   }
   assert.deepEqual([...packs].sort(), ['doodle', 'human', 'spot']);
 });
+
+// ---------- 7. DK.parseCalloutDSL ----------
+test('DK.parseCalloutDSL parses tones, aliases, metadata headers, GFM alerts & paragraphs', () => {
+  const { DK } = loadModule('tools/interactive/callout.js');
+
+  const basic = DK.parseCalloutDSL('Pin a version in production.\n\nNever use @latest in CI.', {
+    tone: 'warning',
+    title: 'Production tip',
+  });
+  assert.equal(basic.tone, 'warn');
+  assert.equal(basic.title, 'Production tip');
+  assert.equal(basic.collapsible, false);
+  assert.deepEqual([...basic.paragraphs], ['Pin a version in production.', 'Never use @latest in CI.']);
+
+  const meta = DK.parseCalloutDSL(`
+    tone: danger
+    title: Breaking change
+    collapsible: true
+    open: true
+
+    Rotate API keys before upgrading.
+  `);
+  assert.equal(meta.tone, 'danger');
+  assert.equal(meta.title, 'Breaking change');
+  assert.equal(meta.collapsible, true);
+  assert.equal(meta.open, true);
+  assert.equal(meta.body, 'Rotate API keys before upgrading.');
+
+  const gfm = DK.parseCalloutDSL('[!TIP] Fast boot\nUse core.js for zero global CSS.');
+  assert.equal(gfm.tone, 'tip');
+  assert.equal(gfm.title, 'Fast boot');
+  assert.equal(gfm.body, 'Use core.js for zero global CSS.');
+
+  const ok = DK.parseCalloutDSL('All checks passed.', { tone: 'success' });
+  assert.equal(ok.tone, 'ok');
+  assert.equal(ok.title, 'Success');
+});
+
+// ---------- 8. DK.parseCardsDSL ----------
+test('DK.parseCardsDSL parses full 5-column rows, 2-column rows, empty icon slots & escaped pipes', () => {
+  const { DK } = loadModule('tools/interactive/cards.js');
+  const cards = DK.parseCardsDSL(`
+    # Feature grid
+    zap     | Headless Core | Zero global CSS resets.       | #headless | 15 KB
+    rocket  | Instant Pages | Drop 1 script tag \\| 5 shells | /shells   | New
+    | Plain Card | No icon needed | | Beta
+    Compact | Two-column shorthand
+  `);
+
+  assert.equal(cards.length, 4);
+  assert.deepEqual({ ...cards[0] }, {
+    icon: 'zap', title: 'Headless Core', description: 'Zero global CSS resets.', href: '#headless', badge: '15 KB',
+  });
+  assert.equal(cards[1].description, 'Drop 1 script tag | 5 shells');
+  assert.equal(cards[1].href, '/shells');
+  assert.equal(cards[1].badge, 'New');
+  assert.equal(cards[2].icon, '');
+  assert.equal(cards[2].title, 'Plain Card');
+  assert.equal(cards[2].badge, 'Beta');
+  assert.deepEqual({ ...cards[3] }, {
+    icon: '', title: 'Compact', description: 'Two-column shorthand', href: '', badge: '',
+  });
+});
+
+// ---------- 9. DK.parseCommandDSL ----------
+test('DK.parseCommandDSL generates synced npm/pnpm/yarn/bun commands and preserves piped custom rows', () => {
+  const { DK } = loadModule('tools/data/command.js');
+
+  const npx = DK.parseCommandDSL('init demo.html', { pkg: '@tannc26/docs-kit', mode: 'npx' });
+  assert.deepEqual([...npx].map(x => [x.id, x.cmd]), [
+    ['npm', 'npx @tannc26/docs-kit init demo.html'],
+    ['pnpm', 'pnpm dlx @tannc26/docs-kit init demo.html'],
+    ['yarn', 'yarn dlx @tannc26/docs-kit init demo.html'],
+    ['bun', 'bunx @tannc26/docs-kit init demo.html'],
+  ]);
+
+  const add = DK.parseCommandDSL('', { pkg: '@tannc26/docs-kit', mode: 'add' });
+  assert.equal(add[0].cmd, 'npm install @tannc26/docs-kit');
+  assert.equal(add[1].cmd, 'pnpm add @tannc26/docs-kit');
+  assert.equal(add[2].cmd, 'yarn add @tannc26/docs-kit');
+  assert.equal(add[3].cmd, 'bun add @tannc26/docs-kit');
+
+  const dev = DK.parseCommandDSL('', { pkg: 'vitest', mode: 'dev' });
+  assert.equal(dev[0].cmd, 'npm install -D vitest');
+  assert.equal(dev[3].cmd, 'bun add -d vitest');
+
+  const run = DK.parseCommandDSL('--watch', { pkg: 'test', mode: 'run', managers: 'npm,pnpm' });
+  assert.deepEqual([...run].map(x => [x.id, x.cmd]), [
+    ['npm', 'npm run test --watch'],
+    ['pnpm', 'pnpm test --watch'],
+  ]);
+
+  const custom = DK.parseCommandDSL(`
+    # Install methods
+    npm  | npx @tannc26/docs-kit init
+    brew | brew install docs-kit
+    curl | curl -fsSL https://example.com/install.sh | sh
+  `);
+  assert.equal(custom.length, 3);
+  assert.equal(custom[2].id, 'curl');
+  assert.equal(custom[2].cmd, 'curl -fsSL https://example.com/install.sh | sh');
+});
+
+// ---------- 10. DK.toMarkdown regressions & new tools ----------
+test('DK.toMarkdown spaces heading .num and inline badges, skips form controls, and serializes callout/cards/command', () => {
+  const { DK } = loadModule('tools/interactive/copy-md.js');
+
+  const root = h('main', {}, [
+    h('h2', {}, [h('span', { class: 'num' }, ['00']), 'Basics', h('a', { class: 'anchor', href: '#basics' }, ['#'])]),
+    h('p', {}, [
+      h('select', {}, [h('option', {}, ['Last 24 hours']), h('option', {}, ['Last 7 days'])]),
+      h('input', { type: 'range', value: '64' }, []),
+      h('textarea', {}, ['scratch']),
+      h('span', { class: 'badge high' }, ['high']),
+      h('span', { class: 'badge med' }, ['med']),
+      h('span', { class: 'badge low' }, ['low']),
+    ]),
+    h('dk-callout', { tone: 'warn', title: 'Watch out' }, [
+      h('p', {}, ['Never run without a backup.']),
+    ]),
+    h('dk-callout', { tone: 'tip' }, [
+      h('p', {}, ['Use ', h('code', {}, ['core.js']), ' in headless mode.']),
+    ]),
+    h('dk-cards', { cols: '2' }, [
+      h('dk-card', { icon: 'zap', title: 'Quickstart', badge: 'New', href: '#start' }, ['Start in 10 seconds.']),
+      h('dk-card', { title: 'Offline' }, ['Zero network required.']),
+    ]),
+    h('dk-cards', { cols: '3' }, [], { _raw: 'zap | Fast | Sub-50ms | #fast | 15 KB' }),
+    h('dk-command', { pkg: '@tannc26/docs-kit', mode: 'npx' }, ['init demo.html']),
+    h('dk-command', {}, [], { _raw: 'npm | npx docs-kit init\nbrew | brew install docs-kit' }),
+  ]);
+
+  const md = DK.toMarkdown(root, { ignoreRaw: true });
+
+  assert.ok(md.includes('## 00 Basics'), `expected spaced heading .num, got:\n${md}`);
+  assert.ok(!md.includes('00Basics'), 'must not glue .num into heading text');
+  assert.ok(md.includes('high med low'), `expected spaced sibling badges, got:\n${md}`);
+  assert.ok(!md.includes('highmedlow'), 'must not glue sibling badges');
+  assert.ok(!md.includes('Last 24 hours'), 'must skip <select>/<option> controls');
+  assert.ok(!md.includes('scratch'), 'must skip <textarea> controls');
+  assert.ok(md.includes('> [!WARNING]\n> **Watch out**\n>\n> Never run without a backup.'), `callout warn mismatch:\n${md}`);
+  assert.ok(md.includes('> [!TIP]\n> Use `core.js` in headless mode.'), `callout tip mismatch:\n${md}`);
+  assert.ok(md.includes('- **[Quickstart](#start)** (New) — Start in 10 seconds.'), `HTML dk-cards mismatch:\n${md}`);
+  assert.ok(md.includes('- **Offline** — Zero network required.'), `HTML dk-card without href mismatch:\n${md}`);
+  assert.ok(md.includes('```cards cols="3"\nzap | Fast | Sub-50ms | #fast | 15 KB\n```'), `DSL dk-cards mismatch:\n${md}`);
+  assert.ok(md.includes('```bash\nnpx @tannc26/docs-kit init demo.html\n```'), `pkg dk-command mismatch:\n${md}`);
+  assert.ok(md.includes('```cmd\nnpm | npx docs-kit init\nbrew | brew install docs-kit\n```'), `custom dk-command mismatch:\n${md}`);
+});

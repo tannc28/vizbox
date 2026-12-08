@@ -51,6 +51,7 @@
     async _render() {
       const wrap = document.createElement('div');
       wrap.className = 'dkex-stage dk-viewable';
+      wrap.tabIndex = 0;
       let svg;
       if (this._svgHtml) {
         wrap.innerHTML = this._svgHtml;
@@ -150,9 +151,14 @@
       if (cap) parts.push(Object.assign(document.createElement('figcaption'), { className: 'dkex-caption', textContent: cap }));
       this.replaceChildren(...parts);
 
+      const openView = () => DK.openLightbox(wrap, { node: svg, exportable: true, filename: 'excalidraw.svg' });
       wrap.addEventListener('click', e => {
         if (e.target.closest('.dk-tools-bar')) return;
-        DK.openLightbox(wrap, { node: svg, exportable: true, filename: 'excalidraw.svg' });
+        openView();
+      });
+      wrap.addEventListener('keydown', e => {
+        if (e.target !== wrap) return;
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openView(); }
       });
       if (!this.hasAttribute('no-tools')) {
         DK.attachExportBar(wrap, () => svg, { filename: 'excalidraw.svg', lightbox: true });

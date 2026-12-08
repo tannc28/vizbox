@@ -105,6 +105,7 @@
   }
   .dapi-seg-btn + .dapi-seg-btn { border-left: 1px solid var(--dk-line); }
   .dapi-seg-btn:hover { color: var(--dk-ink); background: var(--dk-hover); }
+  .dapi-seg-btn:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--dk-accent); }
   .dapi-seg-btn.on { background: var(--dk-accent-soft); color: var(--dk-accent); font-weight: 650; }
   .dapi-try-btn { gap: .28rem; }
 
@@ -256,6 +257,7 @@
     transition: background .12s, color .12s, border-color .12s;
   }
   .dapi-rtab:hover { color: var(--dk-ink); background: var(--dk-hover); }
+  .dapi-rtab:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--dk-ring); }
   .dapi-rtab.on {
     color: var(--dk-ink);
     background: var(--dk-bg);
@@ -382,5 +384,9 @@
     font: 12px/1.45 var(--dk-mono);
     color: var(--dk-bad);
     background: var(--dk-bad-bg);
+  }
+  @media print {
+    .dapi-actions, .dapi-try, .dapi-tab-copy { display: none !important; }
+    .dapi-codewrap { max-height: none; overflow: visible; }
   }
 }

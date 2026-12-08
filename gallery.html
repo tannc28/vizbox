@@ -3,6 +3,7 @@
 <meta charset="utf-8">
 <title>Docs Kit Gallery</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%231d4ed8'/%3E%3Ctext x='12' y='16.5' text-anchor='middle' font-family='ui-monospace,monospace' font-size='12' font-weight='700' fill='%23ffffff'%3Edk%3C/text%3E%3C/svg%3E">
 <script src="page.js" data-shell="doc" defer></script>
 
 <div class="page">
@@ -153,7 +154,7 @@ flowchart LR
 
     <h2 id="chart"><span class="num">11</span>dk-chart — a chart (ECharts)</h2>
     <p class="small">Illustrative data: raw ECharts JSON on the left, CSV shorthand on the right.</p>
-    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(360px,1fr))">
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr))">
       <dk-chart height="250">
 <script type="application/json">{
   "tooltip": { "trigger": "axis" },
@@ -295,7 +296,7 @@ flowchart LR
     <dk-note for="#mw-kind" title="Mapping" tone="info"><code>coupons.kind</code> → <code>CouponKind</code></dk-note>
     <dk-note for="#mw-valid" title="Hand-drawn style (optional)" shape="ring" tone="warn"><code>shape="ring|box|line"</code> draws a sketchy mark; leave it out for the clean default.</dk-note>
     <dk-note for="#mw-limit" title="New part (TO-BE)" tone="new"><code>.mw-new</code> adds a dashed outline and a TO-BE tag.</dk-note>
-    <p class="mock-note">Illustration. Controls are spans/divs, so doc.js does not save them. The primary colour follows <code>--accent</code>; a doc imitating a real product sets <code>--mw-primary</code> itself. Tap the numbers on mobile.</p>
+    <p class="mock-note">Illustration. Controls are spans/divs, so docs-kit does not save them. The primary colour follows <code>--dk-accent</code>; a doc imitating a real product sets <code>--mw-primary</code> itself. Tap the numbers on mobile.</p>
 
     <h2 id="flow"><span class="num">20</span>dk-flow — a packet travelling hop by hop through a system</h2>
     <dk-flow cols="4" interval="2.8" caption="Illustration: an order request goes through the gateway, is saved, then an event fans out">
@@ -338,7 +339,7 @@ flowchart LR
           <div class="mock-card"><b>Out for delivery</b><br><span class="small muted">ETA 14:00</span></div>
         </div>
       </dk-device>
-      <dk-device model="browser" url="admin.example.com/orders" style="flex:1 1 420px">
+      <dk-device model="browser" url="admin.example.com/orders" style="flex:1 1 min(420px,100%);min-width:0;max-width:100%">
         <div style="padding:1rem 1.2rem">
           <h3 style="margin:0 0 .8rem">Orders</h3>
           <table class="mw-table"><thead><tr><th>Order</th><th>Status</th><th>Total</th></tr></thead>
@@ -450,14 +451,14 @@ $ curl -s localhost:8080/health
 
     <h2 id="tour"><span class="num">31</span>dk-tour — a guided walk through the page</h2>
     <dk-tour>
-      <dk-stop for="#controls" title="Basics">Buttons, KPI tiles and callouts come from doc.css.</dk-stop>
+      <dk-stop for="#controls" title="Basics">Buttons, KPI tiles and callouts come from shells/base.css.</dk-stop>
       <dk-stop for="#table" title="Tables">A table from CSV, sortable.</dk-stop>
       <dk-stop for="#cast" title="Terminal">Commands type themselves.</dk-stop>
     </dk-tour>
 
     <h2 id="drawer"><span class="num">32</span>dk-drawer — details in a side panel, on click</h2>
     <p>Click a card or a highlighted cell. The panel loads its content when it first opens, so the diagram inside draws at its real size.</p>
-    <div class="grid" style="grid-template-columns:repeat(3,1fr)">
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))">
       <div class="card" id="dr-checkout"><h4>Checkout</h4><p class="small">cart → payment → order</p></div>
       <div class="card" id="dr-refund"><h4>Refund</h4><p class="small">support → payment provider</p></div>
       <div class="card"><h4>Loyalty points</h4><p class="small">no details yet</p></div>
@@ -493,7 +494,7 @@ sequenceDiagram
     </dk-drawer>
 
     <h2 id="v1-tools"><span class="num">33</span>v1.0 Creative Tools — editorial scenes, studio illustrations, conceptual diagrams, sandbox &amp; state</h2>
-    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(420px,1fr));align-items:start">
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));align-items:start">
       <dk-scene style="clean" layout="strip" cols="2" caption="Editorial parametric characters (hair, glasses, tailored outfits) &amp; auto-measured speech bubbles">
         <dk-panel title="1 · Before"><dk-actor body="editorial" hair="short" pose="tired" prop="phone" at="50,74" say="Endless feed…"></dk-actor></dk-panel>
         <dk-panel title="2 · After"><dk-actor body="editorial" hair="bob" glasses pose="celebrate" mood="happy" at="50,74" tone="ok" say="Phone docked at the door!"></dk-actor></dk-panel>
@@ -507,7 +508,7 @@ sequenceDiagram
         </script>
       </dk-diagram>
     </div>
-    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));align-items:end;margin:.6rem 0">
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));align-items:stretch;margin:.6rem 0">
       <dk-illust name="doodle:sitting-reading" tone="accent" height="145" frame="card" caption="Open Doodles (CC0) · sitting-reading"></dk-illust>
       <dk-illust name="human:standing-5" tone="info" height="145" frame="card" caption="Humaaans (CC0) · standing-5"></dk-illust>
       <dk-illust name="human:sitting-1" tone="ok" height="145" frame="card" caption="Humaaans (CC0) · sitting-1"></dk-illust>
@@ -523,9 +524,9 @@ sequenceDiagram
       <template><div style="padding:10px;border-radius:10px;background:var(--dk-accent-soft);color:var(--dk-accent);font-weight:600">Isolated iframe sandbox — zero CSS bleed!</div></template>
     </dk-preview>
 
-    <h2 id="dev-specs"><span class="num">34</span>Developer &amp; data specs — dk-kpi, dk-api, dk-schema, dk-tree, dk-copy-md</h2>
+    <h2 id="dev-specs"><span class="num">34</span>Developer &amp; headless primitives — dk-kpi, dk-api, dk-schema, dk-tree, dk-command, dk-callout, dk-cards, dk-steps static</h2>
     <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;margin:.35rem 0 .5rem">
-      <p style="margin:0">Zero-dependency Swiss hairline specs for metrics, schemas, repo trees, HTTP contracts, and one-click Markdown export for LLMs.</p>
+      <p style="margin:0">Zero-dependency Swiss hairline specs for metrics, schemas, repo trees, HTTP contracts, synced package commands, headless callouts, card grids, and one-click Markdown export for LLMs.</p>
       <dk-copy-md label="Copy page as Markdown" compact></dk-copy-md>
     </div>
     <dk-kpi>
@@ -578,6 +579,20 @@ sequenceDiagram
         res 409 { "error": "idempotency_conflict" }
       </script>
     </dk-api>
+
+    <dk-command pkg="@tannc26/docs-kit" mode="npx">init demo.html</dk-command>
+    <dk-callout tone="tip" title="Headless callout (works with core.js or page.js)">Admonitions support <code>note</code>, <code>tip</code>, <code>info</code>, <code>warn</code>, <code>danger</code>, and <code>ok</code> tones with crisp icons and optional <code>collapsible</code> disclosure.</dk-callout>
+    <dk-callout tone="warn" title="Collapsible detail note" collapsible>Expandable callouts use native <code>&lt;details&gt;</code> for zero-JS keyboard accessibility and clean print output.</dk-callout>
+    <dk-cards cols="3">
+      <dk-card icon="rocket" title="Zero-Build CDN" badge="core.js">Drop one script tag into Astro, Next.js, VitePress, Tailwind, or raw HTML.</dk-card>
+      <dk-card icon="sparkles" title="Visual Studio" href="portal/builder.html" badge="#s= Share">Edit DSL live, share via URL hash, or copy 2x Retina PNG &amp; standalone SVG.</dk-card>
+      <dk-card icon="terminal" title="CLI &amp; MCP Server" href="index.html" badge="0 deps">Scaffold, live-reload, validate, bake offline HTML, or connect AI coding agents.</dk-card>
+    </dk-cards>
+    <dk-steps static>
+      <section data-title="Scaffold a single-file page"><p>Run <code>npx @tannc26/docs-kit init demo.html --shell doc</code> to create a ready-to-edit document.</p></section>
+      <section data-title="Preview with live reload"><p>Run <code>npx @tannc26/docs-kit dev demo.html</code> to serve locally with offline kit assets and SSE reload.</p></section>
+      <section data-title="Bake or export standalone assets"><p>Bake a single zero-CDN HTML file or export Light + Dark SVGs for GitHub READMEs.</p></section>
+    </dk-steps>
 
     <h2 id="errors"><span class="num">35</span>Errors show inside the page</h2>
     <dk-json>{ not JSON }</dk-json>

@@ -1,6 +1,33 @@
 @layer dk.components {
-  :is(dk-scene, doc-scene) { display: block; margin: .55rem 0; font-family: var(--dk-sans); }
+  :is(dk-scene, doc-scene) {
+    display: block;
+    margin: .55rem 0;
+    font-family: var(--dk-sans);
+    --dk-skin: #f0cdb4;
+    --dk-scene-face-ink: #1e2028;
+    --dk-scene-hair: #222634;
+    --dk-scene-trouser: #334155;
+    --dk-scene-shoe: #1e293b;
+  }
+  :root[data-theme="dark"] :is(dk-scene, doc-scene),
+  :root[data-theme="blueprint"] :is(dk-scene, doc-scene) {
+    --dk-skin: #dfae8d;
+    --dk-scene-face-ink: #1e2028;
+    --dk-scene-hair: #4b5568;
+    --dk-scene-trouser: #64748b;
+    --dk-scene-shoe: #94a3b8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) :is(dk-scene, doc-scene) {
+      --dk-skin: #dfae8d;
+      --dk-scene-face-ink: #1e2028;
+      --dk-scene-hair: #4b5568;
+      --dk-scene-trouser: #64748b;
+      --dk-scene-shoe: #94a3b8;
+    }
+  }
   .dksc-stage { position: relative; border-radius: var(--dk-radius); overflow: hidden; }
+  .dksc-stage:focus-visible { outline: 2px solid var(--dk-accent); outline-offset: 2px; }
   .dksc-svg { display: block; width: 100%; max-height: 440px; height: auto; margin: 0 auto; }
   .dksc-caption { font-size: 12.5px; color: var(--dk-muted); margin-top: .35rem; text-align: center; }
   :is(dk-panel, doc-panel, scene-panel, dk-actor, doc-actor, scene-actor, dk-prop, doc-prop, scene-prop, dk-zone, doc-zone, dk-link, doc-link) { display: none; }

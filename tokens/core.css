@@ -28,7 +28,7 @@
     --dk-surface-2: #ffffff;
     --dk-ink: #111110;
     --dk-ink2: #464642;
-    --dk-muted: #767670;
+    --dk-muted: #5e5e58;
     --dk-line: #e7e7e3;
     --dk-line-strong: #d4d4ce;
     --dk-accent: #1d4ed8;
@@ -66,13 +66,14 @@
   }
 
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]):not([data-theme="sepia"]):not([data-theme="paper"]):not([data-theme="mono"]) {
+    :root:not([data-theme]) {
+      color-scheme: dark;
       --dk-bg: #0c0d0f;
       --dk-surface: #141519;
       --dk-surface-2: #1b1d23;
       --dk-ink: #f3f3f1;
       --dk-ink2: #a8a8a2;
-      --dk-muted: #72726c;
+      --dk-muted: #969690;
       --dk-line: #23252c;
       --dk-line-strong: #323540;
       --dk-accent: #60a5fa;
@@ -112,7 +113,7 @@
     --dk-surface-2: #1b1d23;
     --dk-ink: #f3f3f1;
     --dk-ink2: #a8a8a2;
-    --dk-muted: #72726c;
+    --dk-muted: #969690;
     --dk-line: #23252c;
     --dk-line-strong: #323540;
     --dk-accent: #60a5fa;
@@ -147,7 +148,7 @@
     --dk-surface-2: #fdfcf9;
     --dk-ink: #1c1917;
     --dk-ink2: #44403c;
-    --dk-muted: #78716c;
+    --dk-muted: #625c57;
     --dk-line: #e6e1d6;
     --dk-line-strong: #d5cec0;
     --dk-accent: #0f766e;
@@ -179,7 +180,7 @@
     --dk-surface-2: #fffdf9;
     --dk-ink: #26201a;
     --dk-ink2: #5d5246;
-    --dk-muted: #847768;
+    --dk-muted: #6b5f52;
     --dk-line: #e4d9c6;
     --dk-line-strong: #d2c3aa;
     --dk-accent: #b45309;
@@ -213,7 +214,7 @@
     --dk-surface-2: #ffffff;
     --dk-ink: #0f0f0f;
     --dk-ink2: #444444;
-    --dk-muted: #737373;
+    --dk-muted: #595959;
     --dk-line: #e5e5e5;
     --dk-line-strong: #c9c9c9;
     --dk-accent: #111111;
@@ -230,7 +231,7 @@
     --dk-surface-2: #15294a;
     --dk-ink: #e8f1ff;
     --dk-ink2: #a5b8d8;
-    --dk-muted: #7088ad;
+    --dk-muted: #8ca5c9;
     --dk-line: #1e355a;
     --dk-line-strong: #2d4d7e;
     --dk-accent: #38bdf8;
@@ -255,6 +256,43 @@
     --dk-hover: #172b4d;
     --dk-elev: 0 1px 2px rgba(0, 0, 0, .35);
     --dk-shadow: 0 2px 6px rgba(0, 0, 0, .4), 0 12px 30px rgba(0, 0, 0, .45);
+  }
+
+  @media print {
+    html:root, html:root[data-theme] {
+      color-scheme: light;
+      --dk-bg: #ffffff;
+      --dk-surface: #f8f8f7;
+      --dk-surface-2: #ffffff;
+      --dk-ink: #111110;
+      --dk-ink2: #3f3f3c;
+      --dk-muted: #5c5c57;
+      --dk-line: #d4d4ce;
+      --dk-line-strong: #b8b8b0;
+      --dk-accent: #1d4ed8;
+      --dk-on-accent: #ffffff;
+      --dk-accent2: #0f766e;
+      --dk-ok: #15803d;
+      --dk-warn: #b45309;
+      --dk-bad: #b91c1c;
+      --dk-idea: #6d28d9;
+      --dk-ok-bg: #f2fbf5;
+      --dk-ok-line: #bbf7d0;
+      --dk-warn-bg: #fefaf0;
+      --dk-warn-line: #f6d88b;
+      --dk-bad-bg: #fef4f4;
+      --dk-bad-line: #f9c4c4;
+      --dk-info-bg: #f3f7ff;
+      --dk-info-line: #c4d8fd;
+      --dk-idea-bg: #f7f4ff;
+      --dk-idea-line: #ddd2fe;
+      --dk-code: #f4f4f1;
+      --dk-mark: #fef08a;
+      --dk-hover: #f2f2ee;
+      --dk-elev: none;
+      --dk-shadow: none;
+      --dk-shadow-lg: none;
+    }
   }
 }
 
@@ -406,6 +444,7 @@
 
   /* Unified Panzoom Lightbox (Mermaid, dk-figure, dk-svg, dk-scene, dk-diagram, dk-excalidraw) */
   .dk-viewable { cursor: zoom-in; }
+  .dk-viewable:focus-visible { outline: 2px solid var(--dk-accent); outline-offset: 2px; border-radius: 6px; }
   .dk-viewer {
     border: 1px solid var(--dk-line); border-radius: 12px; padding: 0; margin: auto;
     max-width: 94vw; max-height: 94dvh; overflow: hidden;
@@ -418,17 +457,20 @@
   @keyframes dk-veil { from { opacity: 0; } }
   .dk-viewbar { flex: none; display: flex; align-items: center; gap: .3rem; padding: .4rem .6rem; border-bottom: 1px solid var(--dk-line); }
   .dk-viewbar .dk-btn.icon { width: 2rem; height: 2rem; padding: 0; color: var(--dk-accent); }
+  .dk-viewbar .dk-btn.dk-exp-btn { height: 2rem; padding: 0 .52rem; font-size: 11.5px; color: var(--dk-accent); }
   .dk-viewbar [data-a="close"] { margin-left: auto; color: var(--dk-ink2); }
   .dk-zoompct { all: unset; box-sizing: border-box; min-width: 3.2rem; padding: .2rem .3rem; border-radius: 6px; text-align: center; cursor: pointer; font: 600 12px var(--dk-mono); color: var(--dk-ink2); font-variant-numeric: tabular-nums; }
   .dk-zoompct:hover, .dk-zoompct:focus-visible { color: var(--dk-accent); background: var(--dk-accent-soft); }
-  .dk-viewhint { margin-left: .6rem; font-size: 12px; color: var(--dk-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dk-viewhint { flex: 1 1 auto; min-width: 0; margin-left: .6rem; font-size: 12px; color: var(--dk-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .dk-viewer.narrow .dk-viewhint { display: none; }
+  .dk-viewer.narrow .dk-viewbar .dk-exp-btn span { display: none; }
+  .dk-viewer.narrow .dk-viewbar .dk-exp-btn { width: 2rem; padding: 0; }
   .dk-viewstage { flex: 1; min-height: 0; overflow: hidden; padding: 1rem; background: var(--dk-bg); touch-action: none; display: grid; place-items: center; }
   .dk-viewstage > svg, .dk-viewstage > img { display: block; max-width: 100%; max-height: 100%; }
   .dk-viewstage > svg { width: 100%; height: 100%; }
 
   /* Lazy placeholders */
-  :is(dk-chart, doc-chart, dk-vega, doc-vega, dk-graph, doc-graph, dk-map, doc-map, dk-seq, doc-seq, dk-cast, doc-cast, dk-diff, doc-diff, dk-excalidraw):not(:defined),
+  :is(dk-chart, doc-chart, dk-vega, doc-vega, dk-graph, doc-graph, dk-map, doc-map, dk-seq, doc-seq, dk-cast, doc-cast, dk-diff, doc-diff, dk-excalidraw, doc-excalidraw):not(:defined),
   pre.mermaid:not([data-processed]) {
     display: block; border-radius: var(--dk-radius); color: transparent;
     background: linear-gradient(100deg, var(--dk-code) 40%, var(--dk-surface) 50%, var(--dk-code) 60%) 0 0 / 300% 100%;
@@ -436,6 +478,7 @@
   }
   pre.mermaid:not([data-processed]) { min-height: 140px; overflow: hidden; }
   :is(dk-chart, doc-chart, dk-vega, doc-vega):not(:defined) { min-height: 215px; }
+  :is(dk-excalidraw, doc-excalidraw):not(:defined) { min-height: 220px; }
   :is(dk-graph, doc-graph):not(:defined) { min-height: 340px; }
   :is(dk-map, doc-map):not(:defined) { min-height: 320px; }
   :is(dk-seq, doc-seq, dk-cast, doc-cast, dk-diff, doc-diff):not(:defined) { min-height: 200px; }
@@ -448,7 +491,16 @@
   }
   .dk-has-tools { position: relative; }
   .dk-has-tools:hover .dk-tools-bar, .dk-has-tools:focus-within .dk-tools-bar { opacity: 1; }
-  @media (hover: none) { .dk-tools-bar { opacity: .9; } }
+  @media (hover: none) {
+    .dk-tools-bar {
+      top: 6px; right: 6px; gap: 3px; padding: 2px;
+      border-radius: 7px; opacity: .78;
+      background: color-mix(in srgb, var(--dk-bg) 82%, transparent);
+      -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    }
+    .dk-tools-bar .dk-btn.sm.icon { width: 22px; height: 22px; }
+    .dk-tools-bar .dk-btn.sm.icon .ico { width: 12px; height: 12px; }
+  }
 
   /* Mermaid flow dash animation */
   @media (prefers-reduced-motion: no-preference) {
@@ -456,11 +508,33 @@
   }
   @keyframes dk-dash { to { stroke-dashoffset: -28; } }
   @media (prefers-reduced-motion: reduce) {
-    .dk-play.on, .dk-viewer::backdrop { animation: none; }
-    .dk-track i, .dk-step b, .dk-sep { transition: none; }
+    .dk-play.on, .dk-viewer::backdrop,
+    :is(dk-chart, doc-chart, dk-vega, doc-vega, dk-graph, doc-graph, dk-map, doc-map, dk-seq, doc-seq, dk-cast, doc-cast, dk-diff, doc-diff, dk-excalidraw, doc-excalidraw):not(:defined),
+    pre.mermaid:not([data-processed]) { animation: none; }
+    .dk-track i, .dk-step b, .dk-sep, .dk-toast { transition: none; }
   }
   @media print {
-    .dk-viewer, .dk-player, .dk-stepper, .dk-tools-bar { display: none !important; }
+    .dk-viewer, .dk-player, .dk-stepper, .dk-tools-bar, .dk-toast { display: none !important; }
     pre.mermaid:not([data-processed]) { color: inherit; background: none; animation: none; }
+    /* Override inline dark-baked Mermaid / dk-seq SVGs so printing from Dark/Blueprint stays crisp black-on-white */
+    :is(pre.mermaid, dk-seq, doc-seq) svg { color: #111110 !important; }
+    :is(pre.mermaid, dk-seq, doc-seq) svg :is(text:not(.sequenceNumber), text:not(.sequenceNumber) tspan) { fill: #111110 !important; stroke: none !important; }
+    :is(pre.mermaid, dk-seq, doc-seq) svg text.sequenceNumber { fill: #ffffff !important; stroke: none !important; }
+    :is(pre.mermaid, dk-seq, doc-seq) svg :is(foreignObject, foreignObject *) { color: #111110 !important; }
+    :is(pre.mermaid, dk-seq, doc-seq) svg :is(.edgeLabel, .edgeLabel p, .edgeLabel span, .labelBkg) { background-color: #ffffff !important; color: #111110 !important; }
+    :is(pre.mermaid, dk-seq, doc-seq) svg :is(rect.actor, .actor-man circle, .labelBox, .node rect, .node polygon, .node circle, .node ellipse, .cluster rect) { fill: #f8f8f7 !important; stroke: #464642 !important; }
+    :is(pre.mermaid, dk-seq, doc-seq) svg .note { fill: #fefaf0 !important; stroke: #b45309 !important; }
+    :is(pre.mermaid, dk-seq, doc-seq) svg :is(.activation0, .activation1, .activation2) { fill: #f3f7ff !important; stroke: #1d4ed8 !important; }
+    :is(pre.mermaid, dk-seq, doc-seq) svg :is(line.actor-line, .actor-man line, .messageLine0, .messageLine1, .loopLine, .flowchart-link, .edgePaths path) { stroke: #464642 !important; }
+    :is(pre.mermaid, dk-seq, doc-seq) svg :is(#arrowhead path, [id$="-arrowhead"] path, [id$="-filled-head"] path, [id$="ArrowHead"] path, .arrowheadPath, .marker:not(.cross)) { fill: #464642 !important; stroke: #464642 !important; }
+    :is(pre.mermaid, dk-seq, doc-seq) svg :is(#crosshead path, [id$="-crosshead"] path, .marker.cross) { stroke: #464642 !important; }
+    :is(pre.mermaid, dk-seq, doc-seq) svg :is(#sequencenumber, [id$="-sequencenumber"], [id$="-sequencenumber"] circle) { fill: #464642 !important; }
+    /* Override github-dark hljs theme when printing from Dark/Blueprint mode */
+    .hljs, .hljs * { background: transparent !important; color: #111110 !important; }
+    .hljs-comment, .hljs-quote, .hljs-meta { color: #5c5c57 !important; }
+    .hljs-keyword, .hljs-selector-tag, .hljs-doctag, .hljs-template-tag, .hljs-type { color: #b91c1c !important; }
+    .hljs-string, .hljs-regexp, .hljs-addition, .hljs-attribute { color: #1d4ed8 !important; }
+    .hljs-number, .hljs-literal, .hljs-attr, .hljs-variable, .hljs-symbol { color: #0f766e !important; }
+    .hljs-title, .hljs-section, .hljs-selector-class, .hljs-selector-id { color: #6d28d9 !important; }
   }
 }

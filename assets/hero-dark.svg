@@ -1,0 +1,208 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 430" width="1080" height="430" role="img" aria-label="docs-kit dark theme: 8 lines of Markdown DSL rendered into interactive multi-zone flows, HTTP API cards, sparkline KPIs, and editorial vector graphics">
+  <defs>
+    <style>
+      .sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; }
+    </style>
+    <pattern id="dk-dots-dark" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="1.5" cy="1.5" r="1" fill="#23252c"/>
+    </pattern>
+    <linearGradient id="dk-spark-dark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4ade80" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#4ade80" stop-opacity="0.01"/>
+    </linearGradient>
+    <marker id="dk-arr-accent-d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#60a5fa"/>
+    </marker>
+    <marker id="dk-arr-ok-d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#4ade80"/>
+    </marker>
+    <filter id="dk-card-sh-d" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#000000" flood-opacity="0.38"/>
+    </filter>
+  </defs>
+
+  <!-- Outer Studio Frame -->
+  <rect x="1" y="1" width="1078" height="428" rx="14" fill="#0c0d0f" stroke="#262932" stroke-width="1.5"/>
+  <rect x="2" y="48" width="1076" height="379" rx="12" fill="url(#dk-dots-dark)" opacity="0.75"/>
+
+  <!-- Top Chrome Bar -->
+  <path d="M 15 1 H 1065 Q 1079 1 1079 15 V 48 H 1 V 15 Q 1 1 15 1 Z" fill="#141519"/>
+  <line x1="1" y1="48" x2="1079" y2="48" stroke="#23252c" stroke-width="1"/>
+  <circle cx="24" cy="24.5" r="5" fill="#23252c" stroke="#323540" stroke-width="1"/>
+  <circle cx="40" cy="24.5" r="5" fill="#23252c" stroke="#323540" stroke-width="1"/>
+  <circle cx="56" cy="24.5" r="5" fill="#23252c" stroke="#323540" stroke-width="1"/>
+  <text x="76" y="29" class="sans" font-size="13" font-weight="700" fill="#f3f3f1" letter-spacing="-0.01em">docs-kit</text>
+  <text x="134" y="29" class="sans" font-size="12" fill="#969690">v1.0.0 · Zero-build CDN Web Components</text>
+
+  <!-- Top Right Spec Pills -->
+  <g transform="translate(658, 13)">
+    <rect x="0" y="0" width="96" height="22" rx="11" fill="#111c2d" stroke="#243e66"/>
+    <text x="48" y="14.5" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#60a5fa">51 tools</text>
+    <rect x="104" y="0" width="92" height="22" rx="11" fill="#0f2419" stroke="#1d4d32"/>
+    <text x="150" y="14.5" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#4ade80">0 build</text>
+    <rect x="204" y="0" width="110" height="22" rx="11" fill="#1b1d23" stroke="#323540"/>
+    <text x="259" y="14.5" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#d0d0ca">@layer safe</text>
+    <rect x="322" y="0" width="80" height="22" rx="11" fill="#1c1630" stroke="#3d2e6b"/>
+    <text x="362" y="14.5" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#c4b5fd">CLI + MCP</text>
+  </g>
+
+  <!-- LEFT PANE: 10-line DSL Source -->
+  <g transform="translate(24, 68)" filter="url(#dk-card-sh-d)">
+    <rect x="0" y="0" width="414" height="338" rx="10" fill="#141519" stroke="#262932" stroke-width="1"/>
+    <rect x="0" y="0" width="414" height="34" rx="10" fill="#1b1d23"/>
+    <rect x="0" y="24" width="414" height="10" fill="#1b1d23"/>
+    <line x1="0" y1="34" x2="414" y2="34" stroke="#262932"/>
+    <text x="14" y="21.5" class="mono" font-size="11" font-weight="600" fill="#d0d0ca">checkout.html</text>
+    <rect x="318" y="8" width="84" height="18" rx="9" fill="#111c2d" stroke="#243e66"/>
+    <text x="360" y="20.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#60a5fa">Plain HTML/MD</text>
+
+    <!-- Line numbers -->
+    <g class="mono" font-size="11" fill="#5c5e66" text-anchor="end">
+      <text x="28" y="60">1</text>
+      <text x="28" y="82">2</text>
+      <text x="28" y="104">3</text>
+      <text x="28" y="126">4</text>
+      <text x="28" y="148">5</text>
+      <text x="28" y="170">6</text>
+      <text x="28" y="192">7</text>
+      <text x="28" y="214">8</text>
+      <text x="28" y="236">9</text>
+      <text x="28" y="258">10</text>
+      <text x="28" y="280">11</text>
+    </g>
+    <line x1="38" y1="42" x2="38" y2="294" stroke="#23252c"/>
+
+    <!-- Code lines -->
+    <g class="mono" font-size="11.2">
+      <text x="48" y="60"><tspan fill="#c4b5fd">&lt;script</tspan><tspan fill="#60a5fa"> src</tspan><tspan fill="#969690">=</tspan><tspan fill="#4ade80">".../docs-kit@1.0.0/core.js"</tspan><tspan fill="#c4b5fd">&gt;&lt;/script&gt;</tspan></text>
+      <text x="48" y="82" fill="#7c808d">&lt;!-- Drop into any HTML, Astro, Next, or Ghost --&gt;</text>
+      <text x="48" y="104"><tspan fill="#fbbf24">```flow</tspan><tspan fill="#d0d0ca"> static ortho</tspan></text>
+      <text x="48" y="126"><tspan fill="#60a5fa" font-weight="600">zone</tspan><tspan fill="#f3f3f1"> edge </tspan><tspan fill="#4ade80">"Edge"</tspan><tspan fill="#969690"> tone=info</tspan></text>
+      <text x="48" y="148"><tspan fill="#f3f3f1">  web </tspan><tspan fill="#c4b5fd">[user]</tspan><tspan fill="#4ade80"> "Client"</tspan><tspan fill="#969690"> : Checkout UI</tspan></text>
+      <text x="48" y="170"><tspan fill="#60a5fa" font-weight="600">zone</tspan><tspan fill="#f3f3f1"> core </tspan><tspan fill="#4ade80">"Order Cluster"</tspan><tspan fill="#969690"> tone=accent</tspan></text>
+      <text x="48" y="192"><tspan fill="#f3f3f1">  api </tspan><tspan fill="#c4b5fd">[service]</tspan><tspan fill="#4ade80"> "order-api"</tspan><tspan fill="#969690"> : Validates tx</tspan></text>
+      <text x="48" y="214"><tspan fill="#f3f3f1">  db  </tspan><tspan fill="#c4b5fd">[db]</tspan><tspan fill="#4ade80"> "Postgres"</tspan><tspan fill="#969690"> : orders + outbox</tspan></text>
+      <text x="48" y="236"><tspan fill="#f3f3f1">web </tspan><tspan fill="#60a5fa" font-weight="700">-&gt;</tspan><tspan fill="#f3f3f1"> api : </tspan><tspan fill="#4ade80">"1. POST /orders"</tspan></text>
+      <text x="48" y="258"><tspan fill="#f3f3f1">api </tspan><tspan fill="#4ade80" font-weight="700">-&gt;</tspan><tspan fill="#f3f3f1"> db  : </tspan><tspan fill="#4ade80">"2. INSERT tx"</tspan><tspan fill="#4ade80"> (ok)</tspan></text>
+      <text x="48" y="280"><tspan fill="#fbbf24">```</tspan></text>
+    </g>
+
+    <!-- Bottom footer inside editor -->
+    <line x1="0" y1="304" x2="414" y2="304" stroke="#23252c"/>
+    <text x="14" y="324" class="sans" font-size="11" fill="#969690">No bundler · No node_modules · Works offline over file://</text>
+  </g>
+
+  <!-- CENTER BRIDGE ARROW -->
+  <g transform="translate(444, 218)">
+    <line x1="0" y1="16" x2="36" y2="16" stroke="#60a5fa" stroke-width="2" marker-end="url(#dk-arr-accent-d)"/>
+    <rect x="-2" y="-10" width="44" height="19" rx="9.5" fill="#60a5fa"/>
+    <text x="20" y="3" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#09111f">1 tag</text>
+  </g>
+
+  <!-- RIGHT PANE TOP: Rendered <dk-flow> Multi-zone Architecture -->
+  <g transform="translate(492, 68)" filter="url(#dk-card-sh-d)">
+    <rect x="0" y="0" width="564" height="196" rx="10" fill="#141519" stroke="#262932" stroke-width="1"/>
+    <text x="16" y="23" class="sans" font-size="11" font-weight="700" fill="#969690" letter-spacing="0.04em">RENDERED &lt;DK-FLOW&gt; · LIVE THEME &amp; EXPORT</text>
+    <!-- Hover toolbar preview -->
+    <g transform="translate(422, 9)">
+      <rect x="0" y="0" width="42" height="20" rx="5" fill="#1b1d23" stroke="#323540"/>
+      <text x="21" y="13.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#d0d0ca">SVG</text>
+      <rect x="47" y="0" width="52" height="20" rx="5" fill="#111c2d" stroke="#243e66"/>
+      <text x="73" y="13.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#60a5fa">2x PNG</text>
+      <rect x="104" y="0" width="26" height="20" rx="5" fill="#1b1d23" stroke="#323540"/>
+      <text x="117" y="13.5" text-anchor="middle" class="sans" font-size="11" fill="#d0d0ca">+</text>
+    </g>
+
+    <!-- Zone 1: Edge -->
+    <rect x="16" y="38" width="150" height="142" rx="8" fill="#111c2d" stroke="#243e66" stroke-dasharray="4 3"/>
+    <text x="28" y="55" class="mono" font-size="10" font-weight="700" fill="#60a5fa">EDGE</text>
+    <!-- Node: Client -->
+    <rect x="28" y="72" width="126" height="62" rx="7" fill="#1b1d23" stroke="#2a4673" stroke-width="1.2"/>
+    <circle cx="46" cy="94" r="9" fill="#111c2d" stroke="#60a5fa" stroke-width="1.2"/>
+    <circle cx="46" cy="91.5" r="2.8" fill="#60a5fa"/>
+    <path d="M 41 99.5 C 41.5 96.5 50.5 96.5 51 99.5" stroke="#60a5fa" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+    <text x="61" y="96" class="sans" font-size="12.5" font-weight="700" fill="#f3f3f1">Client</text>
+    <text x="38" y="121" class="sans" font-size="10.8" fill="#a8a8a2">Checkout UI</text>
+
+    <!-- Zone 2: Order Cluster -->
+    <rect x="216" y="38" width="332" height="142" rx="8" fill="#181a20" stroke="#323540" stroke-dasharray="4 3"/>
+    <text x="228" y="55" class="mono" font-size="10" font-weight="700" fill="#a8a8a2">ORDER CLUSTER</text>
+    <!-- Node: order-api -->
+    <rect x="228" y="72" width="132" height="62" rx="7" fill="#1b1d23" stroke="#60a5fa" stroke-width="1.4"/>
+    <rect x="238" y="84" width="18" height="18" rx="4" fill="#60a5fa"/>
+    <text x="247" y="96.5" text-anchor="middle" class="mono" font-size="9" font-weight="700" fill="#09111f">API</text>
+    <text x="263" y="96" class="mono" font-size="12" font-weight="700" fill="#f3f3f1">order-api</text>
+    <text x="238" y="121" class="sans" font-size="10.8" fill="#a8a8a2">Validates tx</text>
+
+    <!-- Node: Postgres -->
+    <rect x="404" y="72" width="132" height="62" rx="7" fill="#1b1d23" stroke="#1d4d32" stroke-width="1.4"/>
+    <ellipse cx="422" cy="88" rx="7.5" ry="3.2" fill="#0f2419" stroke="#4ade80" stroke-width="1.2"/>
+    <path d="M 414.5 88 v 10 c 0 1.8 3.4 3.2 7.5 3.2 s 7.5 -1.4 7.5 -3.2 v -10" fill="#0f2419" stroke="#4ade80" stroke-width="1.2"/>
+    <text x="436" y="96" class="sans" font-size="12.5" font-weight="700" fill="#f3f3f1">Postgres</text>
+    <text x="414" y="121" class="sans" font-size="10.8" fill="#a8a8a2">orders + outbox</text>
+
+    <!-- Arrow 1: Client -> order-api -->
+    <line x1="154" y1="103" x2="223" y2="103" stroke="#60a5fa" stroke-width="1.8" marker-end="url(#dk-arr-accent-d)"/>
+    <rect x="148" y="143" width="108" height="20" rx="10" fill="#111c2d" stroke="#243e66"/>
+    <text x="202" y="156.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#60a5fa">1. POST /orders</text>
+
+    <!-- Arrow 2: order-api -> Postgres -->
+    <line x1="360" y1="103" x2="399" y2="103" stroke="#4ade80" stroke-width="1.8" marker-end="url(#dk-arr-ok-d)"/>
+    <rect x="334" y="143" width="104" height="20" rx="10" fill="#0f2419" stroke="#1d4d32"/>
+    <text x="386" y="156.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#4ade80">2. INSERT tx</text>
+  </g>
+
+  <!-- RIGHT PANE BOTTOM-LEFT: <dk-api> Contract Preview -->
+  <g transform="translate(492, 278)" filter="url(#dk-card-sh-d)">
+    <rect x="0" y="0" width="276" height="128" rx="10" fill="#141519" stroke="#262932" stroke-width="1"/>
+    <rect x="12" y="12" width="42" height="20" rx="5" fill="#0f2419" stroke="#1d4d32"/>
+    <text x="33" y="25.5" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#4ade80">POST</text>
+    <text x="62" y="25.5" class="mono" font-size="11.5" font-weight="700" fill="#f3f3f1">/v1/orders</text>
+    <rect x="202" y="12" width="62" height="20" rx="5" fill="#1b1d23" stroke="#323540"/>
+    <text x="233" y="25.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#d0d0ca">cURL</text>
+    <line x1="12" y1="42" x2="264" y2="42" stroke="#23252c"/>
+    <rect x="12" y="51" width="252" height="44" rx="6" fill="#181a20"/>
+    <text x="20" y="68" class="mono" font-size="10.2" fill="#f3f3f1">{ <tspan fill="#60a5fa">"id"</tspan>: <tspan fill="#4ade80">"ord_981"</tspan>,</text>
+    <text x="20" y="84" class="mono" font-size="10.2" fill="#f3f3f1">  <tspan fill="#60a5fa">"status"</tspan>: <tspan fill="#4ade80">"PAID"</tspan> }</text>
+    <text x="12" y="114" class="sans" font-size="10.5" font-weight="600" fill="#969690">&lt;dk-api&gt; · params, status tabs &amp; live Try</text>
+  </g>
+
+  <!-- RIGHT PANE BOTTOM-RIGHT: <dk-kpi> Sparkline + Editorial Art -->
+  <g transform="translate(780, 278)" filter="url(#dk-card-sh-d)">
+    <rect x="0" y="0" width="276" height="128" rx="10" fill="#141519" stroke="#262932" stroke-width="1"/>
+    <!-- KPI Metric -->
+    <text x="14" y="24" class="sans" font-size="10.5" font-weight="600" fill="#969690">p95 checkout</text>
+    <text x="14" y="50" class="sans" font-size="22" font-weight="800" fill="#f3f3f1" letter-spacing="-0.02em">42 ms</text>
+    <rect x="92" y="33" width="54" height="19" rx="9.5" fill="#0f2419" stroke="#1d4d32"/>
+    <text x="119" y="46" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#4ade80">-98%</text>
+    <!-- Sparkline -->
+    <path d="M 14 96 L 38 92 L 62 66 L 86 73 L 110 89 L 134 94 L 154 95 L 154 102 L 14 102 Z" fill="url(#dk-spark-dark)"/>
+    <polyline points="14,96 38,92 62,66 86,73 110,89 134,94 154,95" fill="none" stroke="#4ade80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="154" cy="95" r="3" fill="#4ade80"/>
+
+    <!-- Swiss Editorial Vector Character (Dark-calibrated hair/face ink) -->
+    <g transform="translate(182, 16)">
+      <rect x="0" y="0" width="80" height="86" rx="8" fill="#1b1d23" stroke="#2a2d38"/>
+      <!-- Speech bubble -->
+      <rect x="10" y="7" width="60" height="18" rx="9" fill="#111c2d" stroke="#243e66"/>
+      <text x="40" y="19" text-anchor="middle" class="sans" font-size="9" font-weight="700" fill="#60a5fa">Shipped!</text>
+      <!-- Head + calibrated dark hair + high-contrast dark face ink on warm skin -->
+      <path d="M 31 38 C 31 29 49 29 49 38 Z" fill="#4b5568"/>
+      <circle cx="40" cy="41" r="8" fill="#e8c3a8"/>
+      <circle cx="37.2" cy="40.5" r="1.1" fill="#1e2028"/>
+      <circle cx="42.8" cy="40.5" r="1.1" fill="#1e2028"/>
+      <path d="M 37.5 44 Q 40 46.2 42.5 44" stroke="#1e2028" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+      <!-- Jacket + celebrating arms -->
+      <path d="M 31 51 L 49 51 L 52 70 L 28 70 Z" fill="#60a5fa"/>
+      <path d="M 31 53 L 21 44" stroke="#60a5fa" stroke-width="4" stroke-linecap="round"/>
+      <path d="M 49 53 L 59 44" stroke="#60a5fa" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="20" cy="43" r="2.6" fill="#e8c3a8"/>
+      <circle cx="60" cy="43" r="2.6" fill="#e8c3a8"/>
+      <!-- Legs -->
+      <line x1="35" y1="70" x2="34" y2="82" stroke="#64748b" stroke-width="4.5" stroke-linecap="round"/>
+      <line x1="45" y1="70" x2="46" y2="82" stroke="#64748b" stroke-width="4.5" stroke-linecap="round"/>
+    </g>
+    <text x="14" y="116" class="sans" font-size="10.5" font-weight="600" fill="#969690">&lt;dk-kpi&gt; + &lt;dk-scene&gt; / &lt;dk-illust&gt;</text>
+  </g>
+</svg>

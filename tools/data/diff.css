@@ -4,14 +4,32 @@
   :is(dk-diff, doc-diff) .d2h-file-wrapper { border: 0; border-radius: 0; margin: 0; }
   :is(dk-diff, doc-diff) .d2h-file-header {
     display: flex; align-items: center; gap: .45rem; height: auto; min-height: 0;
-    padding: .34rem .65rem; background: var(--dk-surface); border-bottom: 1px solid var(--dk-line);
-    font: 600 12px/1.3 var(--dk-mono); color: var(--dk-ink);
+    padding: .34rem .65rem; background: var(--dk-surface) !important; border-bottom: 1px solid var(--dk-line) !important;
+    font: 600 12px/1.3 var(--dk-mono); color: var(--dk-ink) !important;
   }
-  :is(dk-diff, doc-diff) .d2h-tag { font-size: 10px; padding: .08rem .35rem; border-radius: 4px; }
+  :is(dk-diff, doc-diff) .d2h-tag {
+    font-size: 10px; font-weight: 650; padding: .08rem .38rem !important; border-radius: 4px;
+    background: var(--dk-warn-bg) !important; color: var(--dk-warn) !important; border: 1px solid var(--dk-warn-line, var(--dk-warn)) !important;
+  }
+  :is(dk-diff, doc-diff) .d2h-added-tag {
+    background: var(--dk-ok-bg) !important; color: var(--dk-ok) !important; border-color: var(--dk-ok-line, var(--dk-ok)) !important;
+  }
+  :is(dk-diff, doc-diff) .d2h-deleted-tag {
+    background: var(--dk-bad-bg) !important; color: var(--dk-bad) !important; border-color: var(--dk-bad-line, var(--dk-bad)) !important;
+  }
+  :is(dk-diff, doc-diff) .d2h-moved-tag {
+    background: var(--dk-info-bg) !important; color: var(--dk-accent) !important; border-color: var(--dk-info-line, var(--dk-accent)) !important;
+  }
   /* Override global prose table padding + diff2html's forced scrollbars & absolute line numbers */
   :is(dk-diff, doc-diff) table.d2h-diff-table { width: 100%; table-layout: auto; margin: 0; border-collapse: collapse; font: 12px/1.45 var(--dk-mono); }
   :is(dk-diff, doc-diff) table.d2h-diff-table :is(th, td) { padding: 0; border: 0; vertical-align: middle; line-height: 1.45; }
-  :is(dk-diff, doc-diff) .d2h-info { background: var(--dk-surface); color: var(--dk-muted); font-size: 11px; border-bottom: 1px solid var(--dk-line) !important; }
+  :is(dk-diff, doc-diff) .d2h-info,
+  :is(dk-diff, doc-diff) .d2h-info .d2h-code-side-line,
+  :is(dk-diff, doc-diff) .d2h-info .d2h-code-line {
+    background: var(--dk-surface) !important; color: var(--dk-ink2) !important; font-size: 11px;
+    border-color: var(--dk-line) !important;
+  }
+  :is(dk-diff, doc-diff) .d2h-info { border-bottom: 1px solid var(--dk-line) !important; }
   :is(dk-diff, doc-diff) .d2h-code-line,
   :is(dk-diff, doc-diff) .d2h-code-side-line { display: flex; align-items: baseline; width: auto; padding: 1px .55rem !important; white-space: pre-wrap; }
   :is(dk-diff, doc-diff) .d2h-code-line-prefix { flex: none; width: 1.2em; user-select: none; opacity: .75; }
@@ -28,4 +46,69 @@
   :is(dk-diff, doc-diff) .d2h-file-side-diff { overflow-x: auto !important; margin-bottom: 0 !important; width: 50%; min-width: 0; display: block; }
   :is(dk-diff, doc-diff) .d2h-file-side-diff:first-child { border-right: 1px solid var(--dk-line); }
   :is(dk-diff, doc-diff) .d2h-file-diff { overflow-x: auto !important; }
+
+  @media print {
+    :is(dk-diff, doc-diff) { break-inside: avoid; }
+    :is(dk-diff, doc-diff) .d2h-wrapper,
+    :is(dk-diff, doc-diff) .d2h-dark-color-scheme,
+    :is(dk-diff, doc-diff) .d2h-auto-color-scheme {
+      --d2h-dark-bg-color: #ffffff !important;
+      --d2h-dark-color: #111110 !important;
+      --d2h-dark-dim-color: #5c5c57 !important;
+      --d2h-dark-border-color: #d4d4ce !important;
+      --d2h-dark-line-border-color: #e4e4de !important;
+      --d2h-dark-file-header-bg-color: #f8f8f7 !important;
+      --d2h-dark-file-header-border-color: #d4d4ce !important;
+      --d2h-dark-ins-bg-color: #ecfdf3 !important;
+      --d2h-dark-del-bg-color: #fef2f2 !important;
+      --d2h-dark-ins-highlight-bg-color: #bbf7d0 !important;
+      --d2h-dark-del-highlight-bg-color: #fecaca !important;
+      --d2h-dark-ins-border-color: #86efac !important;
+      --d2h-dark-del-border-color: #fca5a5 !important;
+      --d2h-dark-change-del-color: #fef3c7 !important;
+      --d2h-dark-change-ins-color: #dcfce7 !important;
+      --d2h-dark-ins-label-color: #15803d !important;
+      --d2h-dark-del-label-color: #b91c1c !important;
+      --d2h-dark-change-label-color: #b45309 !important;
+      --d2h-dark-empty-placeholder-bg-color: #f8f8f7 !important;
+      --d2h-dark-empty-placeholder-border-color: #d4d4ce !important;
+      background-color: #ffffff !important;
+      color: #111110 !important;
+    }
+    :is(dk-diff, doc-diff) .d2h-code-linenumber,
+    :is(dk-diff, doc-diff) .d2h-code-side-linenumber {
+      background-color: #f8f8f7 !important;
+      color: #5c5c57 !important;
+    }
+    :is(dk-diff, doc-diff) .d2h-ins,
+    :is(dk-diff, doc-diff) .d2h-code-linenumber.d2h-ins,
+    :is(dk-diff, doc-diff) .d2h-code-side-linenumber.d2h-ins {
+      background-color: #ecfdf3 !important;
+      border-color: #86efac !important;
+    }
+    :is(dk-diff, doc-diff) .d2h-del,
+    :is(dk-diff, doc-diff) .d2h-code-linenumber.d2h-del,
+    :is(dk-diff, doc-diff) .d2h-code-side-linenumber.d2h-del {
+      background-color: #fef2f2 !important;
+      border-color: #fca5a5 !important;
+    }
+    :is(dk-diff, doc-diff) .d2h-code-line-ctn,
+    :is(dk-diff, doc-diff) .d2h-code-line-ctn span,
+    :is(dk-diff, doc-diff) .d2h-code-line-prefix {
+      color: #111110 !important;
+      background-color: transparent !important;
+    }
+    :is(dk-diff, doc-diff) .d2h-code-line del,
+    :is(dk-diff, doc-diff) .d2h-code-side-line del {
+      background-color: #fecaca !important;
+      color: #111110 !important;
+    }
+    :is(dk-diff, doc-diff) .d2h-code-line ins,
+    :is(dk-diff, doc-diff) .d2h-code-side-line ins {
+      background-color: #bbf7d0 !important;
+      color: #111110 !important;
+    }
+    :is(dk-diff, doc-diff) .d2h-file-side-diff,
+    :is(dk-diff, doc-diff) .d2h-file-diff { overflow: visible !important; }
+  }
 }

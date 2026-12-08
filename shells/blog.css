@@ -1,7 +1,7 @@
 /* docs-kit v1.0 — Shell: blog (Personal blog, essay, deep-dive article).
    Centered comfortable reading column (68ch) with wide-bleed breakouts (.dk-wide, .dk-full) for visuals. No forced sidebar! */
 @layer dk.shell {
-  body { font-size: 16px; line-height: 1.66; }
+  :root:not([data-density="compact"]):not([data-density="airy"]) body { font-size: 16px; line-height: 1.66; }
   main.dk-blog {
     --dk-measure: 70ch;
     --dk-wide-w: min(1040px, calc(100vw - 32px));
@@ -22,12 +22,14 @@
   /* Visuals & data blocks automatically break out wider than the prose column for clarity */
   main.dk-blog :is(
     .dk-wide, .wide, .split, .dk-bento,
-    dk-scene, doc-scene, dk-flow, doc-flow, dk-seq, doc-seq,
+    dk-illust, doc-illust, dk-scene, doc-scene, dk-flow, doc-flow, dk-seq, doc-seq,
     dk-diagram, doc-diagram, dk-excalidraw, doc-excalidraw,
     dk-preview, doc-preview, dk-mock, doc-mock,
     dk-compare, doc-compare, dk-scrolly, doc-scrolly,
     dk-chart, doc-chart, dk-map, doc-map, dk-graph, doc-graph,
     dk-diff, doc-diff, dk-vega, doc-vega, dk-table, doc-table,
+    dk-api, doc-api, dk-schema, doc-schema, dk-tree, doc-tree, dk-kpi, doc-kpi,
+    dk-cards, doc-cards, dk-callout, doc-callout, dk-command, doc-command,
     dk-tabs, doc-tabs, dk-zoom, doc-zoom, dk-figure, doc-figure,
     dk-video, doc-video, dk-cast, doc-cast
   ) {
@@ -41,4 +43,8 @@
   main.dk-blog .doc-head { border-bottom: 1px solid var(--dk-line); padding-bottom: 1rem; margin-bottom: 1.25rem; }
   main.dk-blog .lede { font-size: 1.08rem; color: var(--dk-ink2); line-height: 1.56; }
   main.dk-blog blockquote { font-family: var(--dk-serif); font-style: italic; font-size: 1.02rem; border-left-color: var(--dk-accent); padding-left: 1rem; }
+
+  @media print {
+    main.dk-blog { display: block; padding: 0; }
+  }
 }

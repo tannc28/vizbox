@@ -52,6 +52,7 @@
     font-weight: 540;
     cursor: pointer;
   }
+  :is(dk-tree, doc-tree) details.dtree-dir > summary.dtree-dir-row:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--dk-ring); }
   :is(dk-tree, doc-tree) details.dtree-dir > summary.dtree-dir-row::-webkit-details-marker { display: none; }
 
   .dtree-dir > .dtree-dir-row .dtree-ico.is-dir-open { display: none; }
@@ -162,4 +163,5 @@
     box-shadow: inset 2px 0 0 var(--dk-accent);
   }
   .dtree-row.is-focus .dtree-name { color: var(--dk-accent); font-weight: 640; }
+  @media print { .dtree-ctrls { display: none !important; } }
 }

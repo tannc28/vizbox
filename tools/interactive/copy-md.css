@@ -22,4 +22,5 @@
     color: var(--dk-ok);
   }
   .dcmd-btn.is-copied .dcmd-ico { color: var(--dk-ok); }
+  @media print { :is(dk-copy-md, doc-copy-md) { display: none !important; } }
 }

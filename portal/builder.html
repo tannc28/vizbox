@@ -3,53 +3,84 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Visual Scene &amp; Diagram Studio — docs-kit v1.0</title>
+<title>Visual Studio Playground — docs-kit v1.0</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%231d4ed8'/%3E%3Ctext x='12' y='16.5' text-anchor='middle' font-family='ui-monospace,monospace' font-size='12' font-weight='700' fill='%23ffffff'%3Edk%3C/text%3E%3C/svg%3E">
 <script src="../core.js" defer></script>
 <style>
   *, *::before, *::after { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  html, body { margin: 0; font-family: var(--dk-sans, system-ui, sans-serif); background: var(--dk-bg); color: var(--dk-ink); font-size: 13px; }
+  html, body {
+    margin: 0; min-height: 100%;
+    font-family: var(--dk-sans, system-ui, sans-serif);
+    background: var(--dk-bg); color: var(--dk-ink); font-size: 13px;
+  }
+  body { display: flex; flex-direction: column; min-height: 100vh; }
+  @media (min-width: 901px) { body { height: 100vh; overflow: hidden; } }
   a.dk-btn, a.dk-btn:hover { text-decoration: none; }
   a.dk-btn.primary, a.dk-btn.primary:hover { color: var(--dk-on-accent); }
-  code { font-family: var(--dk-mono); font-size: 11.5px; background: var(--dk-code); padding: .05rem .3rem; border-radius: 4px; border: 1px solid var(--dk-line); }
+  code { font-family: var(--dk-mono); font-size: 11.5px; background: var(--dk-code); color: var(--dk-ink); padding: .05rem .3rem; border-radius: 4px; border: 1px solid var(--dk-line); }
 
   .bd-top {
-    height: 46px; display: flex; flex-wrap: wrap; align-items: center; gap: .45rem;
-    padding: 0 .85rem; background: var(--dk-surface); border-bottom: 1px solid var(--dk-line);
+    min-height: 46px; height: auto; flex-shrink: 0;
+    display: flex; flex-wrap: wrap; align-items: center; gap: .38rem .45rem;
+    padding: .4rem .85rem; background: var(--dk-surface); border-bottom: 1px solid var(--dk-line);
   }
-  .bd-top strong { font-size: 14px; letter-spacing: -.015em; }
+  .bd-top strong { font-size: 14px; letter-spacing: -.015em; white-space: nowrap; }
   .bd-sp { flex: 1; }
+  .bd-theme-sel {
+    height: 26px; padding: 0 .45rem; font: 560 11.5px var(--dk-sans);
+    border: 1px solid var(--dk-line); border-radius: 6px;
+    background: var(--dk-bg); color: var(--dk-ink); cursor: pointer;
+  }
+  .bd-theme-sel:focus-visible,
+  .bd-side select:focus-visible,
+  .bd-side input:focus-visible,
+  .bd-side textarea:focus-visible,
+  .bd-dtabs button:focus-visible {
+    outline: 2px solid var(--dk-accent); outline-offset: 2px; border-color: var(--dk-accent);
+  }
 
-  .bd-main { display: grid; grid-template-columns: clamp(330px, 24vw, 460px) minmax(0, 1fr); height: calc(100vh - 46px); width: 100%; }
-  @media (max-width: 900px) { .bd-main { grid-template-columns: 1fr; height: auto; } }
+  .bd-main {
+    display: grid; grid-template-columns: clamp(320px, 26vw, 460px) minmax(0, 1fr);
+    flex: 1 1 0; min-height: 0; width: 100%;
+  }
+  @media (max-width: 900px) {
+    .bd-main { grid-template-columns: 1fr; flex: 1 1 auto; height: auto; }
+    .bd-sp { display: none; }
+  }
 
   .bd-side {
     border-right: 1px solid var(--dk-line); background: var(--dk-surface);
-    padding: .75rem .8rem; display: flex; flex-direction: column; gap: .6rem; overflow-y: auto;
+    padding: .75rem .8rem; display: flex; flex-direction: column; gap: .6rem; overflow-y: auto; min-width: 0;
   }
+  @media (max-width: 900px) { .bd-side { border-right: 0; border-bottom: 1px solid var(--dk-line); overflow: visible; } }
   .bd-row { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem; }
-  .bd-side label { display: grid; grid-template-rows: auto 1fr; gap: .22rem; font-size: 11.5px; font-weight: 650; color: var(--dk-ink2); }
+  .bd-row.single { grid-template-columns: 1fr; }
+  @media (max-width: 480px) { .bd-row { grid-template-columns: 1fr; } }
+  .bd-side label { display: grid; grid-template-rows: auto 1fr; gap: .22rem; font-size: 11.5px; font-weight: 650; color: var(--dk-ink2); min-width: 0; }
   .bd-side select, .bd-side input, .bd-side textarea {
     font: 12.5px var(--dk-sans); padding: .34rem .5rem; border: 1px solid var(--dk-line);
-    border-radius: 7px; background: var(--dk-bg); color: var(--dk-ink); width: 100%;
+    border-radius: 7px; background: var(--dk-bg); color: var(--dk-ink); width: 100%; min-width: 0;
   }
-  .bd-src-lbl { flex: 1; min-height: 220px; }
-  .bd-side textarea { font-family: var(--dk-mono); font-size: 12px; height: 100%; min-height: 200px; resize: vertical; line-height: 1.48; }
+  .bd-src-lbl { flex: 1; min-height: 210px; }
+  .bd-side textarea { font-family: var(--dk-mono); font-size: 12px; height: 100%; min-height: 190px; resize: vertical; line-height: 1.48; }
   .bd-presets { display: flex; flex-wrap: wrap; gap: .3rem; }
 
   .bd-stage { padding: .8rem 1rem; display: flex; flex-direction: column; gap: .75rem; overflow-y: auto; min-width: 0; }
-  .bd-preview { background: var(--dk-surface); border: 1px solid var(--dk-line); border-radius: 12px; padding: .8rem; box-shadow: var(--dk-elev); }
+  @media (max-width: 900px) { .bd-stage { overflow: visible; padding: .65rem .75rem 1.4rem; } }
+  .bd-preview { background: var(--dk-surface); border: 1px solid var(--dk-line); border-radius: 12px; padding: .8rem; box-shadow: var(--dk-elev); min-width: 0; overflow-x: auto; }
   .bd-preview > :first-child { margin-top: 0; }
   .bd-preview > :last-child { margin-bottom: 0; }
 
-  /* Bottom Export + Syntax Cheat Sheet Dock (zero dead space) */
-  .bd-dock { background: var(--dk-surface); border: 1px solid var(--dk-line); border-radius: 12px; overflow: hidden; }
-  .bd-dhead { display: flex; align-items: center; gap: .4rem; padding: .35rem .65rem; border-bottom: 1px solid var(--dk-line); background: color-mix(in srgb, var(--dk-code) 45%, var(--dk-surface)); }
-  .bd-dtabs { display: inline-flex; background: var(--dk-code); border-radius: 6px; padding: 2px; gap: 2px; }
+  /* Bottom Export + Syntax Cheat Sheet Dock */
+  .bd-dock { background: var(--dk-surface); border: 1px solid var(--dk-line); border-radius: 12px; overflow: hidden; min-width: 0; }
+  .bd-dhead { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; padding: .38rem .65rem; border-bottom: 1px solid var(--dk-line); background: color-mix(in srgb, var(--dk-code) 45%, var(--dk-surface)); }
+  .bd-dtabs { display: inline-flex; flex-wrap: wrap; max-width: 100%; background: var(--dk-code); border-radius: 6px; padding: 2px; gap: 2px; }
   .bd-dtabs button { border: 0; background: transparent; color: var(--dk-ink2); font: 600 11.5px var(--dk-sans); padding: .18rem .5rem; border-radius: 5px; cursor: pointer; }
+  .bd-dtabs button:hover { color: var(--dk-ink); }
   .bd-dtabs button.on { background: var(--dk-surface); color: var(--dk-accent); box-shadow: var(--dk-elev); }
-  .bd-dbody { padding: .65rem .75rem; }
-  .bd-outcode { margin: 0; padding: .55rem .7rem; background: var(--dk-code); border: 1px solid var(--dk-line); border-radius: 8px; font: 12px/1.46 var(--dk-mono); overflow-x: auto; white-space: pre; max-height: 210px; }
+  .bd-dbody { padding: .65rem .75rem; min-width: 0; }
+  .bd-outcode { margin: 0; padding: .55rem .7rem; background: var(--dk-code); border: 1px solid var(--dk-line); border-radius: 8px; font: 12px/1.46 var(--dk-mono); overflow-x: auto; white-space: pre; max-height: 220px; color: var(--dk-ink); }
   .bd-cheat { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; font-size: 12px; }
   @media (max-width: 820px) { .bd-cheat { grid-template-columns: 1fr; } }
   .bd-cheat h4 { margin: 0 0 .3rem; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--dk-accent); }
@@ -59,27 +90,41 @@
 <body>
 <header class="bd-top">
   <a href="../index.html" class="dk-btn sm">← Toolbox</a>
-  <strong>Visual Illustration &amp; Diagram Studio</strong>
+  <strong>Visual Studio</strong>
   <span class="bd-sp"></span>
-  <button type="button" class="dk-btn sm" id="btn-theme">Cycle Theme</button>
-  <button type="button" class="dk-btn sm" id="btn-copy-dsl">Copy Markdown</button>
+  <select id="theme-sel" class="bd-theme-sel" aria-label="Color theme">
+    <option value="light">Light</option>
+    <option value="paper">Paper</option>
+    <option value="mono">Mono</option>
+    <option value="sepia">Sepia</option>
+    <option value="dark">Dark</option>
+    <option value="blueprint">Blueprint</option>
+  </select>
+  <button type="button" class="dk-btn sm" id="btn-share">Share Link</button>
+  <button type="button" class="dk-btn sm" id="btn-copy-dsl">Copy MD</button>
   <button type="button" class="dk-btn sm" id="btn-copy-html">Copy HTML</button>
   <button type="button" class="dk-btn sm" id="btn-copy-svg">Copy SVG</button>
+  <button type="button" class="dk-btn sm" id="btn-copy-png">Copy 2x PNG</button>
+  <button type="button" class="dk-btn sm" id="btn-copy-pic">Copy &lt;picture&gt;</button>
   <button type="button" class="dk-btn sm primary" id="btn-dl-svg">Download .svg</button>
 </header>
 
 <div class="bd-main">
   <aside class="bd-side">
-    <div class="bd-row">
+    <div class="bd-row" id="mode-row">
       <label>Mode
         <select id="mode">
           <option value="scene">Scene / Editorial Characters</option>
           <option value="illust">Studio Illustrations (46+ SVGs)</option>
           <option value="diagram">Conceptual Diagram</option>
           <option value="flow">Multi-Zone Flow</option>
+          <option value="api">HTTP API Endpoint</option>
+          <option value="schema">Data Schema / Table</option>
+          <option value="kpi">Sparkline KPIs</option>
+          <option value="tree">File / Repo Tree</option>
         </select>
       </label>
-      <label>Visual Style
+      <label id="style-wrap">Visual Style
         <select id="style">
           <option value="clean">Clean Vector (Default)</option>
           <option value="sketch">Sketch (Optional Hand-Drawn)</option>
@@ -138,6 +183,21 @@
       </label>
     </div>
 
+    <div class="bd-row" id="schema-opts" hidden>
+      <label>Table / Model Name
+        <input id="sname" value="group_ticket_session">
+      </label>
+      <label>Badge
+        <input id="sbadge" value="Postgres">
+      </label>
+    </div>
+
+    <div class="bd-row single" id="tree-opts" hidden>
+      <label>Root Title
+        <input id="ttitle" value="docs-kit/">
+      </label>
+    </div>
+
     <div>
       <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--dk-muted);margin-bottom:.3rem">Quick Presets</div>
       <div class="bd-presets" id="presets"></div>
@@ -153,44 +213,51 @@
 
     <section class="bd-dock">
       <div class="bd-dhead">
-        <div class="bd-dtabs" id="dock-tabs">
-          <button type="button" class="on" data-tab="cheat">DSL Cheat Sheet</button>
-          <button type="button" data-tab="html">HTML Embed</button>
-          <button type="button" data-tab="md">Markdown Fence</button>
+        <div class="bd-dtabs" id="dock-tabs" role="tablist" aria-label="Studio output views">
+          <button type="button" class="on" role="tab" id="dtab-cheat" aria-controls="dpane-cheat" aria-selected="true" data-tab="cheat">DSL Cheat Sheet</button>
+          <button type="button" role="tab" id="dtab-html" aria-controls="dpane-html" aria-selected="false" tabindex="-1" data-tab="html">HTML Embed</button>
+          <button type="button" role="tab" id="dtab-md" aria-controls="dpane-md" aria-selected="false" tabindex="-1" data-tab="md">Markdown Fence</button>
+          <button type="button" role="tab" id="dtab-pic" aria-controls="dpane-pic" aria-selected="false" tabindex="-1" data-tab="pic">GitHub &lt;picture&gt;</button>
         </div>
         <span class="bd-sp"></span>
-        <span style="font-size:11.5px;color:var(--dk-muted)">Exported <code>.svg</code> resolves all theme colors inline — 0% kit dependency</span>
+        <span style="font-size:11.5px;color:var(--dk-muted)">Share links live in <code>#s=…</code> (zero backend) · Exported SVGs resolve all theme tokens inline</span>
       </div>
       <div class="bd-dbody">
-        <div class="bd-cheat" data-dpane="cheat">
+        <div class="bd-cheat" id="dpane-cheat" role="tabpanel" aria-labelledby="dtab-cheat" data-dpane="cheat">
           <div>
-            <h4>Scene Actors &amp; Poses</h4>
+            <h4>Scene Actors &amp; Illustrations</h4>
             <p><b>Bodies:</b> <code>editorial</code> (default) · <code>flat</code> · <code>bean</code> · <code>stick</code></p>
             <p><b>Hair &amp; Style:</b> <code>hair=short|bob|part|wave|bun|cap|none</code> · <code>glasses</code></p>
             <p><b>Poses:</b> <code>stand</code> <code>walk</code> <code>run</code> <code>wave</code> <code>point-right</code> <code>think</code> <code>tired</code> <code>happy</code> <code>celebrate</code> <code>shrug</code> <code>sit-desk</code> <code>hold-phone</code> <code>carry</code> <code>crowd</code></p>
-            <p><b>Studios:</b> <code>&lt;dk-illust name="doodle:*|human:*|spot:*|flowbite:*"&gt;</code></p>
+            <p><b>Studios:</b> <code>doodle:*</code> · <code>human:*</code> · <code>spot:*</code> · <code>flowbite:*</code></p>
           </div>
           <div>
-            <h4>Scene Props, Zones &amp; Links</h4>
+            <h4>Props, Diagrams &amp; Flows</h4>
             <p><b>Props:</b> <code>phone</code> <code>laptop</code> <code>sofa</code> <code>bed</code> <code>desk</code> <code>door</code> <code>camera</code> (<code>fov=right|left|down</code>) <code>gate</code> <code>fence</code> <code>server</code> <code>db</code> <code>cloud</code> <code>clock</code> <code>chart</code> <code>box</code> <code>coffee</code> <code>qr</code></p>
-            <p><b>Zones:</b> <code>zone id "Name" @x1,y1..x2,y2 tone=ok|bad|info|warn</code></p>
-            <p><b>Links:</b> <code>a -&gt; b : "Text" (up|down|straight, dashed, accent|ok|warn|bad)</code></p>
+            <p><b>7 Diagrams:</b> <code>cycle</code> · <code>iceberg</code> · <code>quadrant</code> · <code>pyramid</code> · <code>funnel</code> · <code>venn</code> · <code>scale</code></p>
+            <p><b>Flow:</b> <code>zone id "Label" tone=info</code> + <code>a -&gt; b : "Label" (ok, dashed, back)</code></p>
           </div>
           <div>
-            <h4>Diagrams &amp; Flows</h4>
-            <p><b>7 Diagrams:</b> <code>cycle</code> · <code>iceberg</code> · <code>quadrant</code> · <code>pyramid</code> · <code>funnel</code> · <code>venn</code> · <code>scale</code></p>
-            <p><b>Flow Zones:</b> <code>zone id "Label" tone=info</code> + indented <code>id [service|db|device|queue|user|warn] "Title" : Subtitle</code></p>
-            <p><b>Flow Edges:</b> <code>a -&gt; b : "Label" (info|ok|warn|bad, dashed, back)</code></p>
+            <h4>Developer Spec Modes</h4>
+            <p><b>API:</b> <code>POST /v1/orders "Title" auth=Bearer</code> + <code>header|query|body</code> + <code>res 201 { ... }</code></p>
+            <p><b>Schema:</b> <code>col type PK|IDX,REQ|GEN Description</code> · <code>FK -&gt; table.col</code></p>
+            <p><b>KPI:</b> <code>Label | Value | Delta tone | 10,20,30</code></p>
+            <p><b>Tree:</b> <code>dir/</code> · <code>!collapsed/</code> · <code>+ added</code> · <code>- removed</code> · <code># note *</code></p>
           </div>
         </div>
-        <pre class="bd-outcode" data-dpane="html" hidden id="out-html"></pre>
-        <pre class="bd-outcode" data-dpane="md" hidden id="out-md"></pre>
+        <pre class="bd-outcode" id="dpane-html" role="tabpanel" aria-labelledby="dtab-html" data-dpane="html" hidden></pre>
+        <pre class="bd-outcode" id="dpane-md" role="tabpanel" aria-labelledby="dtab-md" data-dpane="md" hidden></pre>
+        <pre class="bd-outcode" id="dpane-pic" role="tabpanel" aria-labelledby="dtab-pic" data-dpane="pic" hidden></pre>
       </div>
     </section>
   </main>
 </div>
 
 <script>
+const VALID_THEMES = ['light', 'paper', 'mono', 'sepia', 'dark', 'blueprint'];
+const STYLE_MODES = new Set(['scene', 'diagram', 'flow']);
+const SVG_MODES = new Set(['scene', 'illust', 'diagram', 'flow']);
+
 const PRESETS = {
   scene: [
     { name: '3-Panel Habit Story', text: `[1 · Arriving home]\n  actor u hair=short pose=tired prop=phone @26,70 label="You"\n  prop door kind=charger @76,66 tone=ok label="Charger dock"\n  u -> door : "Plug in first" (up, accent)\n[2 · Dinner]\n  actor u hair=bob pose=happy mood=happy @50,70 tone=ok say="No notifications!"\n[3 · 15-min win]\n  actor u hair=part glasses pose=sit-desk prop=laptop @50,70 tone=info think="Easy start works"` },
@@ -218,11 +285,69 @@ const PRESETS = {
   ],
   flow: [
     { name: 'Edge -> Center', text: `zone edge "Edge Site" tone=info\n  gate [device] "QR Gate" : Scans + counts\n  agent [service] "Sync Agent" : Offline buffer\nzone center "Center Cloud" tone=accent\n  api [service] "Ticket API" : Reconciles\n  db [db] "Postgres" : group_session\n  alert [warn] "Orchestrator" : Mismatch alert\ngate -> agent : "Scan"\nagent -> api : "HTTPS"\napi -> db : "Save" (ok)\napi -> alert : "diff > 0" (warn, dashed)\nalert -> gate : "Cancel on recount" (bad, dashed, back)` },
+    { name: 'Transactional Outbox', text: `zone app "Checkout Service" tone=accent\n  api [service] "Order API" : Validates cart\n  tx [db] "Postgres" : orders + outbox\nzone async "Async Relay" tone=ok\n  relay [queue] "Outbox Poller" : Publishes events\n  mail [service] "Email Worker" : Confirmation\napi -> tx : "Single TX" (ok)\ntx -> relay : "Poll 500ms" (info)\nrelay -> mail : "order.paid" (ok)` },
+  ],
+  api: [
+    { name: 'POST /v1/orders', text: `POST /v1/orders  "Create order"  auth=Bearer  try="https://api.example.com"\nheader Idempotency-Key  string!  Unique retry key\nbody   items[]          object!  Cart line items\n  .sku                  string!  Product SKU\n  .qty                  int=1    Quantity\nres 201 { "id": "ord_981", "status": "PAID", "total": 480000 }\nres 409 { "error": "idempotency_conflict" }` },
+    { name: 'GET /v1/sessions', text: `GET /v1/sessions/{id}  "Get gate session"  auth=Bearer\npath  id       uuid!    Session identifier\nquery include  string   Comma-separated relations (scans,alerts)\nres 200 { "id": "ses_42", "scans": 12, "passes": 12, "status": "MATCHED" }\nres 404 { "error": "session_not_found" }` },
+  ],
+  schema: [
+    { name: 'group_ticket_session', sname: 'group_ticket_session', sbadge: 'Postgres', text: `id          uuid         PK       Session primary key\nsite_id     varchar(32)  IDX,REQ  FK -> sites.id\nscans       int          =0       QR scan count\npasses      int          =0       Physical sensor count\nmismatch    int          GEN      passes - scans\ncreated_at  timestamptz  REQ      Event creation timestamp` },
+    { name: 'outbox_events', sname: 'outbox_events', sbadge: 'Postgres', text: `id            bigint       PK       Monotonic relay cursor\naggregate_id  uuid         IDX,REQ  FK -> orders.id\ntopic         text         REQ      Event topic name\npayload       jsonb        REQ      Serialized domain event\npublished_at  timestamptz  IDX      Null while pending relay` },
+  ],
+  kpi: [
+    { name: 'SLO Recovery', text: `p95 checkout | 42 ms | -98% ok   | 48,310,2840,1920,95,42\nError rate   | 0.1%  | -6.1pp ok | 0.1,0.4,6.2,3.8,0.2,0.1\nLost orders  | 0     | 0%        | 0,0,0,0,0,0` },
+    { name: 'Release Adoption', text: `Weekly installs | 18.4k | +34% ok  | 4.2,6.1,8.9,11.5,14.8,18.4\nCDN cache hit   | 99.6% | +0.4pp ok | 98.8,99.1,99.2,99.4,99.5,99.6\nBundle boot     | 15 KB | -12% ok  | 18,18,17,16,15,15` },
+  ],
+  tree: [
+    { name: 'docs-kit Layout', ttitle: 'docs-kit/', text: `core.js              # Headless runtime *\npage.js              # Instant shells & Markdown fences\nbin/\n  + cli.mjs          # Zero-dep CLI (init, dev, check, bake)\n  + mcp-server.mjs   # Stdio JSON-RPC 2.0 MCP server\ntools/\n  interactive/\n    + callout.js     # Headless callouts\n    + cards.js       # Responsive card grids\n  data/\n    + command.js     # Synced npm/pnpm/yarn/bun bar\n!vendor/             # Offline libraries (collapsed)` },
+    { name: 'Feature PR Diff', ttitle: 'order-service/', text: `src/orders/\n  + idempotency.ts   # Deduplicate retries by header *\n  OrderService.ts    # Wrap order + outbox in single TX\n  - LegacyRetry.ts   # Removed sync retry loop\nmigrations/\n  + 042_pending_idx.sql  # Partial index on PENDING orders` },
   ],
 };
 
-const bootBuilder = () => {
+function bytesToBase64Url(bytes) {
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function base64UrlToBytes(b64u) {
+  let b64 = b64u.replace(/-/g, '+').replace(/_/g, '/');
+  while (b64.length % 4) b64 += '=';
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+async function encodeHashState(obj) {
+  const bytes = new TextEncoder().encode(JSON.stringify(obj));
+  if (typeof CompressionStream === 'function') {
+    const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+    const buf = await new Response(stream).arrayBuffer();
+    return bytesToBase64Url(new Uint8Array(buf));
+  }
+  return 'u.' + bytesToBase64Url(bytes);
+}
+
+async function decodeHashState(hashStr) {
+  const m = String(hashStr || '').match(/(?:^|[#&])s=([A-Za-z0-9_.-]+)/);
+  if (!m) return null;
+  const raw = m[1];
+  if (raw.startsWith('u.')) {
+    return JSON.parse(new TextDecoder().decode(base64UrlToBytes(raw.slice(2))));
+  }
+  if (typeof DecompressionStream !== 'function') return null;
+  const bytes = base64UrlToBytes(raw);
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  const text = await new Response(stream).text();
+  return JSON.parse(text);
+}
+
+const bootBuilder = async () => {
+  const modeRow = document.getElementById('mode-row');
   const modeEl = document.getElementById('mode');
+  const styleWrap = document.getElementById('style-wrap');
   const styleEl = document.getElementById('style');
   const bodyEl = document.getElementById('body');
   const backdropEl = document.getElementById('backdrop');
@@ -230,15 +355,52 @@ const bootBuilder = () => {
   const dtitleEl = document.getElementById('dtitle');
   const itoneEl = document.getElementById('itone');
   const iheightEl = document.getElementById('iheight');
+  const snameEl = document.getElementById('sname');
+  const sbadgeEl = document.getElementById('sbadge');
+  const ttitleEl = document.getElementById('ttitle');
+  const themeSel = document.getElementById('theme-sel');
   const srcEl = document.getElementById('src');
   const outEl = document.getElementById('out');
   const presetsEl = document.getElementById('presets');
-  const outHtmlEl = document.getElementById('out-html');
-  const outMdEl = document.getElementById('out-md');
+  const outHtmlEl = document.getElementById('dpane-html');
+  const outMdEl = document.getElementById('dpane-md');
+  const outPicEl = document.getElementById('dpane-pic');
+  const dockTabs = [...document.querySelectorAll('#dock-tabs [role="tab"]')];
+
+  // Restore saved theme from localStorage before reading any #s= hash override
+  try {
+    const saved = localStorage.getItem('dk:theme');
+    if (saved && VALID_THEMES.includes(saved)) DK.setTheme(saved, { persist: false, silent: true });
+  } catch {}
+
+  function syncThemeSelect() {
+    const cur = DK.theme();
+    if (VALID_THEMES.includes(cur)) themeSel.value = cur;
+  }
+  document.addEventListener('dk:theme', syncThemeSelect);
+  syncThemeSelect();
+  themeSel.addEventListener('change', () => DK.setTheme(themeSel.value));
+
+  function syncModeOptions() {
+    const mode = modeEl.value;
+    const hasStyle = STYLE_MODES.has(mode);
+    styleWrap.hidden = !hasStyle;
+    modeRow.classList.toggle('single', !hasStyle);
+    document.getElementById('scene-opts').hidden = mode !== 'scene';
+    document.getElementById('illust-opts').hidden = mode !== 'illust';
+    document.getElementById('diagram-opts').hidden = mode !== 'diagram';
+    document.getElementById('schema-opts').hidden = mode !== 'schema';
+    document.getElementById('tree-opts').hidden = mode !== 'tree';
+    const list = PRESETS[mode] || [];
+    presetsEl.innerHTML = list.map((p, i) => `<button type="button" class="dk-btn sm" data-pi="${i}">${DK.esc(p.name)}</button>`).join('');
+  }
 
   function currentSnippets() {
     const mode = modeEl.value, style = styleEl.value;
     const safe = srcEl.value.replace(/<\/script/gi, '<\\/script');
+    const baseName = `docs-kit-${mode}`;
+    const pic = `<picture>\n  <source media="(prefers-color-scheme: dark)" srcset="./assets/${baseName}-dark.svg">\n  <source media="(prefers-color-scheme: light)" srcset="./assets/${baseName}-light.svg">\n  <img alt="${baseName} visual" src="./assets/${baseName}-light.svg">\n</picture>\n\n<!-- Generate both SVGs automatically with the zero-dep CLI: -->\n<!-- npx @tannc26/docs-kit export-svg page.html -o assets/ --theme both -->`;
+
     if (mode === 'illust') {
       const lines = srcEl.value.split('\n').map(l => l.trim()).filter(Boolean);
       const kv = {};
@@ -254,41 +416,139 @@ const bootBuilder = () => {
       return {
         html: `<dk-illust name="${DK.esc(name)}" tone="${DK.esc(tone)}" height="${DK.esc(height)}"${cap}></dk-illust>`,
         md: `\`\`\`illust tone=${tone} height=${height}\n${srcEl.value}\n\`\`\``,
+        pic,
       };
     }
     if (mode === 'scene') {
       const layout = /^\[.+\]/m.test(srcEl.value) ? 'strip' : 'stage';
       return {
         html: `<dk-scene style="${style}" body="${bodyEl.value}" backdrop="${backdropEl.value}" layout="${layout}">\n  <script type="text/plain">\n${safe}\n  <\/script>\n</dk-scene>`,
-        md: `\`\`\`scene ${style} ${layout}\n${srcEl.value}\n\`\`\``,
+        md: `\`\`\`scene ${style} ${layout} body=${bodyEl.value} backdrop=${backdropEl.value}\n${srcEl.value}\n\`\`\``,
+        pic,
       };
     }
     if (mode === 'diagram') {
       return {
         html: `<dk-diagram type="${dtypeEl.value}" style="${style}" title="${DK.esc(dtitleEl.value)}">\n  <script type="text/plain">\n${safe}\n  <\/script>\n</dk-diagram>`,
         md: `\`\`\`diagram ${dtypeEl.value} ${style} title="${dtitleEl.value}"\n${srcEl.value}\n\`\`\``,
+        pic,
       };
     }
+    if (mode === 'flow') {
+      return {
+        html: `<dk-flow route="ortho" style="${style}">\n  <script type="text/plain">\n${safe}\n  <\/script>\n</dk-flow>`,
+        md: `\`\`\`flow static ortho ${style}\n${srcEl.value}\n\`\`\``,
+        pic,
+      };
+    }
+    if (mode === 'api') {
+      return {
+        html: `<dk-api>\n  <script type="text/plain">\n${safe}\n  <\/script>\n</dk-api>`,
+        md: `\`\`\`api\n${srcEl.value}\n\`\`\``,
+        pic,
+      };
+    }
+    if (mode === 'schema') {
+      const name = snameEl.value.trim() || 'table';
+      const badge = sbadgeEl.value.trim();
+      const bAttr = badge ? ` badge="${DK.esc(badge)}"` : '';
+      const bMd = badge ? ` badge="${badge}"` : '';
+      return {
+        html: `<dk-schema name="${DK.esc(name)}"${bAttr}>\n  <script type="text/plain">\n${safe}\n  <\/script>\n</dk-schema>`,
+        md: `\`\`\`schema name="${name}"${bMd}\n${srcEl.value}\n\`\`\``,
+        pic,
+      };
+    }
+    if (mode === 'kpi') {
+      return {
+        html: `<dk-kpi>\n  <script type="text/plain">\n${safe}\n  <\/script>\n</dk-kpi>`,
+        md: `\`\`\`kpi\n${srcEl.value}\n\`\`\``,
+        pic,
+      };
+    }
+    const title = ttitleEl.value.trim();
+    const tAttr = title ? ` title="${DK.esc(title)}"` : '';
+    const tMd = title ? ` title="${title}"` : '';
     return {
-      html: `<dk-flow route="ortho" style="${style}">\n  <script type="text/plain">\n${safe}\n  <\/script>\n</dk-flow>`,
-      md: `\`\`\`flow static ortho\n${srcEl.value}\n\`\`\``,
+      html: `<dk-tree${tAttr}>\n  <script type="text/plain">\n${safe}\n  <\/script>\n</dk-tree>`,
+      md: `\`\`\`tree${tMd}\n${srcEl.value}\n\`\`\``,
+      pic,
     };
   }
 
-  function renderPresets() {
-    const list = PRESETS[modeEl.value] || [];
-    presetsEl.innerHTML = list.map((p, i) => `<button type="button" class="dk-btn sm" data-pi="${i}">${DK.esc(p.name)}</button>`).join('');
-    document.getElementById('scene-opts').hidden = modeEl.value !== 'scene';
-    document.getElementById('illust-opts').hidden = modeEl.value !== 'illust';
-    document.getElementById('diagram-opts').hidden = modeEl.value !== 'diagram';
-    if (list[0]) applyPreset(list[0]);
+  function buildShareState() {
+    const st = {
+      mode: modeEl.value,
+      style: styleEl.value,
+      body: bodyEl.value,
+      backdrop: backdropEl.value,
+      dtype: dtypeEl.value,
+      dtitle: dtitleEl.value,
+      itone: itoneEl.value,
+      iheight: iheightEl.value,
+      theme: DK.theme(),
+      src: srcEl.value,
+    };
+    if (modeEl.value === 'schema') { st.sname = snameEl.value; st.sbadge = sbadgeEl.value; }
+    if (modeEl.value === 'tree') { st.ttitle = ttitleEl.value; }
+    return st;
+  }
+
+  async function applyHashState(hashStr) {
+    try {
+      const st = await decodeHashState(hashStr);
+      if (!st || typeof st !== 'object') return false;
+      const validMode = [...modeEl.options].some(o => o.value === st.mode);
+      if (validMode) modeEl.value = st.mode;
+      if (st.style && ['clean', 'sketch'].includes(st.style)) styleEl.value = st.style;
+      const body = st.body ?? st.opts?.body;
+      if (body && ['editorial', 'flat', 'bean', 'stick'].includes(body)) bodyEl.value = body;
+      const backdrop = st.backdrop ?? st.opts?.backdrop;
+      if (backdrop && ['none', 'dots', 'grid'].includes(backdrop)) backdropEl.value = backdrop;
+      const dtype = st.dtype ?? st.type ?? st.opts?.dtype ?? st.opts?.type;
+      if (dtype && [...dtypeEl.options].some(o => o.value === dtype)) dtypeEl.value = dtype;
+      const dtitle = st.dtitle ?? (modeEl.value === 'diagram' ? st.title : undefined) ?? st.opts?.dtitle ?? st.opts?.title;
+      if (typeof dtitle === 'string') dtitleEl.value = dtitle;
+      const itone = st.itone ?? st.tone ?? st.opts?.itone ?? st.opts?.tone;
+      if (itone && [...itoneEl.options].some(o => o.value === itone)) itoneEl.value = itone;
+      const iheight = st.iheight ?? st.height ?? st.opts?.iheight ?? st.opts?.height;
+      if (iheight != null && String(iheight).trim()) iheightEl.value = String(iheight);
+      const sname = st.sname ?? st.name ?? st.opts?.sname ?? st.opts?.name;
+      if (typeof sname === 'string') snameEl.value = sname;
+      const sbadge = st.sbadge ?? st.badge ?? st.opts?.sbadge ?? st.opts?.badge;
+      if (typeof sbadge === 'string') sbadgeEl.value = sbadge;
+      const ttitle = st.ttitle ?? (modeEl.value === 'tree' ? st.title : undefined) ?? st.opts?.ttitle;
+      if (typeof ttitle === 'string') ttitleEl.value = ttitle;
+      if (st.theme && VALID_THEMES.includes(st.theme)) {
+        DK.setTheme(st.theme, { persist: false, silent: true });
+        syncThemeSelect();
+      }
+      syncModeOptions();
+      const text = st.src ?? st.source;
+      if (typeof text === 'string') srcEl.value = text;
+      else if (PRESETS[modeEl.value]?.[0]) srcEl.value = PRESETS[modeEl.value][0].text;
+      await renderPreview();
+      return true;
+    } catch (err) {
+      console.warn('[dk-studio] Invalid share hash:', err);
+      return false;
+    }
   }
 
   function applyPreset(p) {
     srcEl.value = p.text;
     if (p.type) dtypeEl.value = p.type;
     if (p.title) dtitleEl.value = p.title;
+    if (p.sname) snameEl.value = p.sname;
+    if (p.sbadge != null) sbadgeEl.value = p.sbadge;
+    if (p.ttitle != null) ttitleEl.value = p.ttitle;
     renderPreview();
+  }
+
+  function renderPresets() {
+    syncModeOptions();
+    const list = PRESETS[modeEl.value] || [];
+    if (list[0]) applyPreset(list[0]);
   }
 
   let timer;
@@ -297,40 +557,96 @@ const bootBuilder = () => {
     outEl.innerHTML = sn.html;
     outHtmlEl.textContent = sn.html;
     outMdEl.textContent = sn.md;
+    outPicEl.textContent = sn.pic;
     await DK.scan(outEl);
+  }
+
+  function findExportSvg() {
+    if (!SVG_MODES.has(modeEl.value)) return null;
+    return outEl.querySelector('dk-scene svg, dk-illust svg, dk-diagram svg, dk-flow svg.df-edges, dk-flow svg:not(.ico)');
   }
 
   const queue = () => { clearTimeout(timer); timer = setTimeout(renderPreview, 180); };
   [styleEl, bodyEl, backdropEl, dtypeEl, itoneEl].forEach(el => el.addEventListener('change', renderPreview));
-  [srcEl, dtitleEl, iheightEl].forEach(el => el.addEventListener('input', queue));
+  [srcEl, dtitleEl, iheightEl, snameEl, sbadgeEl, ttitleEl].forEach(el => el.addEventListener('input', queue));
   modeEl.addEventListener('change', renderPresets);
   presetsEl.addEventListener('click', e => {
     const b = e.target.closest('[data-pi]');
     if (b) applyPreset(PRESETS[modeEl.value][+b.dataset.pi]);
   });
 
-  document.getElementById('dock-tabs').addEventListener('click', e => {
-    const b = e.target.closest('[data-tab]');
-    if (!b) return;
-    document.querySelectorAll('#dock-tabs button').forEach(x => x.classList.toggle('on', x === b));
-    document.querySelectorAll('[data-dpane]').forEach(p => { p.hidden = p.dataset.dpane !== b.dataset.tab; });
+  function activateDockTab(tabBtn, { focus = false } = {}) {
+    dockTabs.forEach(x => {
+      const on = x === tabBtn;
+      x.classList.toggle('on', on);
+      x.setAttribute('aria-selected', on ? 'true' : 'false');
+      x.tabIndex = on ? 0 : -1;
+    });
+    document.querySelectorAll('[data-dpane]').forEach(p => {
+      p.hidden = p.dataset.dpane !== tabBtn.dataset.tab;
+    });
+    if (focus) tabBtn.focus();
+  }
+
+  const dockTabList = document.getElementById('dock-tabs');
+  dockTabList.addEventListener('click', e => {
+    const b = e.target.closest('[role="tab"]');
+    if (b) activateDockTab(b);
+  });
+  dockTabList.addEventListener('keydown', e => {
+    const idx = dockTabs.indexOf(document.activeElement);
+    if (idx < 0) return;
+    let next = -1;
+    if (e.key === 'ArrowRight') next = (idx + 1) % dockTabs.length;
+    else if (e.key === 'ArrowLeft') next = (idx - 1 + dockTabs.length) % dockTabs.length;
+    else if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = dockTabs.length - 1;
+    if (next >= 0) { e.preventDefault(); activateDockTab(dockTabs[next], { focus: true }); }
   });
 
-  document.getElementById('btn-theme').addEventListener('click', () => DK.cycleTheme());
+  document.getElementById('btn-share').addEventListener('click', async () => {
+    try {
+      const encoded = await encodeHashState(buildShareState());
+      const hash = `#s=${encoded}`;
+      history.replaceState(null, '', hash);
+      const url = `${location.origin}${location.pathname}${location.search}${hash}`;
+      await DK.copy(url);
+      DK.toast('Shareable Studio link copied');
+    } catch (err) {
+      console.error('[dk-studio] share error:', err);
+      DK.toast('Could not create share link');
+    }
+  });
+
   document.getElementById('btn-copy-dsl').addEventListener('click', async () => { await DK.copy(currentSnippets().md); DK.toast('Markdown fence copied'); });
   document.getElementById('btn-copy-html').addEventListener('click', async () => { await DK.copy(currentSnippets().html); DK.toast('HTML tag copied'); });
+  document.getElementById('btn-copy-pic').addEventListener('click', async () => { await DK.copy(currentSnippets().pic); DK.toast('GitHub <picture> snippet copied'); });
   document.getElementById('btn-copy-svg').addEventListener('click', () => {
-    const svg = outEl.querySelector('svg');
+    const svg = findExportSvg();
     if (svg) DK.exportSVG(svg, { filename: `docs-kit-${modeEl.value}.svg`, mode: 'copy' });
-    else DK.toast('No SVG available for this mode');
+    else DK.toast('Switch to Scene, Illustration, or Diagram mode to export SVG');
+  });
+  document.getElementById('btn-copy-png').addEventListener('click', () => {
+    const svg = findExportSvg();
+    if (!svg) { DK.toast('Switch to Scene, Illustration, or Diagram mode to export PNG'); return; }
+    if (typeof DK.exportPNG === 'function') {
+      DK.exportPNG(svg, { filename: `docs-kit-${modeEl.value}.png`, scale: 2, mode: 'copy' });
+    } else {
+      DK.exportSVG(svg, { filename: `docs-kit-${modeEl.value}.svg`, mode: 'copy' });
+    }
   });
   document.getElementById('btn-dl-svg').addEventListener('click', () => {
-    const svg = outEl.querySelector('svg');
+    const svg = findExportSvg();
     if (svg) DK.exportSVG(svg, { filename: `docs-kit-${modeEl.value}.svg`, mode: 'download' });
-    else DK.toast('No SVG available for this mode');
+    else DK.toast('Switch to Scene, Illustration, or Diagram mode to download SVG');
   });
 
-  renderPresets();
+  window.addEventListener('hashchange', () => {
+    if (location.hash.includes('s=')) applyHashState(location.hash);
+  });
+
+  const restored = location.hash.includes('s=') ? await applyHashState(location.hash) : false;
+  if (!restored) renderPresets();
 };
 if (window.DK?.ready) bootBuilder(); else document.addEventListener('dk:ready', bootBuilder);
 </script>

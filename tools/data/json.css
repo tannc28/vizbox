@@ -18,4 +18,5 @@
 .dj-number{color:var(--dk-warn)}
 .dj-boolean{color:var(--dk-accent)}
 .dj-null{color:var(--dk-muted);font-style:italic}
+@media print{.dj-bar{display:none!important}}
 }

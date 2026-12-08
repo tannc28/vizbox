@@ -20,7 +20,7 @@
   // ---------- Config & Labels ----------
   const CONFIG = Object.assign({
     theme: null,
-    themes: ['light', 'sepia', 'dark'],
+    themes: ['light', 'paper', 'mono', 'sepia', 'dark', 'blueprint'],
     mermaid: {},
     echarts: {},
     rough: {},
@@ -42,6 +42,7 @@
     graphHint: 'Click a node to read its note.',
     expandAll: 'Expand all', collapseAll: 'Collapse all', copy: 'Copy', copied: '{what} copied',
     copySvg: 'Copy SVG', downloadSvg: 'Download SVG', svgCopied: 'Standalone SVG copied',
+    copyPng: 'Copy 2x PNG', downloadPng: 'Download PNG', pngCopied: '2x PNG copied',
     openDetails: 'Open details: {title}', close: 'Close', maximize: 'Maximize', restoreSize: 'Restore size', resizePanel: 'Drag to resize',
     note: 'Note {n}', noTerms: 'No terms on this page yet.', before: 'Before', after: 'After',
     feedbackCopied: 'Feedback copied — paste it where it is needed', copyFailed: 'Copy failed', cleared: 'Cleared', theme: 'Theme: {t}',
@@ -100,6 +101,7 @@
     grid: '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
     printer: '<path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/>',
     external: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+    image: '<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
   };
 
   // ---------- Helpers ----------
@@ -136,7 +138,13 @@
 
   function toast(msg) {
     let el = $('.dk-toast');
-    if (!el) { el = document.createElement('div'); el.className = 'dk-toast'; document.body.append(el); }
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'dk-toast';
+      el.setAttribute('role', 'status');
+      el.setAttribute('aria-live', 'polite');
+      document.body.append(el);
+    }
     el.textContent = msg; el.classList.add('show');
     clearTimeout(el._h); el._h = setTimeout(() => el.classList.remove('show'), 2000);
   }
@@ -214,7 +222,7 @@
   }
 
   function cycleTheme(order) {
-    const list = order || CONFIG.themes || ['light', 'sepia', 'dark'];
+    const list = order || CONFIG.themes || ['light', 'paper', 'mono', 'sepia', 'dark', 'blueprint'];
     const cur = currentTheme();
     setTheme(list[(list.indexOf(cur) + 1) % list.length]);
   }
@@ -342,17 +350,20 @@
     return parsed.data;
   }
 
-  // ---------- Standalone SVG Exporter (Zero Lock-In!) ----------
+  // ---------- Standalone SVG & 2x PNG Exporters (Zero Lock-In!) ----------
   function serializeSVG(svgEl) {
     const clone = svgEl.cloneNode(true);
     clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
     // Resolve CSS custom properties into explicit values so the exported SVG renders identically anywhere
     const cs = getComputedStyle(svgEl);
     const vars = [
-      '--dk-bg', '--dk-surface', '--dk-ink', '--dk-ink2', '--dk-muted', '--dk-line',
+      '--dk-bg', '--dk-surface', '--dk-surface-2', '--dk-ink', '--dk-ink2', '--dk-muted', '--dk-line', '--dk-line-strong',
       '--dk-accent', '--dk-on-accent', '--dk-accent2', '--dk-ok', '--dk-warn', '--dk-bad', '--dk-idea',
-      '--dk-ok-bg', '--dk-warn-bg', '--dk-bad-bg', '--dk-info-bg', '--dk-idea-bg', '--dk-code', '--dk-accent-soft',
-      '--dk-skin', '--dk-ill-ink', '--dk-ill-accent', '--dk-ill-accent-soft', '--dk-ill-accent-dark',
+      '--dk-ok-bg', '--dk-ok-line', '--dk-warn-bg', '--dk-warn-line', '--dk-bad-bg', '--dk-bad-line',
+      '--dk-info-bg', '--dk-info-line', '--dk-idea-bg', '--dk-idea-line', '--dk-code', '--dk-accent-soft',
+      '--dk-skin', '--dk-scene-face-ink', '--dk-scene-hair', '--dk-scene-trouser', '--dk-scene-shoe', '--dk-scene-phone',
+      '--dk-scene-bg', '--dk-scene-surface', '--dk-scene-line', '--dk-scene-accent',
+      '--dk-ill-ink', '--dk-ill-accent', '--dk-ill-accent-soft', '--dk-ill-accent-dark',
       '--dk-ill-skin', '--dk-ill-skin-dark', '--dk-ill-hair', '--dk-ill-shirt', '--dk-ill-shirt-dark',
       '--dk-ill-pant', '--dk-ill-pant-dark', '--dk-ill-shoe', '--dk-ill-shoe-dark', '--dk-ill-obj', '--dk-ill-obj-dark', '--dk-ill-bg',
       '--gl-illustration-base-fill-color', '--gl-illustration-fill-color-default', '--gl-illustration-stroke-color-default',
@@ -364,8 +375,47 @@
       '--ok', '--warn', '--bad', '--idea', '--ok-bg', '--warn-bg', '--bad-bg', '--info-bg', '--idea-bg', '--code',
     ];
     const resolved = {};
-    vars.forEach(v => { const val = cs.getPropertyValue(v).trim(); if (val) resolved[v] = val; });
-    const replaceVars = str => str.replace(/var\(\s*(--[a-z0-9-]+)(?:\s*,\s*([^)]+))?\)/gi, (m, k, fb) => resolved[k] || (fb ? fb.trim() : m));
+    const readVar = name => {
+      if (name in resolved) return resolved[name];
+      const val = cs.getPropertyValue(name).trim();
+      if (val) resolved[name] = val;
+      return val;
+    };
+    vars.forEach(readVar);
+
+    // Balanced inside-out var(--a, var(--b, fallback)) resolver
+    const replaceVars = input => {
+      let out = String(input);
+      for (let pass = 0; pass < 8 && out.includes('var('); pass++) {
+        let res = '', i = 0, changed = false;
+        while (i < out.length) {
+          const idx = out.indexOf('var(', i);
+          if (idx === -1) { res += out.slice(i); break; }
+          res += out.slice(i, idx);
+          let depth = 1, j = idx + 4, comma = -1;
+          while (j < out.length && depth > 0) {
+            const ch = out[j];
+            if (ch === '(') depth++;
+            else if (ch === ')') depth--;
+            else if (ch === ',' && depth === 1 && comma === -1) comma = j;
+            j++;
+          }
+          if (depth !== 0) { res += out.slice(idx); break; }
+          const innerEnd = j - 1;
+          const name = (comma === -1 ? out.slice(idx + 4, innerEnd) : out.slice(idx + 4, comma)).trim();
+          const fb = comma === -1 ? '' : out.slice(comma + 1, innerEnd).trim();
+          const val = name.startsWith('--') ? readVar(name) : '';
+          if (val) { res += val; changed = true; }
+          else if (fb) { res += fb; changed = true; }
+          else { res += out.slice(idx, j); }
+          i = j;
+        }
+        out = res;
+        if (!changed) break;
+      }
+      return out;
+    };
+
     const walk = node => {
       if (node.nodeType !== 1) return;
       for (const a of [...node.attributes]) {
@@ -375,8 +425,11 @@
       for (const c of node.children) walk(c);
     };
     walk(clone);
+    const rootRules = Object.entries(resolved)
+      .map(([k, v]) => `${k}:${v.includes('var(') ? replaceVars(v) : v}`)
+      .join(';');
     const rootStyle = document.createElementNS('http://www.w3.org/2000/svg', 'style');
-    rootStyle.textContent = `:root{${Object.entries(resolved).map(([k, v]) => `${k}:${v}`).join(';')}}`;
+    rootStyle.textContent = `:root{${rootRules}}`;
     clone.prepend(rootStyle);
     if (!clone.getAttribute('viewBox') && svgEl.getBoundingClientRect) {
       const r = svgEl.getBoundingClientRect();
@@ -385,21 +438,94 @@
     return new XMLSerializer().serializeToString(clone);
   }
 
+  function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = Object.assign(document.createElement('a'), { href: url, download: filename });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
   async function exportSVG(svgEl, { filename = 'illustration.svg', mode = 'copy' } = {}) {
     if (!svgEl) return;
     const xml = serializeSVG(svgEl);
     if (mode === 'download') {
-      const blob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = Object.assign(document.createElement('a'), { href: url, download: filename });
-      document.body.append(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      downloadBlob(new Blob([xml], { type: 'image/svg+xml;charset=utf-8' }), filename);
       toast(t('copied', { what: filename }));
       return xml;
     }
     const ok = await copy(xml);
     toast(ok ? t('svgCopied') : t('copyFailed'));
     return xml;
+  }
+
+  async function exportPNG(svgEl, { filename = 'illustration.png', scale = 2, mode = 'copy', bg } = {}) {
+    if (!svgEl) return null;
+    const pngName = /\.png$/i.test(filename) ? filename : `${filename.replace(/\.svg$/i, '')}.png`;
+    const vb = svgEl.viewBox?.baseVal;
+    const rect = svgEl.getBoundingClientRect ? svgEl.getBoundingClientRect() : null;
+    const rawW = svgEl.getAttribute('width') || '', rawH = svgEl.getAttribute('height') || '';
+    const attrW = /%/.test(rawW) ? NaN : parseFloat(rawW);
+    const attrH = /%/.test(rawH) ? NaN : parseFloat(rawH);
+    const natW = (vb && vb.width > 0 ? vb.width : 0) || (Number.isFinite(attrW) && attrW > 0 ? attrW : 0) || rect?.width || 800;
+    const natH = (vb && vb.height > 0 ? vb.height : 0) || (Number.isFinite(attrH) && attrH > 0 ? attrH : 0) || rect?.height || 450;
+    const sc = Math.max(1, Number(scale) || 2);
+    const outW = Math.max(1, Math.round(natW * sc));
+    const outH = Math.max(1, Math.round(natH * sc));
+
+    let xml = serializeSVG(svgEl);
+    xml = xml.replace(/<svg\b([^>]*)>/i, (_m, attrs) => {
+      let cleaned = attrs
+        .replace(/\s+(?:width|height)="[^"]*"/gi, '')
+        .replace(/\s+(?:width|height)='[^']*'/gi, '');
+      if (!/\bviewBox\s*=/i.test(cleaned)) cleaned += ` viewBox="0 0 ${Math.round(natW)} ${Math.round(natH)}"`;
+      return `<svg${cleaned} width="${outW}" height="${outH}">`;
+    });
+
+    try {
+      const img = new Image();
+      img.decoding = 'async';
+      await new Promise((resolve, reject) => {
+        img.onload = resolve;
+        img.onerror = () => reject(new Error('SVG rasterization failed'));
+        img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(xml)}`;
+      });
+
+      const canvas = document.createElement('canvas');
+      canvas.width = outW;
+      canvas.height = outH;
+      const ctx = canvas.getContext('2d');
+      const fillBg = bg !== undefined ? bg : (token('--dk-bg') || '#ffffff');
+      if (fillBg && fillBg !== 'transparent') {
+        ctx.fillStyle = fillBg;
+        ctx.fillRect(0, 0, outW, outH);
+      }
+      ctx.drawImage(img, 0, 0, outW, outH);
+
+      const blob = await new Promise((resolve, reject) => {
+        canvas.toBlob(b => (b ? resolve(b) : reject(new Error('PNG encoding failed'))), 'image/png');
+      });
+
+      if (mode === 'download') {
+        downloadBlob(blob, pngName);
+        toast(t('copied', { what: pngName }));
+        return blob;
+      }
+
+      if (navigator.clipboard?.write && typeof window.ClipboardItem === 'function') {
+        try {
+          await navigator.clipboard.write([new window.ClipboardItem({ 'image/png': blob })]);
+          toast(t('pngCopied'));
+          return blob;
+        } catch {}
+      }
+      downloadBlob(blob, pngName);
+      toast(t('copied', { what: pngName }));
+      return blob;
+    } catch (e) {
+      console.error('[dk] exportPNG', e);
+      toast(t('copyFailed'));
+      return null;
+    }
   }
 
   function attachExportBar(container, getSvg, { filename = 'diagram.svg', lightbox = true } = {}) {
@@ -428,14 +554,21 @@
     const media = node || triggerEl.querySelector(':scope > svg, :scope > img');
     if (!media) return;
     const isSvg = media.tagName.toLowerCase() === 'svg';
+    const pngName = filename.replace(/\.svg$/i, '.png');
     const dlg = document.createElement('dialog');
     dlg.className = 'dk-viewer';
+    dlg.setAttribute('aria-label', t('openDiagram'));
     dlg.innerHTML = '<div class="dk-viewbar">'
       + button('out', 'minus', t('zoomOut'), { iconOnly: true })
       + `<button type="button" class="dk-zoompct" data-a="fit" title="${esc(t('fit'))}">100%</button>`
       + button('in', 'plus', t('zoomIn'), { iconOnly: true })
       + `<span class="dk-viewhint">${esc(t('viewHint'))}</span>`
-      + (exportable && isSvg ? button('copy-svg', 'copy', t('copySvg'), { iconOnly: true }) + button('dl-svg', 'download', t('downloadSvg'), { iconOnly: true }) : '')
+      + (exportable && isSvg
+        ? `<button type="button" class="dk-btn btn dk-exp-btn" data-a="copy-png" aria-label="${esc(t('copyPng'))}" title="${esc(t('copyPng'))}">${icon('image')}<span>2x PNG</span></button>`
+          + `<button type="button" class="dk-btn btn dk-exp-btn" data-a="dl-png" aria-label="${esc(t('downloadPng'))}" title="${esc(t('downloadPng'))}">${icon('download')}<span>PNG</span></button>`
+          + button('copy-svg', 'copy', t('copySvg'), { iconOnly: true })
+          + button('dl-svg', 'download', t('downloadSvg'), { iconOnly: true })
+        : '')
       + button('close', 'close', t('close'), { iconOnly: true })
       + '</div><div class="dk-viewstage"></div>';
     const stage = dlg.querySelector('.dk-viewstage'), pct = dlg.querySelector('.dk-zoompct');
@@ -489,6 +622,14 @@
     dlg.addEventListener('cancel', e => { e.preventDefault(); shut(); });
     dlg.addEventListener('click', e => { if (e.target === dlg) shut(); });
     dlg.querySelector('[data-a="close"]').addEventListener('click', shut);
+    const viewbar = dlg.querySelector('.dk-viewbar');
+    viewbar.addEventListener('click', e => {
+      const a = e.target.closest('[data-a]')?.dataset.a;
+      if (a === 'copy-svg') exportSVG(media, { filename, mode: 'copy' });
+      if (a === 'dl-svg') exportSVG(media, { filename, mode: 'download' });
+      if (a === 'copy-png') exportPNG(media, { filename: pngName, mode: 'copy' });
+      if (a === 'dl-png') exportPNG(media, { filename: pngName, mode: 'download' });
+    });
 
     lib('panzoom').then(() => {
       const pz = window.Panzoom(copyNode, { canvas: true, minScale: ZOOM_MIN, maxScale: ZOOM_MAX, step: 0.2, cursor: 'grab' });
@@ -503,13 +644,11 @@
       if (fill > 1) setTimeout(() => { pz.pan(copyNode.clientWidth / 2 * (1 - 1 / fill), 0, { animate: false, force: true }); pz.zoom(fill, { animate: false }); });
       stage.addEventListener('wheel', e => { e.preventDefault(); pz.zoomWithWheel(e); }, { passive: false });
       stage.addEventListener('dblclick', e => { if (pz.getScale() > 1.01) pz.reset(); else pz.zoomToPoint(2.5, e); });
-      dlg.querySelector('.dk-viewbar').addEventListener('click', e => {
+      viewbar.addEventListener('click', e => {
         const a = e.target.closest('[data-a]')?.dataset.a;
         if (a === 'in') step(1);
         if (a === 'out') step(-1);
         if (a === 'fit') pz.reset();
-        if (a === 'copy-svg') exportSVG(media, { filename, mode: 'copy' });
-        if (a === 'dl-svg') exportSVG(media, { filename, mode: 'download' });
       });
       show();
     }).catch(() => {});
@@ -596,10 +735,18 @@
     if (b.closest('dk-zoom, doc-zoom, [data-no-zoom]') || b.classList.contains('dk-viewable')) return;
     b.classList.add('dk-viewable');
     b.title = t('openDiagram');
+    if (!b.hasAttribute('tabindex')) b.tabIndex = 0;
+    if (!b.hasAttribute('role')) b.setAttribute('role', 'button');
+    if (!b.hasAttribute('aria-label')) b.setAttribute('aria-label', t('openDiagram'));
+    const open = () => openLightbox(b, { exportable: true, keepFlow: b.classList.contains('flow'), filename: 'mermaid-diagram.svg' });
     b.addEventListener('pointerenter', () => lib('panzoom').catch(() => {}), { once: true });
     b.addEventListener('click', e => {
       if (e.target.closest('a, .dk-tools-bar') || String(getSelection())) return;
-      openLightbox(b, { exportable: true, keepFlow: b.classList.contains('flow'), filename: 'mermaid-diagram.svg' });
+      open();
+    });
+    b.addEventListener('keydown', e => {
+      if (e.target !== b) return;
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
     });
   }
 
@@ -703,10 +850,13 @@
     ['dk-tour',       { path: 'tools/interactive/tour',      needs: [],         eager: true, aliases: ['doc-tour'] }],
     ['dk-zoom',       { path: 'tools/interactive/zoom',      needs: ['panzoom'], eager: false, aliases: ['doc-zoom'] }],
     ['dk-copy-md',    { path: 'tools/interactive/copy-md',   needs: [],         eager: true, aliases: ['doc-copy-md'] }],
+    ['dk-callout',    { path: 'tools/interactive/callout',   needs: [],         eager: true, aliases: ['doc-callout'] }],
+    ['dk-cards',      { path: 'tools/interactive/cards',     needs: [],         eager: true, aliases: ['doc-cards', 'dk-card', 'doc-card'] }],
     // Data, Code & Geo
     ['dk-chart',      { path: 'tools/data/chart',            needs: ['echarts'], eager: false, aliases: ['doc-chart'] }],
     ['dk-table',      { path: 'tools/data/table',            needs: ['papaparse'], eager: true, aliases: ['doc-table'] }],
     ['dk-code',       { path: 'tools/data/code',             needs: ['hljs'],   eager: false, aliases: ['doc-code'] }],
+    ['dk-command',    { path: 'tools/data/command',          needs: [],         eager: true, aliases: ['doc-command'] }],
     ['dk-api',        { path: 'tools/data/api',              needs: ['hljs'],   eager: false, aliases: ['doc-api'] }],
     ['dk-tree',       { path: 'tools/data/tree',             needs: [],         eager: true, aliases: ['doc-tree'] }],
     ['dk-schema',     { path: 'tools/data/schema',           needs: [],         eager: true, aliases: ['doc-schema'] }],
@@ -885,7 +1035,7 @@
     t, icon, button, player, stepper, rangeFill,
     loadScript, loadCss, lib, use, hljsLang, hljsTheme,
     payload, rows,
-    serializeSVG, exportSVG, attachExportBar, openLightbox,
+    serializeSVG, exportSVG, exportPNG, attachExportBar, openLightbox,
     mermaid: mermaidLib, drawMermaid,
     scan, loadAll,
     // Populated by page.js when running in full-page mode; safe no-op in headless mode

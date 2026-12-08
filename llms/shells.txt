@@ -2,6 +2,7 @@
 
 Headless (0% global CSS): `<script src="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/core.js" defer></script>`
 Instant Page (opt-in shell): `<script src="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/page.js" data-shell="blog"></script>`
+MCP Server (zero-dep stdio): `claude mcp add docs-kit -- npx -y @tannc26/docs-kit mcp`
 
 ## Available Shells (`@layer dk.shell`)
 
@@ -13,11 +14,12 @@ Instant Page (opt-in shell): `<script src="https://cdn.jsdelivr.net/npm/@tannc26
 - `none`: Markdown + `<dk-*>` tools with zero layout CSS.
 - Density modes: add `data-density="compact"` (dense reference/runbook) or `data-density="airy"` (roomy editorial) on `<script src="page.js">` or `<html>`.
 
-## Built-in Themes (`data-theme="…"` on `<html>`)
-- `light`, `dark` (auto-follows OS), `sepia` (warm paper), `paper` (editorial teal/cream), `blueprint` (dark technical navy).
+## Built-in Themes (`data-theme="…"` on `<html>` — 6 WCAG AA themes)
+- `light`, `paper` (editorial teal/cream), `mono` (monochrome Swiss graphite), `sepia` (warm paper), `dark` (auto-follows OS when `data-theme` is unset), `blueprint` (dark technical navy).
 - Override any `--dk-*` token (`--dk-accent`, `--dk-bg`, `--dk-surface`, `--dk-ink`, `--dk-sans`, `--dk-serif`, `--dk-sketch`, `--dk-radius`) in plain `<style>` — never needs `!important`.
 
 ## Extension Hooks (`window.DK`)
 - `DK.configure({ theme, themes, labels, mermaid, echarts, rough })`
 - `DK.registerTool(tag, spec)` · `DK.registerFence(lang, fn)` · `DK.registerLib(name, spec)`
 - `DK.registerStamp(name, fn)` · `DK.registerDiagram(type, fn)` · `DK.registerTheme(name, vars)` · `DK.registerIcon(name, svg)`
+- `DK.serializeSVG(svgEl)` · `DK.exportPNG(svgEl, { scale: 2, mode: 'copy' | 'download' })` · `DK.toMarkdown(root)`

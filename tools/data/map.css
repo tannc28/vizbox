@@ -3,7 +3,24 @@
   :is(dk-map, doc-map):focus-visible { box-shadow: 0 0 0 3px var(--dk-ring); }
   :is(dk-view, doc-view) { display: none; }
   .dmap-box { position: relative; width: 100%; }
-  .dmap-box .maplibregl-ctrl-group { border-radius: 7px; box-shadow: var(--dk-elev); }
+  .dmap-box .maplibregl-ctrl-group {
+    background: var(--dk-surface) !important;
+    border: 1px solid var(--dk-line);
+    border-radius: 7px;
+    box-shadow: var(--dk-elev) !important;
+  }
+  .dmap-box .maplibregl-ctrl-group button + button { border-top-color: var(--dk-line) !important; }
+  .dmap-box .maplibregl-ctrl-group button:hover { background-color: var(--dk-hover) !important; }
+  .dmap-box .maplibregl-ctrl-scale {
+    background: color-mix(in srgb, var(--dk-surface) 88%, transparent) !important;
+    color: var(--dk-ink) !important;
+    border-color: var(--dk-ink2) !important;
+  }
+  :root[data-theme="dark"] .dmap-box .maplibregl-ctrl-icon,
+  :root[data-theme="blueprint"] .dmap-box .maplibregl-ctrl-icon { filter: invert(1) brightness(1.1); }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) .dmap-box .maplibregl-ctrl-icon { filter: invert(1) brightness(1.1); }
+  }
   .dmap-panel { border-top: 1px solid var(--dk-line); padding: .42rem .75rem; min-height: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .55rem; font-size: 13px; line-height: 1.45; }
   .dmap-panel[hidden] { display: none; }
   .dmap-panel h4 { margin: 0; font-size: 13px; font-weight: 650; color: var(--dk-ink); white-space: nowrap; }
@@ -12,8 +29,8 @@
   .dmap-body > :last-child { margin-bottom: 0; }
   /* point markers: a dot in the feature's tone (--dmap-c) + an optional label chip */
   .dmap-pt { display: flex; align-items: center; gap: .35rem; pointer-events: none; }
-  .dmap-pt i { position: relative; display: block; width: 13px; height: 13px; border-radius: 50%; border: 2px solid #fff; background: var(--dmap-c); box-shadow: 0 1px 4px rgba(0, 0, 0, .35); }
-  .dmap-pt span { position: absolute; left: 17px; white-space: nowrap; font: 600 11.5px/1.45 var(--dk-sans); color: #0f172a; background: rgba(255, 255, 255, .94); padding: 0 .38rem; border-radius: 5px; box-shadow: 0 1px 3px rgba(0, 0, 0, .2); }
+  .dmap-pt i { position: relative; display: block; width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--dk-bg); background: var(--dmap-c); box-shadow: 0 1px 4px rgba(0, 0, 0, .35); }
+  .dmap-pt span { position: absolute; left: 17px; white-space: nowrap; font: 600 11.5px/1.45 var(--dk-sans); color: var(--dk-ink); background: color-mix(in srgb, var(--dk-surface) 94%, transparent); border: 1px solid var(--dk-line); padding: 0 .38rem; border-radius: 5px; box-shadow: 0 1px 3px rgba(0, 0, 0, .2); }
   .dmap-pulse i::after { content: ""; position: absolute; inset: -9px; border-radius: 50%; border: 2px solid var(--dmap-c); opacity: 0; animation: dmap-pulse 1.8s ease-out infinite; }
   @keyframes dmap-pulse { 0% { transform: scale(.4); opacity: .9; } 100% { transform: scale(1.5); opacity: 0; } }
   .dmap-diamond i { width: 11px; height: 11px; border-radius: 2px; transform: rotate(45deg); }

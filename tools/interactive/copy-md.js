@@ -1,13 +1,13 @@
 /* dk-copy-md — one-click "Copy as Markdown" button and DK.toMarkdown(root) LLM serializer.
    <dk-copy-md [label="Copy as Markdown"] [target="#selector"] [compact]></dk-copy-md>
    Uses window.__DK_RAW_MD when present for whole-page copy, or cleanly serializes headings, paragraphs,
-   lists, tables, code blocks, callouts, and raw DSLs from <dk-flow>, <dk-scene>, <dk-diagram>, <dk-api>,
-   <dk-tree>, <dk-schema>, <dk-kpi>, <dk-code>, <dk-diff>, and Mermaid while stripping SVGs and UI chrome. */
+   lists, tables, code blocks, callouts, cards, command bars, and raw DSLs from <dk-flow>, <dk-scene>, <dk-diagram>,
+   <dk-api>, <dk-tree>, <dk-schema>, <dk-kpi>, <dk-code>, <dk-diff>, and Mermaid while stripping SVGs and UI chrome. */
 (() => {
   const ICO_MD = '<svg class="dcmd-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="14" x="3" y="5" rx="2"/><path d="M7 15V9l2.5 3L12 9v6"/><path d="M16 9v6"/><path d="m14 13 2 2 2-2"/></svg>';
   const ICO_OK = '<svg class="dcmd-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
 
-  const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE', 'SVG', 'DIALOG', 'NAV', 'BUTTON', 'DK-COPY-MD', 'DOC-COPY-MD']);
+  const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE', 'SVG', 'DIALOG', 'NAV', 'BUTTON', 'SELECT', 'OPTION', 'INPUT', 'TEXTAREA', 'DK-COPY-MD', 'DOC-COPY-MD']);
   const SKIP_CLASSES = ['toc', 'toc-toggle', 'dk-float-tools', 'dk-tools-bar', 'dk-player', 'dk-stepper', 'dk-toast', 'dk-cmd', 'anchor', 'wide-bar'];
 
   function hasClass(el, cls) {
@@ -237,7 +237,22 @@
       return `$${tex.trim()}$`;
     }
 
-    const inner = [...(node.childNodes || [])].map(serializeInline).join('');
+    let inner = '';
+    let prevEl = null;
+    for (const child of node.childNodes || []) {
+      const chunk = serializeInline(child);
+      if (!chunk) continue;
+      const isEl = child.nodeType === 1;
+      const isSup = isEl && /^(SUP|SUB|DK-SIDENOTE|DOC-SIDENOTE)$/i.test(child.tagName || '');
+      const prevSup = prevEl && /^(SUP|SUB|DK-SIDENOTE|DOC-SIDENOTE)$/i.test(prevEl.tagName || '');
+      if (inner && !/\s$/.test(inner) && !/^[\s,.;:!?)}\]]/.test(chunk)) {
+        if ((prevEl && hasClass(prevEl, 'num')) || (prevEl && isEl && !isSup && !prevSup)) {
+          inner += ' ';
+        }
+      }
+      inner += chunk;
+      prevEl = isEl ? child : null;
+    }
     if (tag === 'STRONG' || tag === 'B') return inner.trim() ? `**${inner.trim()}**` : '';
     if (tag === 'EM' || tag === 'I') return inner.trim() ? `*${inner.trim()}*` : '';
     if (tag === 'DEL' || tag === 'S') return inner.trim() ? `~~${inner.trim()}~~` : '';
@@ -353,6 +368,76 @@
         const body = serializeChildren(p);
         return body ? `#### ${lbl}\n\n${body}` : '';
       }).filter(Boolean).join('\n\n');
+    }
+    if (tag === 'DK-CALLOUT' || tag === 'DOC-CALLOUT') {
+      const tone = (node.getAttribute?.('tone') || 'note').toLowerCase();
+      const map = { tip: 'TIP', ok: 'TIP', warn: 'WARNING', warning: 'WARNING', danger: 'CAUTION', bad: 'CAUTION', caution: 'CAUTION', important: 'IMPORTANT', note: 'NOTE', info: 'NOTE' };
+      const kind = map[tone] || 'NOTE';
+      const title = (node.getAttribute?.('title') || '').trim();
+      const bodyEl = node.querySelector?.('.dkco-body');
+      let inner = '';
+      if (bodyEl) {
+        inner = serializeChildren(bodyEl);
+      } else if (typeof node._raw === 'string' && node._raw.trim()) {
+        inner = node._raw.trim();
+      } else {
+        const rawSc = readRawScript(node);
+        if (rawSc.trim()) {
+          inner = rawSc.trim();
+        } else {
+          inner = [...(node.childNodes || [])]
+            .filter(c => !(c.nodeType === 1 && (hasClass(c, 'dkco-head') || (c.tagName || '').toUpperCase() === 'SUMMARY')))
+            .map(serializeBlock).filter(Boolean).join('\n\n');
+        }
+      }
+      const parts = [];
+      if (title && title.toUpperCase() !== kind) parts.push(`**${title}**`);
+      if (inner) parts.push(inner);
+      const quoted = parts.join('\n\n').split('\n').map(l => (l ? `> ${l}` : '>')).join('\n');
+      return quoted ? `> [!${kind}]\n${quoted}` : `> [!${kind}]`;
+    }
+    if (tag === 'DK-CARDS' || tag === 'DOC-CARDS') {
+      const cols = node.getAttribute?.('cols');
+      const raw = readRawScript(node);
+      if (raw.trim()) return fence(`cards${cols ? ` cols="${cols}"` : ''}`, raw);
+      const items = Array.isArray(node._items) && node._items.length
+        ? node._items
+        : [...(node.children || [])]
+            .filter(c => /^(DK|DOC)-CARD$/i.test(c.tagName || ''))
+            .map(c => ({
+              title: c.getAttribute?.('title') || '',
+              href: c.getAttribute?.('href') || '',
+              badge: c.getAttribute?.('badge') || '',
+              desc: serializeInline(c).replace(/\s+/g, ' ').trim(),
+            }));
+      if (items.length) {
+        return items.map(it => {
+          const head = it.href ? `**[${it.title || it.href}](${it.href})**` : (it.title ? `**${it.title}**` : '');
+          const badge = it.badge ? ` (${it.badge})` : '';
+          const desc = it.desc ? (head ? ` — ${it.desc}` : it.desc) : '';
+          return `- ${head}${badge}${desc}`.trim();
+        }).join('\n');
+      }
+      return serializeChildren(node);
+    }
+    if (tag === 'DK-COMMAND' || tag === 'DOC-COMMAND') {
+      const pkg = (node.getAttribute?.('pkg') || '').trim();
+      const raw = readRawScript(node);
+      if ((typeof node._raw === 'string' && node._raw.trim()) || (!pkg && raw.trim())) {
+        return fence('cmd', raw);
+      }
+      const active = node._activeCmd || node.querySelector?.('.dkcmd-code')?.textContent?.trim();
+      if (active) return fence('bash', active);
+      const mode = (node.getAttribute?.('mode') || 'npx').toLowerCase();
+      const args = (raw || node.textContent || '').replace(/\s+/g, ' ').trim();
+      if (pkg) {
+        const cmd = mode === 'add' || mode === 'install' ? `npm install ${pkg}${args ? ` ${args}` : ''}`
+          : mode === 'dev' ? `npm install -D ${pkg}${args ? ` ${args}` : ''}`
+          : mode === 'run' ? `npm run ${pkg}${args ? ` ${args}` : ''}`
+          : `npx ${pkg}${args ? ` ${args}` : ''}`;
+        return fence('bash', cmd);
+      }
+      return args ? fence('bash', args) : '';
     }
 
     // Mermaid pre blocks

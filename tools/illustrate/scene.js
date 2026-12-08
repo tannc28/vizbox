@@ -1,18 +1,18 @@
-/* dk-scene — declarative stick-figure / editorial character illustrations, comic storyboards & spatial scenes.
+/* dk-scene — declarative editorial character illustrations, comic storyboards & spatial scenes.
    HTML form:
-     <dk-scene style="sketch|clean|minimal" layout="strip|stage" [cols="3"] [backdrop="none|dots|grid|paper"] [exportable]>
+     <dk-scene style="clean|sketch|minimal" layout="strip|stage" [cols="3"] [backdrop="none|dots|grid|paper"] [exportable]>
        <dk-panel title="1 · Arriving home">
-         <dk-actor id="u" body="bean|stick|flat" pose="tired" prop="phone" at="25,70" say="Just 5 minutes…">You</dk-actor>
+         <dk-actor id="u" body="editorial|flat|bean|stick" hair="short|bob|part|wave|bun|cap|none" glasses pose="tired" prop="phone" at="25,70" say="Just 5 minutes…">You</dk-actor>
          <dk-prop id="door" kind="door" at="76,66">Charger shelf</dk-prop>
          <dk-link from="u" to="door" curve="up">Plug in here</dk-link>
        </dk-panel>
      </dk-scene>
-   Markdown fence (```scene sketch strip cols=3):
+   Markdown fence (```scene clean strip cols=3):
      [1 · Arriving home]
-       actor u body=bean pose=tired prop=phone @25,70 say="Just 5 minutes…" label="You"
+       actor u body=editorial hair=short glasses pose=tired prop=phone @25,70 say="Just 5 minutes…" label="You"
        prop door kind=door @76,66 label="Charger shelf"
        u -> door : "Plug in here" (up)
-   Auto-measures Vietnamese/Latin speech bubbles (zero text clipping), adapts to Light/Sepia/Dark, exports standalone SVG. */
+   Auto-measures Latin/Unicode speech bubbles (zero text clipping), adapts to all 6 themes, exports standalone SVG. */
 (() => {
   const NS = 'http://www.w3.org/2000/svg';
 
@@ -146,7 +146,7 @@
     return lines;
   }
 
-  function makeBubble(svg, text, targetX, targetY, kind, W, H, fontFamily) {
+  function makeBubble(svg, text, targetX, targetY, kind, W, H, fontFamily, topPad = 10) {
     const { el } = window.DK_STAMPS;
     const lines = wrapLines(text, W < 360 ? 20 : 26);
     const lineH = 17;
@@ -160,7 +160,7 @@
     const estW = Math.min(W - 24, Math.max(76, maxLen * 7.6 + 24));
     const estH = lines.length * lineH + 16;
     const bx = Math.max(estW / 2 + 12, Math.min(W - estW / 2 - 12, targetX));
-    const by = Math.max(estH / 2 + 10, targetY - estH / 2 - 22);
+    const by = Math.max(topPad + estH / 2 + 6, targetY - estH / 2 - 22);
 
     const rect = el('rect', {
       x: bx - estW / 2, y: by - estH / 2, width: estW, height: estH,
@@ -208,7 +208,7 @@
         const pw = Math.min(W - 20, bb.width + 26);
         const ph = bb.height + 16;
         const nbx = Math.max(pw / 2 + 10, Math.min(W - pw / 2 - 10, targetX));
-        const nby = Math.max(ph / 2 + 10, targetY - ph / 2 - 22);
+        const nby = Math.max(topPad + ph / 2 + 6, targetY - ph / 2 - 22);
         rect.setAttribute('x', (nbx - pw / 2).toFixed(1));
         rect.setAttribute('y', (nby - ph / 2).toFixed(1));
         rect.setAttribute('width', pw.toFixed(1));
@@ -300,7 +300,7 @@
       const idBase = `dksc${++uid}`;
       const isStrip = layout === 'strip' && this._panels.length > 1;
       const panelW = isStrip ? 320 : 760;
-      const panelH = isStrip ? 198 : 264;
+      const panelH = isStrip ? 214 : 264;
       const gap = 10;
       const rows = Math.ceil(this._panels.length / cols);
       const totalW = isStrip ? cols * panelW + (cols - 1) * gap : panelW;
@@ -369,16 +369,16 @@
           if (it.kind === 'actor') {
             const sc = (isStrip ? 0.76 : 0.88) * (it.scale || 1);
             const ag = drawActor({ id: it.id, body: it.body || bodyDefault, pose: it.pose, mood: it.mood, hair: it.hair, glasses: it.glasses, prop: it.prop, fx: it.fx, tone: it.tone, flip: it.flip });
-            const tx = cx - 50 * sc, ty = cy - 68 * sc;
+            const tx = cx - 50 * sc, ty = cy - 72 * sc;
             const wrap = el('g', { transform: `translate(${tx.toFixed(1)},${ty.toFixed(1)}) scale(${sc.toFixed(2)})` });
             wrap.append(ag);
             pg.append(wrap);
             if (it.label) {
-              pg.append(el('text', { x: cx, y: Math.min(panelH - 6, cy + 52 * sc), 'font-family': font, 'font-size': 12, 'font-weight': 580, fill: 'var(--dk-ink2)', 'text-anchor': 'middle' }, it.label));
+              pg.append(el('text', { x: cx, y: Math.min(panelH - 8, ty + 110 * sc + 16), 'font-family': font, 'font-size': 12, 'font-weight': 580, fill: 'var(--dk-ink2)', 'text-anchor': 'middle' }, it.label));
             }
             anchors.set(it.id, { x: cx, y: cy, w: (it.pose === 'crowd' ? 88 : 48) * sc, h: 86 * sc, headY: ty + 14 * sc });
             if (it.say || it.think) {
-              bubblesToMeasure.push(makeBubble(pg, it.say || it.think, cx, ty + 14 * sc, it.think ? 'think' : 'say', panelW, panelH, font));
+              bubblesToMeasure.push(makeBubble(pg, it.say || it.think, cx, ty + 14 * sc, it.think ? 'think' : 'say', panelW, panelH, font, topPad));
             }
           } else if (it.kind === 'prop') {
             // Line-spanning prop (e.g., fence @0,52..100,52) — subtle architectural dashed rule
@@ -441,6 +441,7 @@
 
       const wrap = document.createElement('div');
       wrap.className = 'dksc-stage dk-viewable';
+      wrap.tabIndex = 0;
       wrap.append(svg);
       const parts = [wrap];
       const cap = this.getAttribute('caption');
@@ -451,9 +452,14 @@
       bubblesToMeasure.forEach(b => b._measure?.());
       if (sketch) applyRough(svg);
 
+      const openView = () => DK.openLightbox(wrap, { node: svg, exportable: true, filename: 'scene.svg' });
       wrap.addEventListener('click', e => {
         if (e.target.closest('.dk-tools-bar')) return;
-        DK.openLightbox(wrap, { node: svg, exportable: true, filename: 'scene.svg' });
+        openView();
+      });
+      wrap.addEventListener('keydown', e => {
+        if (e.target !== wrap) return;
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openView(); }
       });
       if (this.hasAttribute('exportable') || !this.hasAttribute('no-tools')) {
         DK.attachExportBar(wrap, () => svg, { filename: 'scene.svg', lightbox: true });

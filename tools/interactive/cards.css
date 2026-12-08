@@ -1,0 +1,142 @@
+/* dk-cards — responsive headless card grid (Swiss Studio Crisp, zero mobile overflow, @layer dk.components). */
+@layer dk.components {
+  :is(dk-cards, doc-cards) {
+    display: block;
+    margin: .65rem 0;
+    font-family: var(--dk-sans);
+    color: var(--dk-ink);
+  }
+  :is(dk-card, doc-card) { display: none; }
+
+  .dkcd-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+    gap: .68rem;
+  }
+  :is(dk-cards, doc-cards)[cols="1"] .dkcd-grid { grid-template-columns: minmax(0, 1fr); }
+  :is(dk-cards, doc-cards)[cols="2"] .dkcd-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  :is(dk-cards, doc-cards)[cols="3"] .dkcd-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  :is(dk-cards, doc-cards)[cols="4"] .dkcd-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  @media (max-width: 860px) {
+    :is(dk-cards, doc-cards)[cols="4"] .dkcd-grid {
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+    }
+  }
+  @media (max-width: 680px) {
+    :is(dk-cards, doc-cards)[cols] .dkcd-grid {
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+    }
+  }
+
+  .dkcd-card {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: .35rem;
+    min-width: 0;
+    padding: .75rem .85rem;
+    border: 1px solid var(--dk-line);
+    border-radius: var(--dk-radius);
+    background: var(--dk-surface);
+    color: var(--dk-ink);
+    text-decoration: none;
+    box-shadow: var(--dk-elev);
+    transition: border-color .14s var(--dk-ease), background .14s var(--dk-ease), transform .14s var(--dk-ease), box-shadow .14s var(--dk-ease);
+  }
+  .dkcd-card.is-link:hover {
+    border-color: color-mix(in srgb, var(--dk-accent) 45%, var(--dk-line));
+    background: var(--dk-surface-2, var(--dk-bg));
+    box-shadow: var(--dk-shadow);
+    transform: translateY(-1px);
+    text-decoration: none;
+  }
+  .dkcd-card.is-link:focus-visible {
+    outline: none;
+    border-color: var(--dk-accent);
+    box-shadow: 0 0 0 3px var(--dk-ring);
+  }
+
+  .dkcd-head {
+    display: flex;
+    align-items: center;
+    gap: .48rem;
+    min-width: 0;
+  }
+  .dkcd-ico {
+    display: inline-grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    flex: none;
+    border-radius: 6px;
+    background: var(--dk-accent-soft);
+    color: var(--dk-accent);
+    font-size: 13px;
+  }
+  .dkcd-ico .ico { width: 14px; height: 14px; }
+
+  .dkcd-title {
+    flex: 1;
+    min-width: 0;
+    font-size: 13.5px;
+    font-weight: 640;
+    line-height: 1.3;
+    color: var(--dk-ink);
+    overflow-wrap: anywhere;
+  }
+  .dkcd-badge {
+    display: inline-flex;
+    align-items: center;
+    height: 18px;
+    padding: 0 .4rem;
+    flex: none;
+    border-radius: 999px;
+    border: 1px solid var(--dk-line);
+    background: var(--dk-bg);
+    color: var(--dk-ink2);
+    font: 600 10.5px/1 var(--dk-mono);
+    white-space: nowrap;
+  }
+  .dkcd-arrow {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    color: var(--dk-muted);
+    font-size: 13px;
+    line-height: 1;
+    transition: transform .14s var(--dk-ease), color .14s var(--dk-ease);
+  }
+  .dkcd-arrow .ico { width: 13px; height: 13px; }
+  .dkcd-card.is-link:hover .dkcd-arrow {
+    color: var(--dk-accent);
+    transform: translateX(2px);
+  }
+
+  .dkcd-desc {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--dk-ink2);
+    overflow-wrap: anywhere;
+  }
+  .dkcd-desc > :first-child { margin-top: 0; }
+  .dkcd-desc > :last-child { margin-bottom: 0; }
+  .dkcd-desc code {
+    font-family: var(--dk-mono);
+    font-size: .88em;
+    padding: .06em .3em;
+    border-radius: 4px;
+    background: var(--dk-code);
+    color: var(--dk-ink);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dkcd-card, .dkcd-arrow { transition: none; }
+    .dkcd-card.is-link:hover { transform: none; }
+    .dkcd-card.is-link:hover .dkcd-arrow { transform: none; }
+  }
+  @media print {
+    .dkcd-card { break-inside: avoid; box-shadow: none; }
+    .dkcd-arrow { display: none; }
+  }
+}

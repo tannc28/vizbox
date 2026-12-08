@@ -3,11 +3,15 @@
 Instructions for any assistant (or person) building an HTML page, blog post, explainer, architecture spec, UX mockup,
 slide deck, or standalone visual widget with docs-kit. Zero build step, works offline over `file://` and via jsDelivr CDN.
 
+> **MCP Server (recommended for AI coding agents)**:
+> `claude mcp add docs-kit -- npx -y @tannc26/docs-kit mcp`
+> Exposes 7 zero-dependency tools (`list_tools`, `get_tool_docs`, `list_illustrations`, `scaffold_page`, `studio_url`, `validate_html`, `bake_page`) plus `dk://` progressive topic resources.
+
 ## 1. Choose how much of the kit you want (Zero Lock-In)
 
 | Mode | Script tag | What the kit touches | Best for |
 |---|---|---|---|
-| **Headless (`core.js`)** | `<script src="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/core.js" defer></script>` | **Nothing on your page.** Zero global CSS resets, zero TOC/layout injection. Only renders `<dk-*>` widgets & `pre.mermaid`, inheriting your `--dk-*` colors/fonts. | Custom blogs, Tailwind/Bootstrap/Astro/Next/WordPress sites, 100% custom designs. |
+| **Headless (`core.js`)** | `<script src="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/core.js" defer></script>` | **Nothing on your page.** Zero global CSS resets, zero TOC/layout injection. Only renders `<dk-*>` widgets & `pre.mermaid`, inheriting your `--dk-*` colors/fonts. | Custom blogs, Tailwind/Bootstrap/Astro/Next/VitePress/Ghost sites, 100% custom designs. |
 | **Instant Page (`page.js`)** | `<script src="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/page.js" data-shell="blog"></script>` | Renders `<script type="text/markdown">` + loads ONE opt-in layered shell (`@layer dk.*`): `doc` \| `blog` \| `magazine` \| `slides` \| `bento` \| `none`. | Fast 1-file HTML pages by humans or AI in radically different visual styles. |
 | **Classic Tech Doc (`doc.js`)** | `<script src="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/doc.js"></script>` | Same as `page.js` with `data-shell="doc"` (sidebar TOC + `<doc-*>` backward compatibility). | Technical specs, RFCs, runbooks. |
 
@@ -31,50 +35,54 @@ One paragraph stating what this page explains.
 </script>
 ```
 
-Set `data-shell="doc|blog|magazine|slides|bento|none"` and optional `data-theme="light|sepia|paper|dark|blueprint"` on `<html>`.
+Set `data-shell="doc|blog|magazine|slides|bento|none"` and optional `data-theme="light|paper|mono|sepia|dark|blueprint"` (6 WCAG-calibrated themes) on `<html>`.
 All kit styles live inside `@layer dk.*`, so ANY `<style>` you write overrides the kit cleanly without `!important`.
 Opt out of specific behaviors anytime via `data-chrome="none"`, `data-no-autolayout`, `data-no-autotable`, `data-no-persist`.
 
-## 2. Visual Decision Tree — Pick the right tool fast
+## 2. Visual Decision Tree — Pick the right tool fast (51 Tools)
 
 | What you want to show | Markdown fence | HTML tag |
 |---|---|---|
-| **Studio vector illustrations** (Open Doodles, Humaaans, GitLab Tech Spots, Flowbite 3D) | ```` ```illust ```` (`name: doodle:coffee`) | `<dk-illust name="doodle:*\|human:*\|spot:*\|flowbite:*\|gitlab:*" tone="accent" height="200">` (46 offline CC0/MIT + 300+ CDN, auto Light/Dark, Export SVG) |
-| **Editorial characters / storyboard / physical scene / camera ROI** | ```` ```scene clean\|sketch strip cols=3 ```` or ```` ```scene clean stage ```` | `<dk-scene>` (`body="editorial\|flat\|bean\|stick"`, `hair=short\|bob\|part\|wave\|bun\|cap`, `glasses`, 16 poses, speech bubbles, Export SVG) |
+| **Studio vector illustrations** (Open Doodles, Humaaans, GitLab Tech Spots, Flowbite 3D) | ```` ```illust ```` (`name: doodle:coffee`) | `<dk-illust name="doodle:*\|human:*\|spot:*\|flowbite:*\|gitlab:*" tone="accent" height="200">` (46 offline CC0/MIT + 300+ CDN, auto Light/Dark, Export SVG/PNG) |
+| **Editorial characters / storyboard / physical scene / camera ROI** | ```` ```scene clean\|sketch strip cols=3 ```` or ```` ```scene clean stage ```` | `<dk-scene>` (`body="editorial\|flat\|bean\|stick"`, `hair=short\|bob\|part\|wave\|bun\|cap`, `glasses`, 16 poses, 19+ props, speech bubbles, Export SVG/PNG) |
 | **Conceptual diagram** (feedback loop, iceberg, 2×2 matrix, pyramid, funnel, Venn, trade-off scale) | ```` ```diagram cycle\|iceberg\|quadrant\|pyramid\|funnel\|venn\|scale [sketch] ```` | `<dk-diagram type="…">` |
 | **System / business flow with zones, real arrowheads & return loops** | ```` ```flow static\|interactive ortho\|curve [sketch] ```` | `<dk-flow>` + `<dk-zone>` + `<dk-node icon="…">` + `<dk-hop back dashed>` |
 | **Flowchart, sequence, ER, state, Gantt, mind map** | ```` ```mermaid [sketch] [elk] ```` | `<pre class="mermaid" data-look="handDrawn">` |
 | **Excalidraw hand-drawn whiteboard** | ```` ```excalidraw ```` (JSON) | `<dk-excalidraw>` (JSON or exported `<svg>`) |
-| **Upgrade ANY custom/Figma/AI `<svg>`** (sketchify, dark-mode, Panzoom zoom, Export SVG) | — | `<dk-svg [sketch] [dark="adaptive\|dim\|paper\|invert"]>` |
+| **Upgrade ANY custom/Figma/AI `<svg>`** (sketchify, dark-mode, Panzoom zoom, Export SVG/PNG) | — | `<dk-svg [sketch] [dark="adaptive\|dim\|paper\|invert"]>` |
+| **Headless callout / admonition** (`note`, `tip`, `info`, `warn`, `danger`, `ok`) | ```` ```callout tip title="…" [collapsible] ```` | `<dk-callout tone="note\|tip\|info\|warn\|danger\|ok" title="…" [collapsible] [open]>` |
+| **Feature / bento / link card grid** | ```` ```cards cols=3 ```` (`icon \| Title \| Desc \| href \| badge`) | `<dk-cards cols="2\|3\|4"><dk-card icon="…" title="…" badge="…" href="…">` |
+| **Synced package-manager / multi-CLI command bar** | ```` ```cmd ```` or ```` ```command ```` | `<dk-command pkg="@tannc26/docs-kit" mode="npx\|add\|dev\|run">init demo.html</dk-command>` |
+| **Numbered step guide (static rail or interactive walkthrough)** | HTML `<dk-steps static>` | `<dk-steps static>` (vertical numbered rail) or `<dk-steps>` (interactive stepper) |
 | **Live interactive HTML+CSS+JS web demo** (zero CSS conflict!) | ```` ```preview [editable] ```` | `<dk-preview>` (sandboxed `iframe` + Desktop/Tablet/Mobile toggles) |
 | **Web / Mobile UI mockup with state switching** | — | `<dk-mock url="…" [wireframe]>` + `<section data-state="Filled\|Empty\|Error">` + `.mw-*` / `.mm-*` inside `<dk-device model="phone\|tablet\|laptop\|browser">` |
 | **Explorable / interactive sliders & formulas (0 lines of JS!)** | — | `<dk-state x="6">` + `<dk-slider bind="x">` + `<dk-toggle>` + `<dk-out expr="…">` |
 | **Charts from CSV or full ECharts JSON** | ```` ```chart bar\|line\|area\|hbar\|pie\|donut\|scatter ```` | `<dk-chart type="…">` |
 | **Vega-Lite analytical chart** | ```` ```vega-lite ```` | `<dk-vega>` |
-| **Sortable / filterable table** | Markdown table or ```` ```table ```` + CSV | `<dk-table>` |
+| **Sortable / filterable table** (works headless too!) | Markdown table or ```` ```table ```` + CSV | `<dk-table>` |
 | **HTTP API contract, DB/type schema, repo file tree, sparkline KPI strip, Copy as Markdown** | ```` ```api ````, ```` ```schema ````, ```` ```tree ````, ```` ```kpi ```` | `<dk-api>`, `<dk-schema>`, `<dk-tree>`, `<dk-kpi>`, `<dk-copy-md>` |
 | **Highlighted code / Before-After diff / JSON tree / Terminal / Cron / Math** | ```` ```lang ````, ```` ```terminal ````, ```` ```cron ````, ```` ```math ```` | `<dk-code>`, `<dk-diff>`, `<dk-json>`, `<dk-cast>`, `<dk-cron>`, `<dk-math>` |
 | **Annotated image/SVG, Comparison, Tabs, Drawer, Deep-dive card, Sidenote, Glossary, Map, Scrolly** | HTML inside Markdown | `<dk-figure>`+`<dk-pin>`, `<dk-compare>`, `<dk-tabs>`, `<dk-drawer>`, `<dk-peek>`, `<dk-note>`, `<dk-sidenote>`, `<dk-term>`+`<dk-glossary>`, `<dk-timeline>`, `<dk-map>`, `<dk-scrolly>`, `<dk-video>`, `<dk-icon>` |
 
 ## 3. Compact DSL Examples (Write 8 lines instead of 150 lines of SVG)
 
-### Stick-figure storyboard (`scene`)
+### Editorial character storyboard (`scene`)
 ````markdown
-```scene sketch strip cols=3
+```scene clean strip cols=3
 [1 · Arriving home]
-  actor u body=bean pose=tired prop=phone @26,70 label="You"
+  actor u body=editorial hair=short pose=tired prop=phone @26,70 label="You"
   prop door kind=door @76,66 label="Charger shelf"
   u -> door : "Plug in at door" (up)
 [2 · Dinner table]
-  actor u body=bean pose=happy mood=happy @50,70 say="Uninterrupted meal!"
+  actor u body=editorial hair=short pose=happy mood=happy @50,70 say="Uninterrupted meal!"
 [3 · 15-min focus]
-  actor u body=bean pose=sit-desk prop=laptop @50,70 think="Headphones ready"
+  actor u body=editorial hair=bob glasses pose=sit-desk prop=laptop @50,70 think="Headphones ready"
 ```
 ````
 
 ### Conceptual diagram (`diagram`)
 ````markdown
-```diagram cycle sketch title="Evening habit loop"
+```diagram cycle title="Evening habit loop"
 1. Mental fatigue | 6h of deep work drains focus
 2. Phone cue      | Couch + phone in hand
 3. Endless feed   | Autoplay removes stopping cues
@@ -99,13 +107,32 @@ alert -> gate : "Cancel if matched" (bad, dashed, back)
 ```
 ````
 
-## 4. Extensibility & Rules for Great Pages
+### Quickstart blocks (`callout`, `cards`, `cmd`)
+````markdown
+```cmd
+npm  | npx @tannc26/docs-kit init demo.html
+pnpm | pnpm dlx @tannc26/docs-kit init demo.html
+bun  | bunx @tannc26/docs-kit init demo.html
+```
+
+```callout tip title="Headless-safe"
+All docs-kit rules live inside @layer dk.* so host styles always win without !important.
+```
+
+```cards cols=3
+bolt   | Zero build   | Drop one script tag into any HTML or Markdown page | #start | Fast
+layers | Headless CSS | @layer dk.* isolation works with Tailwind & Astro  | #css   | Safe
+cpu    | MCP Server   | 7 zero-dep tools for Claude Code, Cursor & VS Code | #mcp   | AI
+```
+````
+
+## 4. Extensibility, CLI & Rules for Great Pages
 
 - **Customize freely without fighting the kit**: override `--dk-accent`, `--dk-bg`, `--dk-surface`, `--dk-ink`, `--dk-sans`, `--dk-serif`, `--dk-radius` in a small `<style>`. Register your own tools, fences, stamps, diagrams, or themes via `DK.registerTool()`, `DK.registerFence()`, `DK.registerStamp()`, `DK.registerDiagram()`, `DK.registerTheme()`.
-- **Live themes, no page reloads**: calling `DK.setTheme('dark')` or clicking Theme updates Mermaid, ECharts, scenes, diagrams, diffs, and previews in place.
-- **Keep surface prose short, layer details down**: pair short paragraphs with visuals (`<dk-scene>`, `<dk-diagram>`, `<dk-flow>`, `<dk-mock>`). Group siblings into `<dk-tabs>`, contrasts into `<dk-compare>`, deep dives into `<dk-drawer>` or `<dk-peek>`, margin remarks into `<dk-sidenote>`.
+- **Live themes, no page reloads**: calling `DK.setTheme('dark')` or cycling across all 6 themes (`light`, `paper`, `mono`, `sepia`, `dark`, `blueprint`) updates Mermaid, ECharts, MapLibre, graphs, scenes, diagrams, diffs, and previews in place.
+- **Keep surface prose short, layer details down**: pair short paragraphs with visuals (`<dk-illust>`, `<dk-scene>`, `<dk-diagram>`, `<dk-flow>`, `<dk-mock>`). Group siblings into `<dk-tabs>`, contrasts into `<dk-compare>`, feature links into `<dk-cards>`, notes into `<dk-callout>`, deep dives into `<dk-drawer>` or `<dk-peek>`, margin remarks into `<dk-sidenote>`.
 - **Universal payload convention**: every tool accepts `src="#id"`, a child `<script type="...">` / `<template>`, or direct text consistently.
-- **Export & zero lock-in**: every visual exposes `el.toSVG()` and a hover toolbar to copy/download standalone SVG. Run `python3 bin/bake.py page.html` to produce a zero-CDN static HTML file.
+- **Export, CLI & zero lock-in**: every visual exposes `el.toSVG()`, `DK.exportPNG(svgEl, { scale: 2, mode: 'copy' })`, and a hover toolbar/lightbox to copy/download standalone SVG or 2x Retina PNG. Use `npx @tannc26/docs-kit dev`, `check`, `export-svg --theme both --png`, or `bake` (zero-CDN static HTML export).
 - **Labels / i18n**: override UI labels in any language with `<script type="application/json" id="dk-labels">{"toc": "Sommaire"}</script>`.
 - **Progressive topic docs**: read only the topic guide you need under `llms/` (`illustrate.txt`, `flow.txt`, `web.txt`, `interactive.txt`, `data.txt`, `shells.txt`) or copy from `recipes/` and `starters/`.
 
@@ -165,12 +192,12 @@ dk-figure — image or SVG with numbered pins, unified Panzoom Lightbox zoom, da
 ### dk-illust
 
 ```text
-dk-illust — Studio-grade vector illustration library (48 offline CC0/MIT SVGs + 300+ on-demand CDN scenes).
+dk-illust — Studio-grade vector illustration library (46 offline CC0/MIT SVGs + 300+ on-demand CDN scenes).
 Attrs: name="doodle:coffee | human:standing-5 | spot:pipeline | flowbite:woman-working-servers | gitlab:empty-state/empty-ai-catalog-md"
        tone="accent|info|ok|warn|bad|idea|muted" height="210" align="center|left|right"
        caption="..." frame="card|none" (default frameless) flip exportable="true|false"
 Packs:
-  - doodle:*   14 offline Open Doodles editorial ink-and-accent scenes (CC0 Public Domain)
+  - doodle:*   12 offline Open Doodles editorial ink-and-accent scenes (CC0 Public Domain)
   - human:*    12 offline Humaaans flat editorial human figures (CC0 Public Domain)
   - spot:*     22 offline GitLab Pajamas technical spot illustrations (MIT License)
   - flowbite:* 54 on-demand Flowbite 3D product scenes via jsDelivr (MIT, auto Light/Dark)
@@ -181,21 +208,21 @@ API: DK.listIllusts(), DK.registerIllust(name, { vb, svg, pack, label }).
 ### dk-scene
 
 ```text
-dk-scene — declarative stick-figure / editorial character illustrations, comic storyboards & spatial scenes.
+dk-scene — declarative editorial character illustrations, comic storyboards & spatial scenes.
 HTML form:
-  <dk-scene style="sketch|clean|minimal" layout="strip|stage" [cols="3"] [backdrop="none|dots|grid|paper"] [exportable]>
+  <dk-scene style="clean|sketch|minimal" layout="strip|stage" [cols="3"] [backdrop="none|dots|grid|paper"] [exportable]>
     <dk-panel title="1 · Arriving home">
-      <dk-actor id="u" body="bean|stick|flat" pose="tired" prop="phone" at="25,70" say="Just 5 minutes…">You</dk-actor>
+      <dk-actor id="u" body="editorial|flat|bean|stick" hair="short|bob|part|wave|bun|cap|none" glasses pose="tired" prop="phone" at="25,70" say="Just 5 minutes…">You</dk-actor>
       <dk-prop id="door" kind="door" at="76,66">Charger shelf</dk-prop>
       <dk-link from="u" to="door" curve="up">Plug in here</dk-link>
     </dk-panel>
   </dk-scene>
-Markdown fence (```scene sketch strip cols=3):
+Markdown fence (```scene clean strip cols=3):
   [1 · Arriving home]
-    actor u body=bean pose=tired prop=phone @25,70 say="Just 5 minutes…" label="You"
+    actor u body=editorial hair=short glasses pose=tired prop=phone @25,70 say="Just 5 minutes…" label="You"
     prop door kind=door @76,66 label="Charger shelf"
     u -> door : "Plug in here" (up)
-Auto-measures Vietnamese/Latin speech bubbles (zero text clipping), adapts to Light/Sepia/Dark, exports standalone SVG.
+Auto-measures Latin/Unicode speech bubbles (zero text clipping), adapts to all 6 themes, exports standalone SVG.
 ```
 
 ### stamps
@@ -256,7 +283,7 @@ Legacy <doc-flow> starts in interactive walkthrough mode automatically.
 
 ```text
 dk-graph — auto-laid-out architecture & dependency graph with compound clusters (Cytoscape + dagre).
-<dk-graph height="420" [direction="LR|TB"]>
+<dk-graph height="340" [direction="LR|TB"]>
   <script type="application/json">{
     "groups": [{ "id": "edge", "label": "Edge Site" }],
     "nodes": [{ "id": "api", "label": "API", "group": "service", "parent": "edge", "note": "…" }],
@@ -310,6 +337,32 @@ dk-preview — isolated HTML/CSS/JS live web sandbox inside an iframe with respo
 In Markdown: ```preview editable title="Live demo". Auto-syncs host theme tokens into the sandbox.
 ```
 
+### dk-callout
+
+```text
+dk-callout — headless admonition / callout box with semantic tone, crisp icon, and optional collapsible <details>.
+<dk-callout tone="note|tip|info|warn|danger|ok" [title="…"] [collapsible] [open]>
+  Body HTML or Markdown-rendered content.
+</dk-callout>
+In Markdown: ```callout warn title="Careful" (or GFM alerts > [!NOTE], > [!TIP], > [!IMPORTANT], > [!WARNING], > [!CAUTION]).
+Optional DSL inside <script type="text/plain"> supports tone:, title:, collapsible:, open:, or [!TIP] Title header lines.
+Works 100% standalone in headless core.js mode with zero external dependencies.
+```
+
+### dk-cards, dk-card
+
+```text
+dk-cards — responsive headless feature, quickstart, and navigation card grid (<dk-cards> + <dk-card>).
+HTML form:
+  <dk-cards cols="3">
+    <dk-card icon="zap" title="Headless Core" badge="15 KB" href="#start">Drop one script tag into any HTML page.</dk-card>
+  </dk-cards>
+Compact DSL form (or Markdown ```cards cols=3 fence):
+  icon | Title | Description | href | badge
+  zap | Headless Core | Drop one script tag into any HTML page. | #start | 15 KB
+Responsive grid with minmax(min(220px, 100%), 1fr) guarantees zero mobile horizontal overflow.
+```
+
 ### dk-compare
 
 ```text
@@ -325,8 +378,8 @@ slider: B lies over A; drag the handle (or ← → when focused) to reveal — t
 dk-copy-md — one-click "Copy as Markdown" button and DK.toMarkdown(root) LLM serializer.
 <dk-copy-md [label="Copy as Markdown"] [target="#selector"] [compact]></dk-copy-md>
 Uses window.__DK_RAW_MD when present for whole-page copy, or cleanly serializes headings, paragraphs,
-lists, tables, code blocks, callouts, and raw DSLs from <dk-flow>, <dk-scene>, <dk-diagram>, <dk-api>,
-<dk-tree>, <dk-schema>, <dk-kpi>, <dk-code>, <dk-diff>, and Mermaid while stripping SVGs and UI chrome.
+lists, tables, code blocks, callouts, cards, command bars, and raw DSLs from <dk-flow>, <dk-scene>, <dk-diagram>,
+<dk-api>, <dk-tree>, <dk-schema>, <dk-kpi>, <dk-code>, <dk-diff>, and Mermaid while stripping SVGs and UI chrome.
 ```
 
 ### dk-drawer
@@ -414,7 +467,7 @@ dk-sidenote — Tufte-style margin note on wide screens, collapsible inline note
 Automatically numbers itself in document order; click the superscript number on narrow screens to toggle.
 ```
 
-### dk-out, dk-select, dk-slider, dk-state, dk-toggle
+### dk-state, dk-slider, dk-toggle, dk-select, dk-out
 
 ```text
 dk-state, dk-slider, dk-toggle, dk-select, dk-out — zero-JS reactive explorable explanations.
@@ -429,14 +482,14 @@ Safe recursive-descent expression evaluator (ZERO eval / new Function). Fires `d
 ### dk-steps
 
 ```text
-dk-steps — a step-by-step explanation with a stepper, player and highlights.
-<doc-steps [autoplay] [interval="4"] [for="#diagram"] [caption="…"]>
+dk-steps — a step-by-step explanation (interactive stepper + player, or crisp vertical numbered guide with `static`).
+<dk-steps [static] [autoplay] [interval="4"] [for="#diagram"] [caption="…"]>
   <section data-title="Submit the form" data-highlight="#form, .submit">…</section>
   <section data-title="Save the order">…</section>
-</doc-steps>
-One section at a time: a stepper (numbered steps joined by a progress line), a compact player (◀ ▶/❚❚ ▶ + progress),
-keyboard ← → when focused. data-highlight = CSS selector; the matching elements inside `for` (default: the
-whole page) get .doc-hl while the step is active — walk through a diagram, mock or table. Print shows every step.
+</dk-steps>
+Interactive mode (default): one section at a time with stepper, compact player, keyboard ← →, and `data-highlight` CSS
+selector highlighting elements inside `for`. Static mode (`static`): Mintlify/Starlight-style vertical numbered step guide
+with a connected hairline rail — ideal for quickstarts and installation flows. Print shows every step.
 ```
 
 ### dk-tabs
@@ -449,7 +502,7 @@ measure their content while drawing and would lay out wrongly inside a hidden el
 Pass sync="key" to synchronize matching tab labels across multiple <dk-tabs sync="key"> groups (and persist via localStorage).
 ```
 
-### dk-glossary, dk-term
+### dk-term, dk-glossary
 
 ```text
 dk-term, doc-glossary — terms with a definition on hover, and a glossary of every term on the page.
@@ -560,6 +613,22 @@ dk-code — highlighted code with file name, line numbers, marked/diff/focus lin
 </dk-code>
 Supports Shiki-style inline line markers: // [!code ++], // [!code --], // [!code focus], // [!code highlight]
 (also # / -- / block or HTML comments). Uses DK.t('copy') for i18n, swaps syntax theme automatically on dk:theme.
+```
+
+### dk-command
+
+```text
+dk-command — synced multi-package-manager / multi-CLI command bar with 1-click Copy and localStorage sync.
+Package manager form (auto-generates npm | pnpm | yarn | bun, synced via localStorage['dk:pm'] + dk:pm event):
+  <dk-command pkg="@tannc26/docs-kit" mode="npx|add|dev|run">init demo.html</dk-command>
+Custom rows form (or Markdown ```cmd fence):
+  <dk-command>
+    <script type="text/plain">
+      npm  | npx @tannc26/docs-kit init
+      brew | brew install docs-kit
+    </script>
+  </dk-command>
+Supports ArrowLeft/ArrowRight/Home/End keyboard navigation and zero external dependencies.
 ```
 
 ### dk-cron

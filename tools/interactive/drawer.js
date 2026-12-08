@@ -70,8 +70,13 @@
       dlg.addEventListener('close', () => this._closed());
 
       const fromHash = () => { if (location.hash === `#${this.id}` && !this.isOpen) this.open(); };
+      this._fromHash = fromHash;
       addEventListener('hashchange', fromHash);
       requestAnimationFrame(fromHash);
+    }
+
+    disconnectedCallback() {
+      if (this._fromHash) removeEventListener('hashchange', this._fromHash);
     }
 
     // Drag the inner edge (or ← → on it) to resize; the width is remembered for the page. Double-click or the header

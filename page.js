@@ -195,21 +195,36 @@
     if (kind === 'illust') {
       return `<dk-illust${attrs}>${DK.esc(text)}</dk-illust>`;
     }
+    if (kind === 'callout') {
+      const tone = !/\btone=/.test(attrs) ? flags.find(f => ['note', 'tip', 'info', 'warn', 'warning', 'danger', 'caution', 'risk', 'ok', 'success', 'important'].includes(f.toLowerCase())) : '';
+      const coll = flags.includes('collapsible') ? ' collapsible' : '';
+      const open = flags.includes('open') ? ' open' : '';
+      return `<dk-callout${tone ? ` tone="${DK.esc(tone.toLowerCase())}"` : ''}${coll}${open}${attrs}><script type="text/plain">${scriptText(text)}</script></dk-callout>`;
+    }
+    if (kind === 'cards') {
+      const cols = !/\bcols=/.test(attrs) ? flags.find(f => /^[1-6]$/.test(f)) : '';
+      return `<dk-cards${cols ? ` cols="${cols}"` : ''}${attrs}><script type="text/plain">${scriptText(text)}</script></dk-cards>`;
+    }
+    if (kind === 'cmd' || kind === 'command') {
+      const mode = !/\bmode=/.test(attrs) ? flags.find(f => ['npx', 'add', 'dev', 'run', 'exec', 'install'].includes(f.toLowerCase())) : '';
+      return `<dk-command${mode ? ` mode="${DK.esc(mode.toLowerCase())}"` : ''}${attrs}><script type="text/plain">${scriptText(text)}</script></dk-command>`;
+    }
     if (kind) return `<dk-code lang="${DK.esc(kind)}"${attrs}><script type="text/plain">${scriptText(text)}</script></dk-code>`;
     return false;
   }
 
-  const ALERTS = { NOTE: 'data', TIP: 'idea', IMPORTANT: 'why', WARNING: 'warn', CAUTION: 'risk' };
+  const ALERTS = { NOTE: 'note', TIP: 'tip', IMPORTANT: 'info', WARNING: 'warn', CAUTION: 'danger' };
   function convertAlerts(DK, box) {
     $$('blockquote', box).forEach(q => {
       const p = q.firstElementChild;
-      const m = p?.tagName === 'P' && p.innerHTML.match(/^\s*\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*(<br>)?/i);
+      const m = p?.tagName === 'P' && p.innerHTML.match(/^\s*\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*(<br\s*\/?>)?/i);
       if (!m) return;
       const kind = m[1].toUpperCase();
       p.innerHTML = p.innerHTML.slice(m[0].length);
-      const c = document.createElement('div');
-      c.className = `callout ${ALERTS[kind]}`;
-      c.innerHTML = `<div class="ct">${DK.esc(DK.t('alert.' + kind.toLowerCase()))}</div>`;
+      if (!p.innerHTML.trim()) p.remove();
+      const c = document.createElement('dk-callout');
+      c.setAttribute('tone', ALERTS[kind]);
+      c.setAttribute('title', DK.t('alert.' + kind.toLowerCase()));
       c.append(...q.childNodes);
       q.replaceWith(c);
     });
@@ -393,7 +408,9 @@
       toc.append(a);
       if (!h.querySelector(':scope > .anchor')) {
         const link = document.createElement('a');
-        link.href = '#' + id; link.className = 'anchor'; link.textContent = '#'; link.setAttribute('aria-hidden', 'true');
+        link.href = '#' + id; link.className = 'anchor'; link.textContent = '#';
+        link.setAttribute('aria-hidden', 'true');
+        link.tabIndex = -1;
         h.append(link);
       }
     });
@@ -426,7 +443,10 @@
       };
       filterInput.addEventListener('input', applyFilter);
       filterInput.addEventListener('keydown', e => {
-        if (e.key === 'Escape') { filterInput.value = ''; applyFilter(); filterInput.blur(); }
+        if (e.key === 'Escape') {
+          if (filterInput.value) { e.stopPropagation(); filterInput.value = ''; applyFilter(); }
+          else if (innerWidth >= 1024) filterInput.blur();
+        }
         if (e.key === 'Enter') { const first = links.find(a => !a.hidden); if (first) { e.preventDefault(); first.click(); } }
       });
     }
@@ -525,6 +545,13 @@
     document.addEventListener('click', e => {
       if (innerWidth < 1024 && page.classList.contains('toc-open') && !e.target.closest('.toc, .toc-toggle')) closeDrawer();
     });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && innerWidth < 1024 && page.classList.contains('toc-open')) {
+        e.preventDefault();
+        closeDrawer();
+        btn.focus();
+      }
+    });
 
     let lastY = scrollY;
     addEventListener('scroll', () => {
@@ -578,9 +605,10 @@
     bar.innerHTML = DK.button('prev', 'prev', DK.t('prev'), { iconOnly: true, sm: true })
       + DK.button('next', 'next', DK.t('next'), { iconOnly: true, sm: true })
       + `<span class="dk-slide-num"></span><div class="dk-track"><i></i></div><span class="sp"></span>`
+      + `<button class="dk-btn sm" type="button" data-action="palette" aria-label="Quick jump" title="Quick jump (⌘K)">⌘K</button>`
       + DK.button('grid', 'grid', DK.t('slidesGrid'), { iconOnly: true, sm: true })
-      + `<button class="dk-btn icon sm" type="button" data-action="theme" title="${DK.esc(DK.t('themeButton'))}">${DK.icon('sun')}</button>`
-      + `<button class="dk-btn icon sm" type="button" data-action="print" title="${DK.esc(DK.t('printButton'))}">${DK.icon('printer')}</button>`;
+      + `<button class="dk-btn icon sm" type="button" data-action="theme" aria-label="${DK.esc(DK.t('themeButton'))}" title="${DK.esc(DK.t('themeButton'))}">${DK.icon('sun')}</button>`
+      + `<button class="dk-btn icon sm" type="button" data-action="print" aria-label="${DK.esc(DK.t('printButton'))}" title="${DK.esc(DK.t('printButton'))}">${DK.icon('printer')}</button>`;
     document.body.append(bar);
 
     const go = idx => {
@@ -603,11 +631,13 @@
       if (a === 'grid') toggleGrid();
     });
     addEventListener('keydown', e => {
-      if (e.target.closest('input, textarea, select, [contenteditable]')) return;
+      if (document.querySelector('dialog[open]')) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.target?.closest?.('input, textarea, select, button, a, summary, [contenteditable]')) return;
       if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(i + 1); }
       if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(i - 1); }
-      if (e.key === 'Home') go(0);
-      if (e.key === 'End') go(slides.length - 1);
+      if (e.key === 'Home') { e.preventDefault(); go(0); }
+      if (e.key === 'End') { e.preventDefault(); go(slides.length - 1); }
       if (e.key === 'g' || e.key === 'G') toggleGrid();
     });
     go(i);
@@ -643,20 +673,27 @@
     $$('table[data-sortable]', rootEl).forEach(table => {
       if (table.dataset.sortReady) return;
       table.dataset.sortReady = '1';
-      $$('th', table).forEach((th, col) => th.addEventListener('click', () => {
-        const dir = th.getAttribute('aria-sort') === 'ascending' ? 'descending' : 'ascending';
-        $$('th', table).forEach(x => x.removeAttribute('aria-sort'));
-        th.setAttribute('aria-sort', dir);
-        const body = table.tBodies[0];
-        const list = [...body.rows];
-        const val = r => {
-          const c = r.cells[col]; const raw = c?.dataset.sort ?? c?.textContent.trim() ?? '';
-          const n = parseFloat(raw.replace(/[%,\s]/g, ''));
-          return isNaN(n) ? raw.toLowerCase() : n;
+      $$('th', table).forEach((th, col) => {
+        th.tabIndex = 0;
+        const sort = () => {
+          const dir = th.getAttribute('aria-sort') === 'ascending' ? 'descending' : 'ascending';
+          $$('th', table).forEach(x => x.removeAttribute('aria-sort'));
+          th.setAttribute('aria-sort', dir);
+          const body = table.tBodies[0];
+          const list = [...body.rows];
+          const val = r => {
+            const c = r.cells[col]; const raw = c?.dataset.sort ?? c?.textContent.trim() ?? '';
+            const n = parseFloat(raw.replace(/[%,\s]/g, ''));
+            return isNaN(n) ? raw.toLowerCase() : n;
+          };
+          list.sort((a, b) => { const x = val(a), y = val(b); return (x > y ? 1 : x < y ? -1 : 0) * (dir === 'ascending' ? 1 : -1); });
+          list.forEach(r => body.append(r));
         };
-        list.sort((a, b) => { const x = val(a), y = val(b); return (x > y ? 1 : x < y ? -1 : 0) * (dir === 'ascending' ? 1 : -1); });
-        list.forEach(r => body.append(r));
-      }));
+        th.addEventListener('click', sort);
+        th.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sort(); }
+        });
+      });
     });
   }
 
@@ -877,7 +914,8 @@
               document.body.classList.remove('dk-slides-grid');
               deck._dkGo((parseInt(slide.dataset.slide, 10) || 1) - 1);
             } else {
-              h.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+              h.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
               try { history.replaceState(null, '', '#' + id); } catch {}
             }
           },
@@ -942,23 +980,26 @@
       dlg.className = 'dk-cmd';
       dlg.setAttribute('aria-label', 'Quick jump');
       dlg.innerHTML = `<div class="dk-cmd-head">${DK.icon('search')}`
-        + '<input type="text" class="dk-cmd-input" placeholder="Jump to section, theme, density, or print..." autocomplete="off" spellcheck="false">'
+        + '<input type="text" class="dk-cmd-input" role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="dk-cmd-list" aria-label="Jump to section, theme, density, or command" placeholder="Jump to section, theme, density, or print..." autocomplete="off" spellcheck="false">'
         + '<button type="button" class="dk-cmd-esc" aria-label="Close">ESC</button></div>'
-        + '<div class="dk-cmd-list" role="listbox"></div>'
+        + '<div class="dk-cmd-list" id="dk-cmd-list" role="listbox" aria-label="Quick jump results"></div>'
         + '<div class="dk-cmd-foot"><span><kbd>↑</kbd><kbd>↓</kbd> navigate</span><span><kbd>↵</kbd> select</span><span><kbd>esc</kbd> close</span></div>';
       const input = dlg.querySelector('.dk-cmd-input');
       const list = dlg.querySelector('.dk-cmd-list');
       let shown = [], active = 0;
 
       const setActive = idx => {
-        if (!shown.length) return;
+        if (!shown.length) { input.removeAttribute('aria-activedescendant'); return; }
         active = ((idx % shown.length) + shown.length) % shown.length;
         const btns = $$('.dk-cmd-item', list);
         btns.forEach((b, k) => {
           const on = k === active;
           b.classList.toggle('on', on);
           b.setAttribute('aria-selected', String(on));
-          if (on) b.scrollIntoView({ block: 'nearest' });
+          if (on) {
+            input.setAttribute('aria-activedescendant', b.id);
+            b.scrollIntoView({ block: 'nearest' });
+          }
         });
       };
 
@@ -967,6 +1008,7 @@
         shown = q ? all.filter(it => DK.norm(`${it.label} ${it.group} ${it.search}`).includes(q)) : all;
         active = 0;
         if (!shown.length) {
+          input.removeAttribute('aria-activedescendant');
           list.innerHTML = '<div class="dk-cmd-empty">No matching sections or commands</div>';
           return;
         }
@@ -974,17 +1016,18 @@
         shown.forEach((it, idx) => {
           if (it.group !== curGroup) {
             curGroup = it.group;
-            html += `<div class="dk-cmd-group">${DK.esc(curGroup)}</div>`;
+            html += `<div class="dk-cmd-group" role="presentation">${DK.esc(curGroup)}</div>`;
           }
           const badge = it.swatch
             ? `<span class="dk-cmd-swatch" style="background:${it.swatch.bg};--sw-a:${it.swatch.accent}" aria-hidden="true"></span>`
             : `<span class="dk-cmd-tag" aria-hidden="true">${DK.esc(it.tag || '#')}</span>`;
-          html += `<button type="button" class="dk-cmd-item${idx === 0 ? ' on' : ''}" role="option" aria-selected="${idx === 0}" data-idx="${idx}">`
+          html += `<button type="button" id="dk-cmd-opt-${idx}" class="dk-cmd-item${idx === 0 ? ' on' : ''}" role="option" aria-selected="${idx === 0}" data-idx="${idx}">`
             + `${badge}<span class="dk-cmd-lbl">${DK.esc(it.label)}</span>`
             + (it.meta ? `<span class="dk-cmd-meta">${DK.esc(it.meta)}</span>` : '')
             + '</button>';
         });
         list.innerHTML = html;
+        input.setAttribute('aria-activedescendant', 'dk-cmd-opt-0');
       };
 
       const runActive = () => {

@@ -51,6 +51,7 @@
         const ta = document.createElement('textarea');
         ta.className = 'dkpv-editor';
         ta.spellcheck = false;
+        ta.setAttribute('aria-label', title ? `${title} HTML source` : 'Editable HTML source');
         ta.value = this._code;
         let timer;
         ta.addEventListener('input', () => {

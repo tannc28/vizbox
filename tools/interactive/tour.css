@@ -1,6 +1,102 @@
 @layer dk.components {
-:is(dk-tour,doc-tour){display:block;margin:.55rem 0}
-:is(dk-stop,doc-stop){display:none}
-.driver-popover{font-family:var(--dk-sans);border-radius:12px}
-.driver-popover-title{font-size:15px}
+  :is(dk-tour, doc-tour) { display: block; margin: .55rem 0; }
+  :is(dk-stop, doc-stop) { display: none; }
+
+  /* Full Light / Paper / Sepia / Mono / Dark / Blueprint theming (overrides unlayered driver.css) */
+  .driver-popover {
+    font-family: var(--dk-sans) !important;
+    background-color: var(--dk-surface) !important;
+    color: var(--dk-ink) !important;
+    border: 1px solid var(--dk-line) !important;
+    border-radius: 12px !important;
+    box-shadow: var(--dk-shadow-lg) !important;
+    padding: 14px 16px !important;
+  }
+  .driver-popover-title {
+    font-family: var(--dk-sans) !important;
+    font-size: 14.5px !important;
+    font-weight: 660 !important;
+    line-height: 1.35 !important;
+    color: var(--dk-ink) !important;
+    padding-right: 24px !important;
+  }
+  .driver-popover-description {
+    font-family: var(--dk-sans) !important;
+    font-size: 13px !important;
+    line-height: 1.5 !important;
+    color: var(--dk-ink2) !important;
+    margin-top: 6px !important;
+  }
+  .driver-popover-description code {
+    font-family: var(--dk-mono);
+    font-size: 12px;
+    background: var(--dk-code);
+    color: var(--dk-ink);
+    padding: .05em .35em;
+    border-radius: 4px;
+  }
+  .driver-popover-progress-text {
+    font-family: var(--dk-mono) !important;
+    font-size: 11.5px !important;
+    color: var(--dk-muted) !important;
+  }
+  .driver-popover-close-btn {
+    color: var(--dk-muted) !important;
+    border-radius: 6px !important;
+  }
+  .driver-popover-close-btn:hover,
+  .driver-popover-close-btn:focus-visible {
+    color: var(--dk-ink) !important;
+    background: var(--dk-hover) !important;
+    outline: none !important;
+    box-shadow: 0 0 0 2px var(--dk-ring) !important;
+  }
+  .driver-popover-navigation-btns button,
+  .driver-popover-footer-btn {
+    font-family: var(--dk-sans) !important;
+    font-size: 12px !important;
+    font-weight: 560 !important;
+    padding: 4px 10px !important;
+    border-radius: 6px !important;
+    background-color: var(--dk-bg) !important;
+    color: var(--dk-ink2) !important;
+    border: 1px solid var(--dk-line) !important;
+    text-shadow: none !important;
+    transition: background .12s, color .12s, border-color .12s;
+  }
+  .driver-popover-navigation-btns button:hover,
+  .driver-popover-footer-btn:hover {
+    background-color: var(--dk-hover) !important;
+    color: var(--dk-ink) !important;
+    border-color: var(--dk-line-strong, var(--dk-line)) !important;
+  }
+  .driver-popover-navigation-btns .driver-popover-next-btn {
+    background-color: var(--dk-accent) !important;
+    color: var(--dk-on-accent) !important;
+    border-color: var(--dk-accent) !important;
+  }
+  .driver-popover-navigation-btns .driver-popover-next-btn:hover {
+    background-color: var(--dk-accent) !important;
+    color: var(--dk-on-accent) !important;
+    filter: brightness(1.08);
+  }
+  .driver-popover-navigation-btns button:focus-visible,
+  .driver-popover-footer-btn:focus-visible {
+    outline: none !important;
+    box-shadow: 0 0 0 3px var(--dk-ring) !important;
+  }
+  .driver-popover-arrow-side-left { border-left-color: var(--dk-surface) !important; }
+  .driver-popover-arrow-side-right { border-right-color: var(--dk-surface) !important; }
+  .driver-popover-arrow-side-top { border-top-color: var(--dk-surface) !important; }
+  .driver-popover-arrow-side-bottom { border-bottom-color: var(--dk-surface) !important; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .driver-fade .driver-overlay,
+    .driver-fade .driver-popover { animation: none !important; }
+  }
+  @media print {
+    :is(dk-tour, doc-tour),
+    .driver-popover,
+    .driver-overlay { display: none !important; }
+  }
 }

@@ -1,4 +1,4 @@
-# docs-kit v1.0.0 — APIs, Schemas, File Trees, KPIs, Charts, Tables, Code, Diffs, JSON, Maps, Math & Icons
+# docs-kit v1.0.0 — Commands, APIs, Schemas, File Trees, KPIs, Charts, Tables, Code, Diffs, JSON, Maps, Math & Icons
 
 ## dk-api
 
@@ -57,6 +57,22 @@ dk-code — highlighted code with file name, line numbers, marked/diff/focus lin
 </dk-code>
 Supports Shiki-style inline line markers: // [!code ++], // [!code --], // [!code focus], // [!code highlight]
 (also # / -- / block or HTML comments). Uses DK.t('copy') for i18n, swaps syntax theme automatically on dk:theme.
+```
+
+## dk-command
+
+```text
+dk-command — synced multi-package-manager / multi-CLI command bar with 1-click Copy and localStorage sync.
+Package manager form (auto-generates npm | pnpm | yarn | bun, synced via localStorage['dk:pm'] + dk:pm event):
+  <dk-command pkg="@tannc26/docs-kit" mode="npx|add|dev|run">init demo.html</dk-command>
+Custom rows form (or Markdown ```cmd fence):
+  <dk-command>
+    <script type="text/plain">
+      npm  | npx @tannc26/docs-kit init
+      brew | brew install docs-kit
+    </script>
+  </dk-command>
+Supports ArrowLeft/ArrowRight/Home/End keyboard navigation and zero external dependencies.
 ```
 
 ## dk-cron

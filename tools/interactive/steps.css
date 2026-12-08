@@ -7,6 +7,77 @@
   .ds-step > :first-child { margin-top: 0; }
   .ds-step > :last-child { margin-bottom: 0; }
   @keyframes ds-in { from { opacity: 0; transform: translateX(6px); } to { opacity: 1; transform: none; } }
+
+  /* Static vertical numbered guide mode (<dk-steps static>) */
+  :is(dk-steps, doc-steps).is-static {
+    margin: .75rem 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    overflow: visible;
+  }
+  .ds-cap {
+    margin-bottom: .6rem;
+    font-size: 12px;
+    font-weight: 560;
+    color: var(--dk-muted);
+  }
+  :is(dk-steps, doc-steps).is-static ol.ds-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    counter-reset: none;
+  }
+  .ds-item {
+    position: relative;
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr);
+    gap: .75rem;
+    padding: 0 0 1.25rem;
+  }
+  .ds-item:last-child { padding-bottom: 0; }
+  .ds-item:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    left: 12.5px;
+    top: 30px;
+    bottom: 4px;
+    width: 1px;
+    background: var(--dk-line);
+  }
+  .ds-num {
+    display: inline-grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--dk-accent) 30%, var(--dk-line));
+    background: var(--dk-accent-soft);
+    color: var(--dk-accent);
+    font: 660 12px/1 var(--dk-mono);
+    font-variant-numeric: tabular-nums;
+    margin-top: .05rem;
+  }
+  .ds-content { min-width: 0; }
+  .ds-title {
+    font-size: 14.5px;
+    font-weight: 640;
+    line-height: 1.38;
+    color: var(--dk-ink);
+    margin-bottom: .32rem;
+  }
+  .ds-body {
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--dk-ink2);
+  }
+  .ds-body > :first-child { margin-top: 0; }
+  .ds-body > :last-child { margin-bottom: 0; }
+
   @media (prefers-reduced-motion: reduce) { .ds-step.on { animation: none; } }
-  @media print { .ds-step { display: block !important; margin-bottom: .75rem; } }
+  @media print {
+    .ds-step { display: block !important; margin-bottom: .75rem; }
+    .ds-item { break-inside: avoid; }
+  }
 }

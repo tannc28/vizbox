@@ -15,6 +15,38 @@
 (() => {
   const NUMBER = /^[-+]?[\d\s.,]*\d[\d\s.,]*%?$/;
 
+  function bindSort(table) {
+    if (!table || !table.hasAttribute('data-sortable') || table.dataset.sortReady) return;
+    table.dataset.sortReady = '1';
+    const ths = [...table.querySelectorAll('thead th')];
+    ths.forEach((th, col) => {
+      th.tabIndex = 0;
+      const run = () => {
+        const dir = th.getAttribute('aria-sort') === 'ascending' ? 'descending' : 'ascending';
+        ths.forEach(x => x.removeAttribute('aria-sort'));
+        th.setAttribute('aria-sort', dir);
+        const body = table.tBodies[0];
+        if (!body) return;
+        const list = [...body.rows];
+        const val = r => {
+          const c = r.cells[col];
+          const raw = c?.dataset.sort ?? c?.textContent.trim() ?? '';
+          const n = parseFloat(raw.replace(/[%,\s]/g, ''));
+          return isNaN(n) ? raw.toLowerCase() : n;
+        };
+        list.sort((a, b) => {
+          const x = val(a), y = val(b);
+          return (x > y ? 1 : x < y ? -1 : 0) * (dir === 'ascending' ? 1 : -1);
+        });
+        list.forEach(r => body.append(r));
+      };
+      th.addEventListener('click', run);
+      th.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); run(); }
+      });
+    });
+  }
+
   class DocTable extends HTMLElement {
     async connectedCallback() {
       if (this._ready) return;
@@ -38,6 +70,7 @@
         + `<tbody>${body.map(r => `<tr>${head.map((_, i) => `<td${numeric[i] ? ' class="num"' : ''}>${cell(r[i])}</td>`).join('')}</tr>`).join('')}</tbody>`
         + '</table>';
       this.replaceChildren(box);
+      bindSort(box.querySelector('table'));
       Docs.enhance(this);
     }
   }

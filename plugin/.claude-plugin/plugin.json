@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "displayName": "docs-kit",
   "description": "Write documentation pages, reports and explainers as one HTML file with the docs-kit CDN: Markdown in, diagrams, charts, sortable tables, maps, terminal replays and API references out.",
+  "license": "MIT",
   "author": {
     "name": "tannc28",
     "url": "https://github.com/tannc28"

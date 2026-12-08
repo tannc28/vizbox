@@ -1,9 +1,9 @@
-/* dk-illust — Studio-grade vector illustration library (48 offline CC0/MIT SVGs + 300+ on-demand CDN scenes).
+/* dk-illust — Studio-grade vector illustration library (46 offline CC0/MIT SVGs + 300+ on-demand CDN scenes).
    Attrs: name="doodle:coffee | human:standing-5 | spot:pipeline | flowbite:woman-working-servers | gitlab:empty-state/empty-ai-catalog-md"
           tone="accent|info|ok|warn|bad|idea|muted" height="210" align="center|left|right"
           caption="..." frame="card|none" (default frameless) flip exportable="true|false"
    Packs:
-     - doodle:*   14 offline Open Doodles editorial ink-and-accent scenes (CC0 Public Domain)
+     - doodle:*   12 offline Open Doodles editorial ink-and-accent scenes (CC0 Public Domain)
      - human:*    12 offline Humaaans flat editorial human figures (CC0 Public Domain)
      - spot:*     22 offline GitLab Pajamas technical spot illustrations (MIT License)
      - flowbite:* 54 on-demand Flowbite 3D product scenes via jsDelivr (MIT, auto Light/Dark)

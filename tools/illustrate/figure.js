@@ -30,7 +30,8 @@
     }
 
     buildBox(media) {
-      const box = make('div', 'df-box');
+      const box = make('div', 'df-box dk-viewable');
+      box.tabIndex = 0;
       box.append(media);
       this.notes.forEach(t => {
         const b = make('button', 'df-pin', String(t.n));
@@ -56,6 +57,7 @@
       box.addEventListener('mouseout', e => { if (pinOf(e)) bubble.hidden = true; });
       box.addEventListener('focusin', e => { const p = pinOf(e); if (p) show(+p.dataset.n); });
       box.addEventListener('focusout', () => { bubble.hidden = true; });
+      const openView = () => DK.openLightbox(box, { node: media, exportable: media.tagName.toLowerCase() === 'svg', filename: 'figure.svg' });
       box.addEventListener('click', e => {
         if (e.target.closest('.df-pin, .df-bubble, .dk-tools-bar')) return;
         if (e.altKey) {
@@ -66,7 +68,11 @@
           return;
         }
         // Unified Panzoom Lightbox (real zoom/pan/wheel/pinch + SVG export!)
-        DK.openLightbox(box, { node: media, exportable: media.tagName.toLowerCase() === 'svg', filename: 'figure.svg' });
+        openView();
+      });
+      box.addEventListener('keydown', e => {
+        if (e.target !== box) return;
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openView(); }
       });
       return box;
     }

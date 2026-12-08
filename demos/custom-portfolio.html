@@ -25,15 +25,22 @@
   body { margin: 0; font: 15px/1.62 "Inter Variable", system-ui, sans-serif; background: var(--site-bg); color: var(--site-ink); -webkit-font-smoothing: antialiased; }
   .nav {
     position: sticky; top: 0; z-index: 30;
-    display: flex; align-items: center; gap: 1rem; padding: .7rem clamp(18px, 3vw, 44px);
+    display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; padding: .65rem clamp(14px, 3vw, 44px);
     background: color-mix(in srgb, var(--site-bg) 92%, transparent); backdrop-filter: blur(8px);
     border-bottom: 1px solid var(--site-border);
   }
   .nav strong { font-size: 14.5px; letter-spacing: -.02em; }
   .nav .pill { font: 600 11px ui-monospace, monospace; padding: .12rem .45rem; border-radius: 999px; background: color-mix(in srgb, var(--site-brand) 12%, transparent); color: var(--site-brand); }
-  .nav nav { margin-left: auto; display: flex; gap: 1.1rem; font-size: 13px; }
-  .nav a { color: var(--site-muted); text-decoration: none; font-weight: 500; }
+  .nav nav { margin-left: auto; display: flex; flex-wrap: wrap; gap: .55rem 1.05rem; font-size: 13px; }
+  .nav a { color: var(--site-muted); text-decoration: none; font-weight: 500; white-space: nowrap; }
   .nav a:hover { color: var(--site-ink); }
+  @media (max-width: 520px) {
+    .nav { gap: .4rem .65rem; padding: .55rem 14px; }
+    .nav .pill { display: none; }
+    .nav nav { gap: .4rem .7rem; font-size: 12.5px; }
+    .foot form { flex-wrap: wrap; width: 100%; }
+    .foot input { flex: 1 1 160px; min-width: 0; }
+  }
 
   .wrap { width: 100%; padding: 1.6rem clamp(18px, 3vw, 48px) 3.5rem; }
   .hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(20px, 3vw, 48px); align-items: end; padding-bottom: 1.4rem; border-bottom: 1px solid var(--site-border); margin-bottom: 1.6rem; }
@@ -85,7 +92,7 @@
     <div class="panel span-2" id="story">
       <h2>1. What actually happens during a 30-second downstream slowdown</h2>
       <p class="sub">Drawn declaratively with <code>&lt;dk-scene style="clean" layout="strip"&gt;</code> — hover any illustration to inspect or copy standalone SVG.</p>
-      <dk-scene style="clean" layout="strip" cols="3" body="bean">
+      <dk-scene style="clean" layout="strip" cols="3" body="editorial">
         <dk-panel title="1 · Slow gateway">
           <dk-actor id="c" pose="hold-phone" prop="phone" at="25,70">Shopper</dk-actor>
           <dk-prop id="s" kind="server" at="76,64" tone="warn">Payment API</dk-prop>

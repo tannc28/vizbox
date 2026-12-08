@@ -1,0 +1,121 @@
+/* dk-callout — headless admonition styles (Swiss Studio Crisp, @layer dk.components). */
+@layer dk.components {
+  :is(dk-callout, doc-callout) {
+    --dkco-accent: var(--dk-accent);
+    --dkco-bg: var(--dk-surface);
+    --dkco-line: var(--dk-line);
+    display: block;
+    margin: .65rem 0;
+    padding: .62rem .85rem;
+    border: 1px solid var(--dkco-line);
+    border-left: 3px solid var(--dkco-accent);
+    border-radius: var(--dk-radius);
+    background: var(--dkco-bg);
+    color: var(--dk-ink);
+    font-family: var(--dk-sans);
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+
+  :is(dk-callout, doc-callout)[data-tone="info"] {
+    --dkco-accent: var(--dk-accent);
+    --dkco-bg: var(--dk-info-bg);
+    --dkco-line: var(--dk-info-line, var(--dk-line));
+  }
+  :is(dk-callout, doc-callout)[data-tone="tip"] {
+    --dkco-accent: var(--dk-idea);
+    --dkco-bg: var(--dk-idea-bg);
+    --dkco-line: var(--dk-idea-line, var(--dk-line));
+  }
+  :is(dk-callout, doc-callout)[data-tone="ok"] {
+    --dkco-accent: var(--dk-ok);
+    --dkco-bg: var(--dk-ok-bg);
+    --dkco-line: var(--dk-ok-line, var(--dk-line));
+  }
+  :is(dk-callout, doc-callout)[data-tone="warn"] {
+    --dkco-accent: var(--dk-warn);
+    --dkco-bg: var(--dk-warn-bg);
+    --dkco-line: var(--dk-warn-line, var(--dk-line));
+  }
+  :is(dk-callout, doc-callout)[data-tone="danger"] {
+    --dkco-accent: var(--dk-bad);
+    --dkco-bg: var(--dk-bad-bg);
+    --dkco-line: var(--dk-bad-line, var(--dk-line));
+  }
+
+  /* Reset native <details> so shells/base.css card styling never double-boxes */
+  :is(dk-callout, doc-callout) details.dkco-details {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  :is(dk-callout, doc-callout) .dkco-head {
+    display: flex;
+    align-items: center;
+    gap: .42rem;
+    font-size: 13px;
+    font-weight: 640;
+    line-height: 1.35;
+    color: var(--dkco-accent);
+  }
+  :is(dk-callout, doc-callout) summary.dkco-head {
+    list-style: none;
+    cursor: pointer;
+    padding: 0;
+    margin: 0;
+    border-radius: 5px;
+    user-select: none;
+  }
+  :is(dk-callout, doc-callout) summary.dkco-head::-webkit-details-marker { display: none; }
+  :is(dk-callout, doc-callout) summary.dkco-head:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--dk-ring);
+  }
+
+  .dkco-ico {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    color: var(--dkco-accent);
+  }
+  .dkco-ico .ico { width: 15px; height: 15px; }
+  .dkco-title { flex: 1; min-width: 0; }
+  .dkco-chev {
+    flex: none;
+    font-size: 11px;
+    color: var(--dk-muted);
+    transition: transform .15s var(--dk-ease);
+  }
+  :is(dk-callout, doc-callout) details.dkco-details[open] > summary.dkco-head .dkco-chev {
+    transform: rotate(90deg);
+  }
+
+  .dkco-body {
+    margin-top: .32rem;
+    color: var(--dk-ink2);
+  }
+  .dkco-body:empty { display: none; }
+  .dkco-body > :first-child { margin-top: 0; }
+  .dkco-body > :last-child { margin-bottom: 0; }
+  .dkco-body code {
+    font-family: var(--dk-mono);
+    font-size: .88em;
+    padding: .08em .34em;
+    border-radius: 4px;
+    background: var(--dk-code);
+    color: var(--dk-ink);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dkco-chev { transition: none; }
+  }
+  @media print {
+    :is(dk-callout, doc-callout) { break-inside: avoid; }
+    .dkco-chev { display: none; }
+  }
+}

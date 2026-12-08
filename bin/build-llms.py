@@ -17,11 +17,11 @@ CDN = f"https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@{VERSION}"
 KIT_URL = re.compile(r"https://cdn\.jsdelivr\.net/(?:gh/tannc28/docs-kit|npm/(?:@tannc26/)?docs-kit)@[^/\s\"'`)]+")
 
 GROUPS = [
-    ("illustrate", "Illustrations, Stick Figures, Storyboards & Conceptual Diagrams"),
+    ("illustrate", "Editorial Illustrations, Storyboards & Conceptual Diagrams"),
     ("flow", "System Flows, Swimlanes, Diagrams & Arrows"),
     ("web", "Web & Mobile UI Mockups, Device Frames & Live Sandboxes"),
-    ("interactive", "Reactive State, Tabs, Compare, Drawers, Sidenotes, Scrollytelling & Copy-MD"),
-    ("data", "APIs, Schemas, File Trees, KPIs, Charts, Tables, Code, Diffs, JSON, Maps, Math & Icons"),
+    ("interactive", "Callouts, Cards, Steps, Reactive State, Tabs, Drawers, Sidenotes, Scrollytelling & Copy-MD"),
+    ("data", "Commands, APIs, Schemas, File Trees, KPIs, Charts, Tables, Code, Diffs, JSON, Maps, Math & Icons"),
 ]
 
 def pinned(text):
@@ -42,7 +42,15 @@ def tags_of(path):
     tags = re.findall(r"DK\.define\('([a-z0-9-]+)'", raw)
     if not tags:
         tags = re.findall(r"customElements\.define\('([a-z0-9-]+)'", raw)
-    return sorted(set(tags))
+    seen = []
+    for t in tags:
+        if t not in seen:
+            seen.append(t)
+    primary = f"dk-{path.stem}"
+    if primary in seen:
+        seen.remove(primary)
+        seen.insert(0, primary)
+    return seen
 
 def plugin_manifest():
     path = KIT / "plugin/.claude-plugin/plugin.json"
@@ -62,6 +70,7 @@ def build_shells_pack():
         "",
         f"Headless (0% global CSS): `<script src=\"{CDN}/core.js\" defer></script>`",
         f"Instant Page (opt-in shell): `<script src=\"{CDN}/page.js\" data-shell=\"blog\"></script>`",
+        "MCP Server (zero-dep stdio): `claude mcp add docs-kit -- npx -y @tannc26/docs-kit mcp`",
         "",
         "## Available Shells (`@layer dk.shell`)",
         "",
@@ -74,14 +83,15 @@ def build_shells_pack():
         "- `none`: Markdown + `<dk-*>` tools with zero layout CSS.",
         "- Density modes: add `data-density=\"compact\"` (dense reference/runbook) or `data-density=\"airy\"` (roomy editorial) on `<script src=\"page.js\">` or `<html>`.",
         "",
-        "## Built-in Themes (`data-theme=\"…\"` on `<html>`)",
-        "- `light`, `dark` (auto-follows OS), `sepia` (warm paper), `paper` (editorial teal/cream), `blueprint` (dark technical navy).",
+        "## Built-in Themes (`data-theme=\"…\"` on `<html>` — 6 WCAG AA themes)",
+        "- `light`, `paper` (editorial teal/cream), `mono` (monochrome Swiss graphite), `sepia` (warm paper), `dark` (auto-follows OS when `data-theme` is unset), `blueprint` (dark technical navy).",
         "- Override any `--dk-*` token (`--dk-accent`, `--dk-bg`, `--dk-surface`, `--dk-ink`, `--dk-sans`, `--dk-serif`, `--dk-sketch`, `--dk-radius`) in plain `<style>` — never needs `!important`.",
         "",
         "## Extension Hooks (`window.DK`)",
         "- `DK.configure({ theme, themes, labels, mermaid, echarts, rough })`",
         "- `DK.registerTool(tag, spec)` · `DK.registerFence(lang, fn)` · `DK.registerLib(name, spec)`",
         "- `DK.registerStamp(name, fn)` · `DK.registerDiagram(type, fn)` · `DK.registerTheme(name, vars)` · `DK.registerIcon(name, svg)`",
+        "- `DK.serializeSVG(svgEl)` · `DK.exportPNG(svgEl, { scale: 2, mode: 'copy' | 'download' })` · `DK.toMarkdown(root)`",
         "",
     ]
     return "\n".join(lines)
@@ -91,16 +101,17 @@ def build():
     router = [
         "# docs-kit",
         "",
-        "> Zero-build CDN toolbox for illustrations (stick figures, storyboards, conceptual diagrams), multi-zone flows,",
-        "> interactive web mockups, live HTML sandboxes, reactive explainers, charts, and multi-shell pages. Headless-first, zero lock-in.",
+        "> 51 zero-build CDN web components for editorial illustrations, storyboards, conceptual diagrams, multi-zone flows,",
+        "> API contracts, interactive web mockups, live HTML sandboxes, reactive explainers, charts, and multi-shell pages. Headless-first, zero lock-in.",
         "",
         f"- Headless (0% layout CSS, any blog/site): `<script src=\"{CDN}/core.js\" defer></script>`",
         f"- Instant Page (`doc|blog|magazine|slides|bento|none`): `<script src=\"{CDN}/page.js\" data-shell=\"blog\"></script>`",
+        "- Zero-dep CLI & MCP Server: `npx @tannc26/docs-kit init demo.html` · `claude mcp add docs-kit -- npx -y @tannc26/docs-kit mcp`",
         "",
         "## Progressive Topic Packs (read only what you need)",
         "",
         f"- [Guide & Decision Tree]({CDN}/AGENTS.md): start here — mode selection, compact DSLs, rules",
-        f"- [Shells, Themes & Extension API]({CDN}/llms/shells.txt): 5 shells, 5 themes, headless opt-outs, `window.DK` hooks",
+        f"- [Shells, Themes & Extension API]({CDN}/llms/shells.txt): 5 shells, 6 themes (`light|paper|mono|sepia|dark|blueprint`), headless opt-outs, `window.DK` hooks",
     ]
     all_ref = []
     for gdir, gtitle in GROUPS:
@@ -114,7 +125,11 @@ def build():
             pack_lines += [f"## {heading}", "", "```text", hdr, "```", ""]
             all_ref += [f"### {heading}", "", "```text", hdr, "```", ""]
             if ts:
-                tag_summaries.append(f"`<{ts[0]}>`")
+                tag_summaries.extend(f"`<{t}>`" for t in ts)
+            elif p.stem == "stamps":
+                tag_summaries.append("`DK_STAMPS`")
+        if gdir == "flow":
+            tag_summaries.append("`pre.mermaid`")
         out[f"llms/{gdir}.txt"] = "\n".join(pack_lines).rstrip() + "\n"
         router.append(f"- [{gtitle}]({CDN}/llms/{gdir}.txt): {', '.join(tag_summaries)}")
 
@@ -125,7 +140,8 @@ def build():
         "## Complete Single-File Reference & Examples",
         "",
         f"- [Full reference]({CDN}/llms-full.txt): guide + runtime + every tool reference in one file",
-        f"- [Public Portal]({CDN}/portal/index.html): interactive catalog & visual builder",
+        f"- [Public Portal]({CDN}/index.html): interactive 51-tool catalog & live theme playground",
+        f"- [Visual Studio Builder]({CDN}/portal/builder.html): shareable `#s=` diagrams, illustrations & 2x PNG export",
         f"- [Gallery]({CDN}/gallery.html): every component running live",
         "",
     ]
@@ -145,7 +161,7 @@ def build():
         "---",
         "name: docs-kit",
         "description: Build visual HTML pages, blogs, explainers, specs, slide decks, or standalone illustrations"
-        " (stick figures, storyboards, conceptual diagrams, multi-zone flows, web mockups, live sandboxes, charts) with"
+        " (editorial illustrations, storyboards, conceptual diagrams, multi-zone flows, API contracts, web mockups, live sandboxes, charts) with"
         " docs-kit v1.0 CDN — headless core.js or multi-shell page.js. Zero lock-in.",
         "---",
         "",
@@ -154,7 +170,7 @@ def build():
         "## 5. Component reference",
         "",
         "Every `<dk-*>` tool's attributes and DSL syntax live in `reference.md` next to this file (or topic packs under `llms/`).",
-        "After writing a page, run `docs-kit-check <page.html>` (when Chrome is available) to catch DOM, JS, overflow and SVG errors.",
+        "After writing a page, run `npx @tannc26/docs-kit check <page.html>` or `docs-kit-check <page.html>` (when Chrome is available) to catch DOM, JS, broken-image, overflow and SVG errors.",
         "",
     ])
     ref_doc = "\n".join([f"# docs-kit v{VERSION} tool reference", "", "Generated from `tools/*/*.js` headers.", "", *all_ref]).rstrip() + "\n"

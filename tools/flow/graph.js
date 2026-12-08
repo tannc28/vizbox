@@ -1,5 +1,5 @@
 /* dk-graph — auto-laid-out architecture & dependency graph with compound clusters (Cytoscape + dagre).
-   <dk-graph height="420" [direction="LR|TB"]>
+   <dk-graph height="340" [direction="LR|TB"]>
      <script type="application/json">{
        "groups": [{ "id": "edge", "label": "Edge Site" }],
        "nodes": [{ "id": "api", "label": "API", "group": "service", "parent": "edge", "note": "…" }],
@@ -29,13 +29,20 @@
         + '<span class="sp"></span><span class="dgraph-legend"></span></div><div class="dgraph-box"></div>'
         + `<div class="dgraph-note muted">${DK.esc(DK.t('graphHint'))}</div>`;
       const box = this.querySelector('.dgraph-box');
-      box.style.height = `${parseInt(this.getAttribute('height'), 10) || 420}px`;
+      box.style.height = `${parseInt(this.getAttribute('height'), 10) || 340}px`;
       try { await DK.lib('cytoscape'); } catch (e) { return DK.fail(this, `dk-graph: ${e.message}`); }
       if (!registered && window.cytoscapeDagre) { try { cytoscape.use(window.cytoscapeDagre); } catch {} registered = true; }
 
       const v = n => DK.token(n);
       const groups = [...new Set(nodes.map(n => n.group || 'other'))];
-      this.querySelector('.dgraph-legend').innerHTML = groups.map(g => `<span><i style="border-color:${v(TONES[g] || TONES.other)}"></i>${DK.esc(g)}</span>`).join('');
+      const legendEl = this.querySelector('.dgraph-legend');
+      const renderLegend = () => {
+        legendEl.innerHTML = groups.map(g => {
+          const tok = TONES[g] || TONES.other;
+          return `<span><i style="border-color:var(${tok}, ${v(tok)})"></i>${DK.esc(g)}</span>`;
+        }).join('');
+      };
+      renderLegend();
 
       const buildStyle = () => {
         const labelWidth = n => Math.max(90, Math.min(200, (n.data('label') || '').length * 7.4 + 28));
@@ -84,6 +91,7 @@
       });
       this._ro.observe(box);
       this._onTheme = () => {
+        renderLegend();
         nodes.forEach(n => cy.getElementById(n.id)?.data('color', v(TONES[n.group] || TONES.other)));
         cy.style(buildStyle());
       };

@@ -29,9 +29,12 @@
         return t;
       });
       list.addEventListener('keydown', e => {
-        const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-        if (!d) return;
-        const i = (this.current + d + panels.length) % panels.length;
+        let i = null;
+        if (e.key === 'ArrowRight') i = (this.current + 1) % panels.length;
+        else if (e.key === 'ArrowLeft') i = (this.current - 1 + panels.length) % panels.length;
+        else if (e.key === 'Home') i = 0;
+        else if (e.key === 'End') i = panels.length - 1;
+        if (i === null) return;
         this.select(i);
         this.tabs[i].focus();
         e.preventDefault();

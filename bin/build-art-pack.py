@@ -233,7 +233,7 @@ def main():
         meta.append((key, len(body)))
 
     js = (
-        '/* dk-art-pack — Curated offline vector illustration library for <dk-illust> (48 SVGs).\n'
+        f'/* dk-art-pack — Curated offline vector illustration library for <dk-illust> ({len(items)} SVGs).\n'
         '   Lazy-loaded ONLY when <dk-illust> is present on a page.\n'
         '   Licenses:\n'
         '     - doodle:*  Open Doodles by Pablo Stanley (CC0 Public Domain)\n'

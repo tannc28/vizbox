@@ -178,5 +178,14 @@
   .uc dl { display: grid; grid-template-columns: 145px minmax(0, 1fr); gap: .1rem .9rem; margin: .5rem 0; }
   .uc dt { font-size: 12px; font-weight: 560; color: var(--dk-muted); padding-top: .25rem; }
   .uc dd { margin: 0; padding: .2rem 0 .4rem; border-bottom: 1px dashed var(--dk-line); }
+  @media (max-width: 600px) {
+    .uc dl { grid-template-columns: 1fr; }
+    .uc dt { padding-bottom: 0; }
+  }
   .uc.is-hidden { display: none; }
+
+  @media print {
+    .page, .page.toc-collapsed { display: block; }
+    .page.toc-collapsed main, main { padding: 0; }
+  }
 }

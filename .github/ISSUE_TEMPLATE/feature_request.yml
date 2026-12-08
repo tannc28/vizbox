@@ -1,0 +1,48 @@
+name: Feature Request
+description: Propose a new tool, diagram type, character stamp, theme, CLI command, or MCP capability.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        `docs-kit` stays fast and zero-build by keeping `core.js` lean and lazy-loading everything else.
+        Tell us the real-world doc or explainer problem this unlocks.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What are you trying to explain, illustrate, or automate that is hard today?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed API, DSL, or behavior
+      description: Show the HTML tag, Markdown fence, CLI flag, or MCP tool call you would like to write.
+      render: markdown
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Visual / Illustration tool (<dk-illust>, <dk-scene>, <dk-diagram>, <dk-flow>)
+        - Interactive / Data / Web component
+        - Shells / Themes / Accessibility / Print
+        - CLI / Static Baker / SVG-PNG Export
+        - MCP Server / llms.txt / AI Agent UX
+        - Editor / Framework integration
+        - Documentation / Recipes / Starters
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered (optional)
+      description: Could this be solved with `DK.registerTool()`, `DK.registerStamp()`, or a recipe?

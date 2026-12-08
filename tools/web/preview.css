@@ -16,4 +16,6 @@
   .dkpv-code { border-top: 1px solid var(--dk-line); background: var(--dk-code); }
   .dkpv-code pre { margin: 0; padding: .85rem 1rem; overflow-x: auto; font: 12.5px/1.55 var(--dk-mono); color: var(--dk-ink); border: 0; border-radius: 0; background: transparent; }
   .dkpv-editor { display: block; width: 100%; min-height: 180px; padding: .85rem 1rem; border: 0; background: var(--dk-code); color: var(--dk-ink); font: 12.5px/1.55 var(--dk-mono); resize: vertical; outline: none; }
+  @media (prefers-reduced-motion: reduce) { .dkpv-frame { transition: none; } }
+  @media print { .dkpv-bar { display: none !important; } }
 }

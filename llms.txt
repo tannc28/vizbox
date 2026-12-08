@@ -1,23 +1,25 @@
 # docs-kit
 
-> Zero-build CDN toolbox for illustrations (stick figures, storyboards, conceptual diagrams), multi-zone flows,
-> interactive web mockups, live HTML sandboxes, reactive explainers, charts, and multi-shell pages. Headless-first, zero lock-in.
+> 51 zero-build CDN web components for editorial illustrations, storyboards, conceptual diagrams, multi-zone flows,
+> API contracts, interactive web mockups, live HTML sandboxes, reactive explainers, charts, and multi-shell pages. Headless-first, zero lock-in.
 
 - Headless (0% layout CSS, any blog/site): `<script src="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/core.js" defer></script>`
 - Instant Page (`doc|blog|magazine|slides|bento|none`): `<script src="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/page.js" data-shell="blog"></script>`
+- Zero-dep CLI & MCP Server: `npx @tannc26/docs-kit init demo.html` · `claude mcp add docs-kit -- npx -y @tannc26/docs-kit mcp`
 
 ## Progressive Topic Packs (read only what you need)
 
 - [Guide & Decision Tree](https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/AGENTS.md): start here — mode selection, compact DSLs, rules
-- [Shells, Themes & Extension API](https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms/shells.txt): 5 shells, 5 themes, headless opt-outs, `window.DK` hooks
-- [Illustrations, Stick Figures, Storyboards & Conceptual Diagrams](https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms/illustrate.txt): `<dk-diagram>`, `<dk-excalidraw>`, `<dk-figure>`, `<dk-illust>`, `<dk-scene>`, `<dk-svg>`
-- [System Flows, Swimlanes, Diagrams & Arrows](https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms/flow.txt): `<dk-arrow>`, `<dk-flow>`, `<dk-graph>`, `<dk-seq>`
+- [Shells, Themes & Extension API](https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms/shells.txt): 5 shells, 6 themes (`light|paper|mono|sepia|dark|blueprint`), headless opt-outs, `window.DK` hooks
+- [Editorial Illustrations, Storyboards & Conceptual Diagrams](https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms/illustrate.txt): `<dk-diagram>`, `<dk-excalidraw>`, `<dk-figure>`, `<dk-illust>`, `<dk-scene>`, `DK_STAMPS`, `<dk-svg>`
+- [System Flows, Swimlanes, Diagrams & Arrows](https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms/flow.txt): `<dk-arrow>`, `<dk-flow>`, `<dk-graph>`, `<dk-seq>`, `pre.mermaid`
 - [Web & Mobile UI Mockups, Device Frames & Live Sandboxes](https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms/web.txt): `<dk-device>`, `<dk-mock>`, `<dk-preview>`
-- [Reactive State, Tabs, Compare, Drawers, Sidenotes, Scrollytelling & Copy-MD](https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms/interactive.txt): `<dk-compare>`, `<dk-copy-md>`, `<dk-drawer>`, `<dk-mark>`, `<dk-note>`, `<dk-peek>`, `<dk-scrolly>`, `<dk-sidenote>`, `<dk-out>`, `<dk-steps>`, `<dk-tabs>`, `<dk-glossary>`, `<dk-timeline>`, `<dk-tour>`, `<dk-video>`, `<dk-zoom>`
-- [APIs, Schemas, File Trees, KPIs, Charts, Tables, Code, Diffs, JSON, Maps, Math & Icons](https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms/data.txt): `<dk-api>`, `<dk-cast>`, `<dk-chart>`, `<dk-code>`, `<dk-cron>`, `<dk-diff>`, `<dk-icon>`, `<dk-json>`, `<dk-kpi>`, `<dk-map>`, `<dk-math>`, `<dk-schema>`, `<dk-table>`, `<dk-tree>`, `<dk-vega>`
+- [Callouts, Cards, Steps, Reactive State, Tabs, Drawers, Sidenotes, Scrollytelling & Copy-MD](https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms/interactive.txt): `<dk-callout>`, `<dk-cards>`, `<dk-card>`, `<dk-compare>`, `<dk-copy-md>`, `<dk-drawer>`, `<dk-mark>`, `<dk-note>`, `<dk-peek>`, `<dk-scrolly>`, `<dk-sidenote>`, `<dk-state>`, `<dk-slider>`, `<dk-toggle>`, `<dk-select>`, `<dk-out>`, `<dk-steps>`, `<dk-tabs>`, `<dk-term>`, `<dk-glossary>`, `<dk-timeline>`, `<dk-tour>`, `<dk-video>`, `<dk-zoom>`
+- [Commands, APIs, Schemas, File Trees, KPIs, Charts, Tables, Code, Diffs, JSON, Maps, Math & Icons](https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms/data.txt): `<dk-api>`, `<dk-cast>`, `<dk-chart>`, `<dk-code>`, `<dk-command>`, `<dk-cron>`, `<dk-diff>`, `<dk-icon>`, `<dk-json>`, `<dk-kpi>`, `<dk-map>`, `<dk-math>`, `<dk-schema>`, `<dk-table>`, `<dk-tree>`, `<dk-vega>`
 
 ## Complete Single-File Reference & Examples
 
 - [Full reference](https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms-full.txt): guide + runtime + every tool reference in one file
-- [Public Portal](https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/portal/index.html): interactive catalog & visual builder
+- [Public Portal](https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/index.html): interactive 51-tool catalog & live theme playground
+- [Visual Studio Builder](https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/portal/builder.html): shareable `#s=` diagrams, illustrations & 2x PNG export
 - [Gallery](https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/gallery.html): every component running live

@@ -1,0 +1,88 @@
+name: 'docs-kit Render SVG'
+description: 'Render docs-kit diagrams, storyboards, and illustrations to standalone Light/Dark SVGs (and optional 2x Retina PNGs) with zero build setup.'
+author: 'tannc28'
+
+branding:
+  icon: 'image'
+  color: 'blue'
+
+inputs:
+  input:
+    description: 'Path to an HTML page or Markdown snippet containing docs-kit visuals.'
+    required: true
+  output-dir:
+    description: 'Directory where exported SVG/PNG files will be written.'
+    required: false
+    default: 'assets/rendered'
+  theme:
+    description: 'Theme mode to render: light, dark, both, paper, mono, sepia, or blueprint.'
+    required: false
+    default: 'both'
+  selector:
+    description: 'Optional CSS selector to target specific elements (e.g. "dk-scene, pre.mermaid").'
+    required: false
+    default: ''
+  png:
+    description: 'Set to "true" to also export high-DPI Retina PNG screenshots.'
+    required: false
+    default: 'false'
+  scale:
+    description: 'Device scale factor for PNG export (default: 2).'
+    required: false
+    default: '2'
+  node-version:
+    description: 'Node.js version to use (minimum 20; 22+ recommended for built-in WebSocket).'
+    required: false
+    default: '22'
+  package-version:
+    description: 'npm version of @tannc26/docs-kit (e.g. "latest", "1.0.0", or "local" to invoke ./bin/cli.mjs).'
+    required: false
+    default: 'latest'
+
+outputs:
+  output-dir:
+    description: 'Directory containing exported assets.'
+    value: ${{ inputs.output-dir }}
+  files:
+    description: 'Comma-separated list of exported SVG/PNG files.'
+    value: ${{ steps.render.outputs.files }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ inputs.node-version }}
+
+    - name: Export docs-kit visuals
+      id: render
+      shell: bash
+      env:
+        DK_INPUT: ${{ inputs.input }}
+        DK_OUTPUT_DIR: ${{ inputs.output-dir }}
+        DK_THEME: ${{ inputs.theme }}
+        DK_SELECTOR: ${{ inputs.selector }}
+        DK_PNG: ${{ inputs.png }}
+        DK_SCALE: ${{ inputs.scale }}
+        DK_PKG_VER: ${{ inputs.package-version }}
+      run: |
+        set -euo pipefail
+        mkdir -p "$DK_OUTPUT_DIR"
+
+        ARGS=(export-svg "$DK_INPUT" -o "$DK_OUTPUT_DIR" --theme "$DK_THEME" --scale "$DK_SCALE")
+        if [ -n "$DK_SELECTOR" ]; then
+          ARGS+=(--selector "$DK_SELECTOR")
+        fi
+        if [ "$DK_PNG" = "true" ]; then
+          ARGS+=(--png)
+        fi
+
+        if [ "$DK_PKG_VER" = "local" ]; then
+          node ./bin/cli.mjs "${ARGS[@]}"
+        else
+          npx -y "@tannc26/docs-kit@${DK_PKG_VER}" "${ARGS[@]}"
+        fi
+
+        FILES=$(find "$DK_OUTPUT_DIR" -maxdepth 1 -type f \( -name '*.svg' -o -name '*.png' \) | sort | paste -sd ',' -)
+        echo "files=${FILES}" >> "$GITHUB_OUTPUT"

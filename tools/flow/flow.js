@@ -387,11 +387,13 @@
 
     _routePlan(rects) {
       const lanes = [];
+      const sideLanes = [];
       const ports = new Map();
+      const sidePorts = new Map();
       const bypass = new Map();
-      const addPort = (key, entry) => {
-        if (!ports.has(key)) ports.set(key, []);
-        ports.get(key).push(entry);
+      const addPort = (map, key, entry) => {
+        if (!map.has(key)) map.set(key, []);
+        map.get(key).push(entry);
       };
 
       this.hops.forEach((h, idx) => {
@@ -404,6 +406,26 @@
         const blocked = hitsAny(p0, p1, rects, new Set([h.from, h.to]));
         if (!h.back && !blocked) return;
 
+        // Vertical single-column stack: route back/blocked edges along a clean right-side gutter, never through cards
+        if (Math.abs(acx - bcx) < 20) {
+          const minY = Math.min(a.y, b.y) - 4, maxY = Math.max(a.y + a.h, b.y + b.h) + 4;
+          let maxRight = Math.max(a.x + a.w, b.x + b.w);
+          rects.forEach(r => {
+            if (r.y + r.h > minY && r.y < maxY && r.x + r.w > maxRight) maxRight = r.x + r.w;
+          });
+
+          const y0 = Math.min(acy, bcy), y1 = Math.max(acy, bcy);
+          let laneIdx = sideLanes.findIndex(iv => iv.every(([a1, a2]) => y1 + 10 < a1 || y0 - 10 > a2));
+          if (laneIdx < 0) { laneIdx = sideLanes.length; sideLanes.push([]); }
+          sideLanes[laneIdx].push([y0, y1]);
+
+          const info = { side: 'right', laneIdx, maxRight, sy: acy, ey: bcy };
+          bypass.set(idx, info);
+          addPort(sidePorts, h.from, { idx, end: 'from', otherY: bcy, laneIdx });
+          addPort(sidePorts, h.to, { idx, end: 'to', otherY: acy, laneIdx });
+          return;
+        }
+
         const minX = Math.min(a.x, b.x) - 4, maxX = Math.max(a.x + a.w, b.x + b.w) + 4;
         let maxBot = Math.max(a.y + a.h, b.y + b.h);
         rects.forEach(r => {
@@ -415,10 +437,10 @@
         if (laneIdx < 0) { laneIdx = lanes.length; lanes.push([]); }
         lanes[laneIdx].push([s0, s1]);
 
-        const info = { laneIdx, maxBot, sx: acx, ex: bcx };
+        const info = { side: 'below', laneIdx, maxBot, sx: acx, ex: bcx };
         bypass.set(idx, info);
-        addPort(h.from, { idx, side: 'from', otherX: bcx, nodeX: acx, laneIdx });
-        addPort(h.to, { idx, side: 'to', otherX: acx, nodeX: bcx, laneIdx });
+        addPort(ports, h.from, { idx, side: 'from', otherX: bcx, nodeX: acx, laneIdx });
+        addPort(ports, h.to, { idx, side: 'to', otherX: acx, nodeX: bcx, laneIdx });
       });
 
       // Spread multiple bottom-edge connectors on the same node so outer lanes drop outside inner turns
@@ -441,7 +463,26 @@
         });
       });
 
-      return { bypass, laneCount: lanes.length };
+      // Spread multiple right-edge connectors on the same node in vertical gutter mode
+      sidePorts.forEach((list, key) => {
+        if (list.length <= 1) return;
+        const r = rects.get(key);
+        const cy = r.y + r.h / 2;
+        list.sort((u, v) => {
+          const uDir = Math.sign(u.otherY - cy), vDir = Math.sign(v.otherY - cy);
+          if (uDir !== vDir) return uDir - vDir;
+          return uDir < 0 ? u.laneIdx - v.laneIdx : v.laneIdx - u.laneIdx;
+        });
+        list.forEach((p, k) => {
+          const frac = 0.3 + (k / (list.length - 1)) * 0.4;
+          const py = r.y + r.h * frac;
+          const info = bypass.get(p.idx);
+          if (p.end === 'from') info.sy = py;
+          else info.ey = py;
+        });
+      });
+
+      return { bypass, laneCount: lanes.length, sideLaneCount: sideLanes.length };
     }
 
     routeEdge(h, rects, idx, offset = 0, plan = null) {
@@ -463,8 +504,31 @@
       const p0 = border(a, bcx, bcy), p1 = border(b, acx, acy);
       const bp = plan?.bypass.get(idx);
 
-      // Back / return edge or blocked hop: staggered non-overlapping below lanes
+      // Back / return edge or blocked hop: right-side gutter for vertical stacks, staggered below lanes otherwise
       if (bp || h.back || hitsAny(p0, p1, rects, new Set([h.from, h.to]))) {
+        const isRight = bp ? bp.side === 'right' : Math.abs(acx - bcx) < 20;
+        if (isRight) {
+          const laneIdx = bp ? bp.laneIdx : 0;
+          const baseRight = bp ? bp.maxRight : Math.max(a.x + a.w, b.x + b.w);
+          const xEdge = baseRight + 14 + laneIdx * 18;
+          const sx = a.x + a.w + 1, sy = bp ? bp.sy : acy;
+          const ex = b.x + b.w + 2, ey = bp ? bp.ey : bcy;
+          let d;
+          if (this._route === 'ortho') {
+            d = `M${sx.toFixed(1)} ${sy.toFixed(1)} H${xEdge.toFixed(1)} V${ey.toFixed(1)} H${ex.toFixed(1)}`;
+          } else {
+            const dy = ey - sy;
+            const dir = Math.sign(dy) || 1;
+            const r = Math.min(10, Math.abs(dy) / 2, Math.max(0, xEdge - Math.max(sx, ex)));
+            d = `M${sx.toFixed(1)} ${sy.toFixed(1)} H${(xEdge - r).toFixed(1)} Q${xEdge.toFixed(1)} ${sy.toFixed(1)} ${xEdge.toFixed(1)} ${(sy + dir * r).toFixed(1)} V${(ey - dir * r).toFixed(1)} Q${xEdge.toFixed(1)} ${ey.toFixed(1)} ${(xEdge - r).toFixed(1)} ${ey.toFixed(1)} H${ex.toFixed(1)}`;
+          }
+          return {
+            d,
+            mid: [xEdge, (sy + ey) / 2],
+            pad: 'right',
+            laneX: xEdge,
+          };
+        }
         const laneIdx = bp ? bp.laneIdx : 0;
         const baseBot = bp ? bp.maxBot : Math.max(a.y + a.h, b.y + b.h);
         const yEdge = baseBot + 20 + laneIdx * 28;
@@ -506,7 +570,7 @@
         const sy = down ? a.y + a.h + 1 : a.y - 1;
         const ey = down ? b.y - 2 : b.y + b.h + 2;
         const x = (acx + bcx) / 2 + offset;
-        return { d: `M${x.toFixed(1)} ${sy.toFixed(1)} L${x.toFixed(1)} ${ey.toFixed(1)}`, mid: [x, (sy + ey) / 2 - 4], pad: null };
+        return { d: `M${x.toFixed(1)} ${sy.toFixed(1)} L${x.toFixed(1)} ${ey.toFixed(1)}`, mid: [x, (sy + ey) / 2 + 1], pad: null };
       }
 
       // Clean corridor routing across rows (e.g., 2x2 grid top-right -> bottom-left: stays strictly in gap)
@@ -586,17 +650,23 @@
       const offsets = this._edgeOffsets();
       const plan = this._routePlan(rects);
       const paths = [], labels = [], placed = [];
-      let needSelf = false, needAbove = false, needBelow = false, needLblTop = false, needLblBot = false;
-      let maxLaneY = 0, maxNodeBot = 0;
-      rects.forEach(r => { if (r.y + r.h > maxNodeBot) maxNodeBot = r.y + r.h; });
+      let needSelf = false, needAbove = false, needBelow = false, needRight = false, needLblTop = false, needLblBot = false;
+      let maxLaneY = 0, maxNodeBot = 0, maxLaneX = 0, maxNodeRight = 0;
+      rects.forEach(r => {
+        if (r.y + r.h > maxNodeBot) maxNodeBot = r.y + r.h;
+        if (r.x + r.w > maxNodeRight) maxNodeRight = r.x + r.w;
+      });
+      const stageW = this.stage.clientWidth;
 
       this.hops.forEach((h, idx) => {
-        const { d, mid, altMid, pad, laneY } = this.routeEdge(h, rects, idx, offsets[idx], plan);
+        const { d, mid, altMid, pad, laneY, laneX } = this.routeEdge(h, rects, idx, offsets[idx], plan);
         if (!d) return;
         if (pad === 'self') needSelf = true;
         if (pad === 'above') needAbove = true;
         if (pad === 'below') needBelow = true;
+        if (pad === 'right') needRight = true;
         if (laneY && laneY > maxLaneY) maxLaneY = laneY;
+        if (laneX && laneX > maxLaneX) maxLaneX = laneX;
 
         const tone = h.tone in TONE_VAR ? (['accent', 'info', 'ok', 'warn', 'bad', 'muted'].includes(h.tone) ? h.tone : 'accent') : 'default';
         const p = document.createElementNS(NS, 'path');
@@ -614,10 +684,16 @@
           const shown = txt.length > 26 ? `${txt.slice(0, 24)}…` : txt;
           const pw = Math.min(176, shown.length * 6.1 + 14);
           let [lx, ly] = mid;
+          if (stageW > pw + 8) lx = Math.max(pw / 2 + 4, Math.min(stageW - pw / 2 - 4, lx));
           const overlaps = (cx, cy) => placed.some(([x1, y1, x2, y2]) => cx - pw / 2 < x2 + 4 && cx + pw / 2 > x1 - 4 && cy - 10 < y2 + 2 && cy + 8 > y1 - 2);
           if (altMid) {
-            if (overlaps(lx, ly)) { [lx, ly] = altMid; needLblBot = true; }
-            else if (!this.stage.classList.contains('has-zones')) needLblTop = true;
+            if (overlaps(lx, ly)) {
+              [lx, ly] = altMid;
+              if (stageW > pw + 8) lx = Math.max(pw / 2 + 4, Math.min(stageW - pw / 2 - 4, lx));
+              needLblBot = true;
+            } else if (!this.stage.classList.contains('has-zones')) needLblTop = true;
+          } else if (pad === 'right' && overlaps(lx, ly)) {
+            ly += 20;
           }
           placed.push([lx - pw / 2, ly - 10, lx + pw / 2, ly + 8]);
           const bg = document.createElementNS(NS, 'rect');
@@ -637,21 +713,28 @@
 
       // Expand stage padding only when edges or static labels actually need extra clearance
       const wantPadB = needBelow && maxLaneY ? `${Math.max(40, Math.ceil(maxLaneY - maxNodeBot) + 22)}px` : '';
+      const wantPadR = needRight && maxLaneX ? `${Math.max(34, Math.ceil(maxLaneX - maxNodeRight) + 20)}px` : '';
       const curPadB = this.stage.style.getPropertyValue('--df-pad-b');
+      const curPadR = this.stage.style.getPropertyValue('--df-pad-r');
       const padChanged = this.stage.classList.contains('has-self') !== needSelf
         || this.stage.classList.contains('has-above') !== needAbove
         || this.stage.classList.contains('has-below') !== needBelow
+        || this.stage.classList.contains('has-right') !== needRight
         || this.stage.classList.contains('has-lbl-top') !== needLblTop
         || this.stage.classList.contains('has-lbl-bot') !== needLblBot
-        || curPadB !== wantPadB;
+        || curPadB !== wantPadB
+        || curPadR !== wantPadR;
       if (padChanged) {
         this.stage.classList.toggle('has-self', needSelf);
         this.stage.classList.toggle('has-above', needAbove);
         this.stage.classList.toggle('has-below', needBelow);
+        this.stage.classList.toggle('has-right', needRight);
         this.stage.classList.toggle('has-lbl-top', needLblTop);
         this.stage.classList.toggle('has-lbl-bot', needLblBot);
         if (wantPadB) this.stage.style.setProperty('--df-pad-b', wantPadB);
         else this.stage.style.removeProperty('--df-pad-b');
+        if (wantPadR) this.stage.style.setProperty('--df-pad-r', wantPadR);
+        else this.stage.style.removeProperty('--df-pad-r');
         this._scheduleLayout();
       }
     }

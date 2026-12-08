@@ -484,16 +484,16 @@
       tabs.push({ id: 'req-fetch', label: 'fetch', tone: 'muted', lang: 'javascript', code: fetchText });
 
       const rightHtml = `<div class="dapi-col dapi-res">`
-        + `<div class="dapi-rtabs" role="tablist">`
+        + `<div class="dapi-rtabs" role="tablist" aria-label="Response and request examples">`
         + tabs.map((tb, idx) =>
-            `<button type="button" class="dapi-rtab${idx === 0 ? ' on' : ''}" role="tab" aria-selected="${idx === 0}" data-tab="${idx}">`
+            `<button type="button" class="dapi-rtab${idx === 0 ? ' on' : ''}" role="tab" aria-selected="${idx === 0}" tabindex="${idx === 0 ? 0 : -1}" data-tab="${idx}">`
             + (tb.id.startsWith('res-') ? `<i class="dapi-dot-s t-${tb.tone}" aria-hidden="true"></i>` : '')
             + `<span>${DK.esc(tb.label)}</span></button>`
           ).join('')
         + `<span class="dapi-sp"></span>`
         + DK.button('copy-tab', 'copy', DK.t('copy'), { iconOnly: true, sm: true, cls: 'dapi-tab-copy' })
         + `</div>`
-        + `<div class="dapi-codewrap"><pre class="dapi-pre"><code class="dapi-code"></code></pre></div>`
+        + `<div class="dapi-codewrap" role="tabpanel"><pre class="dapi-pre"><code class="dapi-code"></code></pre></div>`
         + `</div>`;
 
       // Try panel (native fetch)
@@ -527,13 +527,15 @@
       const codeEl = this.querySelector('.dapi-pre code');
       let activeTab = 0;
 
+      const rtabBtns = [...this.querySelectorAll('.dapi-rtab')];
       const showTab = async idx => {
         activeTab = idx;
         const tb = tabs[idx];
         if (!tb) return;
-        this.querySelectorAll('.dapi-rtab').forEach((b, k) => {
+        rtabBtns.forEach((b, k) => {
           b.classList.toggle('on', k === idx);
           b.setAttribute('aria-selected', String(k === idx));
+          b.tabIndex = k === idx ? 0 : -1;
         });
         codeEl.textContent = tb.code;
         if (tb.lang && tb.lang !== 'text') {
@@ -546,6 +548,20 @@
         }
       };
       showTab(0);
+
+      // Keyboard navigation for response/code tablist (ArrowLeft, ArrowRight, Home, End)
+      this.querySelector('.dapi-rtabs')?.addEventListener('keydown', e => {
+        if (!e.target.closest('.dapi-rtab') || !rtabBtns.length) return;
+        let next = null;
+        if (e.key === 'ArrowRight') next = (activeTab + 1) % rtabBtns.length;
+        else if (e.key === 'ArrowLeft') next = (activeTab - 1 + rtabBtns.length) % rtabBtns.length;
+        else if (e.key === 'Home') next = 0;
+        else if (e.key === 'End') next = rtabBtns.length - 1;
+        if (next === null) return;
+        e.preventDefault();
+        showTab(next);
+        rtabBtns[next].focus();
+      });
 
       // Events
       this.addEventListener('click', async e => {

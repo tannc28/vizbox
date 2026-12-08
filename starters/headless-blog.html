@@ -16,16 +16,17 @@
   }
   * { box-sizing: border-box; }
   body { margin: 0; font: 18px/1.75 Georgia, serif; background: #f8f5ef; color: #1c1917; }
-  .site-nav { display: flex; justify-content: space-between; align-items: center; max-width: 960px; margin: 0 auto; padding: 1.4rem 1.5rem; border-bottom: 1px solid #e7dfd2; font-family: system-ui, sans-serif; }
+  .site-nav { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem 1rem; max-width: 960px; margin: 0 auto; padding: 1.2rem 1.25rem; border-bottom: 1px solid #e7dfd2; font-family: system-ui, sans-serif; }
   .site-nav strong { font-size: 1.05rem; letter-spacing: -.02em; }
-  .site-nav a { color: #57534e; text-decoration: none; margin-left: 1.2rem; font-size: 14px; }
+  .site-nav nav { display: flex; flex-wrap: wrap; gap: .9rem; }
+  .site-nav a { color: #57534e; text-decoration: none; font-size: 14px; }
   article { max-width: 720px; margin: 2.5rem auto 5rem; padding: 0 1.5rem; }
   .eyebrow { font: 700 12px/1 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .12em; color: #e11d48; }
   h1 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.12; margin: .5rem 0 1rem; letter-spacing: -.02em; }
   .byline { font: 14px system-ui, sans-serif; color: #78716c; margin-bottom: 2rem; }
   .bleed { margin: 2rem calc(50% - min(48vw, 480px)); }
   .newsletter { margin-top: 3rem; padding: 1.5rem; border-radius: 14px; background: #fff; border: 1px solid #e7dfd2; font-family: system-ui, sans-serif; }
-  .newsletter input { padding: .55rem .8rem; border: 1px solid #d6cec0; border-radius: 8px; width: 240px; font: inherit; }
+  .newsletter input { padding: .55rem .8rem; border: 1px solid #d6cec0; border-radius: 8px; width: min(240px, 100%); font: inherit; }
   .newsletter button { padding: .55rem 1rem; border: 0; border-radius: 8px; background: #e11d48; color: #fff; font: 600 14px system-ui, sans-serif; cursor: pointer; }
 </style>
 </head>
@@ -45,15 +46,15 @@
   <div class="bleed" id="story">
     <dk-scene style="clean" layout="strip" cols="3" caption="Hover to copy or download this storyboard as a standalone SVG">
       <dk-panel title="1 · Home at 7 PM">
-        <dk-actor id="a1" body="bean" pose="tired" prop="phone" at="28,70" tone="accent">You</dk-actor>
+        <dk-actor id="a1" body="editorial" hair="short" pose="tired" prop="phone" at="28,70" tone="accent">You</dk-actor>
         <dk-prop id="door" kind="door" at="76,66" tone="warn">Entry shelf</dk-prop>
         <dk-link from="a1" to="door" curve="up" tone="accent">Dock phone here</dk-link>
       </dk-panel>
       <dk-panel title="2 · Unhurried dinner">
-        <dk-actor body="bean" pose="happy" mood="happy" at="50,70" tone="ok" say="Zero notifications at the table!"></dk-actor>
+        <dk-actor body="editorial" hair="bob" pose="happy" mood="happy" at="50,70" tone="ok" say="Zero notifications at the table!"></dk-actor>
       </dk-panel>
       <dk-panel title="3 · 15-min win">
-        <dk-actor body="bean" pose="sit-desk" prop="laptop" at="50,70" tone="info" think="Easy start beats giant plans"></dk-actor>
+        <dk-actor body="editorial" hair="part" glasses pose="sit-desk" prop="laptop" at="50,70" tone="info" think="Easy start beats giant plans"></dk-actor>
       </dk-panel>
     </dk-scene>
   </div>

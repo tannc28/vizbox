@@ -1,6 +1,7 @@
 @layer dk.components {
   :is(dk-svg, doc-svg, dk-sketch, doc-sketch) { display: block; margin: .55rem 0; color: var(--dk-ink); font-family: var(--dk-sans); }
   .dksvg-box { position: relative; border-radius: var(--dk-radius); overflow: hidden; }
+  .dksvg-box:focus-visible { outline: 2px solid var(--dk-accent); outline-offset: 2px; }
   .dksvg-box svg { display: block; max-width: min(100%, 880px); max-height: 440px; width: 100%; height: auto; margin: 0 auto; }
   .dksvg-box.is-sketch svg text { font-family: var(--dk-sketch); fill: currentColor; }
   .dksvg-caption { font-size: 12.5px; color: var(--dk-muted); margin-top: .35rem; text-align: center; }

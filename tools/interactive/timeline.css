@@ -38,5 +38,6 @@
 :is(dk-timeline,doc-timeline):not([horizontal]):not(.dtl-compact) .dtl-head{flex-wrap:nowrap;gap:.6rem}
 :is(dk-timeline,doc-timeline):not([horizontal]):not(.dtl-compact) .dtl-time{flex:none;min-width:4.2rem}
 :is(dk-timeline,doc-timeline):not([horizontal]):not(.dtl-compact) .dtl-title{min-width:0}
+@media (prefers-reduced-motion:reduce){.dtl-event{transition:none}.dtl-event.dtl-wait{opacity:1;transform:none}.dtl-compact button.dtl-head::after{transition:none}}
 @media print{.dtl-event.dtl-wait{opacity:1;transform:none}.dtl-compact .dtl-body[hidden]{display:block}}
 }

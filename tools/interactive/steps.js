@@ -1,11 +1,11 @@
-/* dk-steps — a step-by-step explanation with a stepper, player and highlights.
-   <doc-steps [autoplay] [interval="4"] [for="#diagram"] [caption="…"]>
+/* dk-steps — a step-by-step explanation (interactive stepper + player, or crisp vertical numbered guide with `static`).
+   <dk-steps [static] [autoplay] [interval="4"] [for="#diagram"] [caption="…"]>
      <section data-title="Submit the form" data-highlight="#form, .submit">…</section>
      <section data-title="Save the order">…</section>
-   </doc-steps>
-   One section at a time: a stepper (numbered steps joined by a progress line), a compact player (◀ ▶/❚❚ ▶ + progress),
-   keyboard ← → when focused. data-highlight = CSS selector; the matching elements inside `for` (default: the
-   whole page) get .doc-hl while the step is active — walk through a diagram, mock or table. Print shows every step. */
+   </dk-steps>
+   Interactive mode (default): one section at a time with stepper, compact player, keyboard ← →, and `data-highlight` CSS
+   selector highlighting elements inside `for`. Static mode (`static`): Mintlify/Starlight-style vertical numbered step guide
+   with a connected hairline rail — ideal for quickstarts and installation flows. Print shows every step. */
 (() => {
   class DocSteps extends HTMLElement {
     connectedCallback() {
@@ -18,6 +18,49 @@
       if (!steps.length) return Docs.fail(this, 'doc-steps: needs at least one <section>');
       this.steps = steps;
       this.lit = [];
+
+      // Static vertical numbered guide mode (<dk-steps static>)
+      if (this.hasAttribute('static')) {
+        this.classList.add('is-static');
+        const frag = document.createDocumentFragment();
+        const cap = (this.getAttribute('caption') || '').trim();
+        if (cap) {
+          const capEl = document.createElement('div');
+          capEl.className = 'ds-cap';
+          capEl.textContent = cap;
+          frag.append(capEl);
+        }
+        const list = document.createElement('ol');
+        list.className = 'ds-list';
+        steps.forEach((s, idx) => {
+          const li = document.createElement('li');
+          li.className = 'ds-item';
+          const num = document.createElement('span');
+          num.className = 'ds-num';
+          num.setAttribute('aria-hidden', 'true');
+          num.textContent = String(idx + 1);
+
+          const content = document.createElement('div');
+          content.className = 'ds-content';
+          const title = (s.dataset.title || s.getAttribute('title') || '').trim();
+          if (title) {
+            const h = document.createElement('div');
+            h.className = 'ds-title';
+            h.textContent = title;
+            content.append(h);
+          }
+          const body = document.createElement('div');
+          body.className = 'ds-body';
+          body.append(...s.childNodes);
+          content.append(body);
+
+          li.append(num, content);
+          list.append(li);
+        });
+        frag.append(list);
+        this.replaceChildren(frag);
+        return;
+      }
 
       this.nav = Docs.stepper(steps.map(s => s.dataset.title || s.getAttribute('title') || ''));
       const stage = document.createElement('div');

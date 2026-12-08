@@ -205,4 +205,8 @@
     }
     .dsch-c-meta, .dsch-c-desc { grid-column: 1 / -1; }
   }
+  @media (prefers-reduced-motion: reduce) {
+    .dsch-card, .dsch-row, .dsch-ref { transition: none; }
+    .dsch-row.dsch-flash, :is(dk-schema, doc-schema).dsch-flash .dsch-card { animation: none; }
+  }
 }

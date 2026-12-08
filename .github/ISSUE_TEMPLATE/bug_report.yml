@@ -1,0 +1,72 @@
+name: Bug Report
+description: Report a rendering issue, runtime error, accessibility bug, or CLI/MCP defect in docs-kit.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting an issue! Please include a minimal HTML or DSL snippet so we can reproduce it quickly.
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the bug and what you expected to happen instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction (HTML, Markdown fence, or CLI command)
+      description: Paste the smallest snippet or Studio `#s=` link that triggers the issue.
+      render: html
+    validations:
+      required: true
+
+  - type: dropdown
+    id: entry
+    attributes:
+      label: Entry point / surface
+      options:
+        - Headless (core.js)
+        - Instant Page (page.js)
+        - Classic Doc (doc.js)
+        - CLI (npx @tannc26/docs-kit)
+        - MCP Server (docs-kit mcp)
+        - Public Portal / Visual Studio (index.html / portal/builder.html)
+        - Static Baker (bake)
+        - Other
+    validations:
+      required: true
+
+  - type: dropdown
+    id: theme
+    attributes:
+      label: Theme
+      options:
+        - light
+        - dark
+        - paper
+        - mono
+        - sepia
+        - blueprint
+        - custom / host site theme
+    validations:
+      required: false
+
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: docs-kit version, browser/OS, or Node.js version.
+      placeholder: "e.g. docs-kit 1.0.0, Chrome 134 on macOS 15, Node v24.x"
+    validations:
+      required: true
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots or console output (optional)
+      description: Paste screenshots, DevTools errors, or `docs-kit check` output.

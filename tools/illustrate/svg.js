@@ -39,7 +39,9 @@
 
     async _render() {
       const wrap = document.createElement('div');
-      wrap.className = `dksvg-box dk-viewable${this._isSketch ? ' is-sketch' : ''}`;
+      const zoomable = !this.hasAttribute('no-zoom');
+      wrap.className = `dksvg-box${zoomable ? ' dk-viewable' : ''}${this._isSketch ? ' is-sketch' : ''}`;
+      if (zoomable) wrap.tabIndex = 0;
       wrap.innerHTML = this._origHtml;
       const svg = wrap.querySelector('svg');
       const parts = [wrap];
@@ -102,10 +104,15 @@
         probe.remove();
       }
 
-      if (!this.hasAttribute('no-zoom')) {
+      if (zoomable) {
+        const openView = () => DK.openLightbox(wrap, { node: svg, exportable: true, filename: 'illustration.svg' });
         wrap.addEventListener('click', e => {
           if (e.target.closest('a, .dk-tools-bar')) return;
-          DK.openLightbox(wrap, { node: svg, exportable: true, filename: 'illustration.svg' });
+          openView();
+        });
+        wrap.addEventListener('keydown', e => {
+          if (e.target !== wrap) return;
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openView(); }
         });
       }
       if (!this.hasAttribute('no-tools')) {
