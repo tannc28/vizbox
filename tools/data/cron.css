@@ -1,0 +1,5 @@
+@layer dk.components {
+:is(dk-cron,doc-cron){display:inline}
+.dcron-say{margin-left:.45rem;color:var(--dk-ink2)}
+.dcron-say::before{content:"→ ";color:var(--dk-muted)}
+}

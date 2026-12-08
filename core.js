@@ -1,0 +1,883 @@
+/* docs-kit v1.0 — Headless Core Runtime (core.js).
+   Zero global CSS resets, zero forced layout, zero TOC injection, zero form hijacking.
+   Drop into ANY custom HTML page, blog, Astro/Next/WordPress site, or Tailwind layout:
+     <script src="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/core.js" defer></script>
+   Every <dk-*> widget lazy-loads on demand, inherits --dk-* tokens, and exposes clean extension APIs on window.DK. */
+(() => {
+  if (window.DK && window.DK._core) return;
+  const SCRIPT = document.currentScript;
+  const BASE = (SCRIPT?.src || '').replace(/\/(core|page|doc)\.js(\?.*)?$/, '');
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+  // Load ONLY tokens/core.css (strictly @layer dk.tokens + .dk-* controls; zero bare element selectors)
+  if (BASE && !document.querySelector('link[data-dk-core-css]')) {
+    const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: `${BASE}/tokens/core.css` });
+    l.dataset.dkCoreCss = '1';
+    (document.head || document.documentElement).append(l);
+  }
+
+  // ---------- Config & Labels ----------
+  const CONFIG = Object.assign({
+    theme: null,
+    themes: ['light', 'sepia', 'dark'],
+    mermaid: {},
+    echarts: {},
+    rough: {},
+    labels: {},
+    eager: false,
+  }, window.DK_CONFIG || window.DOCS_CONFIG || {});
+
+  const LABELS = {
+    toc: 'Contents', themeButton: 'Theme', printButton: 'Print',
+    tour: 'Take the tour', done: 'Done',
+    'alert.note': 'Note', 'alert.tip': 'Tip', 'alert.important': 'Important', 'alert.warning': 'Warning', 'alert.caution': 'Caution',
+    play: 'Play', pause: 'Pause', prev: 'Previous step', next: 'Next step', all: 'All steps',
+    step: 'Step {n}', steps: '{n} steps', stepOf: '{i} / {n}', seqIdle: '{n} steps · press play to walk through',
+    drawing: 'Drawing diagram…',
+    filterRows: 'Filter rows…', rows: '{shown} / {total} rows', hideGroup: 'Hide {label}', expandHeight: 'Expand height',
+    scrollLeft: 'Scroll left', scrollRight: 'Scroll right',
+    fit: 'Fit', zoomIn: 'Zoom in', zoomOut: 'Zoom out', reset: 'Reset', zoomHint: 'Drag to pan · Ctrl + wheel to zoom', zoomLevel: 'Zoom level',
+    openDiagram: 'Open full screen to zoom', viewHint: 'Wheel or pinch to zoom · drag to pan · double-click to zoom in',
+    graphHint: 'Click a node to read its note.',
+    expandAll: 'Expand all', collapseAll: 'Collapse all', copy: 'Copy', copied: '{what} copied',
+    copySvg: 'Copy SVG', downloadSvg: 'Download SVG', svgCopied: 'Standalone SVG copied',
+    openDetails: 'Open details: {title}', close: 'Close', maximize: 'Maximize', restoreSize: 'Restore size', resizePanel: 'Drag to resize',
+    note: 'Note {n}', noTerms: 'No terms on this page yet.', before: 'Before', after: 'After',
+    feedbackCopied: 'Feedback copied — paste it where it is needed', copyFailed: 'Copy failed', cleared: 'Cleared', theme: 'Theme: {t}',
+    walkthrough: 'Walk through', staticView: 'Static view', code: 'Code', preview: 'Preview', edit: 'Edit',
+    slidesGrid: 'All slides (G)', slideOf: '{i} / {n}',
+  };
+
+  let labelsRead = false;
+  function readLabels() {
+    if (labelsRead || document.readyState === 'loading') return;
+    labelsRead = true;
+    Object.assign(LABELS, CONFIG.labels || {});
+    for (const id of ['doc-labels', 'dk-labels']) {
+      const el = document.getElementById(id);
+      if (!el) continue;
+      try { Object.assign(LABELS, JSON.parse(el.textContent)); }
+      catch (e) { console.error(`[dk] #${id} is not valid JSON:`, e.message); }
+    }
+  }
+  const t = (key, vars = {}) => {
+    readLabels();
+    return String(LABELS[key] ?? key).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
+  };
+
+  // ---------- Inline Control Icons (Lucide ISC paths — zero extra network request) ----------
+  const ICONS = {
+    play: '<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>',
+    pause: '<rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/>',
+    prev: '<path d="m15 18-6-6 6-6"/>',
+    next: '<path d="m9 18 6-6-6-6"/>',
+    list: '<path d="M11 5h10"/><path d="M11 12h10"/><path d="M11 19h10"/><path d="M4 4h1v5"/><path d="M4 9h2"/><path d="M6.5 20H3.4c0-1 2.6-1.925 2.6-3.5a1.5 1.5 0 0 0-2.6-1.02"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>',
+    fit: '<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>',
+    plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+    minus: '<path d="M5 12h14"/>',
+    reset: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+    left: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+    right: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+    expand: '<path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/>',
+    eyeOff: '<path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/>',
+    copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+    download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
+    down: '<path d="m7 6 5 5 5-5"/><path d="m7 13 5 5 5-5"/>',
+    up: '<path d="m17 11-5-5-5 5"/><path d="m17 18-5-5-5 5"/>',
+    menu: '<path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/>',
+    search: '<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>',
+    close: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+    panel: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/><path d="m10 15-3-3 3-3"/>',
+    maximize: '<path d="M15 3h6v6"/><path d="m21 3-7 7"/><path d="m3 21 7-7"/><path d="M9 21H3v-6"/>',
+    minimize: '<path d="m14 10 7-7"/><path d="M20 10h-6V4"/><path d="m3 21 7-7"/><path d="M4 14h6v6"/>',
+    code: '<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>',
+    monitor: '<rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/>',
+    tablet: '<rect width="16" height="20" x="4" y="2" rx="2"/><line x1="12" x2="12.01" y1="18" y2="18"/>',
+    phone: '<rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+    grid: '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
+    printer: '<path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/>',
+    external: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+  };
+
+  // ---------- Helpers ----------
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\u0111/g, 'd').replace(/\u0110/g, 'D').toLowerCase();
+  const slug = s => norm(s).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'section';
+  const dedent = text => {
+    const lines = String(text || '').replace(/^\s*\n|\n\s*$/g, '').split('\n');
+    const widths = lines.filter(l => l.trim()).map(l => l.match(/^\s*/)[0].length);
+    const pad = widths.length ? Math.min(...widths) : 0;
+    return lines.map(l => l.slice(pad)).join('\n');
+  };
+  const token = (name, el = document.documentElement) => {
+    const cs = getComputedStyle(el);
+    const key = name.startsWith('--') ? name : `--${name}`;
+    return cs.getPropertyValue(key).trim()
+      || (key.startsWith('--dk-') ? cs.getPropertyValue(key.replace('--dk-', '--')).trim() : cs.getPropertyValue(`--dk-${key.slice(2)}`).trim());
+  };
+
+  const icon = name => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[name] || ''}</svg>`;
+  const button = (action, iconName, label, { iconOnly = false, cls = '', sm = false } = {}) =>
+    `<button type="button" class="dk-btn btn${iconOnly ? ' icon' : ''}${sm ? ' sm' : ''}${cls ? ' ' + cls : ''}" data-a="${action}" aria-label="${esc(label)}"${iconOnly ? ` title="${esc(label)}"` : ''}>${iconName ? icon(iconName) : ''}${iconOnly ? '' : `<span>${esc(label)}</span>`}</button>`;
+
+  async function copy(str) {
+    try { await navigator.clipboard.writeText(str); return true; }
+    catch {
+      const ta = document.createElement('textarea');
+      ta.value = str; ta.style.cssText = 'position:fixed;opacity:0';
+      document.body.append(ta); ta.select();
+      let ok = false; try { ok = document.execCommand('copy'); } catch {}
+      ta.remove(); return ok;
+    }
+  }
+
+  function toast(msg) {
+    let el = $('.dk-toast');
+    if (!el) { el = document.createElement('div'); el.className = 'dk-toast'; document.body.append(el); }
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(el._h); el._h = setTimeout(() => el.classList.remove('show'), 2000);
+  }
+
+  function fail(el, msg) {
+    const box = Object.assign(document.createElement('div'), { className: 'dk-error doc-error', textContent: msg });
+    el.replaceChildren(box);
+    console.error('[dk]', msg);
+  }
+
+  // ---------- Player & Stepper ----------
+  function player({ all = false } = {}) {
+    const el = document.createElement('div');
+    el.className = 'dk-player';
+    el.innerHTML = '<div class="dk-transport">'
+      + button('prev', 'prev', t('prev'), { iconOnly: true })
+      + `<button type="button" class="dk-play" data-a="play" aria-label="${esc(t('play'))}" title="${esc(t('play'))}">${icon('play')}</button>`
+      + button('next', 'next', t('next'), { iconOnly: true })
+      + '</div><div class="dk-track" aria-hidden="true"><i></i></div><span class="dk-count"></span><span class="dk-text"></span>'
+      + (all ? button('all', 'list', t('all'), { cls: 'dk-all' }) : '');
+    const q = s => el.querySelector(s);
+    return {
+      el,
+      at(i, n) { q('.dk-count').textContent = t('stepOf', { i: i + 1, n }); q('.dk-track i').style.width = `${((i + 1) / n) * 100}%`; q('.dk-all')?.setAttribute('aria-pressed', 'false'); },
+      whole(n) { q('.dk-count').textContent = t('steps', { n }); q('.dk-track i').style.width = '100%'; q('.dk-all')?.setAttribute('aria-pressed', 'true'); },
+      text(s) { q('.dk-text').textContent = s || ''; },
+      playing(on) {
+        const b = q('.dk-play');
+        b.innerHTML = icon(on ? 'pause' : 'play');
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-label', t(on ? 'pause' : 'play'));
+        b.title = t(on ? 'pause' : 'play');
+      },
+    };
+  }
+
+  function stepper(labels) {
+    const el = document.createElement('div');
+    el.className = 'dk-stepper';
+    el.innerHTML = labels.map((l, i) => (i ? '<i class="dk-sep" aria-hidden="true"></i>' : '')
+      + `<button type="button" class="dk-step" data-i="${i}"><b><span>${i + 1}</span>${icon('check')}</b><em>${esc(l || t('step', { n: i + 1 }))}</em></button>`).join('');
+    const steps = [...el.querySelectorAll('.dk-step')], seps = [...el.querySelectorAll('.dk-sep')];
+    return {
+      el,
+      at(i) {
+        steps.forEach((s, k) => { s.classList.toggle('on', k === i); s.classList.toggle('done', i >= 0 && k < i); s.setAttribute('aria-current', k === i ? 'step' : 'false'); });
+        seps.forEach((s, k) => s.classList.toggle('done', i >= 0 && k < i));
+        const cur = steps[i];
+        if (cur && el.scrollWidth > el.clientWidth) el.scrollTo({ left: cur.offsetLeft - el.clientWidth / 2 + cur.offsetWidth / 2, behavior: 'smooth' });
+      },
+    };
+  }
+
+  function rangeFill(r) {
+    const min = +r.min || 0, max = r.max === '' ? 100 : +r.max;
+    r.style.setProperty('--pct', `${((+r.value - min) / ((max - min) || 1)) * 100}%`);
+  }
+
+  // ---------- Theme Engine (Live, zero location.reload!) ----------
+  function currentTheme() {
+    const explicit = document.documentElement.dataset.theme;
+    if (explicit) return explicit;
+    return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  const isDark = () => ['dark', 'blueprint'].includes(currentTheme());
+
+  function setTheme(name, { persist = true, silent = false } = {}) {
+    document.documentElement.dataset.theme = name;
+    if (persist) { try { localStorage.setItem('dk:theme', name); localStorage.setItem('docs:theme', name); } catch {} }
+    if (!silent) toast(t('theme', { t: name }));
+    // Re-initialize Mermaid theme and notify all listening widgets in place (no reload!)
+    mermaidThemeKey = null;
+    redrawMermaidOnTheme();
+    document.dispatchEvent(new CustomEvent('dk:theme', { detail: { theme: name, dark: isDark() } }));
+  }
+
+  function cycleTheme(order) {
+    const list = order || CONFIG.themes || ['light', 'sepia', 'dark'];
+    const cur = currentTheme();
+    setTheme(list[(list.indexOf(cur) + 1) % list.length]);
+  }
+
+  function registerTheme(name, vars) {
+    if (!CONFIG.themes.includes(name)) CONFIG.themes.push(name);
+    const rules = Object.entries(vars).map(([k, v]) => `${k.startsWith('--') ? k : `--dk-${k}`}:${v}`).join(';');
+    const st = document.createElement('style');
+    st.textContent = `@layer dk.tokens { :root[data-theme="${name}"] { ${rules} } }`;
+    document.head.append(st);
+  }
+
+  // ---------- Asset & Library Loader ----------
+  const assets = new Map();
+  const resolveUrl = path => (/^(https?:|file:|data:|\/)/.test(path) ? path : `${BASE}/${path}`);
+
+  function loadScript(src) {
+    if (!assets.has(src)) assets.set(src, new Promise((ok, err) => {
+      const s = Object.assign(document.createElement('script'), { src });
+      s.onload = ok; s.onerror = () => err(new Error('cannot load ' + src));
+      document.head.append(s);
+    }));
+    return assets.get(src);
+  }
+  function loadCss(href) {
+    if (!assets.has(href)) assets.set(href, new Promise(ok => {
+      const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href });
+      l.onload = l.onerror = ok;
+      document.head.append(l);
+    }));
+    return assets.get(href);
+  }
+
+  const LIBS = {
+    mermaid: { js: ['mermaid/11.17.2/mermaid.min.js'] },
+    hljs: { js: ['highlightjs/11.12.0/highlight.min.js'] },
+    echarts: { js: ['echarts/6.1.0/echarts.min.js'] },
+    diff2html: { needs: ['hljs'], js: ['jsdiff/9.0.0/diff.min.js', 'diff2html/3.4.56/diff2html-ui-base.min.js'], css: ['diff2html/3.4.56/diff2html.min.css'] },
+    cytoscape: { js: ['cytoscape/3.34.3/cytoscape.min.js', 'cytoscape-dagre/4.0.1/cytoscape-dagre.min.js'] },
+    rough: { js: ['roughjs/4.6.6/rough.js'] },
+    katex: { js: ['katex/0.18.7/katex.min.js'], css: ['katex/0.18.7/katex.min.css'] },
+    lucide: { js: ['lucide/1.46.0/lucide.min.js'] },
+    iconsPack: { js: ['../tools/data/icons-pack.js'] },
+    stamps: { js: ['../tools/illustrate/stamps.js'] },
+    panzoom: { js: ['panzoom/4.6.2/panzoom.min.js'] },
+    maplibre: { js: ['maplibre-gl/5.24.0/maplibre-gl.js'], css: ['maplibre-gl/5.24.0/maplibre-gl.css'] },
+    turf: { js: ['turf/7.4.0/turf.min.js'] },
+    scrollama: { js: ['scrollama/3.2.0/scrollama.min.js'] },
+    notation: { js: ['rough-notation/0.5.1/rough-notation.iife.js'] },
+    marked: { js: ['marked/18.0.14/marked.umd.js'] },
+    papaparse: { js: ['papaparse/5.7.0/papaparse.min.js'] },
+    footnote: { js: ['marked-footnote/1.4.0/marked-footnote.umd.js'] },
+    mdmath: { needs: ['katex'], js: ['marked-katex-extension/5.1.13/marked-katex-extension.umd.js'] },
+    cast: { js: ['asciinema-player/3.17.0/asciinema-player.min.js'], css: ['asciinema-player/3.17.0/asciinema-player.css'] },
+    cron: { js: ['cronstrue/3.27.0/cronstrue.min.js'] },
+    tour: { js: ['driver.js/1.8.0/driver.js.iife.js'], css: ['driver.js/1.8.0/driver.css'] },
+    countup: { js: ['countup.js/2.10.1/countUp.umd.js'] },
+    vega: { js: ['vega/6.4.0/vega.min.js', 'vega-lite/6.4.3/vega-lite.min.js', 'vega-embed/7.3.0/vega-embed.min.js'] },
+  };
+  const libReady = new Map();
+  const vendorUrl = f => (/^(https?:|file:|\/)/.test(f) ? f : f.startsWith('../') ? `${BASE}/${f.slice(3)}` : `${BASE}/vendor/${f}`);
+
+  function registerLib(name, spec) { LIBS[name] = spec; libReady.delete(name); }
+  function lib(name) {
+    const spec = LIBS[name];
+    if (!spec) return Promise.reject(new Error(`unknown library "${name}"`));
+    if (!libReady.has(name)) libReady.set(name, (async () => {
+      for (const dep of spec.needs || []) await lib(dep);
+      const css = Promise.all((spec.css || []).map(c => loadCss(vendorUrl(c))));
+      for (const js of spec.js || []) await loadScript(vendorUrl(js));
+      await css;
+    })());
+    return libReady.get(name);
+  }
+
+  async function hljsLang(lang) {
+    await lib('hljs');
+    if (!lang || hljs.getLanguage(lang)) return !!lang;
+    try { await loadScript(`${BASE}/vendor/highlightjs/11.12.0/languages/${encodeURIComponent(lang)}.min.js`); } catch {}
+    return !!hljs.getLanguage(lang);
+  }
+  const hljsTheme = () => {
+    const dark = isDark();
+    // swap hljs stylesheet cleanly on theme change
+    const prev = $('link[data-dk-hljs]');
+    const href = `${BASE}/vendor/highlightjs/11.12.0/styles/${dark ? 'github-dark' : 'github'}.min.css`;
+    if (prev) { if (prev.href !== href) prev.href = href; return Promise.resolve(); }
+    return new Promise(ok => {
+      const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href });
+      l.dataset.dkHljs = '1'; l.onload = l.onerror = ok;
+      document.head.append(l);
+    });
+  };
+  document.addEventListener('dk:theme', () => { if ($('link[data-dk-hljs]')) hljsTheme(); });
+
+  // ---------- Universal Payload & Data Reader ----------
+  function payload(el) {
+    const src = el.getAttribute('src');
+    if (src) {
+      const holder = document.getElementById(src.replace(/^#/, ''));
+      if (!holder) throw new Error(`no element with id "${src}"`);
+      return { text: dedent(holder.tagName === 'TEMPLATE' ? holder.innerHTML : holder.textContent), type: holder.getAttribute('type') || 'text/plain', holder };
+    }
+    const holder = el.querySelector(':scope > script, :scope > template');
+    if (holder) {
+      return { text: dedent(holder.tagName === 'TEMPLATE' ? holder.innerHTML : holder.textContent), type: holder.getAttribute('type') || (holder.tagName === 'TEMPLATE' ? 'text/html' : 'text/plain'), holder };
+    }
+    return { text: dedent(el.textContent), type: 'text/plain', holder: null };
+  }
+
+  async function rows(el) {
+    const { text, type } = payload(el);
+    if (/json/.test(type) || (!/csv|tab/.test(type) && /^\s*\[/.test(text))) {
+      const data = JSON.parse(text);
+      if (!Array.isArray(data) || !data.length) throw new Error('JSON data must be a non-empty array');
+      if (Array.isArray(data[0])) return data;
+      const keys = [...new Set(data.flatMap(o => Object.keys(o)))];
+      return [keys, ...data.map(o => keys.map(k => o[k] ?? ''))];
+    }
+    await lib('papaparse');
+    const parsed = Papa.parse(text.split('\n').map(l => l.trim()).filter(Boolean).join('\n'),
+      { delimiter: /tab-separated/.test(type) ? '\t' : '', skipEmptyLines: true });
+    if (parsed.errors.length) throw new Error(`${parsed.errors[0].message} (row ${parsed.errors[0].row + 1})`);
+    return parsed.data;
+  }
+
+  // ---------- Standalone SVG Exporter (Zero Lock-In!) ----------
+  function serializeSVG(svgEl) {
+    const clone = svgEl.cloneNode(true);
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    // Resolve CSS custom properties into explicit values so the exported SVG renders identically anywhere
+    const cs = getComputedStyle(svgEl);
+    const vars = [
+      '--dk-bg', '--dk-surface', '--dk-ink', '--dk-ink2', '--dk-muted', '--dk-line',
+      '--dk-accent', '--dk-on-accent', '--dk-accent2', '--dk-ok', '--dk-warn', '--dk-bad', '--dk-idea',
+      '--dk-ok-bg', '--dk-warn-bg', '--dk-bad-bg', '--dk-info-bg', '--dk-idea-bg', '--dk-code', '--dk-accent-soft',
+      '--dk-sans', '--dk-mono', '--dk-sketch', '--dk-serif',
+      '--bg', '--panel', '--ink', '--ink2', '--ink3', '--line', '--accent', '--on-accent', '--accent2',
+      '--ok', '--warn', '--bad', '--idea', '--ok-bg', '--warn-bg', '--bad-bg', '--info-bg', '--idea-bg', '--code',
+    ];
+    const resolved = {};
+    vars.forEach(v => { const val = cs.getPropertyValue(v).trim(); if (val) resolved[v] = val; });
+    const replaceVars = str => str.replace(/var\(\s*(--[a-z0-9-]+)(?:\s*,\s*([^)]+))?\)/gi, (m, k, fb) => resolved[k] || (fb ? fb.trim() : m));
+    const walk = node => {
+      if (node.nodeType !== 1) return;
+      for (const a of [...node.attributes]) {
+        if (a.value.includes('var(')) node.setAttribute(a.name, replaceVars(a.value));
+      }
+      if (node.tagName === 'style') node.textContent = replaceVars(node.textContent);
+      for (const c of node.children) walk(c);
+    };
+    walk(clone);
+    const rootStyle = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+    rootStyle.textContent = `:root{${Object.entries(resolved).map(([k, v]) => `${k}:${v}`).join(';')}}`;
+    clone.prepend(rootStyle);
+    if (!clone.getAttribute('viewBox') && svgEl.getBoundingClientRect) {
+      const r = svgEl.getBoundingClientRect();
+      if (r.width && r.height) clone.setAttribute('viewBox', `0 0 ${Math.round(r.width)} ${Math.round(r.height)}`);
+    }
+    return new XMLSerializer().serializeToString(clone);
+  }
+
+  async function exportSVG(svgEl, { filename = 'illustration.svg', mode = 'copy' } = {}) {
+    if (!svgEl) return;
+    const xml = serializeSVG(svgEl);
+    if (mode === 'download') {
+      const blob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = Object.assign(document.createElement('a'), { href: url, download: filename });
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast(t('copied', { what: filename }));
+      return xml;
+    }
+    const ok = await copy(xml);
+    toast(ok ? t('svgCopied') : t('copyFailed'));
+    return xml;
+  }
+
+  function attachExportBar(container, getSvg, { filename = 'diagram.svg', lightbox = true } = {}) {
+    container.classList.add('dk-has-tools');
+    const bar = document.createElement('div');
+    bar.className = 'dk-tools-bar';
+    bar.innerHTML = (lightbox ? button('zoom', 'fit', t('openDiagram'), { iconOnly: true, sm: true }) : '')
+      + button('copy-svg', 'copy', t('copySvg'), { iconOnly: true, sm: true })
+      + button('dl-svg', 'download', t('downloadSvg'), { iconOnly: true, sm: true });
+    bar.addEventListener('click', e => {
+      e.stopPropagation();
+      const a = e.target.closest('[data-a]')?.dataset.a;
+      const svg = getSvg();
+      if (!svg) return;
+      if (a === 'zoom') openLightbox(container, { node: svg, exportable: true, filename });
+      if (a === 'copy-svg') exportSVG(svg, { filename, mode: 'copy' });
+      if (a === 'dl-svg') exportSVG(svg, { filename, mode: 'download' });
+    });
+    container.append(bar);
+    return bar;
+  }
+
+  // ---------- Unified Panzoom Lightbox ----------
+  const ZOOM_MAX = 6, ZOOM_MIN = 0.5, ZOOM_BTN_STEP = 25;
+  function openLightbox(triggerEl, { node = null, exportable = false, filename = 'diagram.svg', keepFlow = false } = {}) {
+    const media = node || triggerEl.querySelector(':scope > svg, :scope > img');
+    if (!media) return;
+    const isSvg = media.tagName.toLowerCase() === 'svg';
+    const dlg = document.createElement('dialog');
+    dlg.className = 'dk-viewer';
+    dlg.innerHTML = '<div class="dk-viewbar">'
+      + button('out', 'minus', t('zoomOut'), { iconOnly: true })
+      + `<button type="button" class="dk-zoompct" data-a="fit" title="${esc(t('fit'))}">100%</button>`
+      + button('in', 'plus', t('zoomIn'), { iconOnly: true })
+      + `<span class="dk-viewhint">${esc(t('viewHint'))}</span>`
+      + (exportable && isSvg ? button('copy-svg', 'copy', t('copySvg'), { iconOnly: true }) + button('dl-svg', 'download', t('downloadSvg'), { iconOnly: true }) : '')
+      + button('close', 'close', t('close'), { iconOnly: true })
+      + '</div><div class="dk-viewstage"></div>';
+    const stage = dlg.querySelector('.dk-viewstage'), pct = dlg.querySelector('.dk-zoompct');
+    if (keepFlow) stage.classList.add('flow');
+    const copyNode = media.cloneNode(true);
+    if (isSvg) ['style', 'width', 'height'].forEach(a => copyNode.removeAttribute(a));
+    stage.append(copyNode);
+
+    const from = triggerEl.getBoundingClientRect();
+    const vb = isSvg ? media.viewBox?.baseVal : null;
+    const natW = vb?.width || media.naturalWidth || from.width || 640;
+    const natH = vb?.height || media.naturalHeight || from.height || 360;
+    const ratio = natW / Math.max(1, natH);
+    const BAR = 48, PAD = 32;
+    let w = Math.min(innerWidth * 0.94, 1600, Math.max(from.width * 2.5, natW)) - PAD;
+    let h = w / ratio;
+    const maxH = innerHeight * 0.88 - BAR - PAD;
+    if (h > maxH) { h = maxH; w = h * ratio; }
+    const fill = innerWidth < 640 && natH > h * 1.3 ? Math.min(ZOOM_MAX, Math.min(maxH, natH) / h) : 1;
+    if (fill > 1) h = Math.min(maxH, natH);
+    const boxW = Math.round(Math.min(innerWidth * 0.94, Math.max(320, w + PAD)));
+    dlg.style.width = `${boxW}px`;
+    dlg.classList.toggle('narrow', boxW < 560);
+    dlg.style.height = `${Math.round(h + PAD + BAR)}px`;
+    dlg.querySelector('[data-a="close"]').autofocus = true;
+    dlg.addEventListener('close', () => dlg.remove());
+    document.body.append(dlg);
+    dlg.showModal();
+
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const to = dlg.getBoundingClientRect();
+    const timing = { duration: still ? 0 : 210, easing: 'cubic-bezier(.2,.8,.2,1)' };
+    if (from.width && to.width) {
+      dlg.animate([
+        { transform: `translate(${from.left + from.width / 2 - (to.left + to.width / 2)}px, ${from.top + from.height / 2 - (to.top + to.height / 2)}px) scale(${from.width / to.width})`, opacity: 0.4 },
+        { transform: 'none', opacity: 1 },
+      ], timing);
+    }
+    let closing = false;
+    const shut = () => {
+      if (closing) return; closing = true;
+      const r = triggerEl.getBoundingClientRect(), now = dlg.getBoundingClientRect();
+      dlg.classList.add('closing');
+      if (r.width && now.width && !still) {
+        dlg.animate([
+          { transform: 'none', opacity: 1 },
+          { transform: `translate(${r.left + r.width / 2 - (now.left + now.width / 2)}px, ${r.top + r.height / 2 - (now.top + now.height / 2)}px) scale(${r.width / now.width})`, opacity: 0 },
+        ], { ...timing, duration: 170 }).finished.then(() => dlg.close(), () => dlg.close());
+      } else dlg.close();
+    };
+    dlg.addEventListener('cancel', e => { e.preventDefault(); shut(); });
+    dlg.addEventListener('click', e => { if (e.target === dlg) shut(); });
+    dlg.querySelector('[data-a="close"]').addEventListener('click', shut);
+
+    lib('panzoom').then(() => {
+      const pz = window.Panzoom(copyNode, { canvas: true, minScale: ZOOM_MIN, maxScale: ZOOM_MAX, step: 0.2, cursor: 'grab' });
+      const show = () => { pct.textContent = `${Math.round(pz.getScale() * 100)}%`; };
+      const mid = () => { const r = stage.getBoundingClientRect(); return { clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 }; };
+      const step = dir => {
+        const now = Math.round(pz.getScale() * 100);
+        const next = (dir > 0 ? Math.floor(now / ZOOM_BTN_STEP) + 1 : Math.ceil(now / ZOOM_BTN_STEP) - 1) * ZOOM_BTN_STEP / 100;
+        pz.zoomToPoint(Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, next)), mid());
+      };
+      copyNode.addEventListener('panzoomchange', show);
+      if (fill > 1) setTimeout(() => { pz.pan(copyNode.clientWidth / 2 * (1 - 1 / fill), 0, { animate: false, force: true }); pz.zoom(fill, { animate: false }); });
+      stage.addEventListener('wheel', e => { e.preventDefault(); pz.zoomWithWheel(e); }, { passive: false });
+      stage.addEventListener('dblclick', e => { if (pz.getScale() > 1.01) pz.reset(); else pz.zoomToPoint(2.5, e); });
+      dlg.querySelector('.dk-viewbar').addEventListener('click', e => {
+        const a = e.target.closest('[data-a]')?.dataset.a;
+        if (a === 'in') step(1);
+        if (a === 'out') step(-1);
+        if (a === 'fit') pz.reset();
+        if (a === 'copy-svg') exportSVG(media, { filename, mode: 'copy' });
+        if (a === 'dl-svg') exportSVG(media, { filename, mode: 'download' });
+      });
+      show();
+    }).catch(() => {});
+  }
+
+  // ---------- Mermaid v11 Adapter (handDrawn + ELK + live theme swap + Lightbox) ----------
+  let mermaidThemeKey = null, mermaidIconsReg = false;
+  let mermaidQueue = Promise.resolve(), mermaidSeq = 0;
+
+  async function mermaidLib(opts = {}) {
+    await lib('mermaid');
+    const look = opts.look || 'classic';
+    const layout = opts.layout || 'dagre';
+    const key = `${currentTheme()}:${look}:${layout}`;
+    if (mermaidThemeKey !== key) {
+      mermaidThemeKey = key;
+      const dark = isDark();
+      const v = n => token(n);
+      const isSketch = look === 'handDrawn';
+      window.mermaid.initialize(Object.assign({
+        startOnLoad: false,
+        securityLevel: 'loose',
+        theme: 'base',
+        darkMode: dark,
+        look: isSketch ? 'handDrawn' : 'classic',
+        layout,
+        fontFamily: isSketch ? '"Patrick Hand", "Inter Variable", system-ui, sans-serif' : '"Inter Variable", system-ui, sans-serif',
+        themeVariables: {
+          background: v('--dk-surface'),
+          primaryColor: dark ? '#1e1b4b' : '#eef2ff',
+          primaryBorderColor: v('--dk-accent'),
+          primaryTextColor: v('--dk-ink'),
+          secondaryColor: dark ? '#0c2a3b' : '#f0f9ff',
+          tertiaryColor: v('--dk-surface'),
+          lineColor: v('--dk-muted'),
+          textColor: v('--dk-ink'),
+          mainBkg: dark ? '#1e1b4b' : '#eef2ff',
+          nodeBorder: v('--dk-accent'),
+          actorBkg: dark ? '#1e1b4b' : '#eef2ff',
+          actorBorder: v('--dk-accent'),
+          actorTextColor: v('--dk-ink'),
+          actorLineColor: v('--dk-line'),
+          signalColor: v('--dk-ink2'),
+          signalTextColor: v('--dk-ink'),
+          labelBoxBkgColor: v('--dk-surface'),
+          labelBoxBorderColor: v('--dk-line'),
+          noteBkgColor: dark ? '#422006' : '#fffbeb',
+          noteBorderColor: v('--dk-warn'),
+          noteTextColor: v('--dk-ink'),
+          activationBkgColor: dark ? '#312e81' : '#e0e7ff',
+          activationBorderColor: v('--dk-accent'),
+          sequenceNumberColor: '#fff',
+          clusterBkg: v('--dk-bg'),
+          clusterBorder: v('--dk-line'),
+          edgeLabelBackground: v('--dk-surface'),
+        },
+        sequence: { actorFontWeight: 600, messageFontSize: 13, mirrorActors: false },
+      }, CONFIG.mermaid || {}));
+      if (!mermaidIconsReg && typeof window.mermaid.registerIconPacks === 'function') {
+        mermaidIconsReg = true;
+        try {
+          await lib('iconsPack').catch(() => {});
+          const pack = window.DK_ICONS || {};
+          const icons = {};
+          for (const [k, body] of Object.entries({ ...ICONS, ...pack })) icons[k] = { body, width: 24, height: 24 };
+          window.mermaid.registerIconPacks([{ name: 'lucide', icons }, { name: 'dk', icons }]);
+        } catch {}
+      }
+    }
+    return window.mermaid;
+  }
+
+  const decodeHtml = html => Object.assign(document.createElement('textarea'), { innerHTML: html }).value;
+  function waitFonts(text, sketch = false) {
+    if (!document.fonts?.load) return Promise.resolve();
+    const fams = sketch ? ['400 16px "Patrick Hand"', '400 16px "Inter Variable"'] : ['400 16px "Inter Variable"', '600 16px "Inter Variable"'];
+    return Promise.race([Promise.all(fams.map(f => document.fonts.load(f, text).catch(() => {}))), new Promise(r => setTimeout(r, 2500))]);
+  }
+
+  function addDiagramZoom(b) {
+    if (b.closest('dk-zoom, doc-zoom, [data-no-zoom]') || b.classList.contains('dk-viewable')) return;
+    b.classList.add('dk-viewable');
+    b.title = t('openDiagram');
+    b.addEventListener('pointerenter', () => lib('panzoom').catch(() => {}), { once: true });
+    b.addEventListener('click', e => {
+      if (e.target.closest('a, .dk-tools-bar') || String(getSelection())) return;
+      openLightbox(b, { exportable: true, keepFlow: b.classList.contains('flow'), filename: 'mermaid-diagram.svg' });
+    });
+  }
+
+  function drawMermaid(nodes, { force = false } = {}) {
+    mermaidQueue = mermaidQueue.then(async () => {
+      for (const b of nodes) {
+        if (!force && b.getAttribute('data-processed')) continue;
+        const src = b._dkSrc || decodeHtml(b.innerHTML).replace(/<br\s*\/?>/gi, '<br/>').trim();
+        b._dkSrc = src;
+        const look = b.dataset.look || (b.classList.contains('sketch') || b.hasAttribute('sketch') ? 'handDrawn' : 'classic');
+        const layout = b.dataset.layout || 'dagre';
+        b.setAttribute('data-processed', 'true');
+        try {
+          const m = await mermaidLib({ look, layout });
+          await waitFonts(src, look === 'handDrawn');
+          const { svg, bindFunctions } = await m.render(`mermaid-dk-${++mermaidSeq}`, src);
+          b.innerHTML = svg;
+          bindFunctions?.(b);
+          if (b.hasAttribute('data-flow')) b.classList.add('flow');
+          addDiagramZoom(b);
+        } catch (e) {
+          b.setAttribute('data-processed', 'error');
+          console.error('[dk] mermaid', e);
+        }
+      }
+      document.dispatchEvent(new Event('docs:rendered'));
+      document.dispatchEvent(new Event('dk:rendered'));
+    });
+    return mermaidQueue;
+  }
+
+  function redrawMermaidOnTheme() {
+    const rendered = $$('pre.mermaid[data-processed="true"]');
+    if (rendered.length) drawMermaid(rendered, { force: true });
+  }
+
+  // ---------- Open Registries: Tools, Fences, Stamps, Diagrams, Shells ----------
+  const TOOLS = new Map();
+  const TAG_ALIAS = new Map();
+  const FENCES = new Map();
+  const STAMPS = new Map();
+  const DIAGRAMS = new Map();
+  const SHELLS = {
+    doc: 'shells/doc.css',
+    blog: 'shells/blog.css',
+    magazine: 'shells/magazine.css',
+    slides: 'shells/slides.css',
+    bento: 'shells/bento.css',
+  };
+
+  function registerTool(tag, spec) {
+    const tName = tag.toLowerCase();
+    const entry = { tag: tName, path: spec.path, needs: spec.needs || [], eager: !!spec.eager, css: spec.css !== false, aliases: spec.aliases || [] };
+    TOOLS.set(tName, entry);
+    for (const a of entry.aliases) TAG_ALIAS.set(a.toLowerCase(), tName);
+  }
+  const toolSpec = tag => {
+    const low = tag.toLowerCase();
+    return TOOLS.get(low) || TOOLS.get(TAG_ALIAS.get(low));
+  };
+
+  function define(tag, Cls, ...aliases) {
+    if (!customElements.get(tag)) customElements.define(tag, Cls);
+    for (const a of aliases) {
+      if (a && !customElements.get(a)) customElements.define(a, class extends Cls {});
+    }
+  }
+
+  // Register all built-in tools (primary <dk-*> + legacy <doc-*> aliases)
+  const BUILTIN_TOOLS = [
+    // Illustration & Visual Storytelling
+    ['dk-scene',      { path: 'tools/illustrate/scene',      needs: ['stamps'], eager: true, aliases: ['doc-scene'] }],
+    ['dk-diagram',    { path: 'tools/illustrate/diagram',    needs: [],         eager: true, aliases: ['doc-diagram'] }],
+    ['dk-svg',        { path: 'tools/illustrate/svg',        needs: [],         eager: true, aliases: ['doc-svg', 'dk-sketch', 'doc-sketch'] }],
+    ['dk-excalidraw', { path: 'tools/illustrate/excalidraw', needs: ['rough'],  eager: false, aliases: ['doc-excalidraw'] }],
+    ['dk-figure',     { path: 'tools/illustrate/figure',     needs: [],         eager: true, aliases: ['doc-figure'] }],
+    // Flow & Architecture
+    ['dk-flow',       { path: 'tools/flow/flow',             needs: [],         eager: true, aliases: ['doc-flow'] }],
+    ['dk-arrow',      { path: 'tools/flow/arrow',            needs: [],         eager: true, aliases: ['doc-arrow'] }],
+    ['dk-seq',        { path: 'tools/flow/seq',              needs: ['mermaid'], eager: false, aliases: ['doc-seq'] }],
+    ['dk-graph',      { path: 'tools/flow/graph',            needs: ['cytoscape'], eager: false, aliases: ['doc-graph'] }],
+    // Web, UI Mockups & Sandbox
+    ['dk-preview',    { path: 'tools/web/preview',           needs: [],         eager: true, aliases: ['doc-preview'] }],
+    ['dk-mock',       { path: 'tools/web/mock',              needs: [],         eager: true, aliases: ['doc-mock'] }],
+    ['dk-device',     { path: 'tools/web/device',            needs: [],         eager: true, aliases: ['doc-device'] }],
+    // Interactive & Reading
+    ['dk-state',      { path: 'tools/interactive/state',     needs: [],         eager: true, aliases: ['dk-slider', 'dk-toggle', 'dk-out', 'dk-select'] }],
+    ['dk-sidenote',   { path: 'tools/interactive/sidenote',  needs: [],         eager: true, aliases: ['doc-sidenote'] }],
+    ['dk-video',      { path: 'tools/interactive/video',     needs: [],         eager: true, aliases: ['doc-video'] }],
+    ['dk-tabs',       { path: 'tools/interactive/tabs',      needs: [],         eager: true, aliases: ['doc-tabs'] }],
+    ['dk-compare',    { path: 'tools/interactive/compare',   needs: [],         eager: true, aliases: ['doc-compare'] }],
+    ['dk-drawer',     { path: 'tools/interactive/drawer',    needs: [],         eager: true, aliases: ['doc-drawer'] }],
+    ['dk-peek',       { path: 'tools/interactive/peek',      needs: [],         eager: true, aliases: ['doc-peek'] }],
+    ['dk-note',       { path: 'tools/interactive/note',      needs: [],         eager: true, aliases: ['doc-note'] }],
+    ['dk-mark',       { path: 'tools/interactive/mark',      needs: ['notation'], eager: true, aliases: ['doc-mark'] }],
+    ['dk-term',       { path: 'tools/interactive/term',      needs: [],         eager: true, aliases: ['doc-term', 'dk-glossary', 'doc-glossary'] }],
+    ['dk-timeline',   { path: 'tools/interactive/timeline',  needs: [],         eager: true, aliases: ['doc-timeline'] }],
+    ['dk-steps',      { path: 'tools/interactive/steps',     needs: [],         eager: true, aliases: ['doc-steps'] }],
+    ['dk-scrolly',    { path: 'tools/interactive/scrolly',   needs: ['scrollama'], eager: true, aliases: ['doc-scrolly'] }],
+    ['dk-tour',       { path: 'tools/interactive/tour',      needs: [],         eager: true, aliases: ['doc-tour'] }],
+    ['dk-zoom',       { path: 'tools/interactive/zoom',      needs: ['panzoom'], eager: false, aliases: ['doc-zoom'] }],
+    // Data, Code & Geo
+    ['dk-chart',      { path: 'tools/data/chart',            needs: ['echarts'], eager: false, aliases: ['doc-chart'] }],
+    ['dk-table',      { path: 'tools/data/table',            needs: ['papaparse'], eager: true, aliases: ['doc-table'] }],
+    ['dk-code',       { path: 'tools/data/code',             needs: ['hljs'],   eager: false, aliases: ['doc-code'] }],
+    ['dk-diff',       { path: 'tools/data/diff',             needs: ['diff2html'], eager: false, aliases: ['doc-diff'] }],
+    ['dk-json',       { path: 'tools/data/json',             needs: [],         eager: true, aliases: ['doc-json'] }],
+    ['dk-math',       { path: 'tools/data/math',             needs: ['katex'],  eager: false, aliases: ['doc-math'] }],
+    ['dk-cron',       { path: 'tools/data/cron',             needs: ['cron'],   eager: true, aliases: ['doc-cron'] }],
+    ['dk-cast',       { path: 'tools/data/cast',             needs: ['cast'],   eager: false, aliases: ['doc-cast'] }],
+    ['dk-vega',       { path: 'tools/data/vega',             needs: ['vega'],   eager: false, aliases: ['doc-vega'] }],
+    ['dk-map',        { path: 'tools/data/map',              needs: ['maplibre', 'turf'], eager: false, aliases: ['doc-map'] }],
+    ['dk-icon',       { path: 'tools/data/icon',             needs: ['iconsPack'], eager: true, aliases: ['doc-icon'] }],
+  ];
+  BUILTIN_TOOLS.forEach(([tag, spec]) => registerTool(tag, spec));
+
+  // ---------- Viewport-first Lazy Loader ----------
+  const isEager = () => CONFIG.eager || /[?&#]eager\b/.test(location.search + location.hash) || document.documentElement.hasAttribute('data-eager');
+  const afterPaint = () => new Promise(resolve => {
+    setTimeout(resolve, 1200);
+    const painted = () => requestAnimationFrame(() => setTimeout(resolve, 0));
+    const wait = () => (document.documentElement.classList.contains('docs-css-wait') ? setTimeout(wait, 25) : painted());
+    wait();
+  });
+
+  const inflight = new Set(), queued = [], jobs = new Map();
+  const startedFiles = new Map(), startedLibs = new Map();
+  let viewIO, nearIO, prefetched = false;
+
+  const needsOf = el => {
+    const spec = toolSpec(el.tagName);
+    if (!spec) return [];
+    const extra = [];
+    const low = el.tagName.toLowerCase();
+    if ((low === 'dk-chart' || low === 'doc-chart') && el.hasAttribute('type')) extra.push('papaparse');
+    if ((low === 'dk-vega' || low === 'doc-vega') && el.querySelector('script[type="text/csv"], script[type="text/tab-separated-values"]')) extra.push('papaparse');
+    if ((low === 'dk-scene' || low === 'doc-scene' || low === 'dk-diagram' || low === 'doc-diagram' || low === 'dk-flow' || low === 'doc-flow') && (el.getAttribute('style') === 'sketch' || el.hasAttribute('sketch'))) extra.push('rough');
+    if (low === 'dk-svg' || low === 'doc-svg' || low === 'dk-sketch' || low === 'doc-sketch') {
+      if (low.endsWith('sketch') || el.hasAttribute('sketch') || el.getAttribute('style') === 'sketch') extra.push('rough');
+    }
+    return [...new Set([...spec.needs, ...extra])];
+  };
+
+  function loadTool(el) {
+    const spec = toolSpec(el.tagName);
+    if (!spec) return Promise.resolve();
+    const libs = needsOf(el).map(n => {
+      if (!startedLibs.has(n)) startedLibs.set(n, lib(n).catch(e => console.error('[dk]', e.message)));
+      return startedLibs.get(n);
+    });
+    if (!startedFiles.has(spec.path)) {
+      if (spec.css) loadCss(resolveUrl(`${spec.path}.css`));
+      startedFiles.set(spec.path, loadScript(resolveUrl(`${spec.path}.js`)).catch(e => console.error('[dk]', e.message)));
+    }
+    return Promise.all([startedFiles.get(spec.path), ...libs]);
+  }
+
+  function runJob(el) {
+    const job = jobs.get(el);
+    if (!job) return;
+    jobs.delete(el);
+    const p = Promise.resolve().then(job).catch(() => {});
+    inflight.add(p);
+    p.finally(() => { inflight.delete(p); if (!inflight.size) flush(); });
+  }
+  function flush() {
+    queued.splice(0).forEach(runJob);
+    if (!inflight.size) idlePrefetch();
+  }
+  function idlePrefetch() {
+    const c = navigator.connection;
+    if (prefetched || isEager() || !jobs.size || c?.saveData || /2g/.test(c?.effectiveType || '')) return;
+    prefetched = true;
+    const idle = window.requestIdleCallback || (f => setTimeout(f, 200));
+    idle(() => {
+      const urls = new Set();
+      const urlsOf = name => {
+        const s = LIBS[name];
+        return s ? [...(s.needs || []).flatMap(urlsOf), ...(s.js || []), ...(s.css || [])].map(vendorUrl) : [];
+      };
+      for (const el of jobs.keys()) {
+        if (el.matches('pre.mermaid')) { urlsOf('mermaid').forEach(u => urls.add(u)); continue; }
+        const spec = toolSpec(el.tagName);
+        if (!spec || startedFiles.has(spec.path)) continue;
+        urls.add(resolveUrl(`${spec.path}.js`));
+        if (spec.css) urls.add(resolveUrl(`${spec.path}.css`));
+        needsOf(el).filter(n => !startedLibs.has(n)).forEach(n => urlsOf(n).forEach(u => urls.add(u)));
+      }
+      urls.forEach(href => { if (!assets.has(href)) document.head.append(Object.assign(document.createElement('link'), { rel: 'prefetch', href })); });
+    });
+  }
+
+  function schedule(el, job) {
+    if (jobs.has(el)) return;
+    jobs.set(el, job);
+    const drawer = el.closest('dk-drawer, doc-drawer');
+    if (drawer && !drawer.isOpen) return drawer.addEventListener('doc-drawer:open', () => runJob(el), { once: true });
+    if (isEager()) return runJob(el);
+    viewIO ||= new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { viewIO.unobserve(e.target); nearIO.unobserve(e.target); runJob(e.target); } }));
+    nearIO ||= new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      nearIO.unobserve(e.target);
+      if (inflight.size) queued.push(e.target); else runJob(e.target);
+    }), { rootMargin: '100% 0px' });
+    viewIO.observe(el);
+    nearIO.observe(el);
+  }
+
+  const allTagSelector = () => [...TOOLS.keys(), ...TAG_ALIAS.keys()].join(',');
+
+  async function scan(root = document) {
+    const sel = allTagSelector();
+    const els = sel ? $$(sel, root) : [];
+    const eagerEls = els.filter(el => toolSpec(el.tagName)?.eager);
+    const lazyEls = els.filter(el => !toolSpec(el.tagName)?.eager);
+    eagerEls.forEach(loadTool);
+    const mermaids = $$('pre.mermaid:not([data-processed])', root);
+    if (!lazyEls.length && !mermaids.length) return;
+    await afterPaint();
+    lazyEls.forEach(el => schedule(el, () => loadTool(el)));
+    mermaids.forEach(b => schedule(b, () => drawMermaid([b])));
+  }
+
+  function loadAll() {
+    [...jobs.keys()].forEach(runJob);
+    return Promise.all([...inflight, mermaidQueue]);
+  }
+
+  // ---------- Public API (window.DK & window.Docs compatibility alias) ----------
+  const DK = {
+    _core: true,
+    version: '1.0.0',
+    base: BASE,
+    shared: BASE,
+    config: CONFIG,
+    ready: false,
+    stamps: STAMPS,
+    diagrams: DIAGRAMS,
+    fences: FENCES,
+    shells: SHELLS,
+    icons: ICONS,
+    configure(opts = {}) {
+      Object.assign(CONFIG, opts);
+      if (opts.labels) Object.assign(LABELS, opts.labels);
+      if (opts.theme) setTheme(opts.theme, { persist: false, silent: true });
+      return DK;
+    },
+    define,
+    registerTool,
+    registerLib,
+    registerFence(lang, fn) { FENCES.set(lang.toLowerCase(), fn); return DK; },
+    registerIcon(name, svgInner) { ICONS[name] = svgInner; return DK; },
+    registerStamp(name, fnOrSvg) { STAMPS.set(name, fnOrSvg); return DK; },
+    registerDiagram(type, fn) { DIAGRAMS.set(type.toLowerCase(), fn); return DK; },
+    registerShell(name, cssPath) { SHELLS[name.toLowerCase()] = cssPath; return DK; },
+    registerTheme,
+    theme: currentTheme,
+    isDark,
+    setTheme,
+    cycleTheme,
+    token,
+    esc, norm, slug, dedent, copy, toast, fail,
+    t, icon, button, player, stepper, rangeFill,
+    loadScript, loadCss, lib, hljsLang, hljsTheme,
+    payload, rows,
+    serializeSVG, exportSVG, attachExportBar, openLightbox,
+    mermaid: mermaidLib, drawMermaid,
+    scan, loadAll,
+    // Populated by page.js when running in full-page mode; safe no-op in headless mode
+    enhance: () => {},
+    exportMarkdown: () => '',
+  };
+
+  window.DK = window.Docs = DK;
+
+  // Boot headless mode automatically unless page.js is driving startup
+  function bootCore() {
+    readLabels();
+    if (CONFIG.theme && !document.documentElement.dataset.theme) {
+      document.documentElement.dataset.theme = CONFIG.theme;
+    }
+    if (!window.__DK_PAGE_BOOT) {
+      scan(document).then(() => {
+        DK.ready = true;
+        document.dispatchEvent(new Event('dk:ready'));
+        document.dispatchEvent(new Event('docs:ready'));
+      });
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootCore);
+  else bootCore();
+})();

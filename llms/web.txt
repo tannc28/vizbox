@@ -1,0 +1,35 @@
+# docs-kit v1.0.0 — Web & Mobile UI Mockups, Device Frames & Live Sandboxes
+
+## dk-device
+
+```text
+dk-device — crisp modern CSS device frames (phone, tablet, laptop, browser) with zero external library weight.
+<dk-device model="phone|tablet|laptop|browser" [url="app.example.com"] [width="300"] [caption="…"]>
+  …screen content (any HTML, .mm-* mobile UI, or .mock-web)…
+</dk-device>
+Also accepts legacy model names (iphone-14-pro, iphone-x, pixel, ipad-pro, macbook-pro). Put several in .device-row.
+```
+
+## dk-mock
+
+```text
+dk-mock — expressive Web & Mobile UI mockup frame with zero-JS State Switcher (Filled / Empty / Error / AS-IS / TO-BE).
+<dk-mock [url="app.example.com/orders"] [style="clean|wireframe"] [caption="…"]>
+  <section data-state="Filled">…any .mw-* or HTML UI…</section>
+  <section data-state="Empty"><div class="mw-empty">No orders yet.</div></section>
+</dk-mock>
+Without <section data-state>, wraps its inner HTML directly in the clean mockup chrome.
+```
+
+## dk-preview
+
+```text
+dk-preview — isolated HTML/CSS/JS live web sandbox inside an iframe with responsive viewport toggles & code view.
+<dk-preview [title="Interactive card"] [height="320"] [editable]>
+  <template>
+    <style>.box{padding:1rem;border-radius:12px;background:var(--dk-accent-soft)}</style>
+    <div class="box">Any HTML, CSS or JS runs here with ZERO style conflict!</div>
+  </template>
+</dk-preview>
+In Markdown: ```preview editable title="Live demo". Auto-syncs host theme tokens into the sandbox.
+```

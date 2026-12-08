@@ -1,0 +1,42 @@
+@layer dk.components {
+  :is(dk-device, doc-device) { display: block; margin: 1.2rem auto; min-width: 0; font-family: var(--dk-sans); }
+  .device-row { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: flex-start; justify-content: center; margin: 1.2rem 0; }
+  .device-row :is(dk-device, doc-device) { margin: 0; flex: 0 1 auto; }
+  .ddev-frame { margin: 0 auto; max-width: 100%; }
+  .ddev-app { background: var(--dk-bg); color: var(--dk-ink); font: 14px/1.5 var(--dk-sans); overflow: auto; text-align: left; scrollbar-width: none; }
+  .ddev-app::-webkit-scrollbar { display: none; }
+  .ddev-caption { text-align: center; font-size: 12.5px; color: var(--dk-muted); margin-top: .6rem; }
+
+  /* Phone frame */
+  .ddev-phone { width: 290px; }
+  .ddev-phone .ddev-bezel { position: relative; padding: 11px; border-radius: 40px; background: #18181b; border: 2px solid #3f3f46; box-shadow: var(--dk-shadow-lg); }
+  .ddev-phone .ddev-island { position: absolute; top: 19px; left: 50%; transform: translateX(-50%); width: 76px; height: 20px; border-radius: 999px; background: #09090b; z-index: 3; }
+  .ddev-phone .ddev-screen-wrap { border-radius: 30px; overflow: hidden; background: var(--dk-bg); min-height: 480px; max-height: 560px; display: flex; flex-direction: column; }
+  .ddev-phone .ddev-app { flex: 1; padding-top: 30px; }
+  .ddev-phone .ddev-home { width: 96px; height: 4px; border-radius: 99px; background: rgba(255, 255, 255, .28); margin: 7px auto 0; }
+
+  /* Tablet frame */
+  .ddev-tablet { width: 520px; }
+  .ddev-tablet .ddev-bezel { position: relative; padding: 14px; border-radius: 26px; background: #18181b; border: 2px solid #3f3f46; box-shadow: var(--dk-shadow-lg); }
+  .ddev-tablet .ddev-cam { width: 7px; height: 7px; border-radius: 50%; background: #3f3f46; margin: 0 auto 7px; }
+  .ddev-tablet .ddev-screen-wrap { border-radius: 14px; overflow: hidden; background: var(--dk-bg); min-height: 360px; max-height: 520px; }
+
+  /* Laptop frame */
+  .ddev-laptop { width: min(740px, 100%); }
+  .ddev-laptop .ddev-lid { padding: 12px 12px 14px; border-radius: 16px 16px 4px 4px; background: #18181b; border: 2px solid #3f3f46; }
+  .ddev-laptop .ddev-cam { width: 6px; height: 6px; border-radius: 50%; background: #52525b; margin: 0 auto 7px; }
+  .ddev-laptop .ddev-screen-wrap { border-radius: 6px; overflow: hidden; background: var(--dk-bg); min-height: 320px; max-height: 480px; }
+  .ddev-laptop .ddev-base { height: 14px; margin: 0 -4%; border-radius: 0 0 12px 12px; background: linear-gradient(180deg, #a1a1aa, #71717a); box-shadow: 0 8px 20px rgba(0, 0, 0, .18); }
+
+  /* Browser window */
+  .ddev-browser { border: 1px solid var(--dk-line); border-radius: 12px; overflow: hidden; background: var(--dk-surface); box-shadow: var(--dk-shadow); }
+  .ddev-bar { display: flex; align-items: center; gap: .4rem; padding: .5rem .8rem; background: var(--dk-code); border-bottom: 1px solid var(--dk-line); flex-wrap: wrap; }
+  .ddev-bar i { width: 10px; height: 10px; border-radius: 50%; background: #ff5f57; flex: 0 0 auto; display: block; }
+  .ddev-bar i:nth-child(2) { background: #febc2e; }
+  .ddev-bar i:nth-child(3) { background: #28c840; }
+  .ddev-tabs { display: inline-flex; gap: 3px; margin-left: .4rem; }
+  .ddev-tabs > span { padding: .15rem .55rem; border-radius: 6px; font-size: 11.5px; color: var(--dk-muted); }
+  .ddev-tabs > span.on { background: var(--dk-surface); color: var(--dk-ink); font-weight: 600; }
+  .ddev-url { flex: 1 1 160px; margin: 0 .6rem; padding: .18rem .8rem; border-radius: 8px; background: var(--dk-surface); border: 1px solid var(--dk-line); font: 12px var(--dk-mono); color: var(--dk-ink2); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ddev-browser .ddev-app { background: var(--dk-surface); max-height: 620px; }
+}

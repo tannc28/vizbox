@@ -1,0 +1,19 @@
+@layer dk.components {
+  :is(dk-state, doc-state) { display: block; margin: 1.2rem 0; padding: 1rem 1.15rem; border: 1px solid var(--dk-line); border-radius: var(--dk-radius); background: var(--dk-surface); box-shadow: var(--dk-elev); font-family: var(--dk-sans); }
+  dk-slider, dk-toggle, dk-select { display: inline-flex; margin: .25rem 1rem .25rem 0; vertical-align: middle; }
+  .dkst-ctrl { display: inline-flex; align-items: center; gap: .6rem; font-size: 13.5px; color: var(--dk-ink2); }
+  .dkst-lbl { font-weight: 600; color: var(--dk-ink); }
+  .dkst-val { font: 700 13px/1 var(--dk-mono); font-variant-numeric: tabular-nums; padding: .22rem .48rem; border-radius: 7px; background: var(--dk-accent-soft); color: var(--dk-accent); min-width: 2.8rem; text-align: center; }
+  .dkst-toggle { display: inline-flex; align-items: center; gap: .5rem; cursor: pointer; font-size: 13.5px; font-weight: 560; color: var(--dk-ink); user-select: none; }
+  .dkst-toggle input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .dkst-sw { width: 36px; height: 20px; border-radius: 999px; background: var(--dk-line); position: relative; transition: background .18s; }
+  .dkst-sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .2); transition: transform .18s; }
+  .dkst-toggle input:checked + .dkst-sw { background: var(--dk-accent); }
+  .dkst-toggle input:checked + .dkst-sw::after { transform: translateX(16px); }
+  dk-out { display: inline-block; font-weight: 700; padding: .05em .45em; border-radius: 6px; background: var(--dk-code); color: var(--dk-ink); font-variant-numeric: tabular-nums; }
+  dk-out[data-tone="ok"] { background: var(--dk-ok-bg); color: var(--dk-ok); }
+  dk-out[data-tone="warn"] { background: var(--dk-warn-bg); color: var(--dk-warn); }
+  dk-out[data-tone="bad"] { background: var(--dk-bad-bg); color: var(--dk-bad); }
+  dk-out[data-tone="info"] { background: var(--dk-info-bg); color: var(--dk-accent2); }
+  dk-out[data-tone="accent"] { background: var(--dk-accent-soft); color: var(--dk-accent); }
+}

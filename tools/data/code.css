@@ -1,0 +1,15 @@
+@layer dk.components {
+  :is(dk-code, doc-code) { display: block; margin: 1rem 0; border: 1px solid var(--dk-line); border-radius: var(--dk-radius); background: var(--dk-code); overflow: hidden; font-family: var(--dk-sans); }
+  .dcode-head { display: flex; align-items: center; gap: .5rem; padding: .35rem .6rem; border-bottom: 1px solid var(--dk-line); background: var(--dk-surface); font-size: 12px; }
+  .dcode-file { font-family: var(--dk-mono); color: var(--dk-ink2); overflow-wrap: anywhere; }
+  .dcode-head .sp { flex: 1; }
+  .dcode-body { display: flex; font: 13px/1.6 var(--dk-mono); }
+  .dcode-gutter { flex: 0 0 auto; padding: .7rem .55rem .7rem .7rem; text-align: right; color: var(--dk-muted); user-select: none; border-right: 1px solid var(--dk-line); }
+  .dcode-gutter span { display: block; height: 1.6em; }
+  .dcode-gutter span.on { color: var(--dk-accent); font-weight: 700; }
+  .dcode-scroll { position: relative; flex: 1; min-width: 0; overflow-x: auto; }
+  .dcode-bands { position: absolute; left: 0; right: 0; top: .7rem; pointer-events: none; }
+  .dcode-bands i { position: absolute; left: 0; right: 0; height: 1.6em; background: color-mix(in srgb, var(--dk-mark) 35%, transparent); box-shadow: inset 3px 0 var(--dk-warn); }
+  :is(dk-code, doc-code) pre { position: relative; margin: 0; padding: .7rem .9rem; border: 0; border-radius: 0; background: none; font: inherit; line-height: inherit; overflow: visible; }
+  :is(dk-code, doc-code) pre code, :is(dk-code, doc-code) pre code.hljs { display: block; padding: 0; border: 0; background: none; white-space: pre; font: inherit; }
+}

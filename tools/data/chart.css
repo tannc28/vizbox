@@ -1,0 +1,4 @@
+@layer dk.components {
+  :is(dk-chart, doc-chart) { display: block; margin: 1.2rem 0; padding: .6rem; border: 1px solid var(--dk-line); border-radius: var(--dk-radius); background: var(--dk-surface); }
+  .dchart-box { width: 100%; }
+}

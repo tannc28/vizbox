@@ -1,0 +1,789 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>docs-kit v1.0 — Creative Visual &amp; Interactive Web Toolbox</title>
+<script src="../core.js" defer></script>
+<link rel="stylesheet" href="../tools/web/mock.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; padding: 0; font-family: var(--dk-sans, system-ui, sans-serif); background: var(--dk-bg); color: var(--dk-ink); font-size: 13.5px; line-height: 1.45; }
+  a { color: var(--dk-accent2); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  a.dk-btn, a.dk-btn:hover { text-decoration: none; }
+  a.dk-btn.primary, a.dk-btn.primary:hover { color: var(--dk-on-accent); }
+  code { font-family: var(--dk-mono); font-size: 11.5px; background: var(--dk-code); padding: .06rem .3rem; border-radius: 4px; border: 1px solid var(--dk-line); }
+
+  /* 48px Sticky Command Bar */
+  .tb-bar {
+    position: sticky; top: 0; z-index: 40; height: 48px;
+    display: flex; align-items: center; gap: .5rem; padding: 0 .85rem;
+    background: color-mix(in srgb, var(--dk-surface) 92%, transparent);
+    backdrop-filter: blur(10px); border-bottom: 1px solid var(--dk-line);
+  }
+  .tb-brand { display: flex; align-items: center; gap: .4rem; font-weight: 800; font-size: 14.5px; letter-spacing: -.02em; white-space: nowrap; }
+  .tb-ver { font: 650 10.5px var(--dk-mono); padding: .1rem .38rem; border-radius: 999px; background: var(--dk-accent-soft); color: var(--dk-accent); }
+  .tb-search {
+    flex: 1 1 200px; max-width: 340px; height: 30px; padding: 0 .65rem 0 1.85rem;
+    font: 12.5px var(--dk-sans); color: var(--dk-ink); border: 1px solid var(--dk-line); border-radius: 8px;
+    background: var(--dk-bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8a93' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E") no-repeat .55rem 50%/13px;
+  }
+  .tb-search:focus { outline: none; border-color: var(--dk-accent); box-shadow: 0 0 0 2px var(--dk-ring); }
+  .tb-cdn-group { display: flex; align-items: center; gap: 3px; }
+  .tb-sp { flex: 1; }
+  .tb-swatches { display: flex; align-items: center; gap: 4px; }
+  .tb-swatches button { width: 15px; height: 15px; border-radius: 50%; border: 1.5px solid var(--dk-surface); box-shadow: 0 0 0 1px var(--dk-line); cursor: pointer; padding: 0; }
+  .tb-themes { display: flex; background: var(--dk-code); padding: 2px; border-radius: 8px; gap: 2px; }
+  .tb-themes button { border: 0; background: transparent; color: var(--dk-ink2); padding: .2rem .45rem; border-radius: 6px; font: 600 11px var(--dk-sans); cursor: pointer; }
+  .tb-themes button.on { background: var(--dk-surface); color: var(--dk-ink); box-shadow: var(--dk-elev); }
+
+  /* Full-width 2-Column App Shell (zero dead side margins) */
+  .tb-app { display: grid; grid-template-columns: 224px minmax(0, 1fr); min-height: calc(100vh - 48px); }
+  @media (max-width: 960px) {
+    .tb-app { grid-template-columns: 1fr; }
+    .tb-nav { position: static !important; height: auto !important; border-right: 0 !important; border-bottom: 1px solid var(--dk-line); }
+    .tb-cdn-group, .tb-swatches { display: none; }
+  }
+
+  /* Left Dense Directory Sidebar */
+  .tb-nav {
+    position: sticky; top: 48px; height: calc(100vh - 48px); overflow-y: auto;
+    border-right: 1px solid var(--dk-line); background: var(--dk-surface);
+    padding: .65rem .6rem 1.5rem; display: flex; flex-direction: column; gap: .85rem;
+  }
+  .tb-sec-h { font: 700 10.5px var(--dk-sans); text-transform: uppercase; letter-spacing: .07em; color: var(--dk-muted); padding: 0 .45rem; margin-bottom: .25rem; }
+  .tb-cat-list, .tb-link-list { display: flex; flex-direction: column; gap: 2px; }
+  .tb-cat {
+    display: flex; align-items: center; justify-content: space-between; width: 100%;
+    padding: .3rem .5rem; border: 0; border-radius: 7px; background: transparent;
+    color: var(--dk-ink2); font: 560 12.5px var(--dk-sans); cursor: pointer; text-align: left;
+  }
+  .tb-cat:hover { background: var(--dk-hover); color: var(--dk-ink); }
+  .tb-cat.on { background: var(--dk-accent-soft); color: var(--dk-accent); font-weight: 680; }
+  .tb-cat span { font: 600 11px var(--dk-mono); opacity: .78; }
+  .tb-slink {
+    display: flex; align-items: center; justify-content: space-between; gap: .35rem;
+    padding: .24rem .5rem; border-radius: 6px; color: var(--dk-ink2); font-size: 12px;
+  }
+  .tb-slink:hover { background: var(--dk-hover); color: var(--dk-ink); text-decoration: none; }
+  .tb-slink b { font-weight: 600; color: var(--dk-ink); }
+  .tb-tag { font: 600 10px var(--dk-mono); padding: .05rem .32rem; border-radius: 5px; background: var(--dk-code); color: var(--dk-muted); border: 1px solid var(--dk-line); }
+  .tb-ai-row { display: flex; align-items: center; justify-content: space-between; gap: .3rem; padding: .2rem .45rem; border-radius: 6px; font-size: 11.5px; color: var(--dk-ink2); }
+  .tb-ai-row:hover { background: var(--dk-hover); }
+  .tb-ai-row button { border: 1px solid var(--dk-line); background: var(--dk-bg); color: var(--dk-ink2); border-radius: 5px; padding: .1rem .38rem; font: 600 10.5px var(--dk-sans); cursor: pointer; }
+  .tb-ai-row button:hover { border-color: var(--dk-accent); color: var(--dk-accent); }
+
+  /* Right Dense Workbench */
+  .tb-main { padding: .75rem 1rem 2rem; display: flex; flex-direction: column; gap: .75rem; min-width: 0; }
+
+  /* 1-Row Quick Start Strip (replaces bloated marketing hero) */
+  .tb-quick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
+  @media (max-width: 900px) { .tb-quick { grid-template-columns: 1fr; } }
+  .tb-qcard {
+    display: flex; align-items: center; gap: .6rem; padding: .5rem .7rem;
+    background: var(--dk-surface); border: 1px solid var(--dk-line); border-radius: 10px;
+  }
+  .tb-qcard > div { flex: 1; min-width: 0; }
+  .tb-qcard strong { display: block; font-size: 12.5px; color: var(--dk-ink); line-height: 1.25; }
+  .tb-qcard span { display: block; font-size: 11.5px; color: var(--dk-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Dense 2-Column Live Visual Cards */
+  .tb-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; align-items: start; }
+  @media (max-width: 1080px) { .tb-grid { grid-template-columns: 1fr; } }
+  .tb-card {
+    background: var(--dk-surface); border: 1px solid var(--dk-line); border-radius: 11px;
+    overflow: hidden; box-shadow: var(--dk-elev); min-width: 0;
+  }
+  .tb-card.span-2 { grid-column: span 2; }
+  @media (max-width: 1080px) { .tb-card.span-2 { grid-column: auto; } }
+  .tb-ch {
+    display: flex; flex-wrap: wrap; align-items: center; gap: .35rem;
+    padding: .38rem .65rem; border-bottom: 1px solid var(--dk-line);
+    background: color-mix(in srgb, var(--dk-code) 45%, var(--dk-surface));
+  }
+  .tb-ch h3 { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: -.01em; }
+  .tb-ch .sp { flex: 1; }
+  .tb-pill-seg { display: inline-flex; background: var(--dk-code); border-radius: 6px; padding: 2px; gap: 1px; }
+  .tb-pill-seg button { border: 0; background: transparent; color: var(--dk-ink2); font: 600 11px var(--dk-sans); padding: .15rem .42rem; border-radius: 5px; cursor: pointer; }
+  .tb-pill-seg button.on { background: var(--dk-surface); color: var(--dk-accent); box-shadow: var(--dk-elev); }
+  .tb-cb { padding: .6rem .7rem; }
+  .tb-cb > :first-child { margin-top: 0; }
+  .tb-cb > :last-child { margin-bottom: 0; }
+  .tb-code-view { margin: 0; padding: .65rem .75rem; background: var(--dk-code); border-radius: 8px; border: 1px solid var(--dk-line); font: 12px/1.48 var(--dk-mono); overflow-x: auto; white-space: pre; color: var(--dk-ink); max-height: 280px; }
+
+  /* Complete 40-Tool Searchable Matrix */
+  .tb-matrix { background: var(--dk-surface); border: 1px solid var(--dk-line); border-radius: 11px; overflow: hidden; }
+  .tb-mh { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .48rem .75rem; border-bottom: 1px solid var(--dk-line); background: color-mix(in srgb, var(--dk-code) 45%, var(--dk-surface)); }
+  .tb-mh h2 { margin: 0; font-size: 13.5px; font-weight: 750; }
+  .tb-mh span { font: 600 11.5px var(--dk-mono); color: var(--dk-muted); }
+  .tb-tbl-wrap { overflow-x: auto; }
+  .tb-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .tb-tbl th { text-align: left; padding: .36rem .65rem; font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--dk-muted); background: var(--dk-code); border-bottom: 1px solid var(--dk-line); white-space: nowrap; }
+  .tb-tbl td { padding: .34rem .65rem; border-bottom: 1px solid var(--dk-line); vertical-align: middle; }
+  .tb-tbl tr:last-child td { border-bottom: 0; }
+  .tb-tbl tr:hover td { background: color-mix(in srgb, var(--dk-hover) 55%, transparent); }
+  .tb-act { display: inline-flex; gap: 4px; white-space: nowrap; }
+  .tb-cat-badge { font: 650 10px var(--dk-mono); text-transform: uppercase; padding: .08rem .36rem; border-radius: 5px; background: var(--dk-accent-soft); color: var(--dk-accent); }
+</style>
+</head>
+<body>
+
+<header class="tb-bar">
+  <div class="tb-brand">docs-kit <span class="tb-ver">v1.0.0</span></div>
+  <input id="q" class="tb-search" type="search" placeholder="Filter 40 tools, tags, fences...  ( / )" aria-label="Filter tools">
+  <div class="tb-cdn-group">
+    <button type="button" class="dk-btn sm" data-copy-raw='<script src="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/core.js" defer></script>' data-msg="Headless core.js CDN copied">core.js</button>
+    <button type="button" class="dk-btn sm" data-copy-raw='<script src="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/page.js" data-shell="blog"></script>' data-msg="Instant page.js CDN copied">page.js</button>
+    <button type="button" class="dk-btn sm" data-copy-raw="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms.txt" data-msg="AI llms.txt URL copied">llms.txt</button>
+  </div>
+  <span class="tb-sp"></span>
+  <div class="tb-swatches" aria-label="Accent color">
+    <button type="button" style="background:#4f46e5" data-accent="#4f46e5" title="Indigo"></button>
+    <button type="button" style="background:#e11d48" data-accent="#e11d48" title="Rose"></button>
+    <button type="button" style="background:#0f766e" data-accent="#0f766e" title="Teal"></button>
+    <button type="button" style="background:#c2410c" data-accent="#c2410c" title="Amber"></button>
+    <button type="button" style="background:#0284c7" data-accent="#0284c7" title="Sky"></button>
+  </div>
+  <div class="tb-themes" role="group" aria-label="Theme">
+    <button type="button" class="on" data-th="light">Light</button>
+    <button type="button" data-th="sepia">Sepia</button>
+    <button type="button" data-th="paper">Paper</button>
+    <button type="button" data-th="dark">Dark</button>
+    <button type="button" data-th="blueprint">Blue</button>
+  </div>
+  <a href="builder.html" class="dk-btn sm primary">Visual Studio →</a>
+</header>
+
+<div class="tb-app">
+  <aside class="tb-nav">
+    <div>
+      <div class="tb-sec-h">Tool Categories</div>
+      <div class="tb-cat-list" id="cat-list">
+        <button type="button" class="tb-cat on" data-cat="all">All Tools <span>40</span></button>
+        <button type="button" class="tb-cat" data-cat="illustrate">Illustrate &amp; Draw <span>6</span></button>
+        <button type="button" class="tb-cat" data-cat="flow">Flows &amp; Diagrams <span>4</span></button>
+        <button type="button" class="tb-cat" data-cat="web">Web UI &amp; Sandbox <span>4</span></button>
+        <button type="button" class="tb-cat" data-cat="interactive">Interactive &amp; Docs <span>13</span></button>
+        <button type="button" class="tb-cat" data-cat="data">Data, Charts &amp; Code <span>13</span></button>
+      </div>
+    </div>
+
+    <div>
+      <div class="tb-sec-h">8 Starter Templates</div>
+      <div class="tb-link-list">
+        <a class="tb-slink" href="../starters/headless-blog.html"><b>Custom Blog</b><span class="tb-tag">core.js</span></a>
+        <a class="tb-slink" href="../starters/blog.html"><b>Essay / Blog</b><span class="tb-tag">blog</span></a>
+        <a class="tb-slink" href="../starters/tech-doc.html"><b>Tech / RFC Spec</b><span class="tb-tag">doc</span></a>
+        <a class="tb-slink" href="../starters/ux-spec.html"><b>UX &amp; Screens</b><span class="tb-tag">mock</span></a>
+        <a class="tb-slink" href="../starters/explainer.html"><b>Explorable Essay</b><span class="tb-tag">state</span></a>
+        <a class="tb-slink" href="../starters/magazine.html"><b>Editorial Book</b><span class="tb-tag">magazine</span></a>
+        <a class="tb-slink" href="../starters/slides.html"><b>Keyboard Deck</b><span class="tb-tag">slides</span></a>
+        <a class="tb-slink" href="../starters/bento.html"><b>Bento Showcase</b><span class="tb-tag">bento</span></a>
+      </div>
+    </div>
+
+    <div>
+      <div class="tb-sec-h">AI Context Packs (Copy URL)</div>
+      <div class="tb-link-list">
+        <div class="tb-ai-row"><span>llms.txt (Router 2.5K)</span><button type="button" data-copy-raw="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms.txt" data-msg="llms.txt URL copied">Copy</button></div>
+        <div class="tb-ai-row"><span>llms/illustrate.txt</span><button type="button" data-copy-raw="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms/illustrate.txt" data-msg="illustrate.txt URL copied">Copy</button></div>
+        <div class="tb-ai-row"><span>llms/flow.txt</span><button type="button" data-copy-raw="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms/flow.txt" data-msg="flow.txt URL copied">Copy</button></div>
+        <div class="tb-ai-row"><span>llms/web.txt</span><button type="button" data-copy-raw="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms/web.txt" data-msg="web.txt URL copied">Copy</button></div>
+        <div class="tb-ai-row"><span>llms/interactive.txt</span><button type="button" data-copy-raw="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms/interactive.txt" data-msg="interactive.txt URL copied">Copy</button></div>
+        <div class="tb-ai-row"><span>llms/data.txt</span><button type="button" data-copy-raw="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms/data.txt" data-msg="data.txt URL copied">Copy</button></div>
+        <div class="tb-ai-row"><span>llms/shells.txt</span><button type="button" data-copy-raw="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms/shells.txt" data-msg="shells.txt URL copied">Copy</button></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="tb-sec-h">More Resources</div>
+      <div class="tb-link-list">
+        <a class="tb-slink" href="builder.html"><b>Visual Studio Builder</b><span class="tb-tag">SVG</span></a>
+        <a class="tb-slink" href="../gallery.html"><b>Full Legacy Gallery</b><span class="tb-tag">all</span></a>
+        <a class="tb-slink" href="../recipes/README.md"><b>Copy-Paste Recipes</b><span class="tb-tag">md</span></a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="tb-main">
+    <!-- Compact 1-Row Quick Start Strip -->
+    <section class="tb-quick">
+      <div class="tb-qcard">
+        <div>
+          <strong>1 · Headless Toolbox (0% CSS lock-in)</strong>
+          <span>Drop <code>core.js</code> into any custom blog, app, or site</span>
+        </div>
+        <button type="button" class="dk-btn sm" data-copy-raw='<script src="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/core.js" defer></script>' data-msg="Headless core.js tag copied">Copy</button>
+      </div>
+      <div class="tb-qcard">
+        <div>
+          <strong>2 · Opt-in Page Shells (Markdown → Page)</strong>
+          <span><code>page.js</code> + <code>doc|blog|magazine|slides|bento</code> + <code>data-density="compact"</code></span>
+        </div>
+        <button type="button" class="dk-btn sm" data-copy-raw='<script src="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/page.js" data-shell="doc" data-density="compact"></script>' data-msg="Compact page.js tag copied">Copy</button>
+      </div>
+      <div class="tb-qcard">
+        <div>
+          <strong>3 · Zero-Runtime Export (.svg / Static Bake)</strong>
+          <span>Export standalone SVG or compile offline HTML via <code>bin/bake.py</code></span>
+        </div>
+        <a href="builder.html" class="dk-btn sm primary">Open Studio</a>
+      </div>
+    </section>
+
+    <!-- Dense 2-Column Live Interactive Showcase Grid -->
+    <section class="tb-grid" id="showcase">
+
+      <!-- Card 1: Characters & Storyboard (span 2) -->
+      <article class="tb-card span-2" data-cat="illustrate" data-tags="dk-scene storyboard stick figure bean flat comic character sketch">
+        <div class="tb-ch">
+          <h3>Stick / Bean Storyboard</h3>
+          <code>&lt;dk-scene&gt;</code>
+          <span class="sp"></span>
+          <div class="tb-pill-seg" data-flip>
+            <button type="button" class="on" data-v="live">Live</button>
+            <button type="button" data-v="code">Code</button>
+          </div>
+          <button type="button" class="dk-btn sm" data-copy-snip="snip-scene">Copy</button>
+          <button type="button" class="dk-btn sm" data-export-svg>SVG</button>
+          <button type="button" class="dk-btn sm" data-copy-ai="Draw a 3-panel hand-drawn storyboard with docs-kit <dk-scene style='sketch' layout='strip'>.">AI</button>
+        </div>
+        <div class="tb-cb">
+          <div data-pane="live">
+            <dk-scene style="sketch" layout="strip" cols="3">
+              <dk-panel title="1 · Home at 7 PM">
+                <dk-actor id="u" body="bean" pose="tired" prop="phone" at="26,70">You</dk-actor>
+                <dk-prop id="door" kind="door" at="76,66" tone="warn">Charger shelf</dk-prop>
+                <dk-link from="u" to="door" curve="up" tone="accent">Dock phone first</dk-link>
+              </dk-panel>
+              <dk-panel title="2 · Real break">
+                <dk-actor body="bean" pose="happy" mood="happy" at="50,70" tone="ok" say="Dinner with zero alerts!"></dk-actor>
+              </dk-panel>
+              <dk-panel title="3 · Easy start">
+                <dk-actor body="bean" pose="sit-desk" prop="laptop" at="50,70" tone="info" think="15 minutes is enough"></dk-actor>
+              </dk-panel>
+            </dk-scene>
+          </div>
+          <pre class="tb-code-view" data-pane="code" hidden id="snip-scene">&lt;dk-scene style="sketch" layout="strip" cols="3"&gt;
+  &lt;dk-panel title="1 · Home at 7 PM"&gt;
+    &lt;dk-actor id="u" body="bean" pose="tired" prop="phone" at="26,70"&gt;You&lt;/dk-actor&gt;
+    &lt;dk-prop id="door" kind="door" at="76,66" tone="warn"&gt;Charger shelf&lt;/dk-prop&gt;
+    &lt;dk-link from="u" to="door" curve="up" tone="accent"&gt;Dock phone first&lt;/dk-link&gt;
+  &lt;/dk-panel&gt;
+  &lt;dk-panel title="2 · Real break"&gt;
+    &lt;dk-actor body="bean" pose="happy" mood="happy" at="50,70" tone="ok" say="Dinner with zero alerts!"&gt;&lt;/dk-actor&gt;
+  &lt;/dk-panel&gt;
+  &lt;dk-panel title="3 · Easy start"&gt;
+    &lt;dk-actor body="bean" pose="sit-desk" prop="laptop" at="50,70" tone="info" think="15 minutes is enough"&gt;&lt;/dk-actor&gt;
+  &lt;/dk-panel&gt;
+&lt;/dk-scene&gt;</pre>
+        </div>
+      </article>
+
+      <!-- Card 2: 7 Conceptual Diagrams (Live Switcher right inside header!) -->
+      <article class="tb-card" data-cat="illustrate" data-tags="dk-diagram cycle iceberg quadrant pyramid funnel venn scale conceptual">
+        <div class="tb-ch">
+          <h3>Diagrams</h3>
+          <code>&lt;dk-diagram&gt;</code>
+          <div class="tb-pill-seg" id="diag-switch">
+            <button type="button" class="on" data-dt="cycle">Cycle</button>
+            <button type="button" data-dt="iceberg">Iceberg</button>
+            <button type="button" data-dt="scale">Scale</button>
+            <button type="button" data-dt="venn">Venn</button>
+          </div>
+          <span class="sp"></span>
+          <div class="tb-pill-seg" data-flip>
+            <button type="button" class="on" data-v="live">Live</button>
+            <button type="button" data-v="code">Code</button>
+          </div>
+          <button type="button" class="dk-btn sm" data-copy-snip="snip-diag">Copy</button>
+          <button type="button" class="dk-btn sm" data-export-svg>SVG</button>
+        </div>
+        <div class="tb-cb">
+          <div data-pane="live" id="diag-host">
+            <dk-diagram type="cycle" style="sketch" title="Habit Loop">
+              <script type="text/plain">
+1. Cue | Arrive home tired
+2. Craving | Fast dopamine
+3. Action | Autoplay feed
+4. Debt | Sleep late, repeat
+              </script>
+            </dk-diagram>
+          </div>
+          <pre class="tb-code-view" data-pane="code" hidden id="snip-diag">&lt;dk-diagram type="cycle" style="sketch" title="Habit Loop"&gt;
+  &lt;script type="text/plain"&gt;
+1. Cue | Arrive home tired
+2. Craving | Fast dopamine
+3. Action | Autoplay feed
+4. Debt | Sleep late, repeat
+  &lt;/script&gt;
+&lt;/dk-diagram&gt;</pre>
+        </div>
+      </article>
+
+      <!-- Card 3: Spatial Stage & Camera ROI -->
+      <article class="tb-card" data-cat="illustrate" data-tags="dk-scene stage spatial camera roi zone fence crowd">
+        <div class="tb-ch">
+          <h3>Spatial Stage &amp; ROI Zones</h3>
+          <code>layout="stage"</code>
+          <span class="sp"></span>
+          <div class="tb-pill-seg" data-flip>
+            <button type="button" class="on" data-v="live">Live</button>
+            <button type="button" data-v="code">Code</button>
+          </div>
+          <button type="button" class="dk-btn sm" data-copy-snip="snip-stage">Copy</button>
+          <button type="button" class="dk-btn sm" data-export-svg>SVG</button>
+        </div>
+        <div class="tb-cb">
+          <div data-pane="live">
+            <dk-scene style="clean" layout="stage">
+              <script type="text/plain">
+zone z1 "Secure interior (Alert)" @0,6..100,26 tone=bad
+zone z2 "Gate lane (Count ROI)" @0,36..100,62 tone=ok
+prop fence kind=fence @0,52..100,52
+prop cam kind=camera fov=right @14,20 label="Cam 01"
+prop gate kind=gate @50,52 label="Lane 02"
+actor grp body=flat pose=crowd prop=qr @80,74 tone=accent label="Group (12)"
+cam -> gate : "Track count" (info, dashed)
+grp -> gate : "10 QR scans" (up, warn)
+              </script>
+            </dk-scene>
+          </div>
+          <pre class="tb-code-view" data-pane="code" hidden id="snip-stage">&lt;dk-scene style="clean" layout="stage"&gt;
+  &lt;script type="text/plain"&gt;
+zone z1 "Secure interior (Alert)" @0,6..100,26 tone=bad
+zone z2 "Gate lane (Count ROI)" @0,36..100,62 tone=ok
+prop fence kind=fence @0,52..100,52
+prop cam kind=camera fov=right @14,20 label="Cam 01"
+prop gate kind=gate @50,52 label="Lane 02"
+actor grp body=flat pose=crowd prop=qr @80,74 tone=accent label="Group (12)"
+cam -&gt; gate : "Track count" (info, dashed)
+grp -&gt; gate : "10 QR scans" (up, warn)
+  &lt;/script&gt;
+&lt;/dk-scene&gt;</pre>
+        </div>
+      </article>
+
+      <!-- Card 4: Multi-Zone Architecture Flow (span 2) -->
+      <article class="tb-card span-2" data-cat="flow" data-tags="dk-flow architecture swimlane zones ortho return loop walkthrough">
+        <div class="tb-ch">
+          <h3>Multi-Zone Architecture Flow</h3>
+          <code>&lt;dk-flow&gt;</code>
+          <span class="sp"></span>
+          <div class="tb-pill-seg" data-flip>
+            <button type="button" class="on" data-v="live">Live</button>
+            <button type="button" data-v="code">Code</button>
+          </div>
+          <button type="button" class="dk-btn sm" data-copy-snip="snip-flow">Copy</button>
+          <button type="button" class="dk-btn sm" data-copy-ai="Build a multi-zone architecture diagram with docs-kit <dk-flow route='ortho'> including zones and a dashed return loop.">AI</button>
+        </div>
+        <div class="tb-cb">
+          <div data-pane="live">
+            <dk-flow route="ortho" caption="Static by default · Click Walk through to animate packet hops">
+              <script type="text/plain">
+zone edge "Edge Site" tone=info
+  gate [device] "QR Gate" : Scans + sensor count
+  agent [service] "Sync Agent" : Offline burst buffer
+zone cloud "Center Cloud" tone=accent
+  api [service] "ticket-service" : Reconciles sessions
+  db [db] "Postgres" : group_session
+  orch [warn] "Orchestrator" : Mismatch alerts
+gate -> agent : "Scan + pass"
+agent -> api : "HTTPS / Kafka" (info)
+api -> db : "Persist" (ok)
+api -> orch : "diff != 0" (warn, dashed)
+orch -> gate : "Cancel on recount" (bad, dashed, back)
+              </script>
+            </dk-flow>
+          </div>
+          <pre class="tb-code-view" data-pane="code" hidden id="snip-flow">&lt;dk-flow route="ortho" caption="Static by default"&gt;
+  &lt;script type="text/plain"&gt;
+zone edge "Edge Site" tone=info
+  gate [device] "QR Gate" : Scans + sensor count
+  agent [service] "Sync Agent" : Offline burst buffer
+zone cloud "Center Cloud" tone=accent
+  api [service] "ticket-service" : Reconciles sessions
+  db [db] "Postgres" : group_session
+  orch [warn] "Orchestrator" : Mismatch alerts
+gate -&gt; agent : "Scan + pass"
+agent -&gt; api : "HTTPS / Kafka" (info)
+api -&gt; db : "Persist" (ok)
+api -&gt; orch : "diff != 0" (warn, dashed)
+orch -&gt; gate : "Cancel on recount" (bad, dashed, back)
+  &lt;/script&gt;
+&lt;/dk-flow&gt;</pre>
+        </div>
+      </article>
+
+      <!-- Card 5: Multi-State Web UI Mockup -->
+      <article class="tb-card" data-cat="web" data-tags="dk-mock web ui wireframe states empty loading skeleton browser">
+        <div class="tb-ch">
+          <h3>Multi-State Web UI Mockup</h3>
+          <code>&lt;dk-mock&gt;</code>
+          <span class="sp"></span>
+          <div class="tb-pill-seg" data-flip>
+            <button type="button" class="on" data-v="live">Live</button>
+            <button type="button" data-v="code">Code</button>
+          </div>
+          <button type="button" class="dk-btn sm" data-copy-snip="snip-mock">Copy</button>
+        </div>
+        <div class="tb-cb">
+          <div data-pane="live">
+            <dk-mock url="app.example.com/tickets">
+              <section data-state="Filled" data-default>
+                <div class="m-bar"><span class="m-seg"><span>All</span><span class="on">Active</span></span><span class="m-btn pri" style="margin-left:auto">Export</span></div>
+                <div class="m-table">
+                  <div class="m-tr m-th"><span>Lane</span><span>Scans</span><span>Status</span></div>
+                  <div class="m-tr"><span>Lane 02</span><span>10 / 12</span><span><span class="m-pill bad">+2 Extra</span></span></div>
+                  <div class="m-tr"><span>Lane 01</span><span>8 / 8</span><span><span class="m-pill ok">Matched</span></span></div>
+                </div>
+              </section>
+              <section data-state="Empty">
+                <div class="m-empty"><b>No active alerts</b><span>All lanes match expected ticket counts.</span></div>
+              </section>
+              <section data-state="Loading">
+                <div class="m-skel" style="width:45%;margin-bottom:.45rem"></div>
+                <div class="m-skel" style="height:24px;margin-bottom:.35rem"></div>
+                <div class="m-skel" style="height:24px"></div>
+              </section>
+            </dk-mock>
+          </div>
+          <pre class="tb-code-view" data-pane="code" hidden id="snip-mock">&lt;dk-mock url="app.example.com/tickets"&gt;
+  &lt;section data-state="Filled" data-default&gt;...&lt;/section&gt;
+  &lt;section data-state="Empty"&gt;&lt;div class="m-empty"&gt;&lt;b&gt;No alerts&lt;/b&gt;&lt;/div&gt;&lt;/section&gt;
+  &lt;section data-state="Loading"&gt;&lt;div class="m-skel"&gt;&lt;/div&gt;&lt;/section&gt;
+&lt;/dk-mock&gt;</pre>
+        </div>
+      </article>
+
+      <!-- Card 6: Zero-JS Reactive Simulator -->
+      <article class="tb-card" data-cat="interactive" data-tags="dk-state dk-slider dk-toggle dk-out reactive explorable simulator">
+        <div class="tb-ch">
+          <h3>Reactive Simulator (Zero JS)</h3>
+          <code>&lt;dk-state&gt;</code>
+          <span class="sp"></span>
+          <div class="tb-pill-seg" data-flip>
+            <button type="button" class="on" data-v="live">Live</button>
+            <button type="button" data-v="code">Code</button>
+          </div>
+          <button type="button" class="dk-btn sm" data-copy-snip="snip-state">Copy</button>
+        </div>
+        <div class="tb-cb">
+          <div data-pane="live">
+            <dk-state rps="240" ms="80" pods="4">
+              <div style="display:flex;flex-wrap:wrap;gap:.45rem .9rem;margin-bottom:.65rem">
+                <dk-slider bind="rps" min="20" max="1000" step="20" unit=" rps" label="Traffic"></dk-slider>
+                <dk-slider bind="ms" min="10" max="400" step="10" unit=" ms" label="Latency"></dk-slider>
+                <dk-slider bind="pods" min="1" max="12" step="1" label="Pods"></dk-slider>
+              </div>
+              <div class="dk-stat-strip" style="margin:0">
+                <div><div class="v"><dk-out expr="round(rps * ms / 1000, 1)"></dk-out></div><div class="l">In-flight (L = λW)</div></div>
+                <div><div class="v"><dk-out expr="round((rps * ms / 1000) / pods, 1)"></dk-out></div><div class="l">Per pod</div></div>
+                <div><div class="v"><dk-out expr="(rps * ms / 1000) / pods > 20 ? 'Saturated' : 'Healthy'" tone-expr="(rps * ms / 1000) / pods > 20 ? 'bad' : 'ok'"></dk-out></div><div class="l">Status</div></div>
+              </div>
+            </dk-state>
+          </div>
+          <pre class="tb-code-view" data-pane="code" hidden id="snip-state">&lt;dk-state rps="240" ms="80" pods="4"&gt;
+  &lt;dk-slider bind="rps" min="20" max="1000" unit=" rps" label="Traffic"&gt;&lt;/dk-slider&gt;
+  &lt;dk-slider bind="ms" min="10" max="400" unit=" ms" label="Latency"&gt;&lt;/dk-slider&gt;
+  &lt;dk-out expr="round(rps * ms / 1000, 1)"&gt;&lt;/dk-out&gt;
+  &lt;dk-out expr="(rps * ms / 1000) / pods &gt; 20 ? 'Saturated' : 'Healthy'"
+          tone-expr="(rps * ms / 1000) / pods &gt; 20 ? 'bad' : 'ok'"&gt;&lt;/dk-out&gt;
+&lt;/dk-state&gt;</pre>
+        </div>
+      </article>
+
+      <!-- Card 7: Isolated Editable Web Sandbox -->
+      <article class="tb-card" data-cat="web" data-tags="dk-preview iframe sandbox responsive html css js live editor">
+        <div class="tb-ch">
+          <h3>Isolated Live Web Sandbox</h3>
+          <code>&lt;dk-preview&gt;</code>
+          <span class="sp"></span>
+          <div class="tb-pill-seg" data-flip>
+            <button type="button" class="on" data-v="live">Live</button>
+            <button type="button" data-v="code">Code</button>
+          </div>
+          <button type="button" class="dk-btn sm" data-copy-snip="snip-prev">Copy</button>
+        </div>
+        <div class="tb-cb">
+          <div data-pane="live">
+            <dk-preview title="Click Edit or Desktop/Tablet/Mobile" height="126" editable>
+              <template>
+                <style>.row{display:flex;gap:8px}.b{flex:1;padding:10px;border-radius:10px;border:1px solid var(--dk-line);background:var(--dk-surface);font-size:12.5px}.b b{display:block;color:var(--dk-accent)}</style>
+                <div class="row">
+                  <div class="b"><b>Isolated iframe</b>Zero CSS leak into host site.</div>
+                  <div class="b"><b>Theme synced</b>Auto-inherits <code>--dk-*</code> tokens.</div>
+                </div>
+              </template>
+            </dk-preview>
+          </div>
+          <pre class="tb-code-view" data-pane="code" hidden id="snip-prev">&lt;dk-preview title="Live Card" height="140" editable&gt;
+  &lt;template&gt;
+    &lt;style&gt;.box{padding:12px;border-radius:10px;background:var(--dk-accent-soft)}&lt;/style&gt;
+    &lt;div class="box"&gt;Isolated HTML/CSS/JS synced with host theme.&lt;/div&gt;
+  &lt;/template&gt;
+&lt;/dk-preview&gt;</pre>
+        </div>
+      </article>
+
+      <!-- Card 8: Rough SVG Upgrade & Crisp Device Frames -->
+      <article class="tb-card" data-cat="illustrate" data-tags="dk-svg rough sketch dk-device phone laptop browser">
+        <div class="tb-ch">
+          <h3>Rough SVG Upgrade &amp; Device Frames</h3>
+          <code>&lt;dk-svg&gt;</code> <code>&lt;dk-device&gt;</code>
+          <span class="sp"></span>
+          <div class="tb-pill-seg" data-flip>
+            <button type="button" class="on" data-v="live">Live</button>
+            <button type="button" data-v="code">Code</button>
+          </div>
+          <button type="button" class="dk-btn sm" data-copy-snip="snip-svg">Copy</button>
+          <button type="button" class="dk-btn sm" data-export-svg>SVG</button>
+        </div>
+        <div class="tb-cb">
+          <div data-pane="live" style="display:grid;grid-template-columns:1.25fr 1fr;gap:.65rem;align-items:center">
+            <dk-svg sketch style="margin:0">
+              <svg viewBox="0 0 320 135">
+                <rect x="14" y="34" width="96" height="58" rx="12" fill="var(--dk-info-bg)" stroke="var(--dk-accent2)" stroke-width="2"/>
+                <text x="62" y="68" text-anchor="middle" font-size="13" font-weight="600" fill="var(--dk-ink)">Plain SVG</text>
+                <line x1="114" y1="63" x2="188" y2="63" stroke="var(--dk-accent)" stroke-width="2.2"/>
+                <polygon points="188,57 200,63 188,69" fill="var(--dk-accent)"/>
+                <rect x="206" y="34" width="100" height="58" rx="12" fill="var(--dk-ok-bg)" stroke="var(--dk-ok)" stroke-width="2"/>
+                <text x="256" y="68" text-anchor="middle" font-size="13" font-weight="600" fill="var(--dk-ink)">Hand-Drawn</text>
+              </svg>
+            </dk-svg>
+            <dk-device type="phone" style="margin:0;max-width:190px;justify-self:center">
+              <div class="mm-app" style="min-height:110px">
+                <div class="mm-top"><b>Alerts</b><span class="m-pill bad">2</span></div>
+                <div class="mm-card"><b>Lane 02</b><span>+2 extra passes</span></div>
+              </div>
+            </dk-device>
+          </div>
+          <pre class="tb-code-view" data-pane="code" hidden id="snip-svg">&lt;dk-svg sketch&gt;
+  &lt;svg viewBox="0 0 320 135"&gt;...any raw SVG...&lt;/svg&gt;
+&lt;/dk-svg&gt;
+&lt;dk-device type="phone"&gt;...mobile UI...&lt;/dk-device&gt;</pre>
+        </div>
+      </article>
+
+    </section>
+
+    <!-- Complete 40-Tool Compact Searchable Quick-Reference Matrix -->
+    <section class="tb-matrix" id="matrix-sec">
+      <div class="tb-mh">
+        <h2>Complete Tool Directory (1-Click Copy for Humans &amp; AI)</h2>
+        <span id="tool-count">40 tools</span>
+      </div>
+      <div class="tb-tbl-wrap">
+        <table class="tb-tbl">
+          <thead>
+            <tr><th>Tool Tag</th><th>Category</th><th>Markdown / Key Attrs</th><th>Best Used For</th><th>Quick Copy</th></tr>
+          </thead>
+          <tbody id="tool-rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const DIAGRAMS = {
+  cycle: { title: 'Habit Loop', raw: '1. Cue | Arrive home tired\n2. Craving | Fast dopamine\n3. Action | Autoplay feed\n4. Debt | Sleep late, repeat' },
+  iceberg: { title: 'Latency Iceberg', raw: 'above: Slow API | Customer ticket\nbelow: Missing index | Sync retries | Pool limit' },
+  scale: { title: 'Sync vs Async', raw: 'left: Sync retries | Cascading timeouts | weight=8\nright: Outbox queue | Smooths spikes | weight=3' },
+  venn: { title: 'Sweet Spot', raw: 'A: Zero lock-in | core.js\nB: Fast DSL | AI ready\nAB: docs-kit v1' },
+};
+
+const TOOLS = [
+  // Illustrate (6)
+  ['<dk-scene>', 'illustrate', '```scene sketch strip', 'Stick/bean/flat characters, 16 poses, comic strips & spatial ROI stages', '<dk-scene style="sketch" layout="strip" cols="2">\n  <dk-panel title="Before"><dk-actor pose="tired" @50,70 say="Stuck..."></dk-actor></dk-panel>\n  <dk-panel title="After"><dk-actor pose="celebrate" @50,70 tone="ok" say="Fixed!"></dk-actor></dk-panel>\n</dk-scene>'],
+  ['<dk-diagram>', 'illustrate', '```diagram cycle|iceberg|scale|venn', '7 conceptual diagrams (cycle, iceberg, quadrant, pyramid, funnel, venn, scale)', '<dk-diagram type="cycle" style="sketch" title="Loop">\n  <script type="text/plain">\n1. Plan | Define scope\n2. Build | Ship small\n3. Measure | Watch traces\n  <\/script>\n</dk-diagram>'],
+  ['<dk-svg>', 'illustrate', 'sketch | exportable', 'Upgrade any raw SVG with Rough.js hand-drawn look, lightbox zoom & SVG export', '<dk-svg sketch><svg viewBox="0 0 280 90"><rect x="10" y="15" width="260" height="60" rx="10" fill="var(--dk-info-bg)" stroke="var(--dk-accent2)" stroke-width="2"/><text x="140" y="50" text-anchor="middle" fill="var(--dk-ink)">Hand-drawn SVG</text></svg></dk-svg>'],
+  ['<dk-excalidraw>', 'illustrate', '```excalidraw | src="…"', 'Render .excalidraw JSON natively with Rough.js + live theme adaptation', '<dk-excalidraw src="arch.excalidraw"></dk-excalidraw>'],
+  ['<dk-figure>', 'illustrate', 'caption | dark="dim|paper|invert"', 'Image/SVG frame with unified Panzoom lightbox zoom and dark-mode modes', '<dk-figure caption="Architecture overview" dark="paper"><img src="diagram.png" alt="Diagram"></dk-figure>'],
+  ['DK_STAMPS', 'illustrate', 'DK.registerStamp(name, fn)', 'Parametric 12-joint character & 17-prop registry (extensible)', 'DK.registerStamp("robot", (el) => el("circle", { cx: 50, cy: 50, r: 24 }));'],
+  // Flow (4)
+  ['<dk-flow>', 'flow', '```flow static ortho', 'Multi-zone architecture flows with arrowheads, return loops & walkthrough mode', '<dk-flow route="ortho">\n  <script type="text/plain">\nzone app "App"\n  api [service] "API" : Handles traffic\n  db [db] "Postgres" : Stores state\napi -> db : "Query" (ok)\n  <\/script>\n</dk-flow>'],
+  ['<dk-seq>', 'flow', 'step-by-step sequence', 'Interactive message-by-message sequence diagram with timeline player', '<dk-seq><dk-actor id="a">Client</dk-actor><dk-actor id="b">API</dk-actor><dk-msg from="a" to="b">POST /order</dk-msg></dk-seq>'],
+  ['<dk-graph>', 'flow', 'Cytoscape / D3 graph', 'Interactive node-link dependency / topology graph with search & zoom', '<dk-graph><script type="application/json">{"nodes":[{"id":"a","label":"API"},{"id":"b","label":"DB"}],"edges":[{"source":"a","target":"b"}]}<\/script></dk-graph>'],
+  ['<dk-arrow>', 'flow', 'from="#a" to="#b" elbow', 'Printable SVG connector arrow between any two DOM elements (scoped container)', '<dk-arrow from="#box-a" to="#box-b" elbow label="sync"></dk-arrow>'],
+  // Web UI (4)
+  ['<dk-preview>', 'web', '```preview editable height="240"', 'Isolated iframe HTML/CSS/JS sandbox with Desktop/Tablet/Mobile toggles', '<dk-preview title="Demo" editable height="180"><template><div style="padding:12px">Hello!</div></template></dk-preview>'],
+  ['<dk-mock>', 'web', 'url="…" | wireframe', 'Zero-JS multi-state Web UI mockup (Filled/Empty/Loading pills in top bar)', '<dk-mock url="app.example.com"><section data-state="Filled" data-default>Content</section><section data-state="Empty"><div class="m-empty"><b>Empty</b></div></section></dk-mock>'],
+  ['<dk-device>', 'web', 'type="phone|tablet|laptop|browser"', 'Pure-CSS crisp modern device frames (zero external CSS bloat)', '<dk-device type="phone"><div class="mm-app"><div class="mm-top"><b>App</b></div></div></dk-device>'],
+  ['<dk-compare>', 'web', 'Before / After slider', 'Interactive split-pane image or HTML comparison slider', '<dk-compare><img src="before.png" alt="Before"><img src="after.png" alt="After"></dk-compare>'],
+  // Interactive (13)
+  ['<dk-state>', 'interactive', '<dk-slider> <dk-toggle> <dk-out>', 'Zero-JS reactive state container with safe math/logic expression evaluator', '<dk-state x="5"><dk-slider bind="x" min="1" max="20" label="X"></dk-slider> Square: <dk-out expr="x * x"></dk-out></dk-state>'],
+  ['<dk-tabs>', 'interactive', '<dk-tab label="…">', 'Accessible tabbed content switcher (deep-linkable, keyboard navigable)', '<dk-tabs><dk-tab label="cURL">curl /api</dk-tab><dk-tab label="JS">fetch("/api")</dk-tab></dk-tabs>'],
+  ['<dk-steps>', 'interactive', '<dk-step title="…">', 'Guided multi-step walkthrough with transport player and progress bar', '<dk-steps><dk-step title="1. Install">Run npm i</dk-step><dk-step title="2. Run">Open HTML</dk-step></dk-steps>'],
+  ['<dk-drawer>', 'interactive', 'for="selector" title="…"', 'Slide-over detail drawer attached to any table row, button, or element', '<dk-drawer for="#btn" title="Payload Details"><pre>{"ok":true}</pre></dk-drawer>'],
+  ['<dk-peek>', 'interactive', 'Hover / click popover', 'Inline glossary tooltip or preview popover attached to prose terms', '<dk-peek term="SLA">99.95% monthly uptime target.</dk-peek>'],
+  ['<dk-sidenote>', 'interactive', 'Margin note', 'Tufte-style margin sidenote (collapses cleanly to inline toggle on mobile)', '<dk-sidenote>Margin commentary without breaking prose rhythm.</dk-sidenote>'],
+  ['<dk-scrolly>', 'interactive', 'Sticky visual + beats', 'Scroll-driven storytelling layout pairing sticky graphics with narrative steps', '<dk-scrolly><div slot="visual">Sticky diagram</div><section>Step 1</section><section>Step 2</section></dk-scrolly>'],
+  ['<dk-tour>', 'interactive', 'Guided spotlight tour', 'Interactive spotlight walkthrough highlighting elements across the page', '<dk-tour><dk-stop target="#hero" title="Start here">Welcome!</dk-stop></dk-tour>'],
+  ['<dk-timeline>', 'interactive', 'Chronological events', 'Clean horizontal or vertical timeline of releases, incidents, or milestones', '<dk-timeline><dk-event date="09:00" tone="bad">Alert fired</dk-event><dk-event date="09:12" tone="ok">Mitigated</dk-event></dk-timeline>'],
+  ['<dk-zoom>', 'interactive', 'Panzoom wrapper', 'Wrap any oversized diagram or HTML block in interactive pan + zoom controls', '<dk-zoom><svg viewBox="0 0 600 200">...</svg></dk-zoom>'],
+  ['<dk-mark>', 'interactive', 'Notation highlight', 'Rough Notation animated underline, box, circle, or highlight on key words', '<dk-mark type="highlight">key insight</dk-mark>'],
+  ['<dk-video>', 'interactive', 'Chaptered video', 'Video player with clickable timestamp chapters and keyboard shortcuts', '<dk-video src="demo.mp4"></dk-video>'],
+  ['<dk-cast>', 'interactive', 'Asciinema replay', 'Interactive terminal screencast player for .cast recordings', '<dk-cast src="session.cast"></dk-cast>'],
+  // Data & Code (13)
+  ['<dk-code>', 'data', 'lang="…" file="…" hl="2-4"', 'Syntax-highlighted code block with line highlight, copy button & live theme', '<dk-code lang="js" file="app.js" hl="2"><script type="text/plain">const a = 1;\nconsole.log(a);<\/script></dk-code>'],
+  ['<dk-diff>', 'data', '<template data-before/after>', 'Side-by-side or unified code diff (auto-responsive + live theme switch)', '<dk-diff file="cfg.yml"><template data-before>port: 80</template><template data-after>port: 443</template></dk-diff>'],
+  ['<dk-table>', 'data', 'search | sort | freeze', 'Searchable, sortable, wide-scrolling data table with frozen columns', '<dk-table search><table><thead><tr><th>Name</th><th>Latency</th></tr></thead><tbody><tr><td>API</td><td>12ms</td></tr></tbody></table></dk-table>'],
+  ['<dk-chart>', 'data', 'ECharts JSON', 'Interactive Apache ECharts bar, line, pie, radar & heatmap charts', '<dk-chart height="260"><script type="application/json">{"xAxis":{"data":["Mon","Tue"]},"yAxis":{},"series":[{"type":"bar","data":[12,24]}]}<\/script></dk-chart>'],
+  ['<dk-vega>', 'data', 'Vega-Lite spec', 'Declarative Vega-Lite statistical visualizations & layered plots', '<dk-vega><script type="application/json">{"mark":"bar","data":{"values":[{"a":"A","b":28}]}} <\/script></dk-vega>'],
+  ['<dk-json>', 'data', 'Collapsible JSON', 'Interactive collapsible JSON tree inspector with path copy', '<dk-json><script type="application/json">{"status":"ok","items":[1,2,3]}<\/script></dk-json>'],
+  ['<dk-term>', 'data', 'Terminal session', 'Styled CLI command + output transcript block with copyable commands', '<dk-term><script type="text/plain">$ npm test\nPASS 4/4 tests<\/script></dk-term>'],
+  ['<dk-cron>', 'data', 'expr="*/5 * * * *"', 'Human-readable cron schedule explainer with next run timestamps', '<dk-cron expr="0 9 * * 1-5"></dk-cron>'],
+  ['<dk-math>', 'data', 'KaTeX formula', 'Fast offline KaTeX display & inline mathematical typesetting', '<dk-math>L = \\lambda \\cdot W</dk-math>'],
+  ['<dk-map>', 'data', 'MapLibre GL map', 'Interactive vector/tile map with markers, paths & route stepping', '<dk-map lat="21.0285" lng="105.8542" zoom="12"></dk-map>'],
+  ['<dk-icon>', 'data', 'name="rocket" (172 packed)', 'Crisp Lucide SVG icon (172 common icons bundled in 29KB, full fallback)', '<dk-icon name="rocket"></dk-icon>'],
+  ['pre.mermaid', 'data', '```mermaid sketch|elk', 'Mermaid v11 with hand-drawn sketch mode, ELK layout & live theme sync', '<pre class="mermaid" data-look="handDrawn">flowchart LR\n  A[Start] --> B[Ship]</pre>'],
+  ['bin/bake.py', 'data', 'python3 bin/bake.py in.html', 'Zero-CDN static HTML compiler — outputs self-contained offline HTML', 'python3 bin/bake.py page.html -o dist/page-standalone.html'],
+];
+
+const bootPortal = () => {
+  const tbody = document.getElementById('tool-rows');
+  const countEl = document.getElementById('tool-count');
+  const qEl = document.getElementById('q');
+  let activeCat = 'all';
+
+  function renderMatrix() {
+    const q = (qEl.value || '').trim().toLowerCase();
+    const filtered = TOOLS.filter(([tag, cat, syntax, desc]) => {
+      if (activeCat !== 'all' && cat !== activeCat) return false;
+      if (!q) return true;
+      return `${tag} ${cat} ${syntax} ${desc}`.toLowerCase().includes(q);
+    });
+    countEl.textContent = `${filtered.length} / ${TOOLS.length} tools`;
+    tbody.innerHTML = filtered.map(([tag, cat, syntax, desc, snip], i) => `
+      <tr>
+        <td><code>${DK.esc(tag)}</code></td>
+        <td><span class="tb-cat-badge">${cat}</span></td>
+        <td><code>${DK.esc(syntax)}</code></td>
+        <td style="color:var(--dk-ink2)">${DK.esc(desc)}</td>
+        <td><div class="tb-act">
+          <button type="button" class="dk-btn sm" data-mcopy="${i}">Copy</button>
+          <button type="button" class="dk-btn sm" data-mai="${i}">AI</button>
+        </div></td>
+      </tr>`).join('');
+    tbody._items = filtered;
+
+    // Filter showcase cards in sync
+    document.querySelectorAll('#showcase .tb-card').forEach(c => {
+      const catOk = activeCat === 'all' || c.dataset.cat === activeCat;
+      const qOk = !q || `${c.dataset.cat} ${c.dataset.tags} ${c.querySelector('h3')?.textContent}`.toLowerCase().includes(q);
+      c.hidden = !(catOk && qOk);
+    });
+  }
+
+  // Category sidebar clicks
+  document.getElementById('cat-list').addEventListener('click', e => {
+    const b = e.target.closest('.tb-cat');
+    if (!b) return;
+    activeCat = b.dataset.cat;
+    document.querySelectorAll('.tb-cat').forEach(x => x.classList.toggle('on', x === b));
+    renderMatrix();
+  });
+
+  // Search box + '/' shortcut
+  qEl.addEventListener('input', renderMatrix);
+  document.addEventListener('keydown', e => {
+    if (e.key === '/' && document.activeElement !== qEl && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) {
+      e.preventDefault(); qEl.focus();
+    }
+  });
+
+  // Live theme switcher
+  document.querySelectorAll('.tb-themes button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tb-themes button').forEach(b => b.classList.remove('on'));
+      btn.classList.add('on');
+      DK.setTheme(btn.dataset.th);
+    });
+  });
+
+  // Accent swatches
+  document.querySelectorAll('.tb-swatches button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.documentElement.style.setProperty('--dk-accent', btn.dataset.accent);
+      document.documentElement.style.setProperty('--dk-accent-soft', `color-mix(in srgb, ${btn.dataset.accent} 12%, transparent)`);
+      document.dispatchEvent(new CustomEvent('dk:theme', { detail: { theme: DK.theme(), dark: DK.isDark() } }));
+      DK.toast(`Accent: ${btn.title}`);
+    });
+  });
+
+  // In-card Live / Code flip toggle
+  document.addEventListener('click', async e => {
+    const flipBtn = e.target.closest('[data-flip] button');
+    if (flipBtn) {
+      const seg = flipBtn.closest('[data-flip]');
+      const card = flipBtn.closest('.tb-card');
+      seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === flipBtn));
+      const mode = flipBtn.dataset.v;
+      card.querySelector('[data-pane="live"]').hidden = mode !== 'live';
+      card.querySelector('[data-pane="code"]').hidden = mode !== 'code';
+      return;
+    }
+
+    // Conceptual diagram 4-way switcher inside Card 2
+    const dBtn = e.target.closest('#diag-switch button');
+    if (dBtn) {
+      const dt = dBtn.dataset.dt, cfg = DIAGRAMS[dt];
+      document.querySelectorAll('#diag-switch button').forEach(b => b.classList.toggle('on', b === dBtn));
+      const host = document.getElementById('diag-host');
+      host.innerHTML = `<dk-diagram type="${dt}" style="sketch" title="${DK.esc(cfg.title)}"><script type="text/plain">${cfg.raw}<\/script></dk-diagram>`;
+      document.getElementById('snip-diag').textContent = `<dk-diagram type="${dt}" style="sketch" title="${cfg.title}">\n  <script type="text/plain">\n${cfg.raw}\n  <\/script>\n</dk-diagram>`;
+      await DK.scan(host);
+      return;
+    }
+
+    // Copy buttons
+    const rawBtn = e.target.closest('[data-copy-raw]');
+    if (rawBtn) { await DK.copy(rawBtn.dataset.copyRaw); DK.toast(rawBtn.dataset.msg || 'Copied'); return; }
+
+    const snipBtn = e.target.closest('[data-copy-snip]');
+    if (snipBtn) {
+      const el = document.getElementById(snipBtn.dataset.copySnip);
+      if (el) { await DK.copy(el.textContent.trim()); DK.toast('Snippet copied'); }
+      return;
+    }
+
+    const aiBtn = e.target.closest('[data-copy-ai]');
+    if (aiBtn) {
+      await DK.copy(`${aiBtn.dataset.copyAi}\nReference: https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms.txt`);
+      DK.toast('AI prompt copied');
+      return;
+    }
+
+    const expBtn = e.target.closest('[data-export-svg]');
+    if (expBtn) {
+      const svg = expBtn.closest('.tb-card')?.querySelector('dk-scene svg, dk-diagram svg, dk-svg svg');
+      if (svg) DK.exportSVG(svg, { filename: 'docs-kit-visual.svg', mode: 'copy' });
+      return;
+    }
+
+    const mCopy = e.target.closest('[data-mcopy]');
+    if (mCopy && tbody._items) {
+      const item = tbody._items[+mCopy.dataset.mcopy];
+      if (item) { await DK.copy(item[4]); DK.toast(`${item[0]} snippet copied`); }
+      return;
+    }
+
+    const mAi = e.target.closest('[data-mai]');
+    if (mAi && tbody._items) {
+      const item = tbody._items[+mAi.dataset.mai];
+      if (item) {
+        await DK.copy(`Use docs-kit ${item[0]} (${item[3]}) with syntax ${item[2]}.\nDocs: https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/llms.txt`);
+        DK.toast(`AI prompt for ${item[0]} copied`);
+      }
+    }
+  });
+
+  renderMatrix();
+};
+if (window.DK?.ready) bootPortal(); else document.addEventListener('dk:ready', bootPortal);
+</script>
+</body>
+</html>

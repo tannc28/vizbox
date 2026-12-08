@@ -1,0 +1,6 @@
+@layer dk.components {
+:is(dk-tour,doc-tour){display:block;margin:1rem 0}
+:is(dk-stop,doc-stop){display:none}
+.driver-popover{font-family:var(--dk-sans);border-radius:12px}
+.driver-popover-title{font-size:15px}
+}

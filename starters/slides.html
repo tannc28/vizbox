@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slides Starter — Presentation Deck Mode</title>
+<script src="../page.js" data-shell="slides"></script>
+
+<script type="text/markdown">
+# docs-kit v1.0 — Presentation Mode
+
+Write normal Markdown. Add `data-shell="slides"`. Use `←` `→` or `Space` to present, press `G` for grid overview, or hit Print for 1-slide-per-page PDF.
+
+## Why visual storytelling beats walls of text
+
+```scene sketch strip cols=3
+[1 · Raw spec]
+  actor r body=bean pose=tired mood=stressed @50,70 say="12 pages of prose…"
+[2 · Visual story]
+  actor r body=bean pose=happy mood=aha fx=bulb @50,70 say="Aha! Now I see it"
+[3 · Fast alignment]
+  actor r body=bean pose=celebrate mood=happy @50,70 say="Shipped on time"
+```
+
+## Priority Matrix (2×2 Quadrant)
+
+```diagram quadrant sketch title="Q3 Roadmap Prioritization" x="Low effort → High effort" y="Low impact → High impact"
+TL: Do first | Headless core.js, Stick-figure scenes, Export SVG
+TR: Plan carefully | Multi-zone flows, Visual Portal builder
+BL: Skip | Legacy 2018 device CSS
+BR: Re-evaluate | Heavy custom SPA frameworks
+```
+
+## System Flow at a Glance
+
+```flow static ortho
+zone user "Creators" tone=info
+  human [user] "Author / Designer" : Writes DSL or uses Portal
+  ai [idea] "AI Assistant" : Reads 2.5 KB llms.txt router
+zone out "Portable Output" tone=ok
+  web [service] "Any Blog / Site" : Drops core.js (0% lock-in)
+  svg [db] "Standalone SVG / HTML" : Copy SVG or bake static
+human -> web : "CDN tag"
+ai -> web : "1-file page"
+human -> svg : "Export" (ok)
+```
+</script>
+</html>

@@ -1,0 +1,21 @@
+@layer dk.components {
+  :is(dk-figure, doc-figure) { display: block; margin: 1.2rem 0; font-family: var(--dk-sans); }
+  :is(dk-figure, doc-figure):not(:defined) > :is(dk-pin, doc-pin) { display: none; }
+  .df-box { position: relative; display: inline-block; max-width: 100%; vertical-align: top; border: 1px solid var(--dk-line); border-radius: var(--dk-radius); overflow: hidden; background: var(--dk-surface); cursor: zoom-in; line-height: 0; }
+  .df-box > img, .df-box > svg { display: block; max-width: 100%; height: auto; }
+  .df-box:has(> svg) { display: block; }
+  .df-box > svg { width: 100%; }
+  .df-pin { position: absolute; transform: translate(-50%, -50%); width: 1.75rem; height: 1.75rem; padding: 0; border-radius: 50%; border: 2px solid #fff; background: var(--dk-accent); color: #fff; font: 700 12px/1 var(--dk-sans); cursor: pointer; box-shadow: 0 2px 6px rgba(0, 0, 0, .35); animation: df-pulse 2.6s ease-out infinite; }
+  .df-pin:focus-visible { outline: 3px solid var(--dk-accent2); outline-offset: 2px; }
+  @keyframes df-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--dk-accent) 55%, transparent); } 70% { box-shadow: 0 0 0 12px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+  .df-bubble { position: absolute; z-index: 2; max-width: min(320px, 70%); background: var(--dk-surface); color: var(--dk-ink); border: 1px solid var(--dk-line); border-radius: 10px; box-shadow: var(--dk-shadow); padding: .55rem .75rem; font: 13.5px/1.5 var(--dk-sans); text-align: left; cursor: auto; }
+  .df-bubble b { display: block; margin-bottom: .15rem; }
+  .df-bubble[hidden] { display: none; }
+  .df-legend { margin: .6rem 0 0; padding-left: 1.6rem; font-size: 14px; color: var(--dk-ink2); }
+  .df-legend li::marker { color: var(--dk-accent); font-weight: 700; }
+  .df-caption { font-size: 12.5px; color: var(--dk-muted); margin-top: .35rem; }
+  :root[data-theme="dark"] :is(dk-figure, doc-figure)[dark="dim"] .df-box > img, :root[data-theme="blueprint"] :is(dk-figure, doc-figure)[dark="dim"] .df-box > img { filter: brightness(.88) contrast(1.04); }
+  :root[data-theme="dark"] :is(dk-figure, doc-figure)[dark="paper"] .df-box, :root[data-theme="blueprint"] :is(dk-figure, doc-figure)[dark="paper"] .df-box { background: #fff; }
+  :root[data-theme="dark"] :is(dk-figure, doc-figure)[dark="invert"] .df-box > :is(img, svg), :root[data-theme="blueprint"] :is(dk-figure, doc-figure)[dark="invert"] .df-box > :is(img, svg) { filter: invert(.92) hue-rotate(180deg); }
+  @media (prefers-reduced-motion: reduce) { .df-pin { animation: none; } }
+}

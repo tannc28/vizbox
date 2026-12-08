@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explorable Explainer Starter — Sliders, Reactive Outputs & Live Sandbox</title>
+<script src="../page.js" data-shell="blog"></script>
+
+<script type="text/markdown">
+# Interactive Capacity & Latency Explainer
+
+Build *explorable explanations* with zero boilerplate JavaScript: drag the sliders below to see live calculations, status badges, and an isolated editable web sandbox.
+
+## 1. Little's Law Simulator (`<dk-state>`)
+
+<dk-state rps="240" latency="85" pods="4">
+  <div style="display:flex;flex-wrap:wrap;gap:.5rem 1.2rem;margin-bottom:.9rem">
+    <dk-slider bind="rps" min="20" max="1000" step="20" unit=" req/s" label="Traffic"></dk-slider>
+    <dk-slider bind="latency" min="10" max="500" step="5" unit=" ms" label="Avg latency"></dk-slider>
+    <dk-slider bind="pods" min="1" max="16" step="1" label="Pods"></dk-slider>
+  </div>
+  <div class="dk-stat-strip" style="margin:0">
+    <div><div class="v"><dk-out expr="round(rps * latency / 1000, 1)"></dk-out></div><div class="l">In-flight requests (L = λ · W)</div></div>
+    <div><div class="v"><dk-out expr="round((rps * latency / 1000) / pods, 1)"></dk-out></div><div class="l">Concurrency per pod</div></div>
+    <div><div class="v"><dk-out expr="(rps * latency / 1000) / pods > 25 ? 'Saturated' : (rps * latency / 1000) / pods > 12 ? 'Busy' : 'Healthy'" tone-expr="(rps * latency / 1000) / pods > 25 ? 'bad' : (rps * latency / 1000) / pods > 12 ? 'warn' : 'ok'"></dk-out></div><div class="l">Headroom status</div></div>
+  </div>
+</dk-state>
+
+## 2. Trade-off Scale (`<dk-diagram type="scale">`)
+
+```diagram scale sketch title="Why queue buffering beats synchronous retries"
+left: Sync retries | Cascading timeout risk | weight=8
+right: Outbox + Queue | Backpressure absorbed cleanly | weight=3
+```
+
+## 3. Live Editable Web Sandbox (`<dk-preview editable>`)
+
+Click **Edit** or switch between Desktop / Tablet / Mobile viewports — CSS inside never touches the host page:
+
+```preview editable title="CSS Flexbox Interactive Card"
+<style>
+  .wrap { display: flex; flex-wrap: wrap; gap: 12px; }
+  .pill { flex: 1 1 140px; padding: 14px; border-radius: 12px; border: 1px solid var(--dk-line); background: var(--dk-surface); }
+  .pill b { display: block; color: var(--dk-accent); margin-bottom: 4px; }
+</style>
+<div class="wrap">
+  <div class="pill"><b>Isolated</b>Zero style bleed into host page.</div>
+  <div class="pill"><b>Responsive</b>Click the Phone / Tablet buttons above.</div>
+  <div class="pill"><b>Theme-synced</b>Inherits --dk-* tokens automatically.</div>
+</div>
+```
+</script>
+</html>

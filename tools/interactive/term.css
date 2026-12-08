@@ -1,0 +1,7 @@
+@layer dk.components {
+:is(dk-term,doc-term){border-bottom:1px dotted var(--dk-accent2);cursor:help;outline:none}
+:is(dk-term,doc-term):focus-visible{background:var(--dk-info-bg);border-radius:3px}
+.dterm-tip{position:fixed;z-index:60;max-width:min(340px,90vw);background:var(--dk-ink);color:var(--dk-bg);font:13px/1.5 var(--dk-sans);padding:.45rem .65rem;border-radius:8px;box-shadow:var(--dk-shadow);pointer-events:none}
+.dterm-tip[hidden]{display:none}
+:is(dk-glossary,doc-glossary){display:block;margin:1rem 0}
+}

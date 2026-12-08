@@ -1,172 +1,99 @@
-# docs-kit
+# docs-kit (v1.0.0)
 
-One script tag turns short Markdown or plain HTML into a finished, self-contained documentation page: layout,
-contents sidebar, light/dark theme, diagrams, charts, sortable tables, maps, code, maths, terminal replays and API
-references. No build step, no server, no hand-drawn SVG. Made to be written quickly — by people and by AI assistants.
+A zero-build CDN toolbox for **illustrations (parametric stick figures, storyboards, conceptual diagrams), multi-zone flows, interactive web/mobile UI mockups, live HTML sandboxes, reactive explainers, charts, and multi-shell pages**.
+
+Works in **4 freedom levels** — from 0% runtime dependency to 1-tag instant pages:
+
+1. **Standalone SVG Export (0% runtime)** — generate stick-figure storyboards, conceptual diagrams, or flows and copy/download pure `<svg>` for Slides, Notion, Figma, or GitHub READMEs.
+2. **Headless CDN (`core.js`)** — drop into **any** custom blog, Tailwind, Astro, Next.js, or WordPress site. **Zero global CSS resets, zero layout takeover, zero TOC injection.**
+3. **Instant Multi-Shell Page (`page.js`)** — one `<script>` tag + Markdown or HTML with 5 opt-in layered shells (`@layer dk.*`): `doc`, `blog`, `magazine`, `slides`, `bento` (or `none`).
+4. **Static Baker (`bin/bake.py`)** — compile any page into a single zero-CDN offline/SEO HTML file.
 
 ## Quick start
 
-Save this as `page.html` and open it:
+### A. Drop into ANY custom blog or web page (Headless — 0% layout lock-in)
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/core.js" defer></script>
+
+<article class="your-own-blog-css">
+  <dk-scene style="sketch" layout="strip" cols="2">
+    <dk-panel title="Before">
+      <dk-actor body="bean" pose="tired" prop="phone" at="50,70" say="Endless scroll…"></dk-actor>
+    </dk-panel>
+    <dk-panel title="After">
+      <dk-actor body="bean" pose="happy" mood="happy" at="50,70" say="Phone docked at the door!"></dk-actor>
+    </dk-panel>
+  </dk-scene>
+</article>
+```
+
+### B. One-tag Instant Page (choose your shell: `blog` | `doc` | `magazine` | `slides` | `bento`)
 
 ````html
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<title>Checkout service</title>
-<script src="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@0.8.0/doc.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout architecture</title>
+<script src="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/page.js" data-shell="blog"></script>
 
 <script type="text/markdown">
-# Checkout service
+# Checkout architecture
 
-How an order moves from the cart to the database.
-
-## Flow
-
-```mermaid
-flowchart LR
-  Web -->|"① POST /orders"| API -->|"② INSERT"| DB[(Postgres)]
+```flow static ortho
+zone client "Client" tone=info
+  web [user] "Web Shop" : Cart + session
+zone backend "Order Cluster" tone=accent
+  api [service] "order-service" : Validates & persists
+  db [db] "Postgres" : orders + outbox
+web -> api : "1. POST /orders"
+api -> db : "2. INSERT tx"
 ```
-
-## Orders per hour
-
-```chart bar
-Hour,Orders,Failed
-08,40,1
-09,96,2
-10,120,31
-```
-
-> [!WARNING]
-> Payment callbacks time out after 2 s.
 </script>
 ````
 
-The kit links its own stylesheet, builds the page frame and the contents sidebar from the headings, and loads each
-library only when the page uses it — and only when the reader gets near it: what is on screen loads first and gets
-the whole connection, the next screen follows, the rest waits until the reader scrolls there. Nothing heavy starts
-before the text has painted. Add `?eager` to the URL (or `data-eager` to `<html>`) to load everything at once, for
-screenshots, PDFs and headless checks; the Print button does it itself. The URL names a release: its files never change, so a page keeps working as it
-was written.
+Classic `doc.js` remains available as a backward-compatible entry (`data-shell="doc"`, supporting both `<dk-*>` and `<doc-*>` tags).
 
-## What you can write
+## Toolbox at a glance
 
-In Markdown, a fenced block picks the tool by the word after the backticks:
-
-| Fence | Draws |
-|---|---|
-| ` ```mermaid ` | any Mermaid diagram: flowchart, sequence, class, state, ER, Gantt, mind map, timeline, quadrant, radar, treemap, sankey… |
-| ` ```chart bar ` / `line` / `area` / `hbar` / `pie` / `donut` / `scatter` + CSV | a chart; first column is the x axis |
-| ` ```chart ` + JSON | any Apache ECharts option |
-| ` ```vega-lite ` + JSON | a Vega-Lite chart (aggregate, bin, facet declared in the spec) |
-| ` ```table ` / ` ```csv ` / ` ```tsv ` | a sortable table |
-| ` ```terminal ` | a terminal session that replays (lines starting with `$ ` are commands) |
-| ` ```cron ` | cron expressions explained in English |
-| ` ```math ` | a LaTeX formula (also `$inline$` and `$$ … $$`) |
-| ` ```python ` (any language) | highlighted code with a copy button |
-
-Also: normal Markdown tables (styled, numbers right-aligned, sortable), GitHub alerts `> [!NOTE]` / `[!TIP]` /
-`[!IMPORTANT]` / `[!WARNING]` / `[!CAUTION]` as callouts, and footnotes `[^1]`.
-
-For everything else there are `<doc-*>` elements, usable inside the Markdown or in plain HTML: `doc-figure` (image
-with numbered pins), `doc-note` (annotation badge on any element), `doc-drawer` (details of any element in a side panel, on click), `doc-tour` (guided walk through the page),
-`doc-compare`, `doc-diff`, `doc-json`, `doc-tabs`, `doc-timeline`, `doc-graph`, `doc-map`, `doc-device`,
-`doc-term`, `doc-mark`, `doc-icon`, `doc-steps`, `doc-flow`, `doc-scrolly`, `doc-seq`, `doc-zoom`, `doc-sketch`,
-`doc-arrow`, `doc-code`, `doc-math`, `doc-table`, `doc-chart`, `doc-vega`, `doc-cast`, `doc-cron`.
-Each file in `components/` starts with its full attribute reference.
+- **Illustrations (`tools/illustrate/`)**: `<dk-scene>` (12-joint `bean|stick|flat` actors, 16 poses, moods, props, auto-measured speech bubbles, storyboards & spatial scenes), `<dk-diagram>` (`cycle`, `iceberg`, `quadrant`, `pyramid`, `funnel`, `venn`, `scale`), `<dk-svg>` (upgrade any raw/Figma SVG with Rough.js rounded-rect sketch, dark-mode, Panzoom zoom), `<dk-excalidraw>`, `<dk-figure>` v2.
+- **Flows (`tools/flow/`)**: `<dk-flow>` v2 (static-first + walkthrough toggle, `<dk-zone>` swimlanes, obstacle-avoiding ortho/curve routing, real arrowheads, return loops), Mermaid v11 (`sketch` / `elk` / Lucide icons / live theme swap), `<dk-arrow>` v2 (container-scoped + printable), `<dk-seq>`, `<dk-graph>` (compound clusters).
+- **Web & Interactive (`tools/web/`, `tools/interactive/`)**: `<dk-preview>` (isolated `iframe` sandbox with Mobile/Tablet/Desktop toggles + live editor), `<dk-mock>` (Web & Mobile UI primitives + zero-JS State Switcher + wireframe mode), `<dk-device>` v2 (crisp pure-CSS frames), `<dk-state>`/`<dk-slider>`/`<dk-toggle>`/`<dk-out>` (safe zero-`eval` reactive explainers), `<dk-sidenote>`, `<dk-video>`, `<dk-tabs>`, `<dk-compare>`, `<dk-drawer>`, `<dk-peek>`, `<dk-note>`, `<dk-mark>`, `<dk-term>`, `<dk-timeline>`, `<dk-steps>`, `<dk-scrolly>`, `<dk-tour>`, `<dk-zoom>`.
+- **Data & Code (`tools/data/`)**: `<dk-chart>` (CSV + ECharts), `<dk-vega>`, `<dk-table>`, `<dk-code>`, `<dk-diff>`, `<dk-json>`, `<dk-math>`, `<dk-cron>`, `<dk-cast>`, `<dk-map>`, `<dk-icon>` (lightweight 172-icon pack + Lucide fallback).
 
 ## For AI assistants
 
-Give the assistant this line with the task:
+Point any assistant at the tiny router or full reference:
 
-> Write the page as one HTML file with docs-kit. Follow https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@0.8.0/llms-full.txt
+- [`llms.txt`](llms.txt) — 3 KB progressive decision router linking to focused topic packs (`llms/illustrate.txt`, `llms/flow.txt`, `llms/web.txt`, `llms/interactive.txt`, `llms/data.txt`, `llms/shells.txt`)
+- [`llms-full.txt`](llms-full.txt) — complete single-file guide & component reference
+- `recipes/` and `starters/` — copy-paste visual patterns and 8 full starter templates
 
-- [`llms.txt`](llms.txt) — the short index ([llmstxt.org](https://llmstxt.org) format)
-- [`llms-full.txt`](llms-full.txt) — the page template, which tool to use for what, the rules for a good page, and
-  the attribute reference of every component, in one file
-- [`AGENTS.md`](AGENTS.md) — the same guide without the component reference
+## Open extension API (`window.DK`)
 
-`llms-full.txt` is generated from `AGENTS.md` and the component source by `bin/build-llms.py`, so it cannot drift
-from the code: CI fails when it is stale.
+Extend the kit cleanly without forking:
 
-## Claude Code plugin
-
-This repository is also a Claude Code plugin marketplace. The plugin carries one skill, `docs-kit`: the guide above
-plus the component reference, so Claude writes docs-kit pages without being told how. It also puts `docs-kit-check`
-on the PATH, which renders a page in headless Chrome and lists any error.
-
-```text
-/plugin marketplace add tannc28/docs-kit
-/plugin install docs-kit@docs-kit
+```js
+DK.configure({ theme: 'sepia', themes: ['light', 'sepia', 'dark', 'paper', 'blueprint'] });
+DK.registerStamp('turnstile', (opts, el) => /* custom SVG <g> */);
+DK.registerDiagram('roadmap', (svg, raw, ctx) => /* custom conceptual diagram */);
+DK.registerFence('myblock', ({ text }) => `<div>…</div>`);
+DK.registerTool('dk-custom', { path: '/my-tool', eager: true });
+DK.registerTheme('brand', { accent: '#e11d48', bg: '#fffafb' });
 ```
 
-Then run `/plugin`, open **Marketplaces**, pick `docs-kit` and choose **Enable auto-update**: third-party marketplaces
-start with auto-update off. From then on Claude Code checks for a new release a few minutes after each session starts.
-The plugin's version is `VERSION`, so installed copies change exactly when a release is cut.
+## Public Toolbox Portal & Local Development
 
-Cloud sessions (claude.ai/code) load only plugins enabled for your claude.ai account. Every release also attaches
-`docs-kit-skill.zip` (the skill folder) for uploading the skill to Claude apps by hand.
+Open [`portal/index.html`](portal/index.html) (visual catalog + live theme/props playground + 3-way copy buttons) or [`portal/builder.html`](portal/builder.html) (visual stick-figure & conceptual diagram builder with instant SVG download).
 
-## See it
+## Checks, Baking & Releases
 
-Clone the repository and open `gallery.html` (every component running) or the pages in `examples/`. They load the
-kit from the working copy, so they also show unreleased changes. jsDelivr serves HTML files as plain text, so these
-pages cannot be viewed through the CDN.
-
-## Use it offline
-
-The kit is also the npm package [`@tannc26/docs-kit`](https://www.npmjs.com/package/@tannc26/docs-kit)
-(`npm install @tannc26/docs-kit`); jsDelivr serves the same files from `cdn.jsdelivr.net/npm/@tannc26/docs-kit@<version>/`.
-The repository is the whole kit. Copy or clone it anywhere and point at its `doc.js`:
-`<script src="path/to/docs-kit/doc.js"></script>`. Every library it uses is vendored in `vendor/`, so nothing is
-fetched from the network — except map tiles for `doc-map`.
-
-## Layout
-
-| Path | What |
-|---|---|
-| `doc.js` | the runtime: Markdown, page frame, sidebar, tables, labels, icons, and the loader for `<doc-*>` components |
-| `doc.css` | design tokens (light/dark) and class components (callouts, KPI tiles, cards, badges, tables, mocks) |
-| `components/` | one custom element per file; line 1 of its header is a one-line summary, the rest its attribute reference |
-| `vendor/` | pinned third-party libraries; `vendor/manifest.json` lists each with URL, license and sha256 |
-| `examples/` | a one-tag HTML page and a page written as one Markdown block |
-| `gallery.html` | every component running — the page to check after changing anything |
-| `AGENTS.md`, `llms.txt`, `llms-full.txt` | the guide for assistants |
-| `VERSION` | the release this commit belongs to |
-| `.claude-plugin/`, `plugin/` | the Claude Code marketplace and plugin; `plugin/skills/docs-kit/` is generated by `bin/build-llms.py` |
-| `bin/` | `build-llms.py`, `vendor-fetch.py`, `gallery-check.sh`, `verify.py --kit`; `doc-name.sh`, `doc-move.py` and `verify.py <file>` serve one personal folder convention (`~/Docs`) and are optional |
-
-## Libraries
-
-Mermaid, Apache ECharts, Vega-Lite, Cytoscape.js (+ dagre), highlight.js, KaTeX, marked (+ footnote and KaTeX
-extensions), PapaParse, asciinema-player, cronstrue, driver.js, CountUp.js, MapLibre GL, Turf,
-Rough.js, Rough Notation, Scrollama, diff2html (+ jsdiff), Lucide, devices.css, Open Props, Inter, JetBrains Mono.
-All MIT, ISC, BSD, Apache-2.0, CC0 or OFL; each license file is vendored next to the library.
-
-A library joins the kit only if it ships a classic UMD/IIFE build (ES modules and `fetch` fail over `file://`), is
-permissively licensed and maintained, and lets an author show more with less writing. Add it to
-`vendor/manifest.json`, run `bin/vendor-fetch.py --pin`, register it in the `LIBS` table of `doc.js`, and load it
-with `Docs.lib(name)`.
-
-## Rules for the kit itself
-
-- **Generic and English-only.** Nothing in the kit exists for one document; `verify.py --kit` fails on any
-  Vietnamese text. A document that needs other control labels overrides them with a `#doc-labels` JSON block.
-- **Pages say where their numbers come from**; figures default to one static picture with numbered notes.
-
-## Checks and releases
-
-`.github/workflows/ci.yml` runs on every push:
-
-1. `bin/verify.py --kit` — the kit is English-only
-2. `bin/vendor-fetch.py` — every vendored file matches its pinned sha256
-3. `node --check` on every script
-4. `bin/build-llms.py --check` — the assistant guide, the skill and the plugin version match the code and `VERSION`
-5. `bin/gallery-check.sh` — the gallery and the example pages render in headless Chrome and every kind of component drew
-6. `claude plugin validate --strict` on the marketplace and the plugin, and `docs-kit-check` on the example pages
-
-To release: bump `VERSION`, run `bin/build-llms.py` (it writes the new version into every kit URL in the guide and
-this README), commit, push to `main`. When the checks pass, CI tags `v<VERSION>`, publishes a GitHub release and
-attaches `docs-kit-skill.zip`, publishes the version to npm with the `NPM_TOKEN` repository secret (with provenance),
-waits for the registry to list it, and requests the files once from jsDelivr. A push that does not change `VERSION` is
-checked but not released. Versions
-stay at 0.x while nothing depends on the kit publicly: a minor release may change markup.
+```bash
+python3 bin/verify.py --kit        # English-only check
+python3 bin/vendor-fetch.py        # SHA-256 verification of vendored assets
+node --test tests/*.test.mjs       # DSL & expression parser unit tests
+python3 bin/build-llms.py --check  # llms.txt, llms/*.txt, llms-full.txt, skill freshness
+python3 bin/check.py starters/*.html examples/*.html gallery.html portal/index.html
+python3 bin/bake.py starters/blog.html -o /tmp/blog-static.html   # zero-CDN static export
+```

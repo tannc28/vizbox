@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# docs-kit-check <page.html> — render a docs-kit page in headless Chrome and report what went wrong, if anything:
-# error blocks the kit drew into the page, JavaScript errors, and an empty page. Exit 0 means the page rendered clean.
+# docs-kit-check <page.html> — render a docs-kit page in headless Chrome and report errors.
 set -euo pipefail
 page="${1:?usage: docs-kit-check <page.html>}"
 [ -f "$page" ] || { echo "no such file: $page"; exit 2; }
@@ -9,8 +8,8 @@ chrome="${CHROME:-$(command -v google-chrome || command -v chromium || command -
 abs="$(cd "$(dirname "$page")" && pwd)/$(basename "$page")"
 dom="$(mktemp)"; log="$(mktemp)"; trap 'rm -f "$dom" "$log"' EXIT
 "$chrome" --headless=new --no-sandbox --disable-gpu --enable-unsafe-swiftshader --enable-logging=stderr --v=0 \
-  --virtual-time-budget=20000 --dump-dom "file://$abs?eager" > "$dom" 2> "$log" || true   # ?eager: check every component, not only the first screen
-errors=$(grep -o 'class="doc-error"[^<]*' "$dom" | sed 's/class="doc-error">//' || true)
+  --virtual-time-budget=20000 --dump-dom "file://$abs?eager" > "$dom" 2> "$log" || true
+errors=$(grep -oE 'class="[^"]*(dk-error|doc-error)[^"]*"[^>]*>[^<]*' "$dom" || true)
 js=$(grep -o 'Uncaught [^"]*' "$log" | sort -u || true)
 headings=$(grep -o '<h[12][ >]' "$dom" | wc -l | tr -d ' ')
 fail=0

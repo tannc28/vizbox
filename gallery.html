@@ -17,8 +17,8 @@
 
   <main>
     <header class="doc-head">
-      <h1>Docs kit — gallery</h1>
-      <p class="lede">Every component in <code>~/Docs/shared</code> with a live example — a quick reference, and the page to re-check after changing the kit. The examples use one made-up system (a web shop's order service); nothing here describes a real one. The kit is English-only and generic: anything a single doc needs lives in that doc.</p>
+      <h1>Docs kit v1.0 — gallery</h1>
+      <p class="lede">Every component in <code>docs-kit</code> with a live example — a quick reference, and the page to re-check after changing the kit. Also see the interactive <a href="portal/index.html">Toolbox Portal</a> and <a href="portal/builder.html">Visual Scene Builder</a>. The kit is English-only and generic: anything a single doc needs lives in that doc.</p>
     </header>
 
     <h2 id="controls"><span class="num">00</span>Basics — controls, callouts, badges, KPI tiles</h2>
@@ -492,7 +492,29 @@ sequenceDiagram
       </table></div>
     </doc-drawer>
 
-    <h2 id="errors"><span class="num">33</span>Errors show inside the page</h2>
+    <h2 id="v1-tools"><span class="num">33</span>v1.0 Creative Tools — scenes, conceptual diagrams, Excalidraw, sandbox &amp; reactive state</h2>
+    <dk-scene style="sketch" layout="strip" cols="2" caption="Parametric characters &amp; auto-measured speech bubbles">
+      <dk-panel title="1 · Before"><dk-actor body="bean" pose="tired" prop="phone" at="50,70" say="Endless feed…"></dk-actor></dk-panel>
+      <dk-panel title="2 · After"><dk-actor body="bean" pose="celebrate" mood="happy" at="50,70" tone="ok" say="Phone docked at the door!"></dk-actor></dk-panel>
+    </dk-scene>
+    <dk-diagram type="cycle" style="sketch" title="Order lifecycle loop">
+      <script type="text/plain">
+        1. Cart | Customer checks out
+        2. Payment | Provider authorizes
+        3. Outbox | Event stored atomically
+        4. Fulfill | Worker notifies buyer
+      </script>
+    </dk-diagram>
+    <dk-state rps="200" latency="50">
+      <dk-slider bind="rps" min="20" max="1000" step="20" unit=" req/s" label="Traffic"></dk-slider>
+      <dk-slider bind="latency" min="10" max="300" step="10" unit=" ms" label="Latency"></dk-slider>
+      <span>In-flight: <dk-out expr="round(rps * latency / 1000, 1)" tone-expr="rps * latency / 1000 > 40 ? 'bad' : 'ok'"></dk-out></span>
+    </dk-state>
+    <dk-preview title="Isolated Live Preview" height="110">
+      <template><div style="padding:10px;border-radius:10px;background:var(--dk-accent-soft);color:var(--dk-accent);font-weight:600">Isolated iframe sandbox — zero CSS bleed!</div></template>
+    </dk-preview>
+
+    <h2 id="errors"><span class="num">34</span>Errors show inside the page</h2>
     <doc-json>{ not JSON }</doc-json>
   </main>
 </div>

@@ -1,0 +1,15 @@
+@layer dk.components {
+  :is(dk-diff, doc-diff) { display: block; margin: 1.2rem 0; }
+  :is(dk-diff, doc-diff) .d2h-wrapper { font-size: 12.5px; }
+  :is(dk-diff, doc-diff) .d2h-file-wrapper { border-color: var(--dk-line); border-radius: var(--dk-radius); margin-bottom: 0; }
+  :is(dk-diff, doc-diff) .d2h-file-header { font-family: var(--dk-mono); }
+  :is(dk-diff, doc-diff) .d2h-code-line, :is(dk-diff, doc-diff) .d2h-code-side-line { display: flex; width: auto; white-space: normal; }
+  :is(dk-diff, doc-diff) .d2h-code-line { padding: 0 .5em 0 6.4em; }
+  :is(dk-diff, doc-diff) .d2h-code-side-line { padding: 0 .5em 0 3.7em; }
+  :is(dk-diff, doc-diff) .d2h-code-line-prefix { flex: none; }
+  :is(dk-diff, doc-diff) .d2h-code-line-ctn { flex: 1; min-width: 0; width: auto; white-space: pre-wrap; overflow-wrap: anywhere; background: none; }
+  :is(dk-diff, doc-diff) .d2h-code-linenumber { width: 6em; padding: 0; }
+  :is(dk-diff, doc-diff) .line-num1, :is(dk-diff, doc-diff) .line-num2 { width: 50%; padding: 0 .3em; }
+  :is(dk-diff, doc-diff) .d2h-code-side-linenumber { width: 3.2em; padding: 0 .4em; }
+  :is(dk-diff, doc-diff) .d2h-file-side-diff { overflow-x: auto; }
+}

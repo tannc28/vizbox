@@ -1,0 +1,23 @@
+# docs-kit v1.0.0 — Shells, Themes & Headless Mode
+
+Headless (0% global CSS): `<script src="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/core.js" defer></script>`
+Instant Page (opt-in shell): `<script src="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@1.0.0/page.js" data-shell="blog"></script>`
+
+## Available Shells (`@layer dk.shell`)
+
+- `bento` (`shells/bento.css`): Shell: bento (Dashboard, Landing page, Feature showcase, Portfolio)
+- `blog` (`shells/blog.css`): Shell: blog (Personal blog, essay, deep-dive article)
+- `doc` (`shells/doc.css`): Shell: doc (Technical specs, RFCs, runbooks, design docs)
+- `magazine` (`shells/magazine.css`): Shell: magazine (Editorial handbook, book summary, illustrated long-form)
+- `slides` (`shells/slides.css`): Shell: slides (Full-viewport presentation deck from the exact same Markdown/HTML)
+- `none`: Markdown + `<dk-*>` tools with zero layout CSS.
+- Density modes: add `data-density="compact"` (dense reference/runbook) or `data-density="airy"` (roomy editorial) on `<script src="page.js">` or `<html>`.
+
+## Built-in Themes (`data-theme="…"` on `<html>`)
+- `light`, `dark` (auto-follows OS), `sepia` (warm paper), `paper` (editorial teal/cream), `blueprint` (dark technical navy).
+- Override any `--dk-*` token (`--dk-accent`, `--dk-bg`, `--dk-surface`, `--dk-ink`, `--dk-sans`, `--dk-serif`, `--dk-sketch`, `--dk-radius`) in plain `<style>` — never needs `!important`.
+
+## Extension Hooks (`window.DK`)
+- `DK.configure({ theme, themes, labels, mermaid, echarts, rough })`
+- `DK.registerTool(tag, spec)` · `DK.registerFence(lang, fn)` · `DK.registerLib(name, spec)`
+- `DK.registerStamp(name, fn)` · `DK.registerDiagram(type, fn)` · `DK.registerTheme(name, vars)` · `DK.registerIcon(name, svg)`

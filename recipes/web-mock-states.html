@@ -1,0 +1,28 @@
+<!-- Recipe: Multi-State Web UI Mockup (drop into any page with core.js or page.js) -->
+<dk-mock url="app.example.com/orders">
+  <section data-state="Filled">
+    <div class="mw-toolbar">
+      <div class="mw-tabs"><span class="on">All</span><span>Pending</span><span>Failed</span></div>
+      <span class="mw-sp"></span>
+      <span class="mw-btn primary">+ New Order</span>
+    </div>
+    <div class="mw-body one">
+      <div class="mw-panel">
+        <table class="mw-table">
+          <thead><tr><th>Order</th><th>Customer</th><th>Status</th><th>Total</th></tr></thead>
+          <tbody>
+            <tr class="on"><td>#A-1024</td><td>Minh Tran</td><td><span class="mw-badge ok">PAID</span></td><td>$48.00</td></tr>
+            <tr><td>#A-1023</td><td>Lan Pham</td><td><span class="mw-badge warn">PENDING</span></td><td>$19.50</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+  <section data-state="Empty">
+    <div class="mw-empty">
+      <b>No orders match your filter</b>
+      <span>Try clearing the status filter or create your first order.</span>
+      <span class="mw-btn primary">Reset filters</span>
+    </div>
+  </section>
+</dk-mock>

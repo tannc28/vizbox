@@ -377,42 +377,6 @@
       ]
     },
     {
-      "name": "open-props",
-      "version": "1.7.23",
-      "license": "MIT",
-      "purpose": "design tokens: shadows, easings, gradients, animations (imported by doc.css)",
-      "files": [
-        {
-          "url": "https://cdn.jsdelivr.net/npm/open-props@1.7.23/open-props.min.css",
-          "to": "open-props.min.css",
-          "sha256": "4bc9bec663eb7fef2cb7680d2983e21f0f79778a61a77bee74224030dc981f5c"
-        },
-        {
-          "url": "https://cdn.jsdelivr.net/npm/open-props@1.7.23/LICENSE",
-          "to": "LICENSE",
-          "sha256": "fed3aa342094f6bb33701d09133c159a4c124e509ede255a889dd2c28ec3ab6e"
-        }
-      ]
-    },
-    {
-      "name": "devices.css",
-      "version": "0.2.0",
-      "license": "MIT",
-      "purpose": "CSS device frames (iPhone, Pixel, MacBook, iPad…) for screenshots and mocks — loaded when .device is on the page",
-      "files": [
-        {
-          "url": "https://cdn.jsdelivr.net/npm/devices.css@0.2.0/dist/devices.min.css",
-          "to": "devices.min.css",
-          "sha256": "e371a0fdde481eeeec6140077bb7a0479a774f2aea51aa03b6e5e40cd9e6abdf"
-        },
-        {
-          "url": "https://cdn.jsdelivr.net/npm/devices.css@0.2.0/LICENSE",
-          "to": "LICENSE",
-          "sha256": "5a99ca58d0c68dd7b4df4ada6652c0bc00f430da0d13484d97d398fef2b002d8"
-        }
-      ]
-    },
-    {
       "name": "scrollama",
       "version": "3.2.0",
       "license": "MIT",
@@ -654,6 +618,62 @@
           "url": "https://cdn.jsdelivr.net/npm/vega-embed@7.3.0/LICENSE",
           "to": "LICENSE",
           "sha256": "32df67148f0fc3db0eb9e263a7b75d07f1eb14c61955005a4a39c6918d10d137"
+        }
+      ]
+    },
+    {
+      "name": "patrick-hand",
+      "version": "5.2.5",
+      "license": "OFL-1.1",
+      "purpose": "hand-drawn sketch font with Latin and Vietnamese support",
+      "files": [
+        {
+          "url": "https://cdn.jsdelivr.net/npm/@fontsource/patrick-hand@5.2.5/files/patrick-hand-latin-400-normal.woff2",
+          "to": "patrick-hand-latin-400-normal.woff2",
+          "sha256": "717ad635ff8c1e8f2f0ece2c7d557a9051f69627c4bfc1ec0a3bd1c29e9a24ec"
+        },
+        {
+          "url": "https://cdn.jsdelivr.net/npm/@fontsource/patrick-hand@5.2.5/files/patrick-hand-latin-ext-400-normal.woff2",
+          "to": "patrick-hand-latin-ext-400-normal.woff2",
+          "sha256": "88488d6fe4ef5d34706f807a1b1480723611ea0329583284086daf1856eaf648"
+        },
+        {
+          "url": "https://cdn.jsdelivr.net/npm/@fontsource/patrick-hand@5.2.5/files/patrick-hand-vietnamese-400-normal.woff2",
+          "to": "patrick-hand-vietnamese-400-normal.woff2",
+          "sha256": "d75818703f93b99d27c24e6799d63900765c5a71c96c3766f526bc5cb42ab458"
+        },
+        {
+          "url": "https://cdn.jsdelivr.net/npm/@fontsource/patrick-hand@5.2.5/LICENSE",
+          "to": "LICENSE",
+          "sha256": "18aabf190848725e2576eefb5c29ba06aac1029d02132252a7f312eac2e50cf3"
+        }
+      ]
+    },
+    {
+      "name": "lora",
+      "version": "5.2.5",
+      "license": "OFL-1.1",
+      "purpose": "variable editorial serif font with Latin and Vietnamese support (blog and magazine shells)",
+      "files": [
+        {
+          "url": "https://cdn.jsdelivr.net/npm/@fontsource-variable/lora@5.2.5/files/lora-latin-wght-normal.woff2",
+          "to": "lora-latin-wght-normal.woff2",
+          "sha256": "16a2619b4d831694734838f42d825eb871ee5160d241900b780ad523404b1c50"
+        },
+        {
+          "url": "https://cdn.jsdelivr.net/npm/@fontsource-variable/lora@5.2.5/files/lora-latin-ext-wght-normal.woff2",
+          "to": "lora-latin-ext-wght-normal.woff2",
+          "sha256": "dac40935c6c2eae15288f77ac1b1e9c2927598f0dd45bf65426dbbac45f4dfdb"
+        },
+        {
+          "url": "https://cdn.jsdelivr.net/npm/@fontsource-variable/lora@5.2.5/files/lora-vietnamese-wght-normal.woff2",
+          "to": "lora-vietnamese-wght-normal.woff2",
+          "sha256": "419dec47c86875f36ea9b2d407c3f7ad185a5430e5baf357a6d4d7aaf60d1e08"
+        },
+        {
+          "url": "https://cdn.jsdelivr.net/npm/@fontsource-variable/lora@5.2.5/LICENSE",
+          "to": "LICENSE",
+          "sha256": "18aabf190848725e2576eefb5c29ba06aac1029d02132252a7f312eac2e50cf3"
         }
       ]
     }

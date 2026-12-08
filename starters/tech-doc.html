@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tech Spec Starter — Multi-Zone Architecture & Flows</title>
+<script src="../page.js" data-shell="doc"></script>
+
+<script type="text/markdown">
+# Multi-Site Ticket Reconciliation Architecture
+
+Technical design spec using `data-shell="doc"` with multi-zone `<dk-flow>`, hand-drawn Mermaid, spatial camera/gate scenes, API drawers, and live diffs.
+
+## 1. System Architecture (Edge Site → Center Cloud)
+
+```flow static ortho caption="Click Walk through to animate packet hops step by step"
+zone edge "Edge Site (Park Gate)" tone=info
+  gate [device] "QR Gate & Sensor" : Scans QR + counts entries
+  agent [service] "Edge Sync Agent" : Buffers offline bursts
+zone center "Center Cloud (Multi-Site)" tone=accent
+  api [service] "ticket-service" : Reconciles group sessions
+  db [db] "Postgres" : group_ticket_session
+  orch [warn] "event-orchestrator" : Fires mismatch alerts
+
+gate -> agent : "1. scan + pass"
+agent -> api : "2. HTTPS / Kafka" (info)
+api -> db : "3. Persist session" (ok)
+api -> orch : "4. count != scans" (warn, dashed)
+orch -> gate : "Cancel alert on recount" (bad, dashed, back)
+```
+
+## 2. Spatial Gate & Camera Coverage
+
+```scene clean stage caption="Illustrative gate lane layout with entry ROI zones"
+zone z1 "Secure interior (Alert zone)" @0,8..100,28 tone=bad
+zone z2 "Gate lane (Count zone)" @0,36..100,60 tone=ok
+prop fence kind=fence @0,52..100,52
+prop cam kind=camera fov=right @12,19 label="Overhead Cam"
+prop turnstile kind=gate @50,52 label="Lane 02"
+actor grp body=flat pose=crowd prop=qr @76,72 tone=accent label="Tour group (12)"
+cam -> turnstile : "Track count" (info, dashed)
+grp -> turnstile : "10 QR scans" (up, warn)
+```
+
+## 3. Sequence (Mermaid Hand-Drawn Look)
+
+```mermaid sketch
+sequenceDiagram
+  autonumber
+  actor Staff as Gate Staff
+  participant Gate as Edge Gate
+  participant API as ticket-service
+  Staff->>Gate: Scan 10 group QR codes
+  Gate->>API: POST /sessions/reconcile
+  API-->>Gate: 200 OK (mismatch +2)
+```
+
+## 4. API & Config Changes
+
+| Endpoint | Purpose |
+|---|---|
+| <span class="dk-badge info">POST</span> `/v1/sessions/reconcile` | Reconcile scanned QR count vs physical sensor count |
+
+<dk-drawer for="table tbody tr" title="POST /v1/sessions/reconcile">
+```json
+{ "siteId": "park-north", "laneId": "lane-02", "scans": 10, "passes": 12, "mismatch": 2 }
+```
+</dk-drawer>
+
+<dk-diff file="reconcile.yaml">
+<template data-before>
+reconcile:
+  window-seconds: 15
+  alert-on-mismatch: false
+</template>
+<template data-after>
+reconcile:
+  window-seconds: 45
+  alert-on-mismatch: true
+  auto-cancel-on-match: true
+</template>
+</dk-diff>
+</script>
+</html>

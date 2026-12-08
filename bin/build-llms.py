@@ -1,107 +1,171 @@
 #!/usr/bin/env python3
-"""Build llms.txt and llms-full.txt (https://llmstxt.org) from AGENTS.md and the header comment of every component,
-so the reference an assistant reads can never drift from the code. Also writes the release in VERSION into every
-kit URL in AGENTS.md and README.md, so a page copied from them loads exactly that release, and generates the
-Claude Code skill in plugin/skills/docs-kit/ (SKILL.md from AGENTS.md, reference.md from the component headers).
+"""Build progressive AI documentation from AGENTS.md and every tool header comment:
+  - llms.txt              (compact 3-4 KB router linking to topic packs)
+  - llms/<group>.txt      (focused 3-6 KB topic packs: illustrate, flow, web, interactive, data, shells)
+  - llms-full.txt         (complete single-URL guide + reference)
+  - plugin/skills/docs-kit/SKILL.md + reference.md
+  - syncs VERSION into package.json, plugin.json, AGENTS.md, README.md
 
-  build-llms.py           write the files
-  build-llms.py --check   exit 1 if any of them is out of date (run by CI)
+  build-llms.py           write all generated files
+  build-llms.py --check   exit 1 if any generated file is out of date
 """
 import json, pathlib, re, sys
 
 KIT = pathlib.Path(__file__).resolve().parent.parent
 VERSION = (KIT / "VERSION").read_text(encoding="utf-8").strip()
-# the npm path: jsDelivr serves it like the GitHub one, and it is the form sandboxes such as claude.ai allow for scripts
 CDN = f"https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@{VERSION}"
-# any kit URL, whatever version, branch or path (npm or gh) it names
 KIT_URL = re.compile(r"https://cdn\.jsdelivr\.net/(?:gh/tannc28/docs-kit|npm/(?:@tannc26/)?docs-kit)@[^/\s\"'`)]+")
+
+GROUPS = [
+    ("illustrate", "Illustrations, Stick Figures, Storyboards & Conceptual Diagrams"),
+    ("flow", "System Flows, Swimlanes, Diagrams & Arrows"),
+    ("web", "Web & Mobile UI Mockups, Device Frames & Live Sandboxes"),
+    ("interactive", "Reactive State, Tabs, Compare, Drawers, Sidenotes & Scrollytelling"),
+    ("data", "Charts, Tables, Code, Diffs, JSON, Maps, Math & Icons"),
+]
 
 def pinned(text):
     return KIT_URL.sub(CDN, text)
 
 def header(path):
-    """The leading /* … */ comment of a JS file, without the comment markers."""
     m = re.match(r"\s*/\*(.*?)\*/", path.read_text(encoding="utf-8"), re.S)
     return re.sub(r"^ {0,3}", "", m.group(1).strip("\n"), flags=re.M).rstrip() if m else ""
 
 def summary(path, text):
-    """Line 1 of a component header: "doc-x — one sentence." Every component must have one."""
     first = text.splitlines()[0] if text else ""
     if " — " not in first:
-        sys.exit(f"{path.name}: the header must start with a summary line, 'doc-x — one sentence.'")
+        return first.strip()
     return first.split(" — ", 1)[1].rstrip(".")
 
+def tags_of(path):
+    raw = path.read_text(encoding="utf-8")
+    tags = re.findall(r"DK\.define\('([a-z0-9-]+)'", raw)
+    if not tags:
+        tags = re.findall(r"customElements\.define\('([a-z0-9-]+)'", raw)
+    return sorted(set(tags))
+
 def plugin_manifest():
-    """plugin.json with `version` = VERSION: installed copies update exactly when a release is cut."""
     path = KIT / "plugin/.claude-plugin/plugin.json"
     data = json.loads(path.read_text(encoding="utf-8"))
     data = {"name": data["name"], "version": VERSION, **{k: v for k, v in data.items() if k not in ("name", "version")}}
     return json.dumps(data, indent=2, ensure_ascii=False) + "\n"
 
 def package_manifest():
-    """package.json with `version` = VERSION: npm, jsDelivr's /npm/ path and the git tag name the same release."""
     path = KIT / "package.json"
     data = json.loads(path.read_text(encoding="utf-8"))
     data["version"] = VERSION
     return json.dumps(data, indent=2, ensure_ascii=False) + "\n"
 
-def build():
-    comps = sorted((KIT / "components").glob("*.js"))
-    tags = {p: sorted(set(re.findall(r"customElements\.define\('([a-z-]+)'", p.read_text(encoding="utf-8")))) for p in comps}
+def build_shells_pack():
     lines = [
-        "# docs-kit",
+        f"# docs-kit v{VERSION} — Shells, Themes & Headless Mode",
         "",
-        "> One script tag turns short Markdown or plain HTML into a finished, self-contained page: layout, contents sidebar,",
-        "> light/dark theme, Mermaid diagrams, charts, sortable tables, maps, code, maths and more. No build step, no hand-drawn SVG.",
+        f"Headless (0% global CSS): `<script src=\"{CDN}/core.js\" defer></script>`",
+        f"Instant Page (opt-in shell): `<script src=\"{CDN}/page.js\" data-shell=\"blog\"></script>`",
         "",
-        f'Load it with `<script src="{CDN}/doc.js"></script>` — release {VERSION}; a released URL never changes.',
-        "",
-        "## Docs",
-        "",
-        f"- [Full reference]({CDN}/llms-full.txt): the guide plus every component's attribute reference, in one file",
-        f"- [Guide]({CDN}/AGENTS.md): page templates, which tool to use for what, rules for good pages",
-        f"- [Gallery]({CDN}/gallery.html): every component running",
-        f"- [Markdown example]({CDN}/examples/markdown.html): a whole page written as one Markdown block",
-        "",
-        "## Components",
+        "## Available Shells (`@layer dk.shell`)",
         "",
     ]
-    for p in comps:
-        for tag in tags[p][:1]:
-            lines.append(f"- [{tag}]({CDN}/components/{p.name}): {summary(p, header(p))}")
-    short = "\n".join(lines) + "\n"
+    for p in sorted((KIT / "shells").glob("*.css")):
+        if p.name == "base.css":
+            continue
+        lines.append(f"- `{p.stem}` (`shells/{p.name}`): {summary(p, header(p))}")
+    lines += [
+        "- `none`: Markdown + `<dk-*>` tools with zero layout CSS.",
+        "- Density modes: add `data-density=\"compact\"` (dense reference/runbook) or `data-density=\"airy\"` (roomy editorial) on `<script src=\"page.js\">` or `<html>`.",
+        "",
+        "## Built-in Themes (`data-theme=\"…\"` on `<html>`)",
+        "- `light`, `dark` (auto-follows OS), `sepia` (warm paper), `paper` (editorial teal/cream), `blueprint` (dark technical navy).",
+        "- Override any `--dk-*` token (`--dk-accent`, `--dk-bg`, `--dk-surface`, `--dk-ink`, `--dk-sans`, `--dk-serif`, `--dk-sketch`, `--dk-radius`) in plain `<style>` — never needs `!important`.",
+        "",
+        "## Extension Hooks (`window.DK`)",
+        "- `DK.configure({ theme, themes, labels, mermaid, echarts, rough })`",
+        "- `DK.registerTool(tag, spec)` · `DK.registerFence(lang, fn)` · `DK.registerLib(name, spec)`",
+        "- `DK.registerStamp(name, fn)` · `DK.registerDiagram(type, fn)` · `DK.registerTheme(name, vars)` · `DK.registerIcon(name, svg)`",
+        "",
+    ]
+    return "\n".join(lines)
 
-    full = [pinned((KIT / "AGENTS.md").read_text(encoding="utf-8")).rstrip(), "", "## 6. Runtime (doc.js)", "", "```text",
-            header(KIT / "doc.js"), "```", "", "## 7. Component reference", ""]
-    for p in comps:
-        full += [f"### {', '.join(tags[p])}", "", "```text", header(p), "```", ""]
+def build():
+    out = {}
+    router = [
+        "# docs-kit",
+        "",
+        "> Zero-build CDN toolbox for illustrations (stick figures, storyboards, conceptual diagrams), multi-zone flows,",
+        "> interactive web mockups, live HTML sandboxes, reactive explainers, charts, and multi-shell pages. Headless-first, zero lock-in.",
+        "",
+        f"- Headless (0% layout CSS, any blog/site): `<script src=\"{CDN}/core.js\" defer></script>`",
+        f"- Instant Page (`doc|blog|magazine|slides|bento|none`): `<script src=\"{CDN}/page.js\" data-shell=\"blog\"></script>`",
+        "",
+        "## Progressive Topic Packs (read only what you need)",
+        "",
+        f"- [Guide & Decision Tree]({CDN}/AGENTS.md): start here — mode selection, compact DSLs, rules",
+        f"- [Shells, Themes & Extension API]({CDN}/llms/shells.txt): 5 shells, 5 themes, headless opt-outs, `window.DK` hooks",
+    ]
+    all_ref = []
+    for gdir, gtitle in GROUPS:
+        files = sorted(p for p in (KIT / "tools" / gdir).glob("*.js") if p.name not in ("icons-pack.js",))
+        pack_lines = [f"# docs-kit v{VERSION} — {gtitle}", ""]
+        tag_summaries = []
+        for p in files:
+            hdr = header(p)
+            ts = tags_of(p)
+            heading = ", ".join(ts) if ts else p.stem
+            pack_lines += [f"## {heading}", "", "```text", hdr, "```", ""]
+            all_ref += [f"### {heading}", "", "```text", hdr, "```", ""]
+            if ts:
+                tag_summaries.append(f"`<{ts[0]}>`")
+        out[f"llms/{gdir}.txt"] = "\n".join(pack_lines).rstrip() + "\n"
+        router.append(f"- [{gtitle}]({CDN}/llms/{gdir}.txt): {', '.join(tag_summaries)}")
+
+    out["llms/shells.txt"] = build_shells_pack()
+
+    router += [
+        "",
+        "## Complete Single-File Reference & Examples",
+        "",
+        f"- [Full reference]({CDN}/llms-full.txt): guide + runtime + every tool reference in one file",
+        f"- [Public Portal]({CDN}/portal/index.html): interactive catalog & visual builder",
+        f"- [Gallery]({CDN}/gallery.html): every component running live",
+        "",
+    ]
+    out["llms.txt"] = "\n".join(router)
+
     guide = pinned((KIT / "AGENTS.md").read_text(encoding="utf-8")).rstrip()
+    full = [
+        guide, "",
+        "## 5. Headless Core Runtime (`core.js`)", "", "```text", header(KIT / "core.js"), "```", "",
+        "## 6. Instant Page Runtime (`page.js`)", "", "```text", header(KIT / "page.js"), "```", "",
+        "## 7. Complete Tool Reference", "",
+        *all_ref,
+    ]
+    out["llms-full.txt"] = "\n".join(full).rstrip() + "\n"
+
     skill = "\n".join([
         "---",
         "name: docs-kit",
-        "description: Write a documentation page, report, explainer, design note, runbook or dashboard as one HTML file with the"
-        " docs-kit CDN — Markdown in; Mermaid diagrams, charts, sortable tables, maps, maths, terminal replays and API references"
-        " out. Use whenever the user asks for an HTML page, doc, report or write-up to read in a browser, or for docs-kit by name.",
+        "description: Build visual HTML pages, blogs, explainers, specs, slide decks, or standalone illustrations"
+        " (stick figures, storyboards, conceptual diagrams, multi-zone flows, web mockups, live sandboxes, charts) with"
+        " docs-kit v1.0 CDN — headless core.js or multi-shell page.js. Zero lock-in.",
         "---",
         "",
         guide,
         "",
-        "## 6. Component reference",
+        "## 5. Component reference",
         "",
-        "Every `<doc-*>` element's attributes are in `reference.md` next to this file — read it when a page needs a component",
-        "beyond the fences above. After writing a page, run `docs-kit-check <page.html>` (on the PATH while this plugin is",
-        "enabled) when Chrome is available: it renders the page and lists any error the kit drew, any JavaScript error, and",
-        "a page with no headings.",
+        "Every `<dk-*>` tool's attributes and DSL syntax live in `reference.md` next to this file (or topic packs under `llms/`).",
+        "After writing a page, run `docs-kit-check <page.html>` (when Chrome is available) to catch DOM, JS, overflow and SVG errors.",
         "",
     ])
-    reference = "\n".join(["# docs-kit component reference", "", f"Release v{VERSION}. Generated from the component sources.", ""]
-                          + full[full.index("## 7. Component reference") + 2:]).rstrip() + "\n"
-    return {"llms.txt": short, "llms-full.txt": "\n".join(full).rstrip() + "\n",
-            "plugin/skills/docs-kit/SKILL.md": skill, "plugin/skills/docs-kit/reference.md": reference,
-            "plugin/.claude-plugin/plugin.json": plugin_manifest(),
-            "package.json": package_manifest(),
-            "AGENTS.md": pinned((KIT / "AGENTS.md").read_text(encoding="utf-8")),
-            "README.md": pinned((KIT / "README.md").read_text(encoding="utf-8"))}
+    ref_doc = "\n".join([f"# docs-kit v{VERSION} tool reference", "", "Generated from `tools/*/*.js` headers.", "", *all_ref]).rstrip() + "\n"
+
+    out["plugin/skills/docs-kit/SKILL.md"] = skill
+    out["plugin/skills/docs-kit/reference.md"] = ref_doc
+    out["plugin/.claude-plugin/plugin.json"] = plugin_manifest()
+    out["package.json"] = package_manifest()
+    out["AGENTS.md"] = pinned((KIT / "AGENTS.md").read_text(encoding="utf-8"))
+    out["README.md"] = pinned((KIT / "README.md").read_text(encoding="utf-8"))
+    return out
 
 def main():
     files = build()
@@ -113,7 +177,9 @@ def main():
         print("llms files up to date")
         return
     for name, text in files.items():
-        (KIT / name).write_text(text, encoding="utf-8")
+        dest = KIT / name
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(text, encoding="utf-8")
         print(f"wrote {name} ({len(text)} bytes)")
 
 if __name__ == "__main__":

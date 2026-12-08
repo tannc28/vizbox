@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UX Spec Starter — User Journey, Interactive States & Mobile Frames</title>
+<script src="../page.js" data-shell="doc"></script>
+
+<script type="text/markdown">
+# Group Ticket Audit — UX & Screen Specification
+
+Combines a 3-panel `<dk-scene>` user journey, a zero-JS multi-state `<dk-mock>` (click the state pills in the browser bar!), wireframe mode, and crisp `<dk-device>` mobile frames.
+
+## 1. Auditor Journey
+
+```scene sketch strip cols=3
+[1 · Alert arrives]
+  actor auditor body=flat pose=hold-phone prop=phone mood=worried @50,70 say="Lane 02 mismatch +2!"
+[2 · Inspect photos]
+  actor auditor body=flat pose=sit-desk prop=laptop @50,70 think="Count adults vs kids"
+[3 · Resolve & log]
+  actor auditor body=flat pose=celebrate mood=happy @50,70 say="Verified & closed"
+```
+
+## 2. Admin Screen Mockup (Switch States Live!)
+
+<dk-mock url="admin.example.com/tickets/group-audit" caption="Click Filled / Empty / Wireframe states right inside the top bar">
+  <section data-state="Filled">
+    <div class="mw-shell">
+      <aside class="mw-side">
+        <div class="mw-side-brand">Park Ops</div>
+        <div class="mw-nav">Dashboard</div>
+        <div class="mw-nav on">Ticket Audit</div>
+        <div class="mw-nav">Cameras</div>
+        <div class="mw-nav">Settings</div>
+      </aside>
+      <div class="mw-main">
+        <div class="mw-toolbar">
+          <div class="mw-tabs"><span>Single</span><span class="on">Group Audit</span></div>
+          <span class="mw-sp"></span>
+          <span class="mw-select" style="width:140px">All Lanes</span>
+          <span class="mw-btn primary">Export CSV</span>
+        </div>
+        <div class="mw-body one">
+          <div class="mw-split">
+            <div class="mw-panel">
+              <div class="mw-head">Recent Sessions</div>
+              <table class="mw-table">
+                <thead><tr><th>Time</th><th>Lane</th><th>Scans</th><th>Passed</th><th>Status</th></tr></thead>
+                <tbody>
+                  <tr class="on"><td>09:14</td><td>Lane 02</td><td>10</td><td>12</td><td><span class="mw-badge bad">+2 Extra</span></td></tr>
+                  <tr><td>09:05</td><td>Lane 03</td><td>12</td><td>10</td><td><span class="mw-badge warn">−2 Unused</span></td></tr>
+                  <tr><td>08:50</td><td>Lane 01</td><td>8</td><td>8</td><td><span class="mw-badge ok">Matched</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="mw-panel mw-new" id="audit-detail">
+              <div class="mw-head">Session Detail <span class="mw-sp"></span><span class="mw-badge bad">Mismatch +2</span></div>
+              <div class="mw-sec">
+                <div class="mw-hint">Scanned: 7 Adults · 3 Children &nbsp;|&nbsp; Passed: 12 snapshots</div>
+                <div class="mw-grid">
+                  <div class="mock-img">Photo #1 · Adult</div>
+                  <div class="mock-img">Photo #2 · Child</div>
+                </div>
+                <div style="display:flex;gap:.4rem;justify-content:flex-end">
+                  <span class="mw-btn">Flag Fraud</span>
+                  <span class="mw-btn primary">Confirm Note</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section data-state="Empty">
+    <div class="mw-empty">
+      <b>No mismatched group sessions today</b>
+      <span>All scanned bookings matched physical lane counts within the selected window.</span>
+      <span class="mw-btn">Clear filters</span>
+    </div>
+  </section>
+  <section data-state="Loading">
+    <div class="mw-sec" style="padding:1.4rem">
+      <div class="mw-skel" style="width:45%"></div>
+      <div class="mw-skel" style="width:100%;height:38px"></div>
+      <div class="mw-skel" style="width:100%;height:38px"></div>
+      <div class="mw-skel" style="width:72%"></div>
+    </div>
+  </section>
+</dk-mock>
+<dk-note for="#audit-detail" title="New TO-BE Inspector" tone="new">Shows all captured snapshots alongside QR scan breakdown so staff verify mismatch cause in 10 seconds.</dk-note>
+
+## 3. Mobile Companion Screen
+
+<div class="device-row">
+  <dk-device model="phone" caption="Guard Mobile App · Live Alert">
+    <div class="mm-appbar"><span>Lane Alerts</span><span class="mw-badge bad">1 Open</span></div>
+    <div class="mm-chat">
+      <div class="mm-msg them"><b>Lane 02</b><br>12 people entered on 10 QR scans (09:14).</div>
+      <div class="mm-msg me">Checking group ticket #KL-4666 now.</div>
+      <div class="mm-msg them">Snapshot gallery ready (12 frames).</div>
+    </div>
+    <div class="mm-tabbar" style="margin-top:auto"><span class="on">Alerts</span><span>Patrol</span><span>Profile</span></div>
+  </dk-device>
+</div>
+</script>
+</html>

@@ -1,0 +1,72 @@
+# docs-kit v1.0.0 — Illustrations, Stick Figures, Storyboards & Conceptual Diagrams
+
+## dk-diagram
+
+```text
+dk-diagram — 7 editorial conceptual diagrams (cycle, iceberg, quadrant, pyramid, funnel, venn, scale).
+<dk-diagram type="cycle|iceberg|quadrant|pyramid|funnel|venn|scale" [style="clean|sketch"] [title="…"] [exportable]>
+  <script type="text/plain">…compact lines…</script>
+</dk-diagram>
+In Markdown: ```diagram cycle sketch title="Feedback loop"
+Extensible via DK.registerDiagram(type, fn). Outputs crisp standalone SVG, adapts live to themes.
+```
+
+## dk-excalidraw
+
+```text
+dk-excalidraw — renders standard .excalidraw JSON (or exported SVG) with Rough.js, theme adaptation & Panzoom zoom.
+<dk-excalidraw [caption="…"] [padding="24"]>
+  <script type="application/json">{ "type": "excalidraw", "elements": [ … ] }</script>
+</dk-excalidraw>
+In Markdown: ```excalidraw. Supports rectangle, ellipse, diamond, line, arrow, freedraw, text and frame elements.
+Dark-mode automatically adapts black strokes and light fills so drawings stay readable in Light, Sepia and Dark.
+```
+
+## dk-figure
+
+```text
+dk-figure — image or SVG with numbered pins, unified Panzoom Lightbox zoom, dark-mode handling and Alt+click coordinates.
+<dk-figure src="screen.png" caption="Checkout screen" [dark="dim|paper|invert"] [alt="…"]>
+  <dk-pin x="32%" y="40%" title="Pay button">A note, HTML allowed.</dk-pin>
+</dk-figure>
+```
+
+## dk-scene
+
+```text
+dk-scene — declarative stick-figure / editorial character illustrations, comic storyboards & spatial scenes.
+HTML form:
+  <dk-scene style="sketch|clean|minimal" layout="strip|stage" [cols="3"] [backdrop="none|dots|grid|paper"] [exportable]>
+    <dk-panel title="1 · Arriving home">
+      <dk-actor id="u" body="bean|stick|flat" pose="tired" prop="phone" at="25,70" say="Just 5 minutes…">You</dk-actor>
+      <dk-prop id="door" kind="door" at="76,66">Charger shelf</dk-prop>
+      <dk-link from="u" to="door" curve="up">Plug in here</dk-link>
+    </dk-panel>
+  </dk-scene>
+Markdown fence (```scene sketch strip cols=3):
+  [1 · Arriving home]
+    actor u body=bean pose=tired prop=phone @25,70 say="Just 5 minutes…" label="You"
+    prop door kind=door @76,66 label="Charger shelf"
+    u -> door : "Plug in here" (up)
+Auto-measures Vietnamese/Latin speech bubbles (zero text clipping), adapts to Light/Sepia/Dark, exports standalone SVG.
+```
+
+## stamps
+
+```text
+dk-stamps — Parametric 12-joint editorial characters (bean / stick / flat) + scene props + FX badges.
+Used by <dk-scene> and extensible via DK.registerStamp(name, fn).
+Every actor stands grounded at local y = 110 inside a 100x120 coordinate box, with head near y = 24.
+```
+
+## dk-svg
+
+```text
+dk-svg (also dk-sketch / doc-sketch) — upgrades any raw <svg> with optional hand-drawn Rough.js style,
+dark-mode adaptation, Panzoom lightbox zoom, and standalone SVG export.
+<dk-svg [sketch] [roughness="1.2"] [fill-style="hachure|solid|zigzag|dots"] [dark="adaptive|dim|paper|invert|none"] [caption="…"]>
+  <svg viewBox="0 0 400 200">…any SVG…</svg>
+</dk-svg>
+Fixes rounded corners (rx/ry) in Rough.js, preserves id/class/data-* attributes, uses vendored Patrick Hand font
+in sketch mode, and re-renders cleanly on live theme switches without reloading.
+```

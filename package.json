@@ -1,15 +1,19 @@
 {
   "name": "@tannc26/docs-kit",
-  "version": "0.8.0",
-  "description": "One script tag turns short Markdown or plain HTML into a finished documentation page: diagrams, charts, tables, maps, maths, terminal replays and API references. Made for people and AI assistants.",
+  "version": "1.0.0",
+  "description": "Zero-build CDN toolbox for illustrations (stick figures, storyboards, conceptual diagrams), flows, interactive web mockups, live sandboxes, charts, and multi-shell HTML/Markdown pages. Headless-first, zero lock-in, made for humans and AI assistants.",
   "keywords": [
     "documentation",
     "html",
     "markdown",
-    "mermaid",
-    "charts",
+    "illustration",
+    "stick-figure",
+    "storyboard",
     "diagrams",
-    "report",
+    "mermaid",
+    "excalidraw",
+    "charts",
+    "web-components",
     "llm",
     "ai"
   ],
@@ -21,16 +25,24 @@
   "bugs": {
     "url": "https://github.com/tannc28/docs-kit/issues"
   },
-  "jsdelivr": "doc.js",
+  "jsdelivr": "core.js",
   "files": [
+    "core.js",
+    "page.js",
     "doc.js",
     "doc.css",
-    "components/",
+    "tokens/",
+    "shells/",
+    "tools/",
     "vendor/",
+    "recipes/",
+    "starters/",
     "examples/",
+    "portal/",
     "gallery.html",
     "AGENTS.md",
     "llms.txt",
+    "llms/",
     "llms-full.txt",
     "VERSION"
   ]

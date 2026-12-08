@@ -1,7 +1,7 @@
 # Every push and pull request: check the kit.
-# A push to main that passes and carries a new VERSION: tag v<VERSION>, publish a GitHub release, and warm
-# jsDelivr so the kit is served at https://cdn.jsdelivr.net/gh/<owner>/docs-kit@v<VERSION>/doc.js (one URL per
-# release, never overwritten). 0.x on purpose: nothing depends on the kit publicly yet.
+# A push to main that passes and carries a new VERSION: tag v<VERSION>, publish a GitHub release, publish to npm,
+# and warm jsDelivr so the kit is served at https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@<VERSION>/core.js
+# (and page.js / doc.js).
 name: ci
 
 on:
@@ -20,6 +20,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
       - name: Kit is English-only
         run: python3 bin/verify.py --kit
 
@@ -27,13 +31,27 @@ jobs:
         run: python3 bin/vendor-fetch.py
 
       - name: JavaScript parses
-        run: for f in doc.js components/*.js; do node --check "$f"; done
+        run: for f in core.js page.js doc.js tools/*/*.js; do node --check "$f"; done
 
-      - name: The assistant reference (llms.txt, llms-full.txt) matches the code
+      - name: Pure logic unit tests pass
+        run: node --test tests/*.test.mjs
+
+      - name: The assistant reference (llms.txt, llms/*.txt, llms-full.txt) matches the code
         run: python3 bin/build-llms.py --check
 
-      - name: Gallery and example pages render every component
+      - name: Gallery, examples, starters, and portal render every component
         run: bash bin/gallery-check.sh
+
+      - name: Headless isolation and DOM linter checks pass
+        run: |
+          python3 bin/check.py --headless starters/headless-blog.html
+          python3 bin/check.py starters/blog.html starters/magazine.html starters/tech-doc.html starters/ux-spec.html starters/explainer.html starters/slides.html starters/bento.html portal/index.html portal/builder.html
+
+      - name: Static HTML baker works
+        run: |
+          python3 bin/bake.py starters/blog.html -o /tmp/baked-blog.html
+          test -s /tmp/baked-blog.html
+          grep -q "<svg" /tmp/baked-blog.html
 
       - name: The Claude Code marketplace and plugin are valid
         run: |
@@ -85,7 +103,7 @@ jobs:
             echo "@tannc26/docs-kit@$version is already on npm." >> "$GITHUB_STEP_SUMMARY"
           else
             npm publish --provenance --access public
-            # A new version takes minutes to reach the registry's public document (200 s on 2026-09-24), and
+            # A new version takes minutes to reach the registry's public document, and
             # jsDelivr caches any 404 it serves meanwhile, so the next step must not ask for files before then.
             for i in $(seq 1 45); do
               npm view "@tannc26/docs-kit@$version" version > /dev/null 2>&1 && break
@@ -101,14 +119,18 @@ jobs:
         run: |
           base="https://cdn.jsdelivr.net/npm/@tannc26/docs-kit@${VERSION#v}"
           # purge first: a file requested before the version existed would otherwise keep a cached 404
-          for f in doc.js doc.css llms.txt llms-full.txt AGENTS.md; do
+          for f in core.js page.js doc.js doc.css tokens/core.css llms.txt llms-full.txt AGENTS.md; do
             curl -fsS -o /dev/null "https://purge.jsdelivr.net/npm/@tannc26/docs-kit@${VERSION#v}/$f" || true
             curl -fsS --retry 6 --retry-delay 10 --retry-all-errors -o /dev/null "$base/$f"
           done
           {
             echo "### Released ${VERSION}"
             echo '```html'
-            echo "<script src=\"$base/doc.js\"></script>"
+            echo "<!-- Headless toolbox (custom blog / portfolio / app) -->"
+            echo "<script src=\"$base/core.js\"></script>"
+            echo "<!-- Instant page shell (doc / blog / magazine / slides / bento) -->"
+            echo "<script src=\"$base/page.js\" data-shell=\"blog\"></script>"
             echo '```'
-            echo "Guide for assistants: $base/llms-full.txt"
+            echo "AI router: $base/llms.txt"
+            echo "Full reference: $base/llms-full.txt"
           } >> "$GITHUB_STEP_SUMMARY"

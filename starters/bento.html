@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bento Starter — Modern Dashboard & Landing Showcase</title>
+<script src="../page.js" data-shell="bento"></script>
+
+<main>
+  <section class="dk-hero">
+    <div class="kicker">docs-kit v1.0 · Bento Shell</div>
+    <h1>Build dashboards, changelogs & visual landing pages in one HTML file</h1>
+    <p>Combine Bento grids, live charts, conceptual diagrams, stick-figure scenes, and isolated web sandboxes — zero bundler, zero lock-in.</p>
+    <div class="dk-hero-actions">
+      <a class="dk-btn primary" href="../portal/index.html">Open Toolbox Portal</a>
+      <a class="dk-btn" href="../portal/builder.html">Visual Scene Builder</a>
+    </div>
+  </section>
+
+  <div class="dk-bento">
+    <div class="span-4 accent">
+      <h3 style="margin-top:0">Zero Lock-In</h3>
+      <p class="muted">Drop <code>core.js</code> into any custom site without touching your CSS, or export any illustration as a standalone <code>.svg</code>.</p>
+    </div>
+    <div class="span-4">
+      <h3 style="margin-top:0">5 Opt-In Shells</h3>
+      <p class="muted">Switch between <code>doc</code>, <code>blog</code>, <code>magazine</code>, <code>slides</code>, and <code>bento</code> via a single <code>data-shell</code> attribute.</p>
+    </div>
+    <div class="span-4">
+      <h3 style="margin-top:0">AI-First Token Economy</h3>
+      <p class="muted">2.5 KB <code>llms.txt</code> router + compact DSLs save ~70% tokens compared to hand-written SVGs.</p>
+    </div>
+
+    <div class="span-6">
+      <h4 style="margin-top:0">Orders &amp; Errors (Live ECharts)</h4>
+      <dk-chart type="bar" height="240">
+        <script type="text/csv">
+          Hour,Orders,Failed
+          08,40,1
+          09,96,2
+          10,120,18
+          11,145,3
+          12,170,2
+        </script>
+      </dk-chart>
+    </div>
+
+    <div class="span-6">
+      <h4 style="margin-top:0">Conversion Funnel (Conceptual Diagram)</h4>
+      <dk-diagram type="funnel" style="sketch">
+        <script type="text/plain">
+          Visitors | 10,000 | Organic + social
+          Tried demo | 3,400 | 34% interactive rate
+          Copied snippet | 1,280 | Export SVG or CDN
+          Shipped page | 610 | Production sites
+        </script>
+      </dk-diagram>
+    </div>
+
+    <div class="span-12">
+      <h4 style="margin-top:0">Excalidraw JSON Native Renderer (Theme-Adaptive)</h4>
+      <dk-excalidraw caption="Standard .excalidraw JSON rendered live with Rough.js — click to zoom or copy SVG">
+        <script type="application/json">{
+          "type": "excalidraw",
+          "elements": [
+            { "type": "rectangle", "x": 20, "y": 40, "width": 170, "height": 70, "roundness": { "type": 3 }, "strokeColor": "#4f46e5", "backgroundColor": "#eef2ff", "fillStyle": "hachure" },
+            { "type": "text", "x": 42, "y": 65, "width": 130, "height": 24, "text": "Write Markdown", "fontSize": 18, "strokeColor": "#1e1e1e" },
+            { "type": "arrow", "x": 195, "y": 75, "width": 80, "height": 0, "points": [[0,0],[80,0]], "strokeColor": "#1e1e1e" },
+            { "type": "diamond", "x": 280, "y": 25, "width": 130, "height": 100, "strokeColor": "#b45309", "backgroundColor": "#fffbeb", "fillStyle": "hachure" },
+            { "type": "text", "x": 312, "y": 64, "width": 70, "height": 24, "text": "core.js", "fontSize": 18, "strokeColor": "#1e1e1e" },
+            { "type": "arrow", "x": 415, "y": 75, "width": 80, "height": 0, "points": [[0,0],[80,0]], "strokeColor": "#059669" },
+            { "type": "ellipse", "x": 500, "y": 35, "width": 170, "height": 80, "strokeColor": "#059669", "backgroundColor": "#ecfdf5", "fillStyle": "hachure" },
+            { "type": "text", "x": 524, "y": 64, "width": 130, "height": 24, "text": "Standalone SVG", "fontSize": 17, "strokeColor": "#1e1e1e" }
+          ]
+        }</script>
+      </dk-excalidraw>
+    </div>
+  </div>
+</main>
+</html>

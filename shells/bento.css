@@ -1,0 +1,32 @@
+/* docs-kit v1.0 — Shell: bento (Dashboard, Landing page, Feature showcase, Portfolio). */
+@layer dk.shell {
+  main.dk-bento-page { max-width: 1360px; margin: 0 auto; padding: clamp(1.5rem, 3vw, 3rem) clamp(16px, 3vw, 40px) 5rem; }
+
+  .dk-hero {
+    padding: clamp(2rem, 5vw, 4rem) clamp(1.5rem, 4vw, 3rem);
+    border-radius: calc(var(--dk-radius) + 6px);
+    border: 1px solid var(--dk-line);
+    background: radial-gradient(circle at 85% 15%, var(--dk-accent-soft), transparent 55%), var(--dk-surface);
+    box-shadow: var(--dk-shadow); margin-bottom: 1.5rem;
+  }
+  .dk-hero .kicker { font: 700 12px/1 var(--dk-mono); text-transform: uppercase; letter-spacing: .1em; color: var(--dk-accent); margin-bottom: .7rem; }
+  .dk-hero h1 { font-size: clamp(2rem, 4.4vw, 3.2rem); margin: 0 0 .8rem; max-width: 22ch; }
+  .dk-hero p { font-size: 1.1rem; color: var(--dk-ink2); max-width: 62ch; margin: 0 0 1.2rem; }
+  .dk-hero-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+
+  .dk-bento { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1rem; margin: 1.25rem 0; }
+  .dk-bento > * {
+    grid-column: span 4; min-width: 0;
+    background: var(--dk-surface); border: 1px solid var(--dk-line); border-radius: calc(var(--dk-radius) + 2px);
+    padding: 1.1rem 1.25rem; box-shadow: var(--dk-elev);
+  }
+  .dk-bento > .span-3 { grid-column: span 3; }
+  .dk-bento > .span-4 { grid-column: span 4; }
+  .dk-bento > .span-6 { grid-column: span 6; }
+  .dk-bento > .span-8 { grid-column: span 8; }
+  .dk-bento > .span-12 { grid-column: span 12; }
+  .dk-bento > .row-2 { grid-row: span 2; }
+  .dk-bento > .accent { background: linear-gradient(145deg, var(--dk-accent-soft), var(--dk-surface)); border-color: color-mix(in srgb, var(--dk-accent) 32%, var(--dk-line)); }
+  @media (max-width: 960px) { .dk-bento > *, .dk-bento > .span-3, .dk-bento > .span-4, .dk-bento > .span-8 { grid-column: span 6; } .dk-bento > .span-12 { grid-column: span 12; } }
+  @media (max-width: 640px) { .dk-bento > * { grid-column: span 12 !important; grid-row: auto !important; } }
+}

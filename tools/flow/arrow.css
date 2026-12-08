@@ -1,0 +1,15 @@
+@layer dk.components {
+  :is(dk-arrow, doc-arrow) { display: none; }
+  .darr-layer { position: absolute; left: 0; top: 0; z-index: 30; pointer-events: none; overflow: visible; }
+  .darr-path { fill: none !important; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .darr-tone-none { stroke: var(--dk-ink2); fill: var(--dk-ink2); }
+  .darr-tone-accent { stroke: var(--dk-accent); fill: var(--dk-accent); }
+  .darr-tone-ok { stroke: var(--dk-ok); fill: var(--dk-ok); }
+  .darr-tone-warn { stroke: var(--dk-warn); fill: var(--dk-warn); }
+  .darr-tone-bad { stroke: var(--dk-bad); fill: var(--dk-bad); }
+  .darr-tone-info { stroke: var(--dk-accent2); fill: var(--dk-accent2); }
+  .darr-head { stroke: none !important; }
+  .darr-dashed { stroke-dasharray: 7 5; }
+  @media (prefers-reduced-motion: no-preference) { .darr-flow { stroke-dasharray: 7 5; animation: dk-dash 1s linear infinite; } }
+  .darr-label { font: 600 11.5px var(--dk-sans); fill: var(--dk-ink); paint-order: stroke; stroke: var(--dk-bg); stroke-width: 4px; stroke-linejoin: round; }
+}

@@ -1,0 +1,7 @@
+@layer dk.components {
+  :is(dk-scene, doc-scene) { display: block; margin: .8rem 0; font-family: var(--dk-sans); }
+  .dksc-stage { position: relative; border-radius: var(--dk-radius); overflow: hidden; }
+  .dksc-svg { display: block; width: 100%; height: auto; }
+  .dksc-caption { font-size: 12.5px; color: var(--dk-muted); margin-top: .4rem; text-align: center; }
+  :is(dk-panel, doc-panel, scene-panel, dk-actor, doc-actor, scene-actor, dk-prop, doc-prop, scene-prop, dk-zone, doc-zone, dk-link, doc-link) { display: none; }
+}

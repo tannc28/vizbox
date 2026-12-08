@@ -1,0 +1,4 @@
+@layer dk.components {
+  :is(dk-icon, doc-icon) { display: inline-flex; align-items: center; justify-content: center; vertical-align: -.16em; line-height: 1; }
+  :is(dk-icon, doc-icon) svg { width: 1.1em; height: 1.1em; stroke-width: 2; }
+}

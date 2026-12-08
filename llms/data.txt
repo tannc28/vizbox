@@ -1,0 +1,140 @@
+# docs-kit v1.0.0 — Charts, Tables, Code, Diffs, JSON, Maps, Math & Icons
+
+## dk-cast
+
+```text
+dk-cast — a terminal session that replays: commands type themselves, output appears, the text stays copyable.
+<doc-cast [cols="80"] [rows="12"] [speed="1"] [autoplay] [loop] [title="…"]>
+  <script type="text/plain">
+    $ kubectl get pods
+    NAME                     READY   STATUS
+    api-7d9f8b6c5d-x2k4p     1/1     Running
+    $ kubectl logs api-7d9f8b6c5d-x2k4p | tail -1
+    Started in 2.1 s
+  </script>
+</doc-cast>
+Write a plain transcript: a line starting with "$ " is a command (typed out), every other line is its output.
+A real asciinema recording (asciicast v2: a JSON header line, then [time, "o", "text"] lines) plays as recorded.
+Played by asciinema-player; the recording is inline, so it works from file://. In Markdown: ```terminal or ```cast.
+```
+
+## dk-chart
+
+```text
+dk-chart — interactive chart from CSV + type or any Apache ECharts option; updates live on theme changes.
+<dk-chart type="bar|hbar|line|area|scatter|pie|donut" [stack] [title="…"] [height="320"] [exportable]>
+  <script type="text/csv">Hour,Orders,Failed\n08,40,1\n09,96,2</script>
+</dk-chart>
+Also accepts full ECharts JSON options (or <script type="text/x-echarts">). Supports live re-render on dk:theme
+and reactive updates via el.setData(rows) / el.setOption(opt).
+```
+
+## dk-code
+
+```text
+dk-code — highlighted code with file name, line numbers, marked lines and a copy button.
+<dk-code lang="java" [file="OrderService.java"] [start="42"] [mark="45,47-48"]>
+  <script type="text/plain">…code…</script>
+</dk-code>
+Uses DK.t('copy') for i18n, swaps syntax theme automatically on dk:theme without reloading.
+```
+
+## dk-cron
+
+```text
+dk-cron — a cron expression followed by what it means in plain English.
+<doc-cron>30 9 * * 1-5</doc-cron>        → 30 9 * * 1-5  "At 09:30, Monday through Friday"
+<doc-cron tz="UTC">50 * * * *</doc-cron>  → adds the time zone after the sentence
+Five, six (with seconds) or seven fields, ranges, lists and step values; 24-hour clock. Translated by cronstrue.
+In Markdown: a ```cron fence with one expression per line. A malformed expression shows its error in place.
+```
+
+## dk-diff
+
+```text
+dk-diff — side-by-side or unified before/after diff; switches theme live without reloading.
+<dk-diff file="application.yaml" [mode="line"] [context="3"] [start="120"]>
+  <script type="text/plain" data-before>…old…</script>   (or <template data-before> inside Markdown)
+  <script type="text/plain" data-after>…new…</script>
+</dk-diff>
+```
+
+## dk-icon
+
+```text
+dk-icon — lightweight SVG icon from the built-in pack, with automatic fallback to full Lucide.
+<dk-icon name="database" [size="1.2em"] [tone="accent|ok|warn|bad|muted"]></dk-icon>
+Common icons (~170) render from the tiny icons-pack (~29 KB) or custom DK.registerIcon() entries; any other
+Lucide icon name transparently falls back to vendor/lucide.
+```
+
+## dk-json
+
+```text
+dk-json — a collapsible JSON tree with expand, collapse and copy.
+<doc-json [open="1"]>{ "orderId": "A-1024", "items": 2 }</doc-json>
+<doc-json src="payload" open="2"></doc-json> + <script type="application/json" id="payload">…</script>
+Collapsible tree; `open` = how many levels start expanded (default 1). Use src for large payloads
+or anything containing "<". Toolbar: expand all, collapse all, copy.
+```
+
+## dk-map
+
+```text
+dk-map — a real interactive map from GeoJSON, with an optional camera tour.
+<doc-map [height="440"] [basemap="openfreemap|none"] [autoplay] [interval="4"]>
+  <script type="application/json">[
+    { "type": "Feature", "properties": { "id": "park", "label": "Park" }, "geometry": { "type": "Polygon", "coordinates": [[…]] } },
+    { "type": "Feature", "properties": { "id": "box", "derive": "bbox", "of": "park", "style": "outline", "tone": "warn" } },
+    { "type": "Feature", "properties": { "id": "gate", "label": "North gate", "marker": "pulse", "tone": "bad" }, "geometry": { "type": "Point", "coordinates": [lon, lat] } }
+  ]</script>
+  <doc-view title="The polygon" fit="park" [padding="60"] [offset="-80,-140"] [show="park,gate"]>What this view shows (HTML).</doc-view>
+  <doc-view title="Fly in" fly="105.75,21.007,17.5[,pitch[,bearing]]">…</doc-view>
+</doc-map>
+A real interactive map (MapLibre GL) with an optional camera tour. Features are plain GeoJSON; properties:
+  tone    accent | accent2 | ok | warn | bad | ink — colour from the page tokens (default accent2 for shapes, accent for points)
+  marker  Point only: dot (default) | pulse (animated ring) | diamond | text (label chip, no dot)
+  style   Polygon: fill (default) | outline (dashed, no fill); LineString: solid (default) | dashed
+  label   text chip next to a point
+  derive  bbox | centroid | bboxCenter — geometry computed with Turf from feature `of`, so the drawing matches the real math
+Each <doc-view> is one step: fit (fitBounds a feature) or fly (flyTo), optional pixel offset, `show` limits which
+feature ids are visible (default: all). Without <doc-view> the map fits every feature.
+basemap="openfreemap" (default, free vector tiles, needs network; falls back to a plain background) or "none".
+```
+
+## dk-math
+
+```text
+dk-math — a LaTeX formula, inline or as a block.
+<doc-math>\frac{a}{b}</doc-math> inline, or <doc-math display>…</doc-math> as a centred block. KaTeX syntax.
+The page must start with <!doctype html> (KaTeX refuses quirks mode).
+```
+
+## dk-table
+
+```text
+dk-table — a sortable table from CSV, TSV or JSON, wide ones with filter and pinned columns.
+<doc-table [wide] [freeze="1"] [sort="off"] [html] [caption="…"]>
+  <script type="text/csv">
+    Order,Status,Total
+    A-1024,PAID,480000
+    A-1023,PENDING,150000
+  </script>
+</doc-table>
+A table from data instead of <tr>/<td> markup. The data is CSV (default), <script type="text/tab-separated-values">,
+or <script type="application/json"> (an array of objects, or an array of arrays with the header row first);
+src="id" reads it from a <script> elsewhere on the page. Columns whose values are all numbers are right-aligned
+and sort as numbers. Headers sort on click (sort="off" disables it). More than 5 columns, or `wide`, gives the
+wide-table box: row filter, column scrolling, `freeze` pinned leading columns. Cells are text; `html` lets them
+carry markup (only for your own data). In Markdown, a ```table or ```csv fence becomes this element.
+```
+
+## dk-vega
+
+```text
+dk-vega — a Vega-Lite chart that aggregates, bins or facets raw rows; updates live on theme change.
+<dk-vega [height="280"]>
+  <script type="application/json">{ "mark": "bar", "encoding": { … } }</script>
+  <script type="text/csv">…</script>
+</dk-vega>
+```
