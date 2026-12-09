@@ -4,8 +4,11 @@ Instructions for any AI assistant (or human author) building an interactive AI a
 explainer, architecture spec, UX mockup, slide deck, or standalone visual widget with **VizBox** (`vizbox`, Apache-2.0).
 Zero build step, zero CSS lock-in, works offline over `file://` and via jsDelivr CDN.
 
-> **MCP Server (recommended for AI coding agents)**:
-> `claude mcp add vizbox -- npx -y vizbox mcp`
+> **MCP Server (recommended for Claude Code, Antigravity & Codex)**:
+> - **Claude Code**: `claude mcp add vizbox -- npx -y vizbox mcp` (or `/plugin install vizbox --marketplace tannc28/vizbox`)
+> - **Antigravity**: add `"vizbox": { "command": "npx", "args": ["-y", "vizbox", "mcp"] }` to `~/.gemini/config/mcp_config.json`
+> - **Codex (CLI & IDE)**: `codex mcp add vizbox -- npx -y vizbox mcp` (`~/.codex/config.toml`)
+>
 > Exposes 7 zero-dependency tools (`list_tools`, `get_tool_docs`, `list_illustrations`, `scaffold_page`, `studio_url`, `validate_html`, `bake_page`), `vz://` progressive topic resources, and 4 prompts (`create-artifact`, `create-doc`, `create-explainer`, `create-slides`).
 
 ## 1. Choose Your Creative Freedom Level (Zero Lock-In)
@@ -195,7 +198,7 @@ All VizBox rules live inside @layer vz.* so custom host styles always win withou
 ```cards cols=3
 bolt   | Zero build   | Drop one script tag into any HTML page or AI artifact | #start | Fast
 layers | Headless CSS | @layer vz.* isolation works with Tailwind & Astro     | #css   | Safe
-cpu    | MCP Server   | 7 zero-dep tools for Claude Code, Cursor & VS Code    | #mcp   | AI
+cpu    | MCP Server   | 7 zero-dep tools for Claude Code, Antigravity & Codex | #mcp   | AI
 ```
 ````
 

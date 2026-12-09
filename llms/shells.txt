@@ -3,7 +3,7 @@
 Headless / AI Artifacts (0% global CSS): `<script src="https://cdn.jsdelivr.net/npm/vizbox@0.1.0/core.js" defer></script>`
 Instant Page (opt-in shell): `<script src="https://cdn.jsdelivr.net/npm/vizbox@0.1.0/page.js" data-shell="blog"></script>`
 CLI Scaffold: `npx vizbox init artifact.html --shell artifact` (or `doc|blog|magazine|slides|bento|none`)
-MCP Server (zero-dep stdio): `claude mcp add vizbox -- npx -y vizbox mcp`
+MCP Server (zero-dep stdio): Claude Code `claude mcp add vizbox -- npx -y vizbox mcp` · Codex `codex mcp add vizbox -- npx -y vizbox mcp` · Antigravity `~/.gemini/config/mcp_config.json`
 
 ## Available Shells (`@layer vz.shell`)
 

@@ -91,17 +91,20 @@ npx vizbox export-svg artifact.html --theme both --png -o ./assets
 
 Also includes `npx vizbox check` (headless Chrome DOM/SVG/broken-image linter), `npx vizbox bake` (single-file zero-CDN offline HTML compiler), and `npx vizbox list`.
 
-### 3. Zero-Dependency MCP Servers (Local Stdio + Zero-Server Cloud MCP) & Agent Skills
+### 3. Zero-Dependency MCP Servers (Claude Code, Antigravity & Codex) & Agent Skills
 
-Give **both local coding agents and cloud AIs** live component lookup, illustration search, AI artifact scaffolding, shareable Studio URLs, validation, and static baking — with **zero server hosting required**:
+Give **Claude Code, Antigravity, Codex, and cloud AIs** live component lookup, illustration search, AI artifact scaffolding, shareable Studio URLs, validation, and static baking — with **zero server hosting required**:
 
-**Local AI Coding Agents — Claude Code (1 command, runs locally on your machine):**
+**Claude Code (1 command, local stdio MCP + native plugin):**
 
 ```bash
 claude mcp add vizbox -- npx -y vizbox mcp
 ```
 
-**Cursor (`.cursor/mcp.json`), Windsurf, Antigravity, or VS Code (`.vscode/mcp.json`):**
+- Or install the full Claude Code Plugin (`.mcp.json` + progressive skill + `vizbox-check`): `/plugin install vizbox --marketplace tannc28/vizbox`
+- On **Claude.ai Web / Mobile**: add `https://gitmcp.io/tannc28/vizbox` as a Custom Connector (100% free, zero-server).
+
+**Antigravity (`~/.gemini/config/mcp_config.json` or plugin `mcp_config.json`):**
 
 ```json
 {
@@ -114,23 +117,34 @@ claude mcp add vizbox -- npx -y vizbox mcp
 }
 ```
 
-**Cloud AIs (Claude.ai Web/Mobile, ChatGPT, Cursor, Windsurf — 100% Free & Zero-Server):**
+- Or connect via Streamable HTTP without local Node: `{ "mcpServers": { "vizbox-docs": { "url": "https://gitmcp.io/tannc28/vizbox" } } }`
+- Antigravity also auto-discovers [`AGENTS.md`](AGENTS.md) and Agent Skills (`npx skills add tannc28/vizbox` or `~/.gemini/config/skills/`).
 
-- **GitMCP (hosted directly from GitHub + `llms.txt`)** — add `https://gitmcp.io/tannc28/vizbox` as a Remote MCP server in Claude.ai Custom Connectors, ChatGPT, Cursor, Windsurf, or VS Code:
-  ```json
-  {
-    "mcpServers": {
-      "vizbox-docs": {
-        "url": "https://gitmcp.io/tannc28/vizbox"
-      }
-    }
-  }
-  ```
-- **Upstash Context7** ([`context7.json`](context7.json)) — connect `https://mcp.context7.com/mcp` (or `npx ctx7 setup`) and prompt *"use context7 for vizbox"* to pull clean, zero-duplication DSL docs & rules into any coding agent.
-- **Cross-Agent Open Skill (`skills.sh`)** ([`skills/vizbox/SKILL.md`](skills/vizbox/SKILL.md)):
+**OpenAI Codex (CLI & IDE — 1 command or `~/.codex/config.toml`):**
+
+```bash
+codex mcp add vizbox -- npx -y vizbox mcp
+```
+
+Equivalent config in `~/.codex/config.toml` (or project `.codex/config.toml`):
+
+```toml
+[mcp_servers.vizbox]
+command = "npx"
+args = ["-y", "vizbox", "mcp"]
+```
+
+- Or connect Remote GitMCP docs in Codex: `codex mcp add vizbox-docs --url https://gitmcp.io/tannc28/vizbox`
+
+**Zero-Server Cloud Docs, Open Agent Skill & Other MCP Clients:**
+
+- **Open Agent Skill (`skills.sh`)** ([`skills/vizbox/SKILL.md`](skills/vizbox/SKILL.md)) — works across Claude Code, Antigravity, Codex & Gemini CLI:
   ```bash
   npx skills add tannc28/vizbox
   ```
+- **GitMCP (100% free, zero-server from GitHub + `llms.txt`)**: `https://gitmcp.io/tannc28/vizbox`
+- **Upstash Context7** ([`context7.json`](context7.json)): connect `https://mcp.context7.com/mcp` (or `npx ctx7 setup`) and prompt *"use context7 for vizbox"*.
+- **Other MCP-compatible editors** (Cursor `.cursor/mcp.json`, VS Code `.vscode/mcp.json`, Windsurf, ChatGPT): use the same stdio command `npx -y vizbox mcp` or GitMCP URL `https://gitmcp.io/tannc28/vizbox`.
 - **Official MCP Registry manifest**: [`server.json`](server.json) (`npx -y vizbox mcp`).
 
 Exposes 7 focused tools (`list_tools`, `get_tool_docs`, `list_illustrations`, `scaffold_page`, `studio_url`, `validate_html`, `bake_page`), `vz://` progressive documentation resources, and 4 authoring prompts (`create-artifact`, `create-doc`, `create-explainer`, `create-slides`).
@@ -197,10 +211,12 @@ Exposes 7 focused tools (`list_tools`, `get_tool_docs`, `list_illustrations`, `s
 
 ---
 
-## For AI Assistants & Claude Code
+## For AI Assistants (Claude Code, Antigravity & Codex)
 
-- **MCP Server**: `claude mcp add vizbox -- npx -y vizbox mcp`
-- **Claude Code Plugin**: `/plugin install vizbox --marketplace tannc28/vizbox` (bundles `.mcp.json`, progressive skill docs, and `vizbox-check` under [`plugin/`](plugin/))
+- **Claude Code**: `claude mcp add vizbox -- npx -y vizbox mcp` · Plugin: `/plugin install vizbox --marketplace tannc28/vizbox` (bundles `.mcp.json`, progressive skill docs, and `vizbox-check` under [`plugin/`](plugin/))
+- **Antigravity**: add `"vizbox": { "command": "npx", "args": ["-y", "vizbox", "mcp"] }` to `~/.gemini/config/mcp_config.json` (auto-discovers [`AGENTS.md`](AGENTS.md) & `~/.gemini/config/skills/`)
+- **OpenAI Codex (CLI & IDE)**: `codex mcp add vizbox -- npx -y vizbox mcp` (writes `[mcp_servers.vizbox]` to `~/.codex/config.toml`)
+- **Open Agent Skill**: `npx skills add tannc28/vizbox` (works across Claude Code, Antigravity, Codex & other MCP-compatible tools)
 - **Progressive `llms.txt`**:
   - [`llms.txt`](llms.txt) — compact decision router linking to focused topic packs (`llms/illustrate.txt`, `llms/flow.txt`, `llms/web.txt`, `llms/interactive.txt`, `llms/data.txt`, `llms/shells.txt`)
   - [`llms-full.txt`](llms-full.txt) — complete single-file guide & component reference

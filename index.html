@@ -120,7 +120,7 @@
   }
   .hstat b { color: var(--vz-accent); }
 
-  /* 4-Tab Universal AI Connect Box inside Hero */
+  /* Universal AI Connect Box inside Hero */
   .connect-box {
     border: 1px solid var(--vz-line); border-radius: 10px; background: var(--vz-bg); overflow: hidden;
   }
@@ -130,11 +130,11 @@
   }
   .connect-tabs button {
     border: 0; background: transparent; color: var(--vz-muted); font: 600 11.2px/1 var(--vz-sans);
-    padding: .32rem .54rem; border-radius: 6px; cursor: pointer;
+    padding: .32rem .5rem; border-radius: 6px; cursor: pointer;
   }
   .connect-tabs button:hover { color: var(--vz-ink); }
   .connect-tabs button.on { background: var(--vz-bg); color: var(--vz-accent); box-shadow: var(--vz-elev); }
-  .connect-body { padding: .62rem .75rem; display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+  .connect-body { padding: .62rem .75rem; display: flex; align-items: flex-start; justify-content: space-between; gap: .6rem; }
   .connect-code {
     margin: 0; font: 11.5px/1.45 var(--vz-mono); color: var(--vz-ink);
     overflow-x: auto; white-space: pre; flex: 1; min-width: 0;
@@ -384,16 +384,18 @@
 
         <div class="connect-box">
           <div class="connect-tabs" id="connect-tabs" role="tablist" aria-label="Connect VizBox">
-            <button type="button" class="on" data-c="mcp">Claude / Cursor MCP</button>
-            <button type="button" data-c="skills">Agent Skills</button>
-            <button type="button" data-c="cdn">Headless HTML</button>
-            <button type="button" data-c="cloud">GitMCP / Context7</button>
+            <button type="button" class="on" data-c="claude">Claude Code</button>
+            <button type="button" data-c="antigravity">Antigravity</button>
+            <button type="button" data-c="codex">Codex</button>
+            <button type="button" data-c="skills">Skills</button>
+            <button type="button" data-c="cdn">HTML</button>
+            <button type="button" data-c="cloud">GitMCP</button>
           </div>
           <div class="connect-body">
             <pre class="connect-code" id="connect-code">claude mcp add vizbox -- npx -y vizbox mcp</pre>
             <button type="button" class="vz-btn sm primary" id="connect-copy">Copy</button>
           </div>
-          <div class="connect-note" id="connect-note">Zero-dep stdio MCP server: <code>list_tools</code>, <code>get_tool_docs</code>, <code>scaffold_page</code>, <code>studio_url</code>, <code>validate_html</code>, <code>bake_page</code>.</div>
+          <div class="connect-note" id="connect-note">Local stdio MCP (7 tools + vz:// packs). Plugin: <code>/plugin install vizbox --marketplace tannc28/vizbox</code></div>
         </div>
       </div>
 
@@ -1196,13 +1198,21 @@ res 201 { "id": "ord_981", "status": "PAID", "totalUsd": 48.00 }
 
 <script>
 const CONNECT = {
-  mcp: {
+  claude: {
     code: 'claude mcp add vizbox -- npx -y vizbox mcp',
-    note: 'Zero-dep stdio MCP server for Claude Code, Cursor, Windsurf, VS Code & Antigravity (7 tools + vz:// packs).',
+    note: 'Local stdio MCP (7 tools + vz:// packs). Plugin: /plugin install vizbox --marketplace tannc28/vizbox · Cloud: https://gitmcp.io/tannc28/vizbox',
+  },
+  antigravity: {
+    code: '{ "mcpServers": { "vizbox": {\n  "command": "npx",\n  "args": ["-y", "vizbox", "mcp"]\n}}}',
+    note: 'Add to ~/.gemini/config/mcp_config.json (or Remote MCP url: https://gitmcp.io/tannc28/vizbox). Auto-discovers AGENTS.md & skills.',
+  },
+  codex: {
+    code: 'codex mcp add vizbox -- npx -y vizbox mcp',
+    note: 'Writes [mcp_servers.vizbox] to ~/.codex/config.toml (Codex CLI & IDE). Remote docs: codex mcp add vizbox-docs --url https://gitmcp.io/tannc28/vizbox',
   },
   skills: {
     code: 'npx skills add tannc28/vizbox',
-    note: 'Open Agent Skills standard (skills.sh) — teaches Claude Code, Cursor, Codex & Gemini CLI how to author VizBox artifacts.',
+    note: 'Open Agent Skills standard (skills.sh) — teaches Claude Code, Antigravity, Codex & other agents how to author VizBox artifacts.',
   },
   cdn: {
     code: '<script src="https://cdn.jsdelivr.net/npm/vizbox@0.1.0/core.js" defer><\/script>',
@@ -1210,7 +1220,7 @@ const CONNECT = {
   },
   cloud: {
     code: 'https://gitmcp.io/tannc28/vizbox',
-    note: '100% free zero-server Remote MCP via GitMCP (reads llms.txt & recipes from GitHub) + Upstash Context7 (context7.json).',
+    note: '100% free zero-server Remote MCP via GitMCP (Claude.ai, Antigravity, Codex, ChatGPT) + Upstash Context7 (context7.json).',
   },
 };
 
@@ -1418,7 +1428,7 @@ const bootPortal = () => {
   }));
 
   // Connect tabs
-  let curConnect = 'mcp';
+  let curConnect = 'claude';
   const connectCode = document.getElementById('connect-code');
   const connectNote = document.getElementById('connect-note');
   document.getElementById('connect-tabs').addEventListener('click', e => {
