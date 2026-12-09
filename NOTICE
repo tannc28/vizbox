@@ -8,3 +8,6 @@ Third-party runtime libraries, webfonts, icons, and vector illustration packs
 bundled with or referenced by VizBox remain under their respective permissive
 open-source, public-domain, or font licenses. See THIRD_PARTY_LICENSES.md for
 full attributions, versions, and SHA-256 verification instructions.
+
+The 2-bone IK rig and walk-cycle helpers in tools/illustrate/motion.js are
+adapted from nilbuild/stick-scene (Copyright (c) 2026 Kamran Ahmed, MIT License).

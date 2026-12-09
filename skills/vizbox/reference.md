@@ -95,7 +95,9 @@ live 6-theme adaptation, lightbox zoom, and standalone SVG / 2x PNG export.
 
 ```text
 vz-motion — 60fps living hand-drawn IK animated explainer stage on Retina Canvas.
-Inspired by nilbuild/stick-scene (MIT) and extended with compact declarative choreography DSL & 6-theme adaptation.
+Core 2-bone IK rig, Hermite zero-slip foot cycle, walk integration, figure/robot/prop drawing helpers adapted from
+nilbuild/stick-scene by Kamran Ahmed (MIT License, Copyright (c) 2026 Kamran Ahmed), extended with
+VizBox 6-theme live token adaptation, 6 engineering presets, compact declarative choreography DSL & VZ.registerMotion().
 Presets: <vz-motion preset="cache|queue|binary-search|ci-pipeline|auth-cookie|retry-storm" play="view|click|hover|loop|idle" height="230"></vz-motion>
 Declarative DSL:
   <vz-motion play="view" height="240" caption="Cache hit">
