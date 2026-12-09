@@ -2,68 +2,68 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>UX Spec Starter — User Journey, Interactive States &amp; Mobile Frames</title>
+<title>UX Spec Starter — Cloud Deployments Console &amp; Mobile Frames</title>
 <script src="../page.js" data-shell="doc"></script>
 
 <script type="text/markdown">
-# Group Ticket Audit — UX & Screen Specification
+# Cloud Deployments Console — UX & Screen Specification
 
 Combines a 3-panel `<vz-scene>` user journey, a zero-JS multi-state `<vz-mock>` (click the state pills in the browser bar!), loading skeletons, and crisp `<vz-device>` mobile frames.
 
-## 1. Auditor Journey
+## 1. On-Call Engineer Journey
 
 ```scene clean strip cols=3
 [1 · Alert arrives]
-  actor auditor body=flat pose=hold-phone prop=phone mood=worried @50,70 say="Lane 02 mismatch +2!"
-[2 · Inspect photos]
-  actor auditor body=flat pose=sit-desk prop=laptop @50,70 think="Count adults vs kids"
-[3 · Resolve & log]
-  actor auditor body=flat pose=celebrate mood=happy @50,70 say="Verified & closed"
+  actor eng body=editorial hair=short pose=hold-phone prop=phone mood=worried @50,70 say="us-east p95 spiked!"
+[2 · Inspect release]
+  actor eng body=editorial hair=short pose=sit-desk prop=laptop @50,70 think="Compare v2.14 vs v2.13"
+[3 · Instant rollback]
+  actor eng body=editorial hair=short pose=celebrate mood=happy @50,70 say="Healthy in 12s"
 ```
 
-## 2. Admin Screen Mockup (Switch States Live!)
+## 2. Admin Console Mockup (Switch States Live!)
 
-<vz-mock url="admin.example.com/tickets/group-audit" caption="Click Filled / Empty / Loading states right inside the top bar">
+<vz-mock url="app.cloudedge.dev/deployments" caption="Click Filled / Empty / Loading states right inside the top bar">
   <section data-state="Filled">
     <div class="mw-shell">
       <aside class="mw-side">
-        <div class="mw-side-brand">Park Ops</div>
-        <div class="mw-nav">Dashboard</div>
-        <div class="mw-nav on">Ticket Audit</div>
-        <div class="mw-nav">Cameras</div>
+        <div class="mw-side-brand">CloudEdge</div>
+        <div class="mw-nav">Overview</div>
+        <div class="mw-nav on">Deployments</div>
+        <div class="mw-nav">Traces</div>
         <div class="mw-nav">Settings</div>
       </aside>
       <div class="mw-main">
         <div class="mw-toolbar">
-          <div class="mw-tabs"><span>Single</span><span class="on">Group Audit</span></div>
+          <div class="mw-tabs"><span>All Releases</span><span class="on">Production</span></div>
           <span class="mw-sp"></span>
-          <span class="mw-select" style="width:140px">All Lanes</span>
-          <span class="mw-btn primary">Export CSV</span>
+          <span class="mw-select" style="width:140px">All Regions</span>
+          <span class="mw-btn primary">New Deploy</span>
         </div>
         <div class="mw-body one">
           <div class="mw-split">
             <div class="mw-panel">
-              <div class="mw-head">Recent Sessions</div>
+              <div class="mw-head">Recent Releases</div>
               <table class="mw-table">
-                <thead><tr><th>Time</th><th>Lane</th><th>Scans</th><th>Passed</th><th>Status</th></tr></thead>
+                <thead><tr><th>Time</th><th>Region</th><th>Build</th><th>p95</th><th>Status</th></tr></thead>
                 <tbody>
-                  <tr class="on"><td>09:14</td><td>Lane 02</td><td>10</td><td>12</td><td><span class="mw-badge bad">+2 Extra</span></td></tr>
-                  <tr><td>09:05</td><td>Lane 03</td><td>12</td><td>10</td><td><span class="mw-badge warn">−2 Unused</span></td></tr>
-                  <tr><td>08:50</td><td>Lane 01</td><td>8</td><td>8</td><td><span class="mw-badge ok">Matched</span></td></tr>
+                  <tr class="on"><td>09:14</td><td>us-east-1</td><td>v2.14.0</td><td>420 ms</td><td><span class="mw-badge bad">Degraded</span></td></tr>
+                  <tr><td>09:05</td><td>eu-west-1</td><td>v2.13.9</td><td>48 ms</td><td><span class="mw-badge ok">Healthy</span></td></tr>
+                  <tr><td>08:50</td><td>ap-sg-1</td><td>v2.13.9</td><td>52 ms</td><td><span class="mw-badge ok">Healthy</span></td></tr>
                 </tbody>
               </table>
             </div>
-            <div class="mw-panel mw-new" id="audit-detail">
-              <div class="mw-head">Session Detail <span class="mw-sp"></span><span class="mw-badge bad">Mismatch +2</span></div>
+            <div class="mw-panel mw-new" id="deploy-detail">
+              <div class="mw-head">Release v2.14.0 <span class="mw-sp"></span><span class="mw-badge bad">p95 +370ms</span></div>
               <div class="mw-sec">
-                <div class="mw-hint">Scanned: 7 Adults · 3 Children &nbsp;|&nbsp; Passed: 12 snapshots</div>
+                <div class="mw-hint">Canary: 20% traffic · Pool wait: 380 ms · Error rate: 2.1%</div>
                 <div class="mw-grid">
-                  <div class="mock-img">Photo #1 · Adult</div>
-                  <div class="mock-img">Photo #2 · Child</div>
+                  <div class="mock-img">Latency Trace · DB Pool</div>
+                  <div class="mock-img">Diff · pool_size 40 → 8</div>
                 </div>
                 <div style="display:flex;gap:.4rem;justify-content:flex-end">
-                  <span class="mw-btn">Flag Fraud</span>
-                  <span class="mw-btn primary">Confirm Note</span>
+                  <span class="mw-btn">Pause Canary</span>
+                  <span class="mw-btn primary">Rollback to v2.13.9</span>
                 </div>
               </div>
             </div>
@@ -74,8 +74,8 @@ Combines a 3-panel `<vz-scene>` user journey, a zero-JS multi-state `<vz-mock>` 
   </section>
   <section data-state="Empty">
     <div class="mw-empty">
-      <b>No mismatched group sessions today</b>
-      <span>All scanned bookings matched physical lane counts within the selected window.</span>
+      <b>No degraded deployments</b>
+      <span>All production clusters are within SLO budgets across 3 regions.</span>
       <span class="mw-btn">Clear filters</span>
     </div>
   </section>
@@ -88,19 +88,19 @@ Combines a 3-panel `<vz-scene>` user journey, a zero-JS multi-state `<vz-mock>` 
     </div>
   </section>
 </vz-mock>
-<vz-note for="#audit-detail" title="New TO-BE Inspector" tone="new">Shows all captured snapshots alongside QR scan breakdown so staff verify mismatch cause in 10 seconds.</vz-note>
+<vz-note for="#deploy-detail" title="New TO-BE Inspector" tone="new">Shows live canary traces next to the exact config diff so on-call engineers decide rollback in under 15 seconds.</vz-note>
 
-## 3. Mobile Companion Screen
+## 3. Mobile On-Call Companion
 
 <div class="device-row">
-  <vz-device model="phone" caption="Guard Mobile App · Live Alert">
-    <div class="mm-appbar"><span>Lane Alerts</span><span class="mw-badge bad">1 Open</span></div>
+  <vz-device model="phone" caption="On-Call Mobile App · Live Alert">
+    <div class="mm-appbar"><span>Edge Alerts</span><span class="mw-badge bad">1 Open</span></div>
     <div class="mm-chat">
-      <div class="mm-msg them"><b>Lane 02</b><br>12 people entered on 10 QR scans (09:14).</div>
-      <div class="mm-msg me">Checking group ticket #KL-4666 now.</div>
-      <div class="mm-msg them">Snapshot gallery ready (12 frames).</div>
+      <div class="mm-msg them"><b>us-east-1</b><br>v2.14.0 canary p95 crossed 400 ms (09:14).</div>
+      <div class="mm-msg me">Triggering instant rollback to v2.13.9.</div>
+      <div class="mm-msg them">Rollback complete — p95 back to 46 ms.</div>
     </div>
-    <div class="mm-tabbar" style="margin-top:auto"><span class="on">Alerts</span><span>Patrol</span><span>Profile</span></div>
+    <div class="mm-tabbar" style="margin-top:auto"><span class="on">Alerts</span><span>Clusters</span><span>Settings</span></div>
   </vz-device>
 </div>
 </script>

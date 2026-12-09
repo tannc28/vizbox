@@ -91,11 +91,11 @@ npx vizbox export-svg artifact.html --theme both --png -o ./assets
 
 Also includes `npx vizbox check` (headless Chrome DOM/SVG/broken-image linter), `npx vizbox bake` (single-file zero-CDN offline HTML compiler), and `npx vizbox list`.
 
-### 3. Zero-Dependency MCP Server for AI Coding Agents
+### 3. Zero-Dependency MCP Servers (Local Stdio + Free Cloud Edge Worker) & Agent Skills
 
-Give Claude Code, Cursor, Windsurf, Antigravity, or VS Code Copilot live component lookup, illustration search, AI artifact & page scaffolding, shareable Studio URLs, validation, and static baking:
+Give **both local coding agents and cloud AIs** live component lookup, illustration search, AI artifact scaffolding, shareable Studio URLs, validation, and static baking:
 
-**Claude Code (1 command):**
+**Local AI Coding Agents — Claude Code (1 command):**
 
 ```bash
 claude mcp add vizbox -- npx -y vizbox mcp
@@ -113,6 +113,18 @@ claude mcp add vizbox -- npx -y vizbox mcp
   }
 }
 ```
+
+**Cloud AIs (Claude.ai Web/Mobile, ChatGPT Remote Connectors, Anthropic/OpenAI APIs):**
+
+- Deploy the included zero-dependency Cloudflare Worker ([`worker/`](worker/)) for free (100k req/day) to get a public Streamable HTTP endpoint (`POST /mcp`) and CORS-open `/llms.txt` edge mirror:
+  ```bash
+  cd worker && npx wrangler deploy
+  ```
+- Install as a cross-agent skill via the open Agent Skills standard ([`skills/vizbox/SKILL.md`](skills/vizbox/SKILL.md)):
+  ```bash
+  npx skills add tannc28/vizbox
+  ```
+- Indexed for **Upstash Context7** ([`context7.json`](context7.json)) and ready for the **Official MCP Registry** ([`server.json`](server.json)).
 
 Exposes 7 focused tools (`list_tools`, `get_tool_docs`, `list_illustrations`, `scaffold_page`, `studio_url`, `validate_html`, `bake_page`), `vz://` progressive documentation resources, and 4 authoring prompts (`create-artifact`, `create-doc`, `create-explainer`, `create-slides`).
 
@@ -198,7 +210,7 @@ VZ.configure({
   theme: 'paper',
   themes: ['light', 'paper', 'mono', 'sepia', 'dark', 'blueprint'],
 });
-VZ.registerStamp('turnstile', (opts, el) => /* custom SVG <g> */);
+VZ.registerStamp('satellite', (opts, el) => /* custom SVG <g> */);
 VZ.registerDiagram('roadmap', (svg, raw, ctx) => /* custom conceptual diagram */);
 VZ.registerFence('myblock', ({ text }) => `<div>…</div>`);
 VZ.registerTool('vz-custom', { path: '/my-tool', eager: true });

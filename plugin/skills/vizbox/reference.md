@@ -95,11 +95,11 @@ Auto-measures Latin/Unicode speech bubbles (zero text clipping), adapts to all 6
 vz-3d — on-demand declarative 3D scenes (layers, surface, globe, model) powered by Three.js ESM + instant vector fallback.
 <vz-3d type="layers|surface|globe|model" [height="360"] [title="…"] [rotate] [src="model.glb"]>
   <script type="text/plain">
-    layer Edge (info)    : QR Gate, Sync Agent
-    layer API  (accent)  : Gateway, Auth, Ticket Service
+    layer Edge (info)    : Web Client, CDN
+    layer API  (accent)  : Gateway, Auth, Order Service
     layer Data (ok)      : Postgres, Redis, Object Store
-    link QR Gate -> Gateway
-    link Ticket Service -> Postgres
+    link Web Client -> Gateway
+    link Order Service -> Postgres
   </script>
 </vz-3d>
 In Markdown: ```3d layers|surface|globe|model fence.
@@ -558,15 +558,15 @@ vz-diff — side-by-side or unified before/after diff; switches theme live witho
 vz-erd — zero-dependency relational database ER diagram with Crow's Foot connectors (1:1, 1:N, N:M).
 <vz-erd [title="…"] [exportable]>
   <script type="text/plain">
-    table sites (info)
+    table workspaces (info)
       id uuid PK
-      code varchar(32) UQ
+      slug varchar(32) UQ
       name text
-    table sessions (accent)
+    table deployments (accent)
       id uuid PK
-      site_id uuid FK
-      scans int
-    sites.id 1:N sessions.site_id : "hosts"
+      workspace_id uuid FK
+      status text
+    workspaces.id 1:N deployments.workspace_id : "owns"
   </script>
 </vz-erd>
 In Markdown: ```erd [exportable] fence.
@@ -639,7 +639,7 @@ vz-map — a real interactive map from GeoJSON, with an optional camera tour.
     { "type": "Feature", "properties": { "id": "gate", "label": "North gate", "marker": "pulse", "tone": "bad" }, "geometry": { "type": "Point", "coordinates": [lon, lat] } }
   ]</script>
   <vz-view title="The polygon" fit="park" [padding="40"] [offset="-80,-140"] [show="park,gate"]>What this view shows (HTML).</vz-view>
-  <vz-view title="Fly in" fly="105.75,21.007,17.5[,pitch[,bearing]]">…</vz-view>
+  <vz-view title="Fly in" fly="-122.4194,37.7749,15.5[,pitch[,bearing]]">…</vz-view>
 </vz-map>
 A real interactive map (MapLibre GL) with an optional camera tour. Features are plain GeoJSON; properties:
   tone    accent | accent2 | ok | warn | bad | ink — colour from the page tokens (default accent2 for shapes, accent for points)
@@ -664,16 +664,16 @@ The page must start with <!doctype html> (KaTeX refuses quirks mode).
 
 ```text
 vz-schema — compact data model, database table, and type schema card with cross-table FK links.
-<vz-schema name="group_ticket_session" [badge="Postgres"] [caption="…"]>
+<vz-schema name="subscriptions" [badge="Postgres"] [caption="…"]>
   <script type="text/plain">
-    id          uuid        PK       Session primary key
-    site_id     varchar(32) IDX,REQ  FK -> sites.id
-    scans       int         =0       QR scan count
-    passes      int         =0       Physical sensor count
-    mismatch    int         GEN      passes - scans
+    id            uuid        PK       Subscription primary key
+    workspace_id  varchar(32) IDX,REQ  FK -> workspaces.id
+    seats         int         =10      Licensed seats
+    used_seats    int         =0       Active members
+    available     int         GEN      seats - used_seats
   </script>
 </vz-schema>
-In Markdown: ```schema name="group_ticket_session" badge="Postgres" fence.
+In Markdown: ```schema name="subscriptions" badge="Postgres" fence.
 Supports PK/FK/IDX/UQ/REQ/OPT/GEN/DEPRECATED pills, =default values, nested .field rows,
 and hover/click highlighting for -> other_table.col links across sibling <vz-schema> cards.
 ```
@@ -685,8 +685,8 @@ vz-table — a sortable table from CSV, TSV or JSON, wide ones with filter and p
 <vz-table [wide] [freeze="1"] [sort="off"] [html] [caption="…"]>
   <script type="text/csv">
     Order,Status,Total
-    A-1024,PAID,480000
-    A-1023,PENDING,150000
+    A-1024,PAID,480
+    A-1023,PENDING,150
   </script>
 </vz-table>
 A table from data instead of <tr>/<td> markup. The data is CSV (default), <script type="text/tab-separated-values">,

@@ -61,6 +61,11 @@
     padding: .55rem .68rem;
     box-shadow: var(--vz-elev);
   }
+  .vzbd-grid.is-compact {
+    grid-template-columns: repeat(auto-fit, minmax(min(168px, 100%), 1fr));
+    gap: .55rem;
+  }
+  .vzbd-grid.is-compact .vzbd-col { padding: .5rem; }
   .vzbd-grid.is-compact .vzbd-card { padding: .42rem .55rem; }
   .vzbd-card-top {
     display: flex;

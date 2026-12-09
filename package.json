@@ -1,7 +1,7 @@
 {
   "name": "vizbox",
   "version": "0.1.0",
-  "description": "Headless visual toolbox for web pages & fast AI artifacts — 51 zero-build <vz-*> web components (editorial illustrations, storyboards, multi-zone flows, API contracts, live sandboxes, charts, sparklines), 5 opt-in page shells, zero-dep CLI & MCP server.",
+  "description": "Headless visual toolbox for web pages & fast AI artifacts — 56 on-demand zero-build <vz-*> web components (Three.js 3D, mindmaps, Gantt, ERDs, Kanban boards, editorial illustrations, multi-zone flows, API contracts, live sandboxes, charts, sparklines), 5 opt-in page shells, zero-dep CLI & MCP server.",
   "license": "Apache-2.0",
   "author": "Tan Nguyen",
   "engines": {
@@ -49,6 +49,13 @@
     "interactive-docs",
     "single-file-html",
     "mcp",
+    "mcp-server",
+    "threejs",
+    "3d",
+    "mindmap",
+    "gantt",
+    "erd",
+    "kanban",
     "llms-txt",
     "claude-code",
     "llm",

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "VizBox",
+  "description": "Headless visual toolbox for web pages & fast AI artifacts — 56 on-demand zero-build <vz-*> web components (3D Three.js, flows, mindmaps, Gantt, ERDs, API cards, illustrations, reactive simulators), CLI & MCP server.",
+  "folders": ["llms", "recipes"],
+  "include": ["README.md", "AGENTS.md", "llms.txt", "llms-full.txt"],
+  "excludeFolders": ["vendor", "tests", "assets", ".github", "worker"],
+  "rules": [
+    "Always load VizBox headless via <script src=\"https://cdn.jsdelivr.net/npm/vizbox@0.1.0/core.js\" defer></script> for custom layouts & AI artifacts (0% CSS lock-in), or page.js with data-shell=\"doc|blog|magazine|slides|bento|none\" for instant Markdown pages.",
+    "Use canonical <vz-*> tags, window.VZ globals, and --vz-* CSS tokens inside @layer vz.*.",
+    "Prefer compact declarative DSL blocks (<vz-3d>, <vz-flow>, <vz-mindmap>, <vz-gantt>, <vz-erd>, <vz-scene>, <vz-api>, <vz-kpi>) instead of hand-coding large inline SVGs."
+  ]
+}

@@ -56,14 +56,14 @@ test('VZ.parseSceneDSL parses storyboard panels, zones, actors, props & links', 
 test('VZ.parseFlowDSL parses zones, nodes, icons, and return loops', () => {
   const VZ = loadModule('tools/flow/flow.js');
   const parsed = VZ.parseFlowDSL(`
-    zone edge "Edge Site" tone=info
-      gate [device] "QR Gate" : Scans tickets
-    zone center "VSO Center" tone=accent
-      api [service] "Ticket API" : Reconciles
-      db [db] "Postgres" : Stores sessions
-    gate -> api : "1. POST /scan"
+    zone edge "Edge Network" tone=info
+      web [user] "Web Client" : Sends requests
+    zone center "Order Cluster" tone=accent
+      api [service] "Order API" : Validates cart
+      db [db] "Postgres" : Stores orders
+    web -> api : "1. POST /orders"
     api -> db : "2. INSERT" (ok)
-    api -> gate : "Cancel" (bad, dashed, back)
+    api -> web : "Rollback" (bad, dashed, back)
   `);
   assert.equal(parsed.zones.length, 2);
   assert.equal(parsed.nodes.length, 3);

@@ -55,7 +55,7 @@
 
     <h2 id="steps"><span class="num">02</span>vz-steps — explain step by step, highlight what is being discussed</h2>
     <div class="mock-row" id="steps-demo">
-      <div class="mock-card" id="st-cart"><b>1 · Cart</b><br><span class="small muted">2 items · 480 000 ₫</span></div>
+      <div class="mock-card" id="st-cart"><b>1 · Cart</b><br><span class="small muted">2 items · $48.00</span></div>
       <div class="mock-card" id="st-pay"><b>2 · Payment</b><br><span class="small muted">card, 3-D Secure</span></div>
       <div class="mock-card" id="st-done"><b>3 · Confirmation</b><br><span class="small muted">email + order number</span></div>
     </div>
@@ -124,7 +124,7 @@ flowchart LR
 
     <h2 id="json"><span class="num">07</span>vz-json — a collapsible payload</h2>
     <vz-json src="json-demo" open="2"></vz-json>
-    <script type="application/json" id="json-demo">{"orderId":"A-1024","status":"PAID","customer":{"id":"c-88","tier":"gold"},"items":[{"sku":"BK-001","qty":1,"price":180000},{"sku":"BK-017","qty":2,"price":150000}],"total":480000,"coupon":null}</script>
+    <script type="application/json" id="json-demo">{"orderId":"A-1024","status":"PAID","customer":{"id":"c-88","tier":"gold"},"items":[{"sku":"BK-001","qty":1,"price":18},{"sku":"BK-017","qty":2,"price":15}],"total":48,"currency":"USD","coupon":null}</script>
 
     <h2 id="term"><span class="num">08</span>vz-term + vz-glossary — terms</h2>
     <p>Hover <vz-term def="Sending the same request twice has the same effect as sending it once">idempotent</vz-term> or <vz-term def="A table written in the same transaction as the business change; a relay publishes its rows to the broker afterwards">outbox</vz-term>.</p>
@@ -249,7 +249,7 @@ flowchart LR
         <rect x="30" y="40" width="180" height="40" fill="#e0e7ff"/>
         <text x="120" y="66" text-anchor="middle" font-size="16">Your order</text>
         <rect x="30" y="100" width="180" height="60" fill="#ecfdf5"/>
-        <text x="120" y="136" text-anchor="middle" font-size="22">480 000 ₫</text>
+        <text x="120" y="136" text-anchor="middle" font-size="22">$48.00</text>
         <circle cx="120" cy="195" r="18" fill="#fef2f2"/>
         <line x1="240" y1="120" x2="300" y2="120"/>
         <polygon points="300,112 316,120 300,128" fill="currentColor"/>
@@ -315,16 +315,16 @@ flowchart LR
     <h2 id="map"><span class="num">21</span>vz-map — a real map with a camera tour (MapLibre + Turf)</h2>
     <vz-map id="map-demo" height="320">
 <script type="application/json">[
-  { "type": "Feature", "properties": { "id": "zone", "label": "Delivery zone" }, "geometry": { "type": "Polygon", "coordinates": [[[105.8480,21.0330],[105.8560,21.0335],[105.8585,21.0275],[105.8530,21.0240],[105.8470,21.0270],[105.8480,21.0330]]] } },
+  { "type": "Feature", "properties": { "id": "zone", "label": "Delivery zone" }, "geometry": { "type": "Polygon", "coordinates": [[[-122.4260,37.7790],[-122.4140,37.7795],[-122.4110,37.7720],[-122.4190,37.7685],[-122.4270,37.7725],[-122.4260,37.7790]]] } },
   { "type": "Feature", "properties": { "id": "box", "derive": "bbox", "of": "zone", "style": "outline", "tone": "warn" } },
   { "type": "Feature", "properties": { "id": "mid", "derive": "bboxCenter", "of": "zone", "marker": "diamond", "tone": "warn", "label": "bbox centre" } },
-  { "type": "Feature", "properties": { "id": "hub", "label": "Warehouse", "tone": "accent" }, "geometry": { "type": "Point", "coordinates": [105.8492, 21.0300] } },
-  { "type": "Feature", "properties": { "id": "drop", "label": "Late delivery", "marker": "pulse", "tone": "bad" }, "geometry": { "type": "Point", "coordinates": [105.8561, 21.0290] } },
-  { "type": "Feature", "properties": { "id": "route", "style": "dashed", "tone": "accent" }, "geometry": { "type": "LineString", "coordinates": [[105.8492,21.0300],[105.8520,21.0305],[105.8545,21.0292],[105.8561,21.0290]] } }
+  { "type": "Feature", "properties": { "id": "hub", "label": "Fulfillment hub", "tone": "accent" }, "geometry": { "type": "Point", "coordinates": [-122.4240, 37.7755] } },
+  { "type": "Feature", "properties": { "id": "drop", "label": "Late delivery", "marker": "pulse", "tone": "bad" }, "geometry": { "type": "Point", "coordinates": [-122.4145, 37.7738] } },
+  { "type": "Feature", "properties": { "id": "route", "style": "dashed", "tone": "accent" }, "geometry": { "type": "LineString", "coordinates": [[-122.4240,37.7755],[-122.4205,37.7760],[-122.4170,37.7742],[-122.4145,37.7738]] } }
 ]</script>
       <vz-view title="The zone" fit="zone" show="zone,hub,drop">A polygon is just a list of coordinates; the map fits the camera to it.</vz-view>
       <vz-view title="Its bounding box" fit="box" show="zone,box,mid">Turf computes the bbox and its centre from the polygon — the drawing is the real math, not a hand-placed box.</vz-view>
-      <vz-view title="Fly to the problem" fly="105.8561,21.0290,17,45,-20" show="zone,hub,drop,route">A <code>fly</code> view moves the camera (centre, zoom, pitch, bearing); pulsing markers draw the eye.</vz-view>
+      <vz-view title="Fly to the problem" fly="-122.4145,37.7738,16,45,-20" show="zone,hub,drop,route">A <code>fly</code> view moves the camera (centre, zoom, pitch, bearing); pulsing markers draw the eye.</vz-view>
     </vz-map>
     <p class="small muted">Illustrative shapes. Basemap: OpenFreeMap vector tiles (needs network; falls back to a plain background offline).</p>
 
@@ -343,9 +343,9 @@ flowchart LR
         <div style="padding:1rem 1.2rem">
           <h3 style="margin:0 0 .8rem">Orders</h3>
           <table class="mw-table"><thead><tr><th>Order</th><th>Status</th><th>Total</th></tr></thead>
-            <tbody><tr><td>A-1024</td><td><span class="mw-badge ok">PAID</span></td><td>480 000 ₫</td></tr>
-            <tr><td>A-1023</td><td><span class="mw-badge warn">PENDING</span></td><td>150 000 ₫</td></tr>
-            <tr><td>A-1022</td><td><span class="mw-badge bad">FAILED</span></td><td>90 000 ₫</td></tr></tbody></table>
+            <tbody><tr><td>A-1024</td><td><span class="mw-badge ok">PAID</span></td><td>$48.00</td></tr>
+            <tr><td>A-1023</td><td><span class="mw-badge warn">PENDING</span></td><td>$15.00</td></tr>
+            <tr><td>A-1022</td><td><span class="mw-badge bad">FAILED</span></td><td>$9.00</td></tr></tbody></table>
         </div>
       </vz-device>
     </div>
@@ -538,19 +538,19 @@ sequenceDiagram
     </vz-kpi>
     <div class="vz-cols-2">
       <div>
-        <vz-schema name="sites" badge="Postgres">
+        <vz-schema name="workspaces" badge="Postgres">
           <script type="text/plain">
-            id        varchar(32)  PK   Site identifier
-            timezone  text         REQ  IANA timezone name
+            id        varchar(32)  PK   Workspace identifier
+            region    text         REQ  Primary data region
           </script>
         </vz-schema>
-        <vz-schema name="group_ticket_session" badge="Postgres">
+        <vz-schema name="subscriptions" badge="Postgres">
           <script type="text/plain">
-            id        uuid         PK       Session primary key
-            site_id   varchar(32)  IDX,REQ  FK -> sites.id
-            scans     int          =0       QR scan count
-            passes    int          =0       Physical sensor count
-            mismatch  int          GEN      passes - scans
+            id            uuid         PK       Subscription primary key
+            workspace_id  varchar(32)  IDX,REQ  FK -> workspaces.id
+            seats         int          =10      Licensed seats
+            used_seats    int          =0       Active members
+            available     int          GEN      seats - used_seats
           </script>
         </vz-schema>
       </div>
@@ -633,33 +633,33 @@ sequenceDiagram
           - 56 On-Demand Tools | ok | Apache-2.0
       </script>
     </vz-board>
-    <vz-erd title="Multi-Site Ticketing Schema">
+    <vz-erd title="SaaS Billing Relational Schema">
       <script type="text/plain">
-        table sites (info)
+        table workspaces (info)
           id uuid PK
-          code varchar(32) UQ
-          name text
-        table sessions (accent)
+          slug varchar(32) UQ
+          plan text
+        table subscriptions (accent)
           id uuid PK
-          site_id uuid FK
-          scans int
-          passes int
-        table alerts (bad)
+          workspace_id uuid FK
+          seats int
+          status varchar(16)
+        table invoices (ok)
           id uuid PK
-          session_id uuid FK
-          severity varchar(16)
-        sites.id 1:N sessions.site_id : "hosts"
-        sessions.id 1:N alerts.session_id : "triggers"
+          sub_id uuid FK
+          amount_cents bigint
+        workspaces.id 1:N subscriptions.workspace_id : "owns"
+        subscriptions.id 1:N invoices.sub_id : "bills"
       </script>
     </vz-erd>
     <div class="grid">
-      <vz-3d type="layers" height="320" title="3D Edge-to-Cloud Stack">
+      <vz-3d type="layers" height="320" title="3D Cloud Edge Stack">
         <script type="text/plain">
-          layer Edge (info)    : QR Gate, Sync Agent
-          layer API  (accent)  : Gateway, Ticket Service
+          layer Edge (info)    : Web Client, CDN
+          layer API  (accent)  : Gateway, Order Service
           layer Data (ok)      : Postgres, Redis
-          link QR Gate -> Gateway (info)
-          link Ticket Service -> Postgres (ok)
+          link Web Client -> Gateway (info)
+          link Order Service -> Postgres (ok)
         </script>
       </vz-3d>
       <vz-3d type="surface" height="320" title="3D Loss Surface z = cos(r) * exp(-0.18*r)">

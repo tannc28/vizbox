@@ -1,15 +1,15 @@
 /* vz-erd — zero-dependency relational database ER diagram with Crow's Foot connectors (1:1, 1:N, N:M).
    <vz-erd [title="…"] [exportable]>
      <script type="text/plain">
-       table sites (info)
+       table workspaces (info)
          id uuid PK
-         code varchar(32) UQ
+         slug varchar(32) UQ
          name text
-       table sessions (accent)
+       table deployments (accent)
          id uuid PK
-         site_id uuid FK
-         scans int
-       sites.id 1:N sessions.site_id : "hosts"
+         workspace_id uuid FK
+         status text
+       workspaces.id 1:N deployments.workspace_id : "owns"
      </script>
    </vz-erd>
    In Markdown: ```erd [exportable] fence.

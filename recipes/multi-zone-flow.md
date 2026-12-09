@@ -1,19 +1,19 @@
 # Recipe: Multi-Zone Architecture Flow with Return Loop
 
 ````markdown
-```flow static ortho caption="Edge-to-Center event pipeline with compensation loop"
-zone edge "Edge Site" tone=info
-  gate [device] "QR Gate" : Scans ticket + sensor count
-  agent [service] "Edge Agent" : Buffers offline bursts
-zone center "Center Cloud" tone=accent
-  api [service] "Ticket API" : Reconciles session
-  db [db] "Postgres" : Stores group_session
-  alert [warn] "Orchestrator" : Mismatch alerts
+```flow static ortho caption="Distributed checkout pipeline with transactional outbox & webhook loop"
+zone edge "Edge & Client" tone=info
+  web [user] "Web App" : Sends Idempotency-Key
+  gw [service] "API Gateway" : Auth & rate limits
+zone core "Order Cluster" tone=accent
+  api [service] "Order Service" : Validates & commits TX
+  db [db] "Postgres" : orders + outbox_events
+  relay [warn] "Outbox Relay" : Publishes async events
 
-gate -> agent : "1. scan + pass"
-agent -> api : "2. HTTPS / Kafka" (info)
-api -> db : "3. Save" (ok)
-api -> alert : "4. diff > 0" (warn, dashed)
-alert -> gate : "Cancel on recount" (bad, dashed, back)
+web -> gw : "1. POST /orders"
+gw -> api : "2. Forward" (info)
+api -> db : "3. Single TX" (ok)
+db -> relay : "4. Stream outbox" (warn, dashed)
+relay -> web : "5. Order confirmed" (ok, dashed, back)
 ```
 ````

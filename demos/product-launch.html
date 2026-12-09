@@ -2,70 +2,70 @@
 <html lang="en" data-theme="light">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Smart Gate Pass — Product UX &amp; Launch Brief (Bento Showcase)</title>
+<title>CloudEdge Deploy — Product UX &amp; Launch Brief (Bento Showcase)</title>
 <script src="../page.js" data-shell="bento"></script>
 <link rel="stylesheet" href="../tools/web/mock.css">
 
 <main class="vz-bento-page">
   <header class="vz-head" style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1rem;border-bottom:1px solid var(--vz-line);padding-bottom:.9rem;margin-bottom:1rem">
     <div>
-      <h1>Smart Gate Pass — Product &amp; UX Launch Brief</h1>
-      <p class="lede">Full-width Bento workspace combining user storyboard, live multi-state Web UI mockup, mobile companion frame, conversion funnel, and interactive ROI estimator.</p>
+      <h1>CloudEdge Deploy — Product &amp; UX Launch Brief</h1>
+      <p class="lede">Full-width Bento workspace combining developer journey storyboard, live multi-state console mockup, mobile companion frame, rollout funnel, and interactive cluster capacity estimator.</p>
     </div>
     <a href="../index.html" class="vz-btn sm">← Back to Toolbox</a>
   </header>
 
   <div class="vz-bento">
-    <!-- Tile 1: 3-panel User Journey -->
+    <!-- Tile 1: 3-panel Developer Journey -->
     <section class="vz-tile span-8">
-      <h3>1. Visitor Journey Storyboard</h3>
+      <h3>1. Zero-Downtime Release Storyboard</h3>
       <vz-scene style="clean" layout="strip" cols="3" body="editorial">
-        <vz-panel title="1 · Group arrives">
-          <vz-actor id="g" pose="crowd" prop="qr" at="28,70">Tour group</vz-actor>
-          <vz-prop id="gate" kind="gate" at="76,66" tone="accent">QR Lane</vz-prop>
-          <vz-link from="g" to="gate" curve="up" tone="accent">1 group QR</vz-link>
+        <vz-panel title="1 · Push commit">
+          <vz-actor id="dev" hair="short" pose="sit-desk" prop="laptop" at="28,70">Engineer</vz-actor>
+          <vz-prop id="srv" kind="cloud" at="76,62" tone="accent">Edge CI</vz-prop>
+          <vz-link from="dev" to="srv" curve="up" tone="accent">git push</vz-link>
         </vz-panel>
-        <vz-panel title="2 · Auto count">
-          <vz-prop kind="camera" fov="down" at="50,24" tone="info"></vz-prop>
-          <vz-actor pose="walk" at="50,72" tone="ok" say="12 / 12 matched!"></vz-actor>
+        <vz-panel title="2 · Canary probe">
+          <vz-prop kind="server" at="50,64" tone="info">5% Canary</vz-prop>
+          <vz-actor hair="bob" glasses pose="happy" at="26,72" tone="ok" say="p95: 42 ms!"></vz-actor>
         </vz-panel>
-        <vz-panel title="3 · Instant audit">
-          <vz-actor pose="celebrate" mood="happy" fx="check" at="50,70" tone="ok" say="Zero paper queues"></vz-actor>
+        <vz-panel title="3 · Global rollout">
+          <vz-actor hair="wave" pose="celebrate" mood="happy" fx="check" at="50,70" tone="ok" say="Live in 38 regions"></vz-actor>
         </vz-panel>
       </vz-scene>
     </section>
 
     <!-- Tile 2: Conversion Funnel -->
     <section class="vz-tile span-4">
-      <h3>2. Gate Funnel</h3>
-      <vz-diagram type="funnel" style="clean" title="Daily Pass Flow">
+      <h3>2. Release Pipeline Funnel</h3>
+      <vz-diagram type="funnel" style="clean" title="Daily Deployments">
         <script type="text/plain">
-Booked online | 12 400
-QR pre-verified | 11 100
-Single-scan pass | 10 680
-Zero-alert exit | 10 510
+Commits pushed | 12 400
+CI tests green | 11 100
+Canary verified | 10 680
+100% rolled out | 10 510
         </script>
       </vz-diagram>
     </section>
 
     <!-- Tile 3: Multi-State Web UI Mockup -->
     <section class="vz-tile span-8">
-      <h3>3. Operator Console — Click Filled / Empty / Loading in top bar</h3>
-      <vz-mock url="ops.example.com/gates/live">
+      <h3>3. Cluster Console — Click Filled / Empty / Loading in top bar</h3>
+      <vz-mock url="app.cloudedge.dev/clusters/live">
         <section data-state="Filled" data-default>
           <div class="m-bar">
-            <span class="m-seg"><span>All gates</span><span class="on">Alerts (2)</span></span>
-            <span class="m-btn pri" style="margin-left:auto">Resolve all</span>
+            <span class="m-seg"><span>All regions</span><span class="on">Alerts (1)</span></span>
+            <span class="m-btn pri" style="margin-left:auto">Auto-scale</span>
           </div>
           <div class="m-table">
-            <div class="m-tr m-th"><span>Time</span><span>Lane</span><span>QR Scans</span><span>Sensor</span><span>Status</span></div>
-            <div class="m-tr"><span>09:14</span><span>North-02</span><span>10</span><span>12</span><span><span class="m-pill bad">+2 Extra</span></span></div>
-            <div class="m-tr"><span>09:08</span><span>East-01</span><span>15</span><span>14</span><span><span class="m-pill warn">-1 Unused</span></span></div>
-            <div class="m-tr"><span>08:55</span><span>North-01</span><span>8</span><span>8</span><span><span class="m-pill ok">Matched</span></span></div>
+            <div class="m-tr m-th"><span>Time</span><span>Region</span><span>RPS</span><span>p95</span><span>Status</span></div>
+            <div class="m-tr"><span>09:14</span><span>us-east-1</span><span>4 820</span><span>310 ms</span><span><span class="m-pill bad">High Load</span></span></div>
+            <div class="m-tr"><span>09:08</span><span>eu-west-1</span><span>2 190</span><span>58 ms</span><span><span class="m-pill warn">Warming</span></span></div>
+            <div class="m-tr"><span>08:55</span><span>ap-sg-1</span><span>1 940</span><span>41 ms</span><span><span class="m-pill ok">Healthy</span></span></div>
           </div>
         </section>
         <section data-state="Empty">
-          <div class="m-empty"><b>All lanes balanced</b><span>Every active group session matches physical pass count.</span></div>
+          <div class="m-empty"><b>All edge regions healthy</b><span>Every active cluster is well within latency and error budgets.</span></div>
         </section>
         <section data-state="Loading">
           <div class="m-skel" style="width:40%;margin-bottom:.5rem"></div>
@@ -75,36 +75,36 @@ Zero-alert exit | 10 510
       </vz-mock>
     </section>
 
-    <!-- Tile 4: Mobile Guard Companion -->
+    <!-- Tile 4: Mobile On-Call Companion -->
     <section class="vz-tile span-4">
-      <h3>4. Guard Mobile Companion</h3>
+      <h3>4. On-Call Mobile Companion</h3>
       <vz-device model="phone" width="256" style="margin:.25rem auto 0">
         <div class="mm-app">
-          <div class="mm-top"><span>North-02</span><span class="m-pill bad">+2 Extra</span></div>
-          <div class="mm-card"><b>Group #GR-884</b><span>10 QR scanned · 12 passed · 09:14</span></div>
-          <div class="mm-card"><b>Camera Snapshot</b><span>2 extra entries detected at turnstile</span></div>
+          <div class="mm-top"><span>us-east-1</span><span class="m-pill bad">Canary Alert</span></div>
+          <div class="mm-card"><b>Release v2.14.0</b><span>p95 crossed 300 ms · 09:14 UTC</span></div>
+          <div class="mm-card"><b>Auto-Mitigation</b><span>Ready to shift 100% back to v2.13.9</span></div>
           <div style="padding:.5rem .6rem;display:flex;gap:.35rem">
-            <span class="m-btn" style="flex:1;justify-content:center">Dismiss</span>
-            <span class="m-btn pri" style="flex:1;justify-content:center">Verify Photo</span>
+            <span class="m-btn" style="flex:1;justify-content:center">Inspect</span>
+            <span class="m-btn pri" style="flex:1;justify-content:center">Rollback</span>
           </div>
-          <div class="mm-nav"><span class="on">Live</span><span>History</span><span>Alerts</span></div>
+          <div class="mm-nav"><span class="on">Live</span><span>Releases</span><span>Alerts</span></div>
         </div>
       </vz-device>
     </section>
 
-    <!-- Tile 5: Live Throughput & ROI Simulator -->
+    <!-- Tile 5: Live Cluster Capacity Simulator -->
     <section class="vz-tile span-12">
-      <h3>5. Interactive Gate Throughput &amp; Staffing Estimator (Zero JS)</h3>
-      <vz-state visitors="8000" lanes="6" sec="4">
+      <h3>5. Interactive Edge Throughput &amp; Node Capacity Estimator (Zero JS)</h3>
+      <vz-state rps="8000" nodes="6" pernode="1500">
         <div style="display:flex;flex-wrap:wrap;gap:.55rem 1.3rem;margin-bottom:.75rem">
-          <vz-slider bind="visitors" min="1000" max="20000" step="500" label="Peak hour visitors"></vz-slider>
-          <vz-slider bind="lanes" min="2" max="16" step="1" label="Active QR lanes"></vz-slider>
-          <vz-slider bind="sec" min="2" max="12" step="1" unit=" s" label="Seconds per pass"></vz-slider>
+          <vz-slider bind="rps" min="1000" max="20000" step="500" unit=" rps" label="Peak traffic"></vz-slider>
+          <vz-slider bind="nodes" min="2" max="16" step="1" label="Active edge nodes"></vz-slider>
+          <vz-slider bind="pernode" min="800" max="3000" step="100" unit=" rps" label="Capacity / node"></vz-slider>
         </div>
         <div class="vz-stat-strip" style="margin:0">
-          <div><div class="v"><vz-out expr="round((3600 / sec) * lanes)"></vz-out></div><div class="l">Max visitors / hour capacity</div></div>
-          <div><div class="v"><vz-out expr="round((visitors / ((3600 / sec) * lanes)) * 100)" unit="%"></vz-out></div><div class="l">Lane utilization</div></div>
-          <div><div class="v"><vz-out expr="visitors > (3600 / sec) * lanes ? 'Queue building' : 'Smooth flow'" tone-expr="visitors > (3600 / sec) * lanes ? 'bad' : 'ok'"></vz-out></div><div class="l">Gate experience</div></div>
+          <div><div class="v"><vz-out expr="round(nodes * pernode)" unit=" rps"></vz-out></div><div class="l">Cluster throughput ceiling</div></div>
+          <div><div class="v"><vz-out expr="round((rps / (nodes * pernode)) * 100)" unit="%"></vz-out></div><div class="l">Cluster utilization</div></div>
+          <div><div class="v"><vz-out expr="rps > nodes * pernode ? 'Scale up needed' : 'Headroom healthy'" tone-expr="rps > nodes * pernode ? 'bad' : 'ok'"></vz-out></div><div class="l">SLO Status</div></div>
         </div>
       </vz-state>
     </section>

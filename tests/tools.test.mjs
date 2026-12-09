@@ -234,17 +234,17 @@ test('VZ.parseTreeDSL promotes implicit folders when children are indented under
 test('VZ.parseSchemaDSL parses pills, defaults, FK -> refs, nested .fields & descriptions', () => {
   const { VZ } = loadModule('tools/data/schema.js');
   const parsed = VZ.parseSchemaDSL(`
-    id          uuid        PK       Session primary key
-    site_id     varchar(32) IDX,REQ  FK -> sites.id
-    scans       int         =0       QR scan count
-    passes      int         =0       Physical sensor count
-    mismatch    int         GEN      passes - scans
-    meta        jsonb       OPT      Extra metadata
-      .source   string!     REQ      Origin service
-      .retry    int         =3       Retry budget
-    amount      decimal(10,2) REQ    Total billed amount
-    legacy_id   varchar(16) DEPRECATED  Drop in v2
-    created_at  timestamptz          Creation timestamp
+    id            uuid        PK       Subscription primary key
+    workspace_id  varchar(32) IDX,REQ  FK -> workspaces.id
+    seats         int         =10      Licensed seats
+    used_seats    int         =0       Active members
+    available     int         GEN      seats - used_seats
+    meta          jsonb       OPT      Extra metadata
+      .source     string!     REQ      Origin service
+      .retry      int         =3       Retry budget
+    amount        decimal(10,2) REQ    Total billed amount
+    legacy_id     varchar(16) DEPRECATED  Drop in v2
+    created_at    timestamptz          Creation timestamp
   `);
 
   assert.equal(parsed.fields.length, 9);
@@ -252,20 +252,20 @@ test('VZ.parseSchemaDSL parses pills, defaults, FK -> refs, nested .fields & des
   assert.equal(parsed.fields[0].name, 'id');
   assert.equal(parsed.fields[0].type, 'uuid');
   assert.deepEqual([...parsed.fields[0].flags], ['PK']);
-  assert.equal(parsed.fields[0].description, 'Session primary key');
+  assert.equal(parsed.fields[0].description, 'Subscription primary key');
 
-  assert.equal(parsed.fields[1].name, 'site_id');
+  assert.equal(parsed.fields[1].name, 'workspace_id');
   assert.equal(parsed.fields[1].type, 'varchar(32)');
   assert.deepEqual([...parsed.fields[1].flags], ['IDX', 'REQ', 'FK']);
-  assert.deepEqual({ ...parsed.fields[1].ref }, { table: 'sites', column: 'id' });
+  assert.deepEqual({ ...parsed.fields[1].ref }, { table: 'workspaces', column: 'id' });
 
-  assert.equal(parsed.fields[2].name, 'scans');
-  assert.equal(parsed.fields[2].default, '0');
-  assert.equal(parsed.fields[2].description, 'QR scan count');
+  assert.equal(parsed.fields[2].name, 'seats');
+  assert.equal(parsed.fields[2].default, '10');
+  assert.equal(parsed.fields[2].description, 'Licensed seats');
 
-  assert.equal(parsed.fields[4].name, 'mismatch');
+  assert.equal(parsed.fields[4].name, 'available');
   assert.deepEqual([...parsed.fields[4].flags], ['GEN']);
-  assert.equal(parsed.fields[4].description, 'passes - scans');
+  assert.equal(parsed.fields[4].description, 'seats - used_seats');
 
   // Nested dot-fields under meta
   const meta = parsed.fields[5];
@@ -647,24 +647,24 @@ test('VZ.parseBoardDSL parses columns, tones, badges, and notes', () => {
 test('VZ.parseErdDSL parses tables, column badges, and cardinality relations', () => {
   const { VZ } = loadModule('tools/data/erd.js');
   const erd = VZ.parseErdDSL(`
-    table sites (info)
+    table workspaces (info)
       id uuid PK
-      code varchar(32) UQ
-    table sessions (accent)
+      slug varchar(32) UQ
+    table deployments (accent)
       id uuid PK
-      site_id uuid FK
-    sites.id 1:N sessions.site_id : "hosts"
+      workspace_id uuid FK
+    workspaces.id 1:N deployments.workspace_id : "owns"
   `);
   assert.equal(erd.tables.length, 2);
   assert.deepEqual([...erd.tables[0].cols[0].badges], ['PK']);
   assert.deepEqual([...erd.tables[1].cols[1].badges], ['FK']);
   assert.equal(erd.rels.length, 1);
-  assert.equal(erd.rels[0].fromTable, 'sites');
+  assert.equal(erd.rels[0].fromTable, 'workspaces');
   assert.equal(erd.rels[0].fromCol, 'id');
-  assert.equal(erd.rels[0].toTable, 'sessions');
-  assert.equal(erd.rels[0].toCol, 'site_id');
+  assert.equal(erd.rels[0].toTable, 'deployments');
+  assert.equal(erd.rels[0].toCol, 'workspace_id');
   assert.equal(erd.rels[0].card, '1:N');
-  assert.equal(erd.rels[0].label, 'hosts');
+  assert.equal(erd.rels[0].label, 'owns');
 });
 
 test('VZ.parse3dDSL & compileMathExpr parse 3D layers/surface/globe safely without eval', () => {
@@ -691,12 +691,12 @@ test('VZ.parse3dDSL & compileMathExpr parse 3D layers/surface/globe safely witho
 
   const globe = VZ.parse3dDSL(`
     type: globe
-    pin Hanoi | 21.03, 105.85 | accent
+    pin San Francisco | 37.77, -122.42 | accent
     pin Tokyo | 35.68, 139.69 | info
-    arc Hanoi -> Tokyo | 68 ms
+    arc San Francisco -> Tokyo | 112 ms
   `);
   assert.equal(globe.points.length, 2);
-  assert.equal(globe.arcs[0].label, '68 ms');
+  assert.equal(globe.arcs[0].label, '112 ms');
 });
 
 test('VZ.toMarkdown serializes mindmap, gantt, erd, board, and 3d DSL fences', () => {

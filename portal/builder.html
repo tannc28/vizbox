@@ -190,7 +190,7 @@
 
     <div class="bd-row" id="schema-opts" hidden>
       <label>Table / Model Name
-        <input id="sname" value="group_ticket_session">
+        <input id="sname" value="subscriptions">
       </label>
       <label>Badge
         <input id="sbadge" value="Postgres">
@@ -266,7 +266,7 @@ const SVG_MODES = new Set(['scene', 'illust', 'diagram', 'flow', 'mindmap', 'gan
 const PRESETS = {
   scene: [
     { name: '3-Panel Habit Story', text: `[1 · Arriving home]\n  actor u hair=short pose=tired prop=phone @26,70 label="You"\n  prop door kind=charger @76,66 tone=ok label="Charger dock"\n  u -> door : "Plug in first" (up, accent)\n[2 · Dinner]\n  actor u hair=bob pose=happy mood=happy @50,70 tone=ok say="No notifications!"\n[3 · 15-min win]\n  actor u hair=part glasses pose=sit-desk prop=laptop @50,70 tone=info think="Easy start works"` },
-    { name: 'Crowd at QR Gate', text: `zone z1 "Secure area" @0,4..100,34 tone=bad\nzone z2 "Gate lane" @0,40..100,66 tone=ok\nprop fence kind=fence @0,55..100,55\nprop cam kind=camera fov=right @14,23 label="Cam 01"\nprop gate kind=gate @50,55 label="Lane 02"\nactor grp pose=crowd prop=qr @78,74 tone=accent label="Group (12)"\ncam -> gate : "Count" (info, dashed)\ngrp -> gate : "10 QR scans" (up, warn)` },
+    { name: 'Warehouse Fulfillment Bay', text: `zone z1 "Restricted bay" @0,4..100,34 tone=bad\nzone z2 "Sorting lane" @0,40..100,66 tone=ok\nprop fence kind=fence @0,55..100,55\nprop cam kind=camera fov=right @14,23 label="Vision Cam"\nprop bay kind=gate @50,55 label="Scan Bay B"\nactor crew pose=crowd prop=box @78,74 tone=accent label="Dispatch (8)"\ncam -> bay : "Verify" (info, dashed)\ncrew -> bay : "Batch scan" (up, warn)` },
     { name: 'Aha! Moment', text: `[Problem]\n  actor dev hair=wave glasses pose=shrug mood=worried fx=question @30,70 label="Stuck"\n  prop srv kind=server @74,64 tone=bad label="Timeout"\n  dev -> srv : "504 error" (bad, dashed)\n[Breakthrough]\n  actor dev hair=wave glasses pose=celebrate mood=aha fx=bulb @50,70 tone=ok say="Add an outbox queue!"` },
   ],
   illust: [
@@ -289,15 +289,15 @@ const PRESETS = {
     { name: 'Venn Diagram', type: 'venn', title: 'Sweet Spot', text: `A: Fast to write | Markdown & DSL\nB: Zero lock-in | Standalone SVG\nAB: vizbox v0.1` },
   ],
   flow: [
-    { name: 'Edge -> Center', text: `zone edge "Edge Site" tone=info\n  gate [device] "QR Gate" : Scans + counts\n  agent [service] "Sync Agent" : Offline buffer\nzone center "Center Cloud" tone=accent\n  api [service] "Ticket API" : Reconciles\n  db [db] "Postgres" : group_session\n  alert [warn] "Orchestrator" : Mismatch alert\ngate -> agent : "Scan"\nagent -> api : "HTTPS"\napi -> db : "Save" (ok)\napi -> alert : "diff > 0" (warn, dashed)\nalert -> gate : "Cancel on recount" (bad, dashed, back)` },
+    { name: 'AI RAG Pipeline', text: `zone edge "Client & Edge" tone=info\n  web [user] "Chat UI" : Streams response\n  gw [service] "AI Router" : Auth & guardrails\nzone core "Inference & Retrieval" tone=accent\n  vec [db] "Vector DB" : Top-k semantic search\n  llm [service] "LLM Engine" : Tool-calling loop\n  eval [warn] "Guardrail" : Citation check\nweb -> gw : "Prompt"\ngw -> vec : "Embed & search"\nvec -> llm : "Context chunks" (ok)\nllm -> eval : "Verify" (warn, dashed)\neval -> web : "Stream tokens" (ok, dashed, back)` },
     { name: 'Transactional Outbox', text: `zone app "Checkout Service" tone=accent\n  api [service] "Order API" : Validates cart\n  tx [db] "Postgres" : orders + outbox\nzone async "Async Relay" tone=ok\n  relay [queue] "Outbox Poller" : Publishes events\n  mail [service] "Email Worker" : Confirmation\napi -> tx : "Single TX" (ok)\ntx -> relay : "Poll 500ms" (info)\nrelay -> mail : "order.paid" (ok)` },
   ],
   api: [
-    { name: 'POST /v1/orders', text: `POST /v1/orders  "Create order"  auth=Bearer  try="https://api.example.com"\nheader Idempotency-Key  string!  Unique retry key\nbody   items[]          object!  Cart line items\n  .sku                  string!  Product SKU\n  .qty                  int=1    Quantity\nres 201 { "id": "ord_981", "status": "PAID", "total": 480000 }\nres 409 { "error": "idempotency_conflict" }` },
-    { name: 'GET /v1/sessions', text: `GET /v1/sessions/{id}  "Get gate session"  auth=Bearer\npath  id       uuid!    Session identifier\nquery include  string   Comma-separated relations (scans,alerts)\nres 200 { "id": "ses_42", "scans": 12, "passes": 12, "status": "MATCHED" }\nres 404 { "error": "session_not_found" }` },
+    { name: 'POST /v1/orders', text: `POST /v1/orders  "Create order"  auth=Bearer  try="https://api.example.com"\nheader Idempotency-Key  string!  Unique retry key\nbody   items[]          object!  Cart line items\n  .sku                  string!  Product SKU\n  .qty                  int=1    Quantity\nres 201 { "id": "ord_981", "status": "PAID", "totalUsd": 48.00 }\nres 409 { "error": "idempotency_conflict" }` },
+    { name: 'GET /v1/deployments', text: `GET /v1/deployments/{id}  "Get release status"  auth=Bearer\npath  id       uuid!    Deployment identifier\nquery include  string   Comma-separated relations (traces,logs)\nres 200 { "id": "dep_42", "region": "us-east-1", "p95Ms": 42, "status": "HEALTHY" }\nres 404 { "error": "deployment_not_found" }` },
   ],
   schema: [
-    { name: 'group_ticket_session', sname: 'group_ticket_session', sbadge: 'Postgres', text: `id          uuid         PK       Session primary key\nsite_id     varchar(32)  IDX,REQ  FK -> sites.id\nscans       int          =0       QR scan count\npasses      int          =0       Physical sensor count\nmismatch    int          GEN      passes - scans\ncreated_at  timestamptz  REQ      Event creation timestamp` },
+    { name: 'subscriptions', sname: 'subscriptions', sbadge: 'Postgres', text: `id            uuid         PK       Subscription primary key\nworkspace_id  varchar(32)  IDX,REQ  FK -> workspaces.id\nseats         int          =10      Licensed seats\nused_seats    int          =0       Active members\navailable     int          GEN      seats - used_seats\ncreated_at    timestamptz  REQ      Creation timestamp` },
     { name: 'outbox_events', sname: 'outbox_events', sbadge: 'Postgres', text: `id            bigint       PK       Monotonic relay cursor\naggregate_id  uuid         IDX,REQ  FK -> orders.id\ntopic         text         REQ      Event topic name\npayload       jsonb        REQ      Serialized domain event\npublished_at  timestamptz  IDX      Null while pending relay` },
   ],
   kpi: [
@@ -313,16 +313,16 @@ const PRESETS = {
     { name: 'System Design Notes', text: `Checkout Resilience\n  - Idempotency (accent)\n    - Header key\n    - Unique DB index\n  - Async Outbox (ok)\n    - Atomic write\n    - Relay worker\n  - Observability (warn)\n    - p95 latency\n    - Trace correlation` },
   ],
   '3d': [
-    { name: '3D Architecture Layers', text: `type: layers\nlayer Edge (info)    : QR Gate, Sync Agent\nlayer API  (accent)  : Gateway, Ticket Service\nlayer Data (ok)      : Postgres, Redis\nlink QR Gate -> Gateway (info)\nlink Ticket Service -> Postgres (ok)` },
+    { name: '3D Cloud Stack', text: `type: layers\nlayer Edge (info)    : Web Client, CDN\nlayer API  (accent)  : Gateway, Order Service\nlayer Data (ok)      : Postgres, Redis\nlink Web Client -> Gateway (info)\nlink Order Service -> Postgres (ok)` },
     { name: '3D Loss Surface', text: `type: surface\nfn: cos(r) * exp(-0.18 * r)\nrange: -3.2..3.2` },
-    { name: '3D Network Globe', text: `type: globe\npin Hanoi | 21.03, 105.85 | accent\npin Singapore | 1.35, 103.82 | ok\npin Tokyo | 35.68, 139.69 | info\npin Frankfurt | 50.11, 8.68 | idea\narc Hanoi -> Singapore | 32 ms\narc Singapore -> Tokyo | 68 ms\narc Hanoi -> Frankfurt | 158 ms` },
+    { name: '3D Global Edge Globe', text: `type: globe\npin San Francisco | 37.77, -122.42 | accent\npin London | 51.51, -0.13 | info\npin Singapore | 1.35, 103.82 | ok\npin Tokyo | 35.68, 139.69 | idea\narc San Francisco -> London | 132 ms\narc London -> Singapore | 154 ms\narc Singapore -> Tokyo | 68 ms` },
   ],
   gantt: [
     { name: 'Release Roadmap', text: `today: 2026-12-09\ngroup Phase 1 · Core\n  Headless core.js | 2026-12-01..2026-12-05 | 100% | ok\n  CLI + MCP Server | 2026-12-04..2026-12-08 | 100% | accent\ngroup Phase 2 · Visuals\n  3D, Mindmap, ERD | 2026-12-08..2026-12-11 | 70%  | info | +5 tools\n  Launch v0.1.0    | 2026-12-12 | milestone | warn` },
     { name: '4-Week Sprint', text: `today: W2\ngroup Backend\n  Schema migration | W1..W2 | 100% | ok\n  Stream endpoint  | W2..W3 | 55%  | accent\ngroup Frontend\n  Video player UI  | W2..W4 | 30%  | idea\n  Production cut   | W4     | milestone | warn` },
   ],
   erd: [
-    { name: 'Multi-Site Ticketing', text: `table sites (info)\n  id uuid PK\n  code varchar(32) UQ\n  name text\ntable sessions (accent)\n  id uuid PK\n  site_id uuid FK\n  scans int\n  passes int\ntable alerts (bad)\n  id uuid PK\n  session_id uuid FK\n  severity varchar(16)\nsites.id 1:N sessions.site_id : "hosts"\nsessions.id 1:N alerts.session_id : "triggers"` },
+    { name: 'SaaS Billing Schema', text: `table workspaces (info)\n  id uuid PK\n  slug varchar(32) UQ\n  plan text\ntable subscriptions (accent)\n  id uuid PK\n  workspace_id uuid FK\n  seats int\n  status varchar(16)\ntable invoices (ok)\n  id uuid PK\n  sub_id uuid FK\n  amount_cents bigint\nworkspaces.id 1:N subscriptions.workspace_id : "owns"\nsubscriptions.id 1:N invoices.sub_id : "bills"` },
     { name: 'Orders + Outbox', text: `table orders (accent)\n  id uuid PK\n  status varchar(24)\n  total bigint\ntable order_items (info)\n  id uuid PK\n  order_id uuid FK\n  sku varchar(48)\ntable outbox (ok)\n  id bigint PK\n  order_id uuid FK\n  topic text\norders.id 1:N order_items.order_id : "contains"\norders.id 1:N outbox.order_id : "emits"` },
   ],
   board: [

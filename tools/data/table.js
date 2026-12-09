@@ -2,8 +2,8 @@
    <vz-table [wide] [freeze="1"] [sort="off"] [html] [caption="…"]>
      <script type="text/csv">
        Order,Status,Total
-       A-1024,PAID,480000
-       A-1023,PENDING,150000
+       A-1024,PAID,480
+       A-1023,PENDING,150
      </script>
    </vz-table>
    A table from data instead of <tr>/<td> markup. The data is CSV (default), <script type="text/tab-separated-values">,

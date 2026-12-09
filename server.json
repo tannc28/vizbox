@@ -1,0 +1,29 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-07-09/server.schema.json",
+  "name": "io.github.tannc28/vizbox",
+  "description": "Headless visual toolbox for web pages & fast AI artifacts — 56 on-demand zero-build <vz-*> web components (Three.js 3D, flows, mindmaps, Gantt, ERDs, illustrations, charts, API cards) with scaffold, Studio URL, headless Chrome linter, and offline HTML baker.",
+  "repository": {
+    "url": "https://github.com/tannc28/vizbox",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registry_type": "npm",
+      "registry_base_url": "https://registry.npmjs.org",
+      "identifier": "vizbox",
+      "version": "0.1.0",
+      "runtime_hint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "package_arguments": [
+        {
+          "type": "positional",
+          "value": "mcp",
+          "description": "Start the zero-dependency stdio MCP server."
+        }
+      ]
+    }
+  ]
+}

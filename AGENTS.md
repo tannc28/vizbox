@@ -124,17 +124,17 @@ Opt out of specific behaviors anytime via `data-chrome="none"`, `data-no-autolay
 ### Multi-zone flow (`flow`)
 ````markdown
 ```flow static ortho
-zone edge "Edge Site" tone=info
-  gate [device] "QR Gate" : Scans ticket + counts entry
-zone center "Center Cloud" tone=accent
-  api [service] "Ticket API" : Reconciles session
-  db [db] "Postgres" : group_session
-  alert [warn] "Orchestrator" : Mismatch alert
+zone edge "Edge Network" tone=info
+  web [user] "Web App" : Checkout UI + idempotency key
+zone core "Order Cluster" tone=accent
+  api [service] "Order API" : Validates & opens TX
+  db [db] "Postgres" : orders + outbox tables
+  relay [warn] "Outbox Relay" : Async webhook worker
 
-gate -> api : "1. scan + pass"
-api -> db : "2. persist"
-api -> alert : "3. diff > 0" (warn, dashed)
-alert -> gate : "Cancel if matched" (bad, dashed, back)
+web -> api : "1. POST /orders"
+api -> db : "2. Single TX" (ok)
+db -> relay : "3. Poll outbox" (warn, dashed)
+relay -> web : "Payment webhook" (ok, dashed, back)
 ```
 ````
 

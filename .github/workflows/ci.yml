@@ -17,9 +17,9 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@v4
         with:
           node-version: 24
 
@@ -30,7 +30,7 @@ jobs:
         run: python3 bin/vendor-fetch.py
 
       - name: JavaScript parses
-        run: for f in core.js page.js bin/cli.mjs bin/mcp-server.mjs tools/*/*.js; do node --check "$f"; done
+        run: for f in core.js page.js bin/cli.mjs bin/mcp-server.mjs worker/index.mjs worker/catalog.mjs tools/*/*.js; do node --check "$f"; done
 
       - name: Unit and CLI/MCP tests pass
         run: node --test tests/*.test.mjs
@@ -71,9 +71,9 @@ jobs:
       contents: write
       id-token: write        # npm provenance: the package links back to this workflow run
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@v4
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org

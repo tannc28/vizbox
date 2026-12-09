@@ -93,11 +93,11 @@ Auto-measures Latin/Unicode speech bubbles (zero text clipping), adapts to all 6
 vz-3d — on-demand declarative 3D scenes (layers, surface, globe, model) powered by Three.js ESM + instant vector fallback.
 <vz-3d type="layers|surface|globe|model" [height="360"] [title="…"] [rotate] [src="model.glb"]>
   <script type="text/plain">
-    layer Edge (info)    : QR Gate, Sync Agent
-    layer API  (accent)  : Gateway, Auth, Ticket Service
+    layer Edge (info)    : Web Client, CDN
+    layer API  (accent)  : Gateway, Auth, Order Service
     layer Data (ok)      : Postgres, Redis, Object Store
-    link QR Gate -> Gateway
-    link Ticket Service -> Postgres
+    link Web Client -> Gateway
+    link Order Service -> Postgres
   </script>
 </vz-3d>
 In Markdown: ```3d layers|surface|globe|model fence.

@@ -1,14 +1,14 @@
 /* vz-schema — compact data model, database table, and type schema card with cross-table FK links.
-   <vz-schema name="group_ticket_session" [badge="Postgres"] [caption="…"]>
+   <vz-schema name="subscriptions" [badge="Postgres"] [caption="…"]>
      <script type="text/plain">
-       id          uuid        PK       Session primary key
-       site_id     varchar(32) IDX,REQ  FK -> sites.id
-       scans       int         =0       QR scan count
-       passes      int         =0       Physical sensor count
-       mismatch    int         GEN      passes - scans
+       id            uuid        PK       Subscription primary key
+       workspace_id  varchar(32) IDX,REQ  FK -> workspaces.id
+       seats         int         =10      Licensed seats
+       used_seats    int         =0       Active members
+       available     int         GEN      seats - used_seats
      </script>
    </vz-schema>
-   In Markdown: ```schema name="group_ticket_session" badge="Postgres" fence.
+   In Markdown: ```schema name="subscriptions" badge="Postgres" fence.
    Supports PK/FK/IDX/UQ/REQ/OPT/GEN/DEPRECATED pills, =default values, nested .field rows,
    and hover/click highlighting for -> other_table.col links across sibling <vz-schema> cards. */
 (() => {

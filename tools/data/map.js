@@ -6,7 +6,7 @@
        { "type": "Feature", "properties": { "id": "gate", "label": "North gate", "marker": "pulse", "tone": "bad" }, "geometry": { "type": "Point", "coordinates": [lon, lat] } }
      ]</script>
      <vz-view title="The polygon" fit="park" [padding="40"] [offset="-80,-140"] [show="park,gate"]>What this view shows (HTML).</vz-view>
-     <vz-view title="Fly in" fly="105.75,21.007,17.5[,pitch[,bearing]]">…</vz-view>
+     <vz-view title="Fly in" fly="-122.4194,37.7749,15.5[,pitch[,bearing]]">…</vz-view>
    </vz-map>
    A real interactive map (MapLibre GL) with an optional camera tour. Features are plain GeoJSON; properties:
      tone    accent | accent2 | ok | warn | bad | ink — colour from the page tokens (default accent2 for shapes, accent for points)

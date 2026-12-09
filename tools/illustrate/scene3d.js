@@ -1,11 +1,11 @@
 /* vz-3d — on-demand declarative 3D scenes (layers, surface, globe, model) powered by Three.js ESM + instant vector fallback.
    <vz-3d type="layers|surface|globe|model" [height="360"] [title="…"] [rotate] [src="model.glb"]>
      <script type="text/plain">
-       layer Edge (info)    : QR Gate, Sync Agent
-       layer API  (accent)  : Gateway, Auth, Ticket Service
+       layer Edge (info)    : Web Client, CDN
+       layer API  (accent)  : Gateway, Auth, Order Service
        layer Data (ok)      : Postgres, Redis, Object Store
-       link QR Gate -> Gateway
-       link Ticket Service -> Postgres
+       link Web Client -> Gateway
+       link Order Service -> Postgres
      </script>
    </vz-3d>
    In Markdown: ```3d layers|surface|globe|model fence.
@@ -189,15 +189,15 @@
     }
     if (out.type === 'globe' && !out.points.length) {
       out.points = [
-        { name: 'Hanoi', lat: 21.03, lon: 105.85, tone: 'accent' },
+        { name: 'San Francisco', lat: 37.77, lon: -122.42, tone: 'accent' },
+        { name: 'London', lat: 51.51, lon: -0.13, tone: 'info' },
         { name: 'Singapore', lat: 1.35, lon: 103.82, tone: 'ok' },
-        { name: 'Tokyo', lat: 35.68, lon: 139.69, tone: 'info' },
-        { name: 'Frankfurt', lat: 50.11, lon: 8.68, tone: 'idea' },
+        { name: 'Tokyo', lat: 35.68, lon: 139.69, tone: 'idea' },
       ];
       out.arcs = [
-        { from: 'Hanoi', to: 'Singapore', label: '32 ms' },
+        { from: 'San Francisco', to: 'London', label: '132 ms' },
+        { from: 'London', to: 'Singapore', label: '154 ms' },
         { from: 'Singapore', to: 'Tokyo', label: '68 ms' },
-        { from: 'Hanoi', to: 'Frankfurt', label: '158 ms' },
       ];
     }
     return out;

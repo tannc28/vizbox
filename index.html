@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>vizbox v0.1 — Headless Visual Toolbox for Web Pages &amp; AI Artifacts</title>
+<title>vizbox v0.1 — Headless Visual Toolbox for Web Pages &amp; Fast AI Artifacts</title>
+<meta name="description" content="56 on-demand zero-build <vz-*> web components (Three.js 3D, multi-zone flows, mindmaps, Gantt, ERDs, API cards, studio illustrations, reactive simulators) + CLI & MCP server. 0% CSS lock-in. Apache-2.0.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%231d4ed8'/%3E%3Ctext x='12' y='16.5' text-anchor='middle' font-family='ui-monospace,monospace' font-size='12' font-weight='700' fill='%23ffffff'%3Evz%3C/text%3E%3C/svg%3E">
 <script src="core.js" defer></script>
 <link rel="stylesheet" href="tools/web/mock.css">
@@ -15,7 +16,7 @@
     font-family: var(--vz-sans, system-ui, sans-serif);
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     -webkit-font-smoothing: antialiased;
-    background: var(--vz-bg); color: var(--vz-ink); font-size: 13.5px; line-height: 1.48;
+    background: var(--vz-bg); color: var(--vz-ink); font-size: 13.5px; line-height: 1.5;
   }
   a { color: var(--vz-accent); text-decoration: none; }
   a:hover { text-decoration: underline; }
@@ -23,176 +24,256 @@
   a.vz-btn.primary, a.vz-btn.primary:hover { color: var(--vz-on-accent); }
   code { font-family: var(--vz-mono); font-size: 11.5px; background: var(--vz-code); color: var(--vz-ink); padding: .06rem .32rem; border-radius: 5px; border: 1px solid var(--vz-line); }
 
-  /* 46px Crisp Swiss Command Bar */
+  /* 48px Sticky Glass Command Bar */
   .tb-bar {
-    position: sticky; top: 0; z-index: 40; min-height: 46px; height: auto;
-    display: flex; flex-wrap: wrap; align-items: center; gap: .42rem .5rem; padding: .35rem .9rem;
-    background: color-mix(in srgb, var(--vz-bg) 92%, transparent);
-    backdrop-filter: blur(10px); border-bottom: 1px solid var(--vz-line);
+    position: sticky; top: 0; z-index: 40; min-height: 48px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: .42rem .5rem; padding: .36rem .95rem;
+    background: color-mix(in srgb, var(--vz-bg) 90%, transparent);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--vz-line);
   }
-  .tb-brand { display: flex; align-items: center; gap: .42rem; font-weight: 720; font-size: 14px; letter-spacing: -.025em; white-space: nowrap; color: var(--vz-ink); }
-  .tb-mark { width: 18px; height: 18px; border-radius: 5px; background: var(--vz-accent); color: var(--vz-on-accent); display: grid; place-items: center; font: 750 11px/1 var(--vz-mono); }
-  .tb-ver { font: 600 10.5px var(--vz-mono); padding: .1rem .38rem; border-radius: 5px; background: var(--vz-surface); color: var(--vz-muted); border: 1px solid var(--vz-line); }
+  .tb-brand { display: inline-flex; align-items: center; gap: .46rem; font-weight: 720; font-size: 14px; letter-spacing: -.02em; color: var(--vz-ink); white-space: nowrap; }
+  .tb-mark { width: 22px; height: 22px; border-radius: 6px; background: var(--vz-accent); color: var(--vz-on-accent); font: 700 11px/22px var(--vz-mono); text-align: center; }
+  .tb-ver { font: 600 10.5px/1 var(--vz-mono); color: var(--vz-muted); padding: .16rem .4rem; border-radius: 999px; background: var(--vz-surface); border: 1px solid var(--vz-line); }
+  .tb-lic { font: 600 10px/1 var(--vz-mono); color: var(--vz-ok); padding: .16rem .42rem; border-radius: 999px; background: var(--vz-ok-bg); border: 1px solid var(--vz-ok-line); }
   .tb-search {
-    flex: 1 1 180px; min-width: 0; max-width: 320px; height: 28px; padding: 0 .65rem 0 1.8rem;
-    font: 12.5px var(--vz-sans); color: var(--vz-ink); border: 1px solid var(--vz-line); border-radius: 6px;
-    background: var(--vz-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23767670' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E") no-repeat .52rem 50%/13px;
+    width: min(300px, 34vw); height: 30px; padding: 0 .65rem 0 1.85rem;
+    border: 1px solid var(--vz-line); border-radius: 7px; font: inherit; font-size: 12.5px; color: var(--vz-ink);
+    background: var(--vz-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23767670' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E") no-repeat .55rem 50%/13px;
   }
-  .tb-search:focus { outline: none; background-color: var(--vz-bg); border-color: var(--vz-accent); box-shadow: 0 0 0 3px var(--vz-ring); }
-  .tb-cdn-group { display: flex; align-items: center; gap: 4px; }
+  .tb-search:focus { outline: none; border-color: var(--vz-accent); background-color: var(--vz-bg); box-shadow: 0 0 0 3px var(--vz-ring); }
   .tb-sp { flex: 1; }
-  .tb-swatches { display: flex; align-items: center; gap: 5px; }
-  .tb-swatches button { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--vz-bg); box-shadow: 0 0 0 1px var(--vz-line-strong); cursor: pointer; padding: 0; transition: transform .1s, box-shadow .12s; }
-  .tb-swatches button:hover { transform: scale(1.15); }
-  .tb-swatches button.on { box-shadow: 0 0 0 2px var(--vz-bg), 0 0 0 3.5px var(--vz-accent); transform: scale(1.1); }
-  .tb-swatches button:focus-visible { outline: 2px solid var(--vz-accent); outline-offset: 2px; }
-  .tb-themes { display: flex; background: var(--vz-surface); border: 1px solid var(--vz-line); padding: 2px; border-radius: 7px; gap: 1px; }
-  .tb-themes button { border: 0; background: transparent; color: var(--vz-muted); padding: .18rem .44rem; border-radius: 5px; font: 560 11px var(--vz-sans); cursor: pointer; white-space: nowrap; }
+  .tb-swatches { display: inline-flex; align-items: center; gap: 4px; padding: 0 .25rem; }
+  .tb-swatches button { width: 15px; height: 15px; border-radius: 50%; border: 2px solid transparent; padding: 0; cursor: pointer; transition: transform .1s, border-color .1s; }
+  .tb-swatches button:hover { transform: scale(1.18); }
+  .tb-swatches button.on { border-color: var(--vz-ink); transform: scale(1.12); }
+  .tb-themes { display: inline-flex; border: 1px solid var(--vz-line); border-radius: 7px; padding: 2px; background: var(--vz-surface); gap: 1px; }
+  .tb-themes button { border: 0; background: transparent; color: var(--vz-muted); font: 540 11px/1 var(--vz-sans); padding: .28rem .46rem; border-radius: 5px; cursor: pointer; }
   .tb-themes button:hover { color: var(--vz-ink); }
-  .tb-themes button:focus-visible { outline: 2px solid var(--vz-accent); outline-offset: 1px; }
-  .tb-themes button.on { background: var(--vz-bg); color: var(--vz-ink); font-weight: 620; box-shadow: var(--vz-elev); }
+  .tb-themes button.on { background: var(--vz-bg); color: var(--vz-ink); font-weight: 640; box-shadow: var(--vz-elev); }
 
-  /* Full-width 2-Column App Shell */
-  .tb-app { display: grid; grid-template-columns: 228px minmax(0, 1fr); min-height: calc(100vh - 46px); }
-  .tb-more-body { display: flex; flex-direction: column; gap: .95rem; }
-  @media (min-width: 961px) {
-    .tb-more-sum { display: none; }
-  }
-  @media (max-width: 960px) {
-    .tb-bar { padding: .4rem .7rem; gap: .38rem .42rem; }
-    .tb-search { min-width: 0; flex: 1 1 140px; max-width: none; }
-    .tb-sp { display: none; }
-    .tb-themes { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
-    .tb-themes button { padding: .18rem .38rem; font-size: 10.5px; }
-    .tb-app { grid-template-columns: 1fr; }
-    .tb-nav { position: static !important; height: auto !important; border-right: 0 !important; border-bottom: 1px solid var(--vz-line); padding: .5rem .7rem; gap: .45rem; overflow: visible; }
-    .tb-nav-tools .tb-sec-h { display: none; }
-    .tb-cat-list { flex-direction: row; flex-wrap: nowrap; overflow-x: auto; gap: .3rem; padding-bottom: 2px; scrollbar-width: none; }
-    .tb-cat { width: auto; flex: 0 0 auto; white-space: nowrap; gap: .35rem; padding: .24rem .55rem; border: 1px solid var(--vz-line); background: var(--vz-bg); }
-    .tb-nav-more { border-top: 1px solid var(--vz-line); padding-top: .38rem; }
-    .tb-more-sum { display: flex; align-items: center; justify-content: space-between; cursor: pointer; font: 600 12px var(--vz-sans); color: var(--vz-ink2); padding: .16rem .25rem; list-style: none; user-select: none; border-radius: 5px; }
-    .tb-more-sum::-webkit-details-marker { display: none; }
-    .tb-more-sum::after { content: '▸'; font-size: 11px; color: var(--vz-muted); transition: transform .15s; }
-    .tb-nav-more[open] .tb-more-sum::after { transform: rotate(90deg); }
-    .tb-more-sum:focus-visible { outline: 2px solid var(--vz-accent); outline-offset: 2px; }
-    .tb-nav-more[open] .tb-more-body { margin-top: .55rem; }
-    .tb-cdn-group, .tb-swatches { display: none; }
-  }
-
-  /* Left Dense Directory Sidebar (Swiss Studio Rail) */
+  /* Full-Width Workspace */
+  .tb-app { display: grid; grid-template-columns: 224px minmax(0, 1fr); min-height: calc(100vh - 48px); }
   .tb-nav {
-    position: sticky; top: 46px; height: calc(100vh - 46px); overflow-y: auto; scrollbar-width: thin;
+    position: sticky; top: 48px; height: calc(100vh - 48px); overflow-y: auto; scrollbar-width: thin;
     border-right: 1px solid var(--vz-line); background: var(--vz-surface);
-    padding: .75rem .6rem 1.5rem; display: flex; flex-direction: column; gap: .95rem;
+    padding: .85rem .72rem 1.4rem; display: flex; flex-direction: column; gap: 1rem;
   }
-  .tb-sec-h { font: 620 11.5px var(--vz-sans); color: var(--vz-ink); letter-spacing: -.005em; padding: 0 .45rem; margin-bottom: .25rem; }
-  .tb-cat-list, .tb-link-list { display: flex; flex-direction: column; gap: 1px; }
+  .tb-sec-h { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--vz-muted); padding: 0 .45rem; margin-bottom: .32rem; }
+  .tb-cat-list { display: flex; flex-direction: column; gap: 2px; }
   .tb-cat {
-    display: flex; align-items: center; justify-content: space-between; width: 100%;
-    padding: .28rem .5rem; border: 0; border-radius: 6px; background: transparent;
-    color: var(--vz-ink2); font: 520 12.5px var(--vz-sans); cursor: pointer; text-align: left;
-    transition: background .1s, color .1s;
+    display: flex; align-items: center; justify-content: space-between; width: 100%; border: 0; background: transparent;
+    padding: .36rem .5rem; border-radius: 6px; font: 500 12.5px/1.3 var(--vz-sans); color: var(--vz-ink2); cursor: pointer; text-align: left;
   }
   .tb-cat:hover { background: var(--vz-hover); color: var(--vz-ink); }
-  .tb-cat.on { background: var(--vz-accent-soft); color: var(--vz-accent); font-weight: 620; }
-  .tb-cat span { font: 560 11px var(--vz-mono); opacity: .72; }
+  .tb-cat.on { background: var(--vz-accent-soft); color: var(--vz-accent); font-weight: 640; }
+  .tb-cat span { font: 600 11px/1 var(--vz-mono); color: var(--vz-muted); }
+  .tb-cat.on span { color: var(--vz-accent); }
+  .tb-link-list { display: flex; flex-direction: column; gap: 2px; }
   .tb-slink {
-    display: flex; align-items: center; justify-content: space-between; gap: .35rem;
-    padding: .24rem .5rem; border-radius: 6px; color: var(--vz-ink2); font-size: 12px;
+    display: flex; align-items: center; justify-content: space-between; gap: .4rem;
+    padding: .32rem .5rem; border-radius: 6px; font-size: 12.2px; color: var(--vz-ink2); text-decoration: none;
   }
   .tb-slink:hover { background: var(--vz-hover); color: var(--vz-ink); text-decoration: none; }
   .tb-slink b { font-weight: 560; color: var(--vz-ink); }
-  .tb-tag { font: 560 10px var(--vz-mono); padding: .04rem .34rem; border-radius: 4px; background: var(--vz-bg); color: var(--vz-muted); border: 1px solid var(--vz-line); }
-  .tb-tag.hi { background: var(--vz-accent-soft); color: var(--vz-accent); border-color: color-mix(in srgb, var(--vz-accent) 25%, transparent); }
-  .tb-ai-row { display: flex; align-items: center; justify-content: space-between; gap: .3rem; padding: .2rem .45rem; border-radius: 6px; font-size: 11.5px; color: var(--vz-ink2); }
-  .tb-ai-row:hover { background: var(--vz-hover); }
-  .tb-ai-row button { border: 1px solid var(--vz-line); background: var(--vz-bg); color: var(--vz-ink2); border-radius: 5px; padding: .08rem .38rem; font: 560 10.5px var(--vz-sans); cursor: pointer; }
-  .tb-ai-row button:hover { border-color: var(--vz-accent); color: var(--vz-accent); }
+  .tb-tag { font: 600 9.5px/1 var(--vz-mono); padding: .14rem .36rem; border-radius: 4px; background: var(--vz-bg); border: 1px solid var(--vz-line); color: var(--vz-muted); flex: none; }
+  .tb-tag.hi { background: var(--vz-accent-soft); color: var(--vz-accent); border-color: transparent; }
+  .tb-ai-row { display: flex; align-items: center; justify-content: space-between; gap: .3rem; padding: .22rem .45rem; font: 500 11px/1.3 var(--vz-mono); color: var(--vz-ink2); }
+  .tb-ai-row button { border: 1px solid var(--vz-line); background: var(--vz-bg); color: var(--vz-muted); font: 600 10px/1 var(--vz-sans); padding: .16rem .38rem; border-radius: 4px; cursor: pointer; }
+  .tb-ai-row button:hover { color: var(--vz-accent); border-color: var(--vz-accent); }
+  .tb-nav-more { display: contents; }
+  .tb-more-sum { display: none; }
+  .tb-more-body { display: contents; }
 
-  /* Right Dense Workbench (100% full-width fluid across Laptop, Full HD & 2K!) */
-  .tb-main { padding: .85rem clamp(14px, 1.6vw, 28px) 2.5rem; display: flex; flex-direction: column; gap: .85rem; min-width: 0; width: 100%; }
+  .tb-main { padding: 1.05rem 1.35rem 2.75rem; min-width: 0; display: grid; gap: 1.15rem; align-content: start; }
 
-  /* Slim 1-Row Quick Start Strip */
-  .tb-quick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .65rem; }
-  @media (max-width: 1240px) { .tb-quick { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 680px) { .tb-quick { grid-template-columns: 1fr; } }
-  .tb-qcard {
-    display: flex; align-items: center; gap: .65rem; padding: .52rem .75rem;
-    background: var(--vz-surface); border: 1px solid var(--vz-line); border-radius: var(--vz-radius); min-width: 0;
+  /* ===== SHOWSTOPPER INTERACTIVE HERO ===== */
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.25fr);
+    gap: 1.15rem;
+    padding: 1.25rem 1.35rem;
+    border: 1px solid var(--vz-line);
+    border-radius: 14px;
+    background:
+      radial-gradient(circle at 88% 12%, color-mix(in srgb, var(--vz-accent) 11%, transparent) 0%, transparent 48%),
+      radial-gradient(circle at 12% 90%, color-mix(in srgb, var(--vz-accent2) 9%, transparent) 0%, transparent 45%),
+      var(--vz-surface);
+    align-items: stretch;
   }
-  .tb-qcard > div { flex: 1; min-width: 0; }
-  .tb-qcard strong { display: block; font-size: 12.5px; font-weight: 620; color: var(--vz-ink); line-height: 1.25; }
-  .tb-qcard span { display: block; font-size: 11.5px; color: var(--vz-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
-
-  /* Fluid Live Visual Grid: 2 cols on 1280–1759px, 3 cols on Full HD / 2K (>= 1760px)! */
-  .tb-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; align-items: start; }
-  @media (min-width: 1760px) {
-    .tb-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .tb-card.span-2 { grid-column: span 2; }
+  .hero-left { display: flex; flex-direction: column; justify-content: space-between; gap: .85rem; min-width: 0; }
+  .hero-kicker {
+    display: inline-flex; align-items: center; gap: .42rem; width: fit-content;
+    font: 650 11px/1 var(--vz-mono); color: var(--vz-accent);
+    background: var(--vz-accent-soft); padding: .28rem .6rem; border-radius: 999px;
   }
-  @media (max-width: 1080px) { .tb-grid { grid-template-columns: 1fr; } }
+  .hero h1 {
+    margin: .1rem 0 0; font-size: clamp(1.48rem, 2.5vw, 2.08rem); font-weight: 760;
+    line-height: 1.14; letter-spacing: -.03em; color: var(--vz-ink);
+  }
+  .hero-sub { margin: 0; font-size: 13.8px; line-height: 1.56; color: var(--vz-ink2); max-width: 56ch; }
+  .hero-stats { display: flex; flex-wrap: wrap; gap: .42rem; }
+  .hstat {
+    display: inline-flex; align-items: center; gap: .32rem;
+    font: 600 11px/1 var(--vz-mono); color: var(--vz-ink2);
+    background: var(--vz-bg); border: 1px solid var(--vz-line); border-radius: 7px; padding: .34rem .56rem;
+  }
+  .hstat b { color: var(--vz-accent); }
+
+  /* 4-Tab Universal AI Connect Box inside Hero */
+  .connect-box {
+    border: 1px solid var(--vz-line); border-radius: 10px; background: var(--vz-bg); overflow: hidden;
+  }
+  .connect-tabs {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 2px;
+    padding: .3rem .4rem; background: var(--vz-surface); border-bottom: 1px solid var(--vz-line);
+  }
+  .connect-tabs button {
+    border: 0; background: transparent; color: var(--vz-muted); font: 600 11.2px/1 var(--vz-sans);
+    padding: .32rem .54rem; border-radius: 6px; cursor: pointer;
+  }
+  .connect-tabs button:hover { color: var(--vz-ink); }
+  .connect-tabs button.on { background: var(--vz-bg); color: var(--vz-accent); box-shadow: var(--vz-elev); }
+  .connect-body { padding: .62rem .75rem; display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+  .connect-code {
+    margin: 0; font: 11.5px/1.45 var(--vz-mono); color: var(--vz-ink);
+    overflow-x: auto; white-space: pre; flex: 1; min-width: 0;
+  }
+  .connect-note {
+    padding: 0 .75rem .55rem; font-size: 11.5px; color: var(--vz-muted); line-height: 1.4;
+  }
+
+  /* Right Interactive Hero Stage */
+  .hero-stage {
+    border: 1px solid var(--vz-line); border-radius: 11px; background: var(--vz-bg);
+    display: flex; flex-direction: column; overflow: hidden; min-width: 0;
+    box-shadow: var(--vz-shadow);
+  }
+  .stage-bar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: .38rem;
+    padding: .44rem .62rem; background: var(--vz-surface); border-bottom: 1px solid var(--vz-line);
+  }
+  .stage-tabs { display: inline-flex; gap: 2px; background: var(--vz-bg); border: 1px solid var(--vz-line); border-radius: 7px; padding: 2px; }
+  .stage-tabs button {
+    border: 0; background: transparent; color: var(--vz-muted); font: 600 11.5px/1 var(--vz-sans);
+    padding: .28rem .56rem; border-radius: 5px; cursor: pointer;
+  }
+  .stage-tabs button.on { background: var(--vz-accent); color: var(--vz-on-accent); }
+  .tok-pill {
+    font: 620 10.5px/1 var(--vz-mono); padding: .22rem .48rem; border-radius: 999px;
+    background: var(--vz-ok-bg); color: var(--vz-ok); border: 1px solid var(--vz-ok-line); white-space: nowrap;
+  }
+  .stage-view { padding: .7rem .8rem; flex: 1; min-width: 0; }
+  .stage-view vz-3d, .stage-view vz-flow, .stage-view vz-mindmap, .stage-view vz-state { margin: 0 !important; }
+  .stage-code-wrap {
+    border-top: 1px solid var(--vz-line); background: var(--vz-surface);
+    padding: .46rem .75rem; display: flex; align-items: flex-start; justify-content: space-between; gap: .6rem;
+  }
+  .stage-dsl {
+    margin: 0; font: 11px/1.44 var(--vz-mono); color: var(--vz-ink2);
+    overflow-x: auto; white-space: pre; flex: 1; min-width: 0; max-height: 112px;
+  }
+  .stage-dsl-btns { display: flex; flex-direction: column; gap: .3rem; flex: none; }
+
+  /* Showcase Bento Grid */
+  .tb-sec-title { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem; }
+  .tb-sec-title h2 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: -.015em; }
+  .tb-sec-title span { font-size: 12px; color: var(--vz-muted); }
+
+  .tb-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: .9rem; align-items: stretch; }
   .tb-card {
-    background: var(--vz-bg); border: 1px solid var(--vz-line); border-radius: var(--vz-radius);
-    overflow: hidden; min-width: 0;
+    border: 1px solid var(--vz-line); border-radius: 10px; background: var(--vz-bg);
+    display: flex; flex-direction: column; min-width: 0; overflow: hidden;
   }
-  .tb-card.span-2 { grid-column: span 2; }
-  .tb-card.span-all { grid-column: 1 / -1; }
-  @media (max-width: 1080px) { .tb-card.span-2, .tb-card.span-all { grid-column: auto; } }
-  .tb-svg-dev-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: .65rem; align-items: center; }
-  @media (max-width: 640px) { .tb-svg-dev-grid { grid-template-columns: 1fr; } }
-  .tb-ill-grid {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(min(156px, 100%), 1fr)); gap: .55rem;
-  }
-  .tb-ill-tile {
-    display: flex; flex-direction: column; align-items: center; gap: .25rem; width: 100%;
-    padding: .5rem .48rem .44rem; border: 1px solid var(--vz-line); border-radius: 6px;
-    background: var(--vz-surface); cursor: pointer; transition: border-color .12s, background .12s;
-    font: inherit; color: inherit; text-align: left; appearance: none;
-  }
-  .tb-ill-tile:hover { border-color: var(--vz-accent); background: var(--vz-bg); }
-  .tb-ill-tile:focus-visible { outline: 2px solid var(--vz-accent); outline-offset: 2px; }
-  .tb-ill-tile vz-illust { margin: 0; pointer-events: none; }
-  .tb-ill-meta { display: flex; flex-direction: column; align-items: flex-start; width: 100%; gap: 1px; font-size: 11px; color: var(--vz-ink2); padding-top: .28rem; border-top: 1px solid var(--vz-line); min-width: 0; }
-  .tb-ill-meta span { font-weight: 600; color: var(--vz-ink); line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-  .tb-ill-meta code { font-size: 10px; padding: 0; border: 0; background: transparent; color: var(--vz-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; display: block; }
+  .span-12 { grid-column: span 12; }
+  .span-8  { grid-column: span 8; }
+  .span-7  { grid-column: span 7; }
+  .span-6  { grid-column: span 6; }
+  .span-5  { grid-column: span 5; }
+  .span-4  { grid-column: span 4; }
+
   .tb-ch {
     display: flex; flex-wrap: wrap; align-items: center; gap: .38rem;
-    padding: .38rem .7rem; border-bottom: 1px solid var(--vz-line); background: var(--vz-surface);
+    padding: .44rem .72rem; border-bottom: 1px solid var(--vz-line); background: var(--vz-surface);
   }
-  .tb-ch h3 { margin: 0; font-size: 12.5px; font-weight: 650; letter-spacing: -.01em; color: var(--vz-ink); }
-  .tb-ch .sp { flex: 1; }
-  .tb-pill-seg { display: inline-flex; flex-wrap: wrap; max-width: 100%; background: var(--vz-code); border: 1px solid var(--vz-line); border-radius: 6px; padding: 1px; gap: 1px; }
-  .tb-pill-seg button { border: 0; background: transparent; color: var(--vz-muted); font: 560 11px var(--vz-sans); padding: .14rem .42rem; border-radius: 4px; cursor: pointer; }
-  .tb-pill-seg button:hover { color: var(--vz-ink); }
-  .tb-pill-seg button:focus-visible { outline: 2px solid var(--vz-accent); outline-offset: 1px; }
-  .tb-pill-seg button.on { background: var(--vz-bg); color: var(--vz-accent); font-weight: 620; box-shadow: var(--vz-elev); }
-  .tb-cb { padding: .65rem .75rem; min-width: 0; }
-  .tb-cb > :first-child { margin-top: 0; }
-  .tb-cb > :last-child { margin-bottom: 0; }
-  .tb-code-view { margin: 0; padding: .65rem .75rem; background: var(--vz-surface); border-radius: 6px; border: 1px solid var(--vz-line); font: 12px/1.5 var(--vz-mono); overflow-x: auto; white-space: pre; color: var(--vz-ink); max-height: 270px; }
+  .tb-ch h3 { margin: 0; font-size: 12.8px; font-weight: 660; color: var(--vz-ink); letter-spacing: -.01em; }
+  .tb-ch .tb-sp { flex: 1; }
+  .tb-seg { display: inline-flex; border: 1px solid var(--vz-line); border-radius: 6px; padding: 1px; background: var(--vz-bg); }
+  .tb-seg button { border: 0; background: transparent; color: var(--vz-muted); font: 580 11px/1 var(--vz-sans); padding: .24rem .46rem; border-radius: 4px; cursor: pointer; }
+  .tb-seg button.on { background: var(--vz-accent-soft); color: var(--vz-accent); }
+  .tb-cb { padding: .72rem .8rem; flex: 1; min-width: 0; }
+  .tb-card .vzgt-svg { min-width: 510px; }
+  .tb-cb > [data-pane="live"] > :first-child { margin-top: 0 !important; }
+  .tb-cb > [data-pane="live"] > :last-child { margin-bottom: 0 !important; }
+  .tb-code {
+    margin: 0; padding: .65rem .78rem; border-radius: 7px; border: 1px solid var(--vz-line);
+    background: var(--vz-surface); color: var(--vz-ink); font: 11.5px/1.48 var(--vz-mono);
+    overflow-x: auto; white-space: pre; display: none;
+  }
+  .tb-card.show-code [data-pane="live"] { display: none; }
+  .tb-card.show-code .tb-code { display: block; }
 
-  /* Complete 51-Tool Searchable Matrix (borderless Swiss rows inside hairline header) */
-  .tb-matrix { padding-top: .25rem; }
-  .tb-mh { display: flex; align-items: baseline; justify-content: space-between; gap: .6rem; padding: .35rem .15rem .5rem; }
-  .tb-mh h2 { margin: 0; font-size: 14px; font-weight: 680; letter-spacing: -.015em; color: var(--vz-ink); }
-  .tb-mh span { font: 560 11.5px var(--vz-mono); color: var(--vz-muted); }
+  /* Illustration mini grid */
+  .ill-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .55rem; }
+  .ill-tile {
+    border: 1px solid var(--vz-line); border-radius: 8px; padding: .48rem .4rem .42rem;
+    background: var(--vz-surface); text-align: center; cursor: pointer; transition: border-color .12s, transform .1s;
+  }
+  .ill-tile:hover { border-color: var(--vz-accent); transform: translateY(-1px); }
+  .ill-tile vz-illust { margin: 0 auto !important; }
+  .ill-tile b { display: block; margin-top: .28rem; font-size: 11px; color: var(--vz-ink); }
+  .ill-tile span { display: block; font: 500 9.8px/1.2 var(--vz-mono); color: var(--vz-muted); }
+
+  /* Reactive stat strip */
+  .vz-stat-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-top: .6rem; }
+  .vz-stat-strip > div { background: var(--vz-surface); border: 1px solid var(--vz-line); border-radius: 8px; padding: .5rem .65rem; }
+  .vz-stat-strip .v { font: 700 16px/1.2 var(--vz-mono); color: var(--vz-ink); }
+  .vz-stat-strip .l { font-size: 11px; color: var(--vz-muted); margin-top: .14rem; }
+
+  /* Directory table */
+  .tb-matrix { border: 1px solid var(--vz-line); border-radius: 10px; background: var(--vz-bg); overflow: hidden; }
+  .tb-mh { display: flex; align-items: center; justify-content: space-between; padding: .6rem .85rem; border-bottom: 1px solid var(--vz-line); background: var(--vz-surface); }
+  .tb-mh h2 { margin: 0; font-size: 14px; font-weight: 680; }
+  .tb-mh span { font: 600 11.5px/1 var(--vz-mono); color: var(--vz-muted); }
   .tb-tbl-wrap { overflow-x: auto; }
   .tb-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-  .tb-tbl th { text-align: left; padding: .4rem .6rem; font-size: 11.5px; font-weight: 580; color: var(--vz-muted); border-bottom: 1.5px solid var(--vz-line-strong); white-space: nowrap; }
-  .tb-tbl th:first-child, .tb-tbl td:first-child { padding-left: .15rem; }
-  .tb-tbl th:last-child, .tb-tbl td:last-child { padding-right: .15rem; }
-  .tb-tbl td { padding: .36rem .6rem; border-bottom: 1px solid var(--vz-line); vertical-align: middle; }
-  .tb-tbl tr:hover td { background: var(--vz-surface); }
-  .tb-act { display: inline-flex; gap: 4px; white-space: nowrap; }
-  .tb-cat-badge { font: 560 10.5px var(--vz-mono); padding: .08rem .38rem; border-radius: 4px; background: var(--vz-surface); color: var(--vz-ink2); border: 1px solid var(--vz-line); }
+  .tb-tbl th, .tb-tbl td { padding: .44rem .72rem; text-align: left; border-bottom: 1px solid var(--vz-line); vertical-align: middle; }
+  .tb-tbl th { font-size: 11px; font-weight: 640; text-transform: uppercase; letter-spacing: .04em; color: var(--vz-muted); background: var(--vz-surface); }
+  .tb-tbl tbody tr:hover { background: var(--vz-surface); }
+  .tb-tbl td:last-child { white-space: nowrap; }
+
+  @media (max-width: 1160px) {
+    .hero { grid-template-columns: 1fr; }
+    .span-8, .span-7, .span-6, .span-5, .span-4 { grid-column: span 12; }
+    .ill-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 820px) {
+    .tb-bar { position: static; }
+    .tb-app { grid-template-columns: 1fr; }
+    .tb-nav { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--vz-line); padding: .65rem .8rem; gap: .6rem; }
+    .tb-cat-list { flex-direction: row; flex-wrap: wrap; gap: 5px; }
+    .tb-cat { width: auto; padding: .28rem .56rem; gap: .38rem; }
+    .connect-row code { padding-bottom: 3px; }
+    .tb-nav-more { display: block; border: 1px solid var(--vz-line); border-radius: 8px; background: var(--vz-bg); }
+    .tb-more-sum { display: flex; align-items: center; justify-content: space-between; padding: .42rem .62rem; font-size: 12px; font-weight: 620; cursor: pointer; }
+    .tb-more-body { display: grid; gap: .75rem; padding: 0 .62rem .68rem; }
+    .tb-search { width: 100%; order: 10; }
+    .tb-main { padding: .85rem; }
+    .ill-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .vz-stat-strip { grid-template-columns: 1fr; }
+  }
 </style>
 </head>
 <body>
 
 <header class="tb-bar">
-  <div class="tb-brand"><span class="tb-mark">vz</span>vizbox <span class="tb-ver">v0.1.0</span></div>
+  <div class="tb-brand">
+    <span class="tb-mark">vz</span>vizbox
+    <span class="tb-ver">v0.1.0</span>
+    <span class="tb-lic">Apache-2.0</span>
+  </div>
   <input id="q" class="tb-search" type="search" placeholder="Search 56 tools, tags, fences...  ( ⌘K / )" aria-label="Filter tools">
-  <div class="tb-cdn-group">
+  <div style="display:inline-flex;gap:.3rem;flex-wrap:wrap">
     <button type="button" class="vz-btn sm" data-copy-raw='<script src="https://cdn.jsdelivr.net/npm/vizbox@0.1.0/core.js" defer></script>' data-msg="Headless core.js CDN copied">core.js</button>
     <button type="button" class="vz-btn sm" data-copy-raw='<script src="https://cdn.jsdelivr.net/npm/vizbox@0.1.0/page.js" data-shell="doc"></script>' data-msg="Instant page.js CDN copied">page.js</button>
     <button type="button" class="vz-btn sm" data-copy-raw="https://cdn.jsdelivr.net/npm/vizbox@0.1.0/llms.txt" data-msg="AI llms.txt URL copied">llms.txt</button>
@@ -213,13 +294,13 @@
     <button type="button" data-th="dark" aria-pressed="false">Dark</button>
     <button type="button" data-th="blueprint" aria-pressed="false">Blue</button>
   </div>
-  <a href="portal/builder.html" class="vz-btn sm primary">Visual Studio</a>
+  <a href="portal/builder.html" class="vz-btn sm primary">Visual Studio →</a>
 </header>
 
 <div class="tb-app">
   <aside class="tb-nav">
-    <div class="tb-nav-tools">
-      <div class="tb-sec-h">Tools</div>
+    <div>
+      <div class="tb-sec-h">Toolbox</div>
       <div class="tb-cat-list" id="cat-list">
         <button type="button" class="tb-cat on" data-cat="all">All tools <span>56</span></button>
         <button type="button" class="tb-cat" data-cat="illustrate">Illustrate &amp; 3D <span>9</span></button>
@@ -238,14 +319,14 @@
           <div class="tb-link-list">
             <a class="tb-slink" href="demos/custom-portfolio.html"><b>Custom Dev Blog</b><span class="tb-tag hi">headless</span></a>
             <a class="tb-slink" href="demos/incident-postmortem.html"><b>Incident Postmortem</b><span class="tb-tag hi">compact</span></a>
-            <a class="tb-slink" href="demos/product-launch.html"><b>Product UX Brief</b><span class="tb-tag hi">bento</span></a>
+            <a class="tb-slink" href="demos/product-launch.html"><b>CloudEdge Launch</b><span class="tb-tag hi">bento</span></a>
           </div>
         </div>
 
         <div>
           <div class="tb-sec-h">8 Starter Templates</div>
           <div class="tb-link-list">
-            <a class="tb-slink" href="starters/headless-blog.html"><b>Headless Blog</b><span class="tb-tag">core.js</span></a>
+            <a class="tb-slink" href="starters/headless-blog.html"><b>Headless Artifact</b><span class="tb-tag">core.js</span></a>
             <a class="tb-slink" href="starters/blog.html"><b>Essay / Blog</b><span class="tb-tag">blog</span></a>
             <a class="tb-slink" href="starters/tech-doc.html"><b>Tech / RFC Spec</b><span class="tb-tag">doc</span></a>
             <a class="tb-slink" href="starters/ux-spec.html"><b>UX &amp; Screens</b><span class="tb-tag">mock</span></a>
@@ -258,8 +339,8 @@
 
         <div>
           <div class="tb-sec-h">AI Context Packs</div>
-          <div class="tb-link-list">
-            <div class="tb-ai-row"><span>llms.txt (Router 2.5K)</span><button type="button" data-copy-raw="https://cdn.jsdelivr.net/npm/vizbox@0.1.0/llms.txt" data-msg="llms.txt URL copied">Copy</button></div>
+          <div>
+            <div class="tb-ai-row"><span>llms.txt (3 KB)</span><button type="button" data-copy-raw="https://cdn.jsdelivr.net/npm/vizbox@0.1.0/llms.txt" data-msg="llms.txt URL copied">Copy</button></div>
             <div class="tb-ai-row"><span>llms/illustrate.txt</span><button type="button" data-copy-raw="https://cdn.jsdelivr.net/npm/vizbox@0.1.0/llms/illustrate.txt" data-msg="illustrate.txt URL copied">Copy</button></div>
             <div class="tb-ai-row"><span>llms/flow.txt</span><button type="button" data-copy-raw="https://cdn.jsdelivr.net/npm/vizbox@0.1.0/llms/flow.txt" data-msg="flow.txt URL copied">Copy</button></div>
             <div class="tb-ai-row"><span>llms/web.txt</span><button type="button" data-copy-raw="https://cdn.jsdelivr.net/npm/vizbox@0.1.0/llms/web.txt" data-msg="web.txt URL copied">Copy</button></div>
@@ -272,7 +353,7 @@
         <div>
           <div class="tb-sec-h">Reference</div>
           <div class="tb-link-list">
-            <a class="tb-slink" href="portal/builder.html"><b>VizBox Visual Studio</b><span class="tb-tag">SVG</span></a>
+            <a class="tb-slink" href="portal/builder.html"><b>Visual Studio Builder</b><span class="tb-tag">#s=</span></a>
             <a class="tb-slink" href="gallery.html"><b>Full Component Gallery</b><span class="tb-tag">all</span></a>
             <a class="tb-slink" href="examples/markdown.html"><b>Markdown Example</b><span class="tb-tag">doc</span></a>
           </div>
@@ -280,670 +361,334 @@
       </div>
     </details>
   </aside>
-  <script>if (window.innerWidth <= 960) document.getElementById('nav-more')?.removeAttribute('open');</script>
 
   <main class="tb-main">
-    <!-- Slim 1-Row Mode Strip -->
-    <section class="tb-quick">
-      <div class="tb-qcard">
-        <div>
-          <strong>Headless Core for Custom Sites &amp; AI Artifacts</strong>
-          <span><code>core.js</code> — 0% CSS lock-in, full creative design freedom</span>
+
+    <!-- ===== SHOWSTOPPER INTERACTIVE HERO ===== -->
+    <section class="hero" aria-label="VizBox live interactive showcase">
+      <div class="hero-left">
+        <div style="display:grid;gap:.55rem">
+          <span class="hero-kicker">56 On-Demand &lt;vz-*&gt; Tools · Zero Build · 0% CSS Lock-In</span>
+          <h1>Visual superpowers for web pages &amp; fast AI artifacts.</h1>
+          <p class="hero-sub">
+            Stop letting AI burn 4,000 tokens hand-coding brittle SVGs. Drop <strong>one <code>&lt;script&gt;</code> tag</strong> into any custom HTML page, React/Astro/Tailwind site, or AI artifact to render on-demand <strong>Three.js 3D</strong>, multi-zone flows, mindmaps, ERDs, Gantt charts, API cards, studio illustrations, and zero-JS simulators.
+          </p>
         </div>
-        <button type="button" class="vz-btn sm" data-copy-raw='<script src="https://cdn.jsdelivr.net/npm/vizbox@0.1.0/core.js" defer></script>' data-msg="Headless core.js tag copied">Copy</button>
+
+        <div class="hero-stats">
+          <span class="hstat"><b>10–20×</b> fewer AI tokens</span>
+          <span class="hstat"><b>@layer vz.*</b> 0% CSS lock-in</span>
+          <span class="hstat"><b>Cloud + Local</b> MCP &amp; llms.txt</span>
+          <span class="hstat"><b>Offline</b> file:// &amp; 2x PNG</span>
+        </div>
+
+        <div class="connect-box">
+          <div class="connect-tabs" id="connect-tabs" role="tablist" aria-label="Connect VizBox">
+            <button type="button" class="on" data-c="mcp">Claude / Cursor MCP</button>
+            <button type="button" data-c="skills">Agent Skills</button>
+            <button type="button" data-c="cdn">Headless HTML</button>
+            <button type="button" data-c="cloud">Cloud AI / Worker</button>
+          </div>
+          <div class="connect-body">
+            <pre class="connect-code" id="connect-code">claude mcp add vizbox -- npx -y vizbox mcp</pre>
+            <button type="button" class="vz-btn sm primary" id="connect-copy">Copy</button>
+          </div>
+          <div class="connect-note" id="connect-note">Zero-dep stdio MCP server: <code>list_tools</code>, <code>get_tool_docs</code>, <code>scaffold_page</code>, <code>studio_url</code>, <code>validate_html</code>, <code>bake_page</code>.</div>
+        </div>
       </div>
-      <div class="tb-qcard">
-        <div>
-          <strong>Instant Page Shells (<code>page.js</code>)</strong>
-          <span><code>doc|blog|magazine|slides|bento|none</code> + Markdown fences</span>
-        </div>
-        <button type="button" class="vz-btn sm" data-copy-raw='<script src="https://cdn.jsdelivr.net/npm/vizbox@0.1.0/page.js" data-shell="doc"></script>' data-msg="page.js tag copied">Copy</button>
-      </div>
-      <div class="tb-qcard">
-        <div>
-          <strong>AI MCP &amp; Zero-Dep CLI</strong>
-          <span><code>claude mcp add vizbox -- npx -y vizbox mcp</code></span>
-        </div>
-        <button type="button" class="vz-btn sm" data-copy-raw="claude mcp add vizbox -- npx -y vizbox mcp" data-msg="Claude MCP setup command copied">Copy MCP</button>
-      </div>
-      <div class="tb-qcard">
-        <div>
-          <strong>Visual Studio &amp; SVG/PNG Export</strong>
-          <span>Shareable <code>#s=</code> Playground, 2x PNG copy &amp; offline HTML bake</span>
-        </div>
-        <a href="portal/builder.html" class="vz-btn sm primary">Open Studio</a>
-      </div>
-    </section>
 
-    <!-- Dense 2-Column Live Interactive Showcase Grid -->
-    <section class="tb-grid" id="showcase">
-
-      <!-- Card 1: Editorial Characters & Storyboard (span 2) -->
-      <article class="tb-card span-2" data-cat="illustrate" data-tags="vz-scene storyboard editorial character comic hair glasses sketch">
-        <div class="tb-ch">
-          <h3>Editorial Characters &amp; Storyboard</h3>
-          <code>&lt;vz-scene&gt;</code>
-          <span class="sp"></span>
-          <div class="tb-pill-seg" data-flip>
-            <button type="button" class="on" data-v="live">Live</button>
-            <button type="button" data-v="code">Code</button>
+      <!-- LIVE INTERACTIVE HERO PLAYGROUND -->
+      <div class="hero-stage">
+        <div class="stage-bar">
+          <div class="stage-tabs" id="hero-tabs" role="tablist" aria-label="Interactive hero demo">
+            <button type="button" class="on" data-h="3d">3D Stack</button>
+            <button type="button" data-h="flow">AI RAG Flow</button>
+            <button type="button" data-h="mindmap">Mindmap</button>
+            <button type="button" data-h="sim">Zero-JS Sim</button>
           </div>
-          <button type="button" class="vz-btn sm" data-copy-snip="snip-scene">Copy</button>
-          <button type="button" class="vz-btn sm" data-export-svg>SVG</button>
-          <button type="button" class="vz-btn sm" data-copy-ai="Draw a 3-panel editorial storyboard with vizbox <vz-scene style='clean' layout='strip'>.">AI</button>
-        </div>
-        <div class="tb-cb">
-          <div data-pane="live">
-            <vz-scene style="clean" layout="strip" cols="3">
-              <vz-panel title="1 · Home at 7 PM">
-                <vz-actor id="u" body="editorial" hair="short" pose="tired" prop="phone" at="26,70">You</vz-actor>
-                <vz-prop id="door" kind="charger" at="76,66" tone="ok">Charger dock</vz-prop>
-                <vz-link from="u" to="door" curve="up" tone="accent">Dock phone first</vz-link>
-              </vz-panel>
-              <vz-panel title="2 · Real break">
-                <vz-actor body="editorial" hair="bob" pose="happy" mood="happy" at="50,70" tone="ok" say="Dinner with zero alerts!"></vz-actor>
-              </vz-panel>
-              <vz-panel title="3 · Easy start">
-                <vz-actor body="editorial" hair="part" glasses pose="sit-desk" prop="laptop" at="50,70" tone="info" think="15 minutes is enough"></vz-actor>
-              </vz-panel>
-            </vz-scene>
-          </div>
-          <pre class="tb-code-view" data-pane="code" hidden id="snip-scene">&lt;vz-scene style="clean" layout="strip" cols="3"&gt;
-  &lt;vz-panel title="1 · Home at 7 PM"&gt;
-    &lt;vz-actor id="u" body="editorial" hair="short" pose="tired" prop="phone" at="26,70"&gt;You&lt;/vz-actor&gt;
-    &lt;vz-prop id="door" kind="charger" at="76,66" tone="ok"&gt;Charger dock&lt;/vz-prop&gt;
-    &lt;vz-link from="u" to="door" curve="up" tone="accent"&gt;Dock phone first&lt;/vz-link&gt;
-  &lt;/vz-panel&gt;
-  &lt;vz-panel title="2 · Real break"&gt;
-    &lt;vz-actor body="editorial" hair="bob" pose="happy" mood="happy" at="50,70" tone="ok" say="Dinner with zero alerts!"&gt;&lt;/vz-actor&gt;
-  &lt;/vz-panel&gt;
-  &lt;vz-panel title="3 · Easy start"&gt;
-    &lt;vz-actor body="editorial" hair="part" glasses pose="sit-desk" prop="laptop" at="50,70" tone="info" think="15 minutes is enough"&gt;&lt;/vz-actor&gt;
-  &lt;/vz-panel&gt;
-&lt;/vz-scene&gt;</pre>
-        </div>
-      </article>
-
-      <!-- Card 2: 7 Conceptual Diagrams -->
-      <article class="tb-card" data-cat="illustrate" data-tags="vz-diagram cycle iceberg quadrant pyramid funnel venn scale conceptual">
-        <div class="tb-ch">
-          <h3>Diagrams</h3>
-          <div class="tb-pill-seg" id="diag-switch">
-            <button type="button" class="on" data-dt="cycle">Cycle</button>
-            <button type="button" data-dt="iceberg">Iceberg</button>
-            <button type="button" data-dt="scale">Scale</button>
-            <button type="button" data-dt="venn">Venn</button>
-          </div>
-          <span class="sp"></span>
-          <div class="tb-pill-seg" data-flip>
-            <button type="button" class="on" data-v="live">Live</button>
-            <button type="button" data-v="code">Code</button>
-          </div>
-          <button type="button" class="vz-btn sm" data-copy-snip="snip-diag">Copy</button>
-          <button type="button" class="vz-btn sm" data-export-svg>SVG</button>
-        </div>
-        <div class="tb-cb">
-          <div data-pane="live" id="diag-host">
-            <vz-diagram type="cycle" style="clean" title="Habit Loop">
-              <script type="text/plain">
-1. Cue | Arrive home tired
-2. Craving | Fast dopamine
-3. Action | Autoplay feed
-4. Debt | Sleep late, repeat
-              </script>
-            </vz-diagram>
-          </div>
-          <pre class="tb-code-view" data-pane="code" hidden id="snip-diag">&lt;vz-diagram type="cycle" style="clean" title="Habit Loop"&gt;
-  &lt;script type="text/plain"&gt;
-1. Cue | Arrive home tired
-2. Craving | Fast dopamine
-3. Action | Autoplay feed
-4. Debt | Sleep late, repeat
-  &lt;/script&gt;
-&lt;/vz-diagram&gt;</pre>
-        </div>
-      </article>
-
-      <!-- Card 3: Spatial Stage & Camera ROI -->
-      <article class="tb-card" data-cat="illustrate" data-tags="vz-scene stage spatial camera roi zone fence crowd">
-        <div class="tb-ch">
-          <h3>Spatial Stage &amp; ROI Zones</h3>
-          <code>layout="stage"</code>
-          <span class="sp"></span>
-          <div class="tb-pill-seg" data-flip>
-            <button type="button" class="on" data-v="live">Live</button>
-            <button type="button" data-v="code">Code</button>
-          </div>
-          <button type="button" class="vz-btn sm" data-copy-snip="snip-stage">Copy</button>
-          <button type="button" class="vz-btn sm" data-export-svg>SVG</button>
-        </div>
-        <div class="tb-cb">
-          <div data-pane="live">
-            <vz-scene style="clean" layout="stage">
-              <script type="text/plain">
-zone z1 "Secure interior (Alert)" @0,3..100,35 tone=bad
-zone z2 "Gate lane (Count ROI)" @0,40..100,66 tone=ok
-prop fence kind=fence @0,55..100,55
-prop cam kind=camera fov=right @14,23 label="Cam 01"
-prop gate kind=gate @50,55 label="Lane 02"
-actor grp body=flat pose=crowd prop=qr @80,75 tone=accent label="Group (12)"
-cam -> gate : "Track count" (info, dashed)
-grp -> gate : "10 QR scans" (up, warn)
-              </script>
-            </vz-scene>
-          </div>
-          <pre class="tb-code-view" data-pane="code" hidden id="snip-stage">&lt;vz-scene style="clean" layout="stage"&gt;
-  &lt;script type="text/plain"&gt;
-zone z1 "Secure interior (Alert)" @0,3..100,35 tone=bad
-zone z2 "Gate lane (Count ROI)" @0,40..100,66 tone=ok
-prop fence kind=fence @0,55..100,55
-prop cam kind=camera fov=right @14,23 label="Cam 01"
-prop gate kind=gate @50,55 label="Lane 02"
-actor grp body=flat pose=crowd prop=qr @80,75 tone=accent label="Group (12)"
-cam -&gt; gate : "Track count" (info, dashed)
-grp -&gt; gate : "10 QR scans" (up, warn)
-  &lt;/script&gt;
-&lt;/vz-scene&gt;</pre>
-        </div>
-      </article>
-
-      <!-- Card 4: Multi-Zone Architecture Flow (span 2) -->
-      <article class="tb-card span-2" data-cat="flow" data-tags="vz-flow architecture swimlane zones ortho return loop walkthrough">
-        <div class="tb-ch">
-          <h3>Multi-Zone Architecture Flow</h3>
-          <code>&lt;vz-flow&gt;</code>
-          <span class="sp"></span>
-          <div class="tb-pill-seg" data-flip>
-            <button type="button" class="on" data-v="live">Live</button>
-            <button type="button" data-v="code">Code</button>
-          </div>
-          <button type="button" class="vz-btn sm" data-copy-snip="snip-flow">Copy</button>
-          <button type="button" class="vz-btn sm" data-copy-ai="Build a multi-zone architecture diagram with vizbox <vz-flow route='ortho'> including zones and a dashed return loop.">AI</button>
-        </div>
-        <div class="tb-cb">
-          <div data-pane="live">
-            <vz-flow route="ortho" caption="Static by default · Click Walk through to animate packet hops">
-              <script type="text/plain">
-zone edge "Edge Site" tone=info
-  gate [device] "QR Gate" : Scans + sensor count
-  agent [service] "Sync Agent" : Offline burst buffer
-zone cloud "Center Cloud" tone=accent
-  api [service] "ticket-service" : Reconciles sessions
-  db [db] "Postgres" : group_session
-  orch [warn] "Orchestrator" : Mismatch alerts
-gate -> agent : "Scan + pass"
-agent -> api : "HTTPS / Kafka" (info)
-api -> db : "Persist" (ok)
-api -> orch : "diff != 0" (warn, dashed)
-orch -> gate : "Cancel on recount" (bad, dashed, back)
-              </script>
-            </vz-flow>
-          </div>
-          <pre class="tb-code-view" data-pane="code" hidden id="snip-flow">&lt;vz-flow route="ortho" caption="Static by default"&gt;
-  &lt;script type="text/plain"&gt;
-zone edge "Edge Site" tone=info
-  gate [device] "QR Gate" : Scans + sensor count
-  agent [service] "Sync Agent" : Offline burst buffer
-zone cloud "Center Cloud" tone=accent
-  api [service] "ticket-service" : Reconciles sessions
-  db [db] "Postgres" : group_session
-  orch [warn] "Orchestrator" : Mismatch alerts
-gate -&gt; agent : "Scan + pass"
-agent -&gt; api : "HTTPS / Kafka" (info)
-api -&gt; db : "Persist" (ok)
-api -&gt; orch : "diff != 0" (warn, dashed)
-orch -&gt; gate : "Cancel on recount" (bad, dashed, back)
-  &lt;/script&gt;
-&lt;/vz-flow&gt;</pre>
-        </div>
-      </article>
-
-      <!-- Card 5: Multi-State Web UI Mockup -->
-      <article class="tb-card" data-cat="web" data-tags="vz-mock web ui wireframe states empty loading skeleton browser">
-        <div class="tb-ch">
-          <h3>Multi-State Web UI Mockup</h3>
-          <code>&lt;vz-mock&gt;</code>
-          <span class="sp"></span>
-          <div class="tb-pill-seg" data-flip>
-            <button type="button" class="on" data-v="live">Live</button>
-            <button type="button" data-v="code">Code</button>
-          </div>
-          <button type="button" class="vz-btn sm" data-copy-snip="snip-mock">Copy</button>
-        </div>
-        <div class="tb-cb">
-          <div data-pane="live">
-            <vz-mock url="app.example.com/tickets">
-              <section data-state="Filled" data-default>
-                <div class="m-bar"><span class="m-seg"><span>All</span><span class="on">Active</span></span><span class="m-btn pri" style="margin-left:auto">Export</span></div>
-                <div class="m-table">
-                  <div class="m-tr m-th"><span>Lane</span><span>Scans</span><span>Status</span></div>
-                  <div class="m-tr"><span>Lane 02</span><span>10 / 12</span><span><span class="m-pill bad">+2 Extra</span></span></div>
-                  <div class="m-tr"><span>Lane 01</span><span>8 / 8</span><span><span class="m-pill ok">Matched</span></span></div>
-                </div>
-              </section>
-              <section data-state="Empty">
-                <div class="m-empty"><b>No active alerts</b><span>All lanes match expected ticket counts.</span></div>
-              </section>
-              <section data-state="Loading">
-                <div class="m-skel" style="width:45%;margin-bottom:.45rem"></div>
-                <div class="m-skel" style="height:24px;margin-bottom:.35rem"></div>
-                <div class="m-skel" style="height:24px"></div>
-              </section>
-            </vz-mock>
-          </div>
-          <pre class="tb-code-view" data-pane="code" hidden id="snip-mock">&lt;vz-mock url="app.example.com/tickets"&gt;
-  &lt;section data-state="Filled" data-default&gt;...&lt;/section&gt;
-  &lt;section data-state="Empty"&gt;&lt;div class="m-empty"&gt;&lt;b&gt;No alerts&lt;/b&gt;&lt;/div&gt;&lt;/section&gt;
-  &lt;section data-state="Loading"&gt;&lt;div class="m-skel"&gt;&lt;/div&gt;&lt;/section&gt;
-&lt;/vz-mock&gt;</pre>
-        </div>
-      </article>
-
-      <!-- Card 6: Zero-JS Reactive Simulator -->
-      <article class="tb-card" data-cat="interactive" data-tags="vz-state vz-slider vz-toggle vz-out reactive explorable simulator">
-        <div class="tb-ch">
-          <h3>Reactive Simulator (Zero JS)</h3>
-          <code>&lt;vz-state&gt;</code>
-          <span class="sp"></span>
-          <div class="tb-pill-seg" data-flip>
-            <button type="button" class="on" data-v="live">Live</button>
-            <button type="button" data-v="code">Code</button>
-          </div>
-          <button type="button" class="vz-btn sm" data-copy-snip="snip-state">Copy</button>
-        </div>
-        <div class="tb-cb">
-          <div data-pane="live">
-            <vz-state rps="240" ms="80" pods="4">
-              <div style="display:flex;flex-wrap:wrap;gap:.45rem .9rem;margin-bottom:.65rem">
-                <vz-slider bind="rps" min="20" max="1000" step="20" unit=" rps" label="Traffic"></vz-slider>
-                <vz-slider bind="ms" min="10" max="400" step="10" unit=" ms" label="Latency"></vz-slider>
-                <vz-slider bind="pods" min="1" max="12" step="1" label="Pods"></vz-slider>
-              </div>
-              <div class="vz-stat-strip" style="margin:0">
-                <div><div class="v"><vz-out expr="round(rps * ms / 1000, 1)"></vz-out></div><div class="l">In-flight (L = λW)</div></div>
-                <div><div class="v"><vz-out expr="round((rps * ms / 1000) / pods, 1)"></vz-out></div><div class="l">Per pod</div></div>
-                <div><div class="v"><vz-out expr="(rps * ms / 1000) / pods > 20 ? 'Saturated' : 'Healthy'" tone-expr="(rps * ms / 1000) / pods > 20 ? 'bad' : 'ok'"></vz-out></div><div class="l">Status</div></div>
-              </div>
-            </vz-state>
-          </div>
-          <pre class="tb-code-view" data-pane="code" hidden id="snip-state">&lt;vz-state rps="240" ms="80" pods="4"&gt;
-  &lt;vz-slider bind="rps" min="20" max="1000" unit=" rps" label="Traffic"&gt;&lt;/vz-slider&gt;
-  &lt;vz-slider bind="ms" min="10" max="400" unit=" ms" label="Latency"&gt;&lt;/vz-slider&gt;
-  &lt;vz-out expr="round(rps * ms / 1000, 1)"&gt;&lt;/vz-out&gt;
-  &lt;vz-out expr="(rps * ms / 1000) / pods &gt; 20 ? 'Saturated' : 'Healthy'"
-          tone-expr="(rps * ms / 1000) / pods &gt; 20 ? 'bad' : 'ok'"&gt;&lt;/vz-out&gt;
-&lt;/vz-state&gt;</pre>
-        </div>
-      </article>
-
-      <!-- Card 7: Isolated Editable Web Sandbox -->
-      <article class="tb-card" data-cat="web" data-tags="vz-preview iframe sandbox responsive html css js live editor">
-        <div class="tb-ch">
-          <h3>Isolated Live Web Sandbox</h3>
-          <code>&lt;vz-preview&gt;</code>
-          <span class="sp"></span>
-          <div class="tb-pill-seg" data-flip>
-            <button type="button" class="on" data-v="live">Live</button>
-            <button type="button" data-v="code">Code</button>
-          </div>
-          <button type="button" class="vz-btn sm" data-copy-snip="snip-prev">Copy</button>
-        </div>
-        <div class="tb-cb">
-          <div data-pane="live">
-            <vz-preview title="Click Edit or Desktop/Tablet/Mobile" height="126" editable>
-              <template>
-                <style>.row{display:flex;gap:8px}.b{flex:1;padding:10px;border-radius:8px;border:1px solid var(--vz-line);background:var(--vz-surface);font-size:12.5px}.b b{display:block;color:var(--vz-accent)}</style>
-                <div class="row">
-                  <div class="b"><b>Isolated iframe</b>Zero CSS leak into host site.</div>
-                  <div class="b"><b>Theme synced</b>Auto-inherits <code>--vz-*</code> tokens.</div>
-                </div>
-              </template>
-            </vz-preview>
-          </div>
-          <pre class="tb-code-view" data-pane="code" hidden id="snip-prev">&lt;vz-preview title="Live Card" height="140" editable&gt;
-  &lt;template&gt;
-    &lt;style&gt;.box{padding:12px;border-radius:8px;background:var(--vz-accent-soft)}&lt;/style&gt;
-    &lt;div class="box"&gt;Isolated HTML/CSS/JS synced with host theme.&lt;/div&gt;
-  &lt;/template&gt;
-&lt;/vz-preview&gt;</pre>
-        </div>
-      </article>
-
-      <!-- Card 8: Optional Sketch SVG & Crisp Device Frames -->
-      <article class="tb-card" data-cat="illustrate" data-tags="vz-svg rough sketch vz-device phone laptop browser">
-        <div class="tb-ch">
-          <h3>SVG &amp; Device</h3>
-          <code>&lt;vz-svg&gt;</code>
-          <span class="sp"></span>
-          <div class="tb-pill-seg" data-flip>
-            <button type="button" class="on" data-v="live">Live</button>
-            <button type="button" data-v="code">Code</button>
-          </div>
-          <button type="button" class="vz-btn sm" data-copy-snip="snip-svg">Copy</button>
-          <button type="button" class="vz-btn sm" data-export-svg>SVG</button>
-        </div>
-        <div class="tb-cb">
-          <div data-pane="live" class="tb-svg-dev-grid">
-            <vz-svg sketch style="margin:0">
-              <svg viewBox="0 0 320 135">
-                <rect x="14" y="34" width="96" height="58" rx="10" fill="var(--vz-info-bg)" stroke="var(--vz-accent)" stroke-width="2"/>
-                <text x="62" y="68" text-anchor="middle" font-size="13" font-weight="600" fill="var(--vz-ink)">Plain SVG</text>
-                <line x1="114" y1="63" x2="188" y2="63" stroke="var(--vz-accent)" stroke-width="2.2"/>
-                <polygon points="188,57 200,63 188,69" fill="var(--vz-accent)"/>
-                <rect x="206" y="34" width="100" height="58" rx="10" fill="var(--vz-ok-bg)" stroke="var(--vz-ok)" stroke-width="2"/>
-                <text x="256" y="68" text-anchor="middle" font-size="13" font-weight="600" fill="var(--vz-ink)">Hand-Drawn</text>
-              </svg>
-            </vz-svg>
-            <vz-device model="phone" width="215" style="margin:0;justify-self:center">
-              <div class="mm-app">
-                <div class="mm-top"><span>Alerts</span><span class="m-pill bad">2</span></div>
-                <div class="mm-card"><b>Lane 02</b><span>+2 extra passes · 09:14</span></div>
-                <div class="mm-card"><b>Lane 01</b><span>All matched</span></div>
-                <div class="mm-nav"><span class="on">Live</span><span>Log</span></div>
-              </div>
-            </vz-device>
-          </div>
-          <pre class="tb-code-view" data-pane="code" hidden id="snip-svg">&lt;vz-svg sketch&gt;
-  &lt;svg viewBox="0 0 320 135"&gt;...any raw SVG...&lt;/svg&gt;
-&lt;/vz-svg&gt;
-&lt;vz-device model="phone"&gt;...mobile UI...&lt;/vz-device&gt;</pre>
-        </div>
-      </article>
-
-      <!-- Card 9: API Endpoint Contract & Sparkline KPI Strip (span 2) -->
-      <article class="tb-card span-2" data-cat="data" data-tags="vz-api vz-kpi api endpoint contract curl fetch try sparkline metrics delta">
-        <div class="tb-ch">
-          <h3>API Contract &amp; Sparkline KPIs</h3>
-          <code>&lt;vz-api&gt;</code>
-          <code>&lt;vz-kpi&gt;</code>
-          <span class="sp"></span>
-          <div class="tb-pill-seg" data-flip>
-            <button type="button" class="on" data-v="live">Live</button>
-            <button type="button" data-v="code">Code</button>
-          </div>
-          <button type="button" class="vz-btn sm" data-copy-snip="snip-api">Copy</button>
-          <button type="button" class="vz-btn sm" data-copy-ai="Document an HTTP endpoint with vizbox <vz-api> and key SLO metrics with <vz-kpi>.">AI</button>
-        </div>
-        <div class="tb-cb">
-          <div data-pane="live">
-            <vz-kpi style="margin-top:0">
-              <script type="text/plain">
-p95 checkout | 42 ms | -98% ok   | 48,310,2840,1920,95,42
-Error rate   | 0.1%  | -6.1pp ok | 0.1,0.4,6.2,3.8,0.2,0.1
-Lost orders  | 0     | 0%        | 0,0,0,0,0,0
-              </script>
-            </vz-kpi>
-            <vz-api style="margin-bottom:0">
-              <script type="text/plain">
-POST /v1/orders  "Create order"  auth=Bearer  try="https://api.example.com"
-header Idempotency-Key  string!  Unique retry key
-body   items[]          object!  Cart items
-  .sku                  string!  Product SKU
-  .qty                  int=1    Quantity
-res 201 { "id": "ord_981", "status": "PAID" }
-res 409 { "error": "idempotency_conflict" }
-              </script>
-            </vz-api>
-          </div>
-          <pre class="tb-code-view" data-pane="code" hidden id="snip-api">&lt;vz-kpi&gt;
-  &lt;script type="text/plain"&gt;
-p95 checkout | 42 ms | -98% ok   | 48,310,2840,1920,95,42
-Error rate   | 0.1%  | -6.1pp ok | 0.1,0.4,6.2,3.8,0.2,0.1
-  &lt;/script&gt;
-&lt;/vz-kpi&gt;
-&lt;vz-api&gt;
-  &lt;script type="text/plain"&gt;
-POST /v1/orders  "Create order"  auth=Bearer  try="https://api.example.com"
-header Idempotency-Key  string!  Unique retry key
-body   items[]          object!  Cart items
-  .sku                  string!  Product SKU
-  .qty                  int=1    Quantity
-res 201 { "id": "ord_981", "status": "PAID" }
-res 409 { "error": "idempotency_conflict" }
-  &lt;/script&gt;
-&lt;/vz-api&gt;</pre>
-        </div>
-      </article>
-
-      <!-- Card 10: Data Model & Cross-Table FK Schema -->
-      <article class="tb-card" data-cat="data" data-tags="vz-schema postgres table model typetable fk pk foreign key database">
-        <div class="tb-ch">
-          <h3>Data Schema &amp; FK Links</h3>
-          <code>&lt;vz-schema&gt;</code>
-          <span class="sp"></span>
-          <div class="tb-pill-seg" data-flip>
-            <button type="button" class="on" data-v="live">Live</button>
-            <button type="button" data-v="code">Code</button>
-          </div>
-          <button type="button" class="vz-btn sm" data-copy-snip="snip-schema">Copy</button>
-        </div>
-        <div class="tb-cb">
-          <div data-pane="live">
-            <vz-schema name="sites" badge="Postgres" style="margin-top:0">
-              <script type="text/plain">
-id        varchar(32)  PK   Site identifier
-timezone  text         REQ  IANA timezone
-              </script>
-            </vz-schema>
-            <vz-schema name="group_ticket_session" badge="Postgres" style="margin-bottom:0">
-              <script type="text/plain">
-id        uuid         PK       Session primary key
-site_id   varchar(32)  IDX,REQ  FK -> sites.id
-scans     int          =0       QR scan count
-mismatch  int          GEN      passes - scans
-              </script>
-            </vz-schema>
-          </div>
-          <pre class="tb-code-view" data-pane="code" hidden id="snip-schema">&lt;vz-schema name="group_ticket_session" badge="Postgres"&gt;
-  &lt;script type="text/plain"&gt;
-id        uuid         PK       Session primary key
-site_id   varchar(32)  IDX,REQ  FK -&gt; sites.id
-scans     int          =0       QR scan count
-mismatch  int          GEN      passes - scans
-  &lt;/script&gt;
-&lt;/vz-schema&gt;</pre>
-        </div>
-      </article>
-
-      <!-- Card 11: Collapsible Repo Tree & Copy as Markdown -->
-      <article class="tb-card" data-cat="data" data-tags="vz-tree vz-copy-md file repo tree diff markers copy markdown llm">
-        <div class="tb-ch">
-          <h3>Repo Tree &amp; Copy as Markdown</h3>
-          <code>&lt;vz-tree&gt;</code>
-          <code>&lt;vz-copy-md&gt;</code>
-          <span class="sp"></span>
-          <div class="tb-pill-seg" data-flip>
-            <button type="button" class="on" data-v="live">Live</button>
-            <button type="button" data-v="code">Code</button>
-          </div>
-          <button type="button" class="vz-btn sm" data-copy-snip="snip-tree">Copy</button>
-        </div>
-        <div class="tb-cb">
-          <div data-pane="live">
-            <vz-tree title="vizbox/" style="margin-top:0">
-              <script type="text/plain">
-core.js            # Headless runtime *
-tools/data/
-  + api.js         # Added endpoint card
-  + schema.js      # Cross-table FK links
-  - legacy.js      # Removed
-!vendor/           # Offline libs (collapsed)
-              </script>
-            </vz-tree>
-            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;margin-top:.55rem;padding-top:.5rem;border-top:1px solid var(--vz-line);font-size:12px;color:var(--vz-muted)">
-              <span>Export raw DSLs + prose for LLMs (zero SVG bloat):</span>
-              <vz-copy-md label="Copy as Markdown" compact></vz-copy-md>
-            </div>
-          </div>
-          <pre class="tb-code-view" data-pane="code" hidden id="snip-tree">&lt;vz-tree title="vizbox/"&gt;
-  &lt;script type="text/plain"&gt;
-core.js            # Headless runtime *
-tools/data/
-  + api.js         # Added endpoint card
-  - legacy.js      # Removed
-!vendor/           # Offline libs (collapsed)
-  &lt;/script&gt;
-&lt;/vz-tree&gt;
-&lt;vz-copy-md label="Copy as Markdown"&gt;&lt;/vz-copy-md&gt;</pre>
-        </div>
-      </article>
-
-      <!-- Card 12: Headless Page & Artifact Primitives (Command Bar, Callout & Card Grid) -->
-      <article class="tb-card span-2" data-cat="interactive" data-cats="interactive data" data-tags="vz-command vz-callout vz-cards vz-card npm pnpm yarn bun admonition tip note warn card grid cli mcp artifact">
-        <div class="tb-ch">
-          <h3>Headless Page &amp; Artifact Primitives</h3>
-          <code>&lt;vz-command&gt;</code>
-          <code>&lt;vz-callout&gt;</code>
-          <code>&lt;vz-cards&gt;</code>
-          <span class="sp"></span>
-          <div class="tb-pill-seg" data-flip>
-            <button type="button" class="on" data-v="live">Live</button>
-            <button type="button" data-v="code">Code</button>
-          </div>
-          <button type="button" class="vz-btn sm" data-copy-snip="snip-primitives">Copy</button>
-          <button type="button" class="vz-btn sm" data-copy-ai="Build a quickstart section using vizbox <vz-command>, <vz-callout tone='tip'>, and <vz-cards cols='3'>.">AI</button>
-        </div>
-        <div class="tb-cb">
-          <div data-pane="live" style="display:flex;flex-direction:column;gap:.65rem">
-            <vz-command pkg="vizbox" mode="npx">init demo.html</vz-command>
-            <vz-callout tone="tip" title="Zero-build headless components for custom sites &amp; AI artifacts">Drop <code>core.js</code> into Astro, Next.js, VitePress, Tailwind, AI-generated artifacts, or plain HTML — 0% CSS reset, 100% layout freedom, automatic Light, Dark &amp; Blueprint tokens.</vz-callout>
-            <vz-cards cols="3">
-              <vz-card icon="rocket" title="Zero-Dep CLI" badge="npx">Scaffold artifacts or pages, live-reload locally, validate DOM, or bake offline HTML.</vz-card>
-              <vz-card icon="sparkles" title="Shareable Studio" href="portal/builder.html" badge="#s= URL">Live DSL editor with URL hash sharing, 2x PNG copy &amp; standalone SVG.</vz-card>
-              <vz-card icon="code" title="AI MCP Server" href="gallery.html" badge="7 tools">Connect Claude Code, Cursor, or Windsurf via <code>npx -y vizbox mcp</code>.</vz-card>
-            </vz-cards>
-          </div>
-          <pre class="tb-code-view" data-pane="code" hidden id="snip-primitives">&lt;vz-command pkg="vizbox" mode="npx"&gt;init demo.html&lt;/vz-command&gt;
-&lt;vz-callout tone="tip" title="Zero-build headless components"&gt;
-  Works in Astro, Next.js, Tailwind, AI artifacts, or plain HTML with zero CSS conflicts.
-&lt;/vz-callout&gt;
-&lt;vz-cards cols="3"&gt;
-  &lt;vz-card icon="rocket" title="Zero-Dep CLI" badge="npx"&gt;Scaffold, dev server, check &amp; bake.&lt;/vz-card&gt;
-  &lt;vz-card icon="sparkles" title="Shareable Studio" href="portal/builder.html"&gt;Live DSL editor + 2x PNG.&lt;/vz-card&gt;
-  &lt;vz-card icon="code" title="AI MCP Server" badge="7 tools"&gt;Connect Claude Code or Cursor directly.&lt;/vz-card&gt;
-&lt;/vz-cards&gt;</pre>
-        </div>
-      </article>
-
-      <!-- Card 13: Studio Vector Illustration Library (span-all) -->
-      <article class="tb-card span-all" data-cat="illustrate" data-tags="vz-illust illustration open doodles humaaans gitlab flowbite art vector svg characters people spot">
-        <div class="tb-ch">
-          <h3>Studio Vector Illustrations (46 Offline CC0/MIT + 300+ CDN)</h3>
-          <code>&lt;vz-illust&gt;</code>
-          <div class="tb-pill-seg" id="ill-pack-switch">
-            <button type="button" class="on" data-ipack="featured">Featured (6)</button>
-            <button type="button" data-ipack="doodle">Editorial Doodles (12)</button>
-            <button type="button" data-ipack="human">Humaaans (12)</button>
-            <button type="button" data-ipack="spot">Tech Spots (22)</button>
-            <button type="button" data-ipack="flowbite">3D Scenes (CDN)</button>
-          </div>
-          <span class="sp"></span>
-          <div class="tb-pill-seg" id="ill-tone-switch">
-            <button type="button" class="on" data-itone="accent">Cobalt</button>
-            <button type="button" data-itone="info">Teal</button>
-            <button type="button" data-itone="ok">Green</button>
-            <button type="button" data-itone="warn">Amber</button>
-          </div>
-          <div class="tb-pill-seg" data-flip>
-            <button type="button" class="on" data-v="live">Live</button>
-            <button type="button" data-v="code">Code</button>
-          </div>
-          <button type="button" class="vz-btn sm" data-copy-snip="snip-illust">Copy</button>
-          <button type="button" class="vz-btn sm" data-copy-ai="Embed studio-grade theme-adaptive vector illustrations using vizbox <vz-illust name='doodle:coffee | human:standing-5 | spot:pipeline | flowbite:woman-working-servers'>.">AI</button>
-        </div>
-        <div class="tb-cb">
-          <div data-pane="live">
-            <div class="tb-ill-grid" id="ill-grid">
-              <button type="button" class="tb-ill-tile" data-ill-copy="doodle:sitting-reading"><vz-illust name="doodle:sitting-reading" height="116" exportable="false"></vz-illust><div class="tb-ill-meta"><span>Reading</span><code>doodle:sitting-reading</code></div></button>
-              <button type="button" class="tb-ill-tile" data-ill-copy="doodle:coffee"><vz-illust name="doodle:coffee" height="116" exportable="false"></vz-illust><div class="tb-ill-meta"><span>Coffee</span><code>doodle:coffee</code></div></button>
-              <button type="button" class="tb-ill-tile" data-ill-copy="human:standing-5"><vz-illust name="human:standing-5" height="116" exportable="false"></vz-illust><div class="tb-ill-meta"><span>Product Lead</span><code>human:standing-5</code></div></button>
-              <button type="button" class="tb-ill-tile" data-ill-copy="human:sitting-1"><vz-illust name="human:sitting-1" height="116" exportable="false"></vz-illust><div class="tb-ill-meta"><span>Laptop Work</span><code>human:sitting-1</code></div></button>
-              <button type="button" class="tb-ill-tile" data-ill-copy="spot:pipeline"><vz-illust name="spot:pipeline" height="116" exportable="false"></vz-illust><div class="tb-ill-meta"><span>CI Pipeline</span><code>spot:pipeline</code></div></button>
-              <button type="button" class="tb-ill-tile" data-ill-copy="spot:ai"><vz-illust name="spot:ai" height="116" exportable="false"></vz-illust><div class="tb-ill-meta"><span>AI Catalog</span><code>spot:ai</code></div></button>
-            </div>
-            <div style="margin-top:.45rem;font-size:11.5px;color:var(--vz-muted)">Click any tile to copy its <code>&lt;vz-illust&gt;</code> tag. All 46 offline SVGs adapt automatically to Light, Paper, Mono, Sepia, Dark, Blueprint &amp; custom accents (CC0 / MIT).</div>
-          </div>
-          <pre class="tb-code-view" data-pane="code" hidden id="snip-illust">&lt;vz-illust name="doodle:sitting-reading" tone="accent" height="200" caption="Deep work"&gt;&lt;/vz-illust&gt;
-&lt;vz-illust name="human:standing-5" tone="info" height="200"&gt;&lt;/vz-illust&gt;
-&lt;vz-illust name="spot:pipeline" height="150" caption="Zero failed runs"&gt;&lt;/vz-illust&gt;
-&lt;!-- On-demand MIT 3D scenes via jsDelivr (auto Light/Dark switch): --&gt;
-&lt;vz-illust name="flowbite:woman-working-servers" height="220"&gt;&lt;/vz-illust&gt;</pre>
-        </div>
-      </article>
-
-      <!-- 13. On-Demand 3D Scene (Three.js ESM + Vector Fallback) -->
-      <article class="tb-card span-6" data-cat="illustrate" data-tags="vz-3d three.js 3d layers surface globe model webgl artifact">
-        <div class="tb-ch">
-          <h3>On-Demand 3D Scenes (Three.js)</h3><code>&lt;vz-3d&gt;</code>
           <span class="tb-sp"></span>
-          <div class="tb-seg"><button type="button" class="on" data-v="live">Live</button><button type="button" data-v="code">Code</button></div>
-          <button type="button" class="vz-btn sm" data-copy-code>Copy</button>
-          <button type="button" class="vz-btn sm" data-copy-ai="Use vizbox <vz-3d type='layers|surface|globe|model'> for interactive on-demand Three.js 3D scenes with zero vendor bloat.">AI</button>
+          <span class="tok-pill" id="hero-tok">6 lines · ~68 tokens</span>
         </div>
-        <div class="tb-cb">
-          <div data-pane="live">
-            <vz-3d type="layers" height="270" title="3D Edge-to-Cloud Stack">
+
+        <div class="stage-view">
+          <div id="hero-pane-3d">
+            <vz-3d type="layers" height="252" title="3D AI Agent Runtime (Drag to Orbit)">
               <script type="text/plain">
-                layer Edge (info)    : QR Gate, Sync Agent
-                layer API  (accent)  : Gateway, Ticket Service
-                layer Data (ok)      : Postgres, Redis
-                link QR Gate -> Gateway (info)
-                link Ticket Service -> Postgres (ok)
+                layer Client (info)    : Web Artifact, CLI
+                layer Agent  (accent)  : Router, LLM Engine, Tools
+                layer Memory (ok)      : Vector DB, Postgres
+                link Web Artifact -> Router (info)
+                link LLM Engine -> Vector DB (ok)
               </script>
             </vz-3d>
           </div>
-          <pre class="tb-code" data-pane="code">&lt;vz-3d type="layers" height="320" title="3D Stack"&gt;
-  &lt;script type="text/plain"&gt;
-    layer Edge (info)   : QR Gate, Sync Agent
-    layer API  (accent) : Gateway, Ticket Service
-    layer Data (ok)     : Postgres, Redis
-    link QR Gate -&gt; Gateway (info)
-  &lt;/script&gt;
-&lt;/vz-3d&gt;</pre>
-        </div>
-      </article>
 
-      <!-- 14. Mindmap & ERD -->
-      <article class="tb-card span-6" data-cat="illustrate" data-tags="vz-mindmap vz-erd mindmap database erd crowfoot schema artifact">
-        <div class="tb-ch">
-          <h3>Mindmap &amp; Relational ERD</h3><code>&lt;vz-mindmap&gt;</code><code>&lt;vz-erd&gt;</code>
-          <span class="tb-sp"></span>
-          <div class="tb-seg"><button type="button" class="on" data-v="live">Live</button><button type="button" data-v="code">Code</button></div>
-          <button type="button" class="vz-btn sm" data-copy-code>Copy</button>
-        </div>
-        <div class="tb-cb">
-          <div data-pane="live">
+          <div id="hero-pane-flow" hidden>
+            <vz-flow route="ortho">
+              <script type="text/plain">
+                zone edge "Client & Edge" tone=info
+                  web [user] "Chat UI" : Streams tokens
+                zone ai "RAG & Guardrails" tone=accent
+                  vec [db] "Vector DB" : Top-k retrieval
+                  llm [service] "LLM Router" : Grounded answer
+                  chk [warn] "Verifier" : Citation check
+                web -> vec : "1. Embed prompt"
+                vec -> llm : "2. Context chunks" (ok)
+                llm -> chk : "3. Verify" (warn, dashed)
+                chk -> web : "4. Stream citation" (ok, dashed, back)
+              </script>
+            </vz-flow>
+          </div>
+
+          <div id="hero-pane-mindmap" hidden>
             <vz-mindmap layout="both">
               <script type="text/plain">
                 VizBox v0.1
                   - Headless Core (accent)
                     - @layer vz.*
-                    - Zero lock-in
-                  - On-Demand (ok)
+                    - 0% CSS lock-in
+                  - 56 On-Demand Tools (ok)
                     - Three.js 3D
-                    - Mindmap & Gantt
-                  - AI Native (idea)
-                    - Stdio MCP
-                    - llms.txt packs
+                    - Flows & Mindmaps
+                    - ERD, Gantt & API
+                  - Every AI Runtime (idea)
+                    - Local + Cloud MCP
+                    - Progressive llms.txt
               </script>
             </vz-mindmap>
           </div>
-          <pre class="tb-code" data-pane="code">&lt;vz-mindmap layout="both"&gt;
+
+          <div id="hero-pane-sim" hidden>
+            <vz-state req="450" cache="true" tokens="600">
+              <div style="display:grid;gap:.55rem;padding:.35rem .25rem">
+                <vz-slider bind="req" min="50" max="2000" step="50" unit=" req/m" label="Requests / min"></vz-slider>
+                <vz-slider bind="tokens" min="100" max="4000" step="100" unit=" tok" label="Output / artifact"></vz-slider>
+                <vz-toggle bind="cache" label="Use VizBox DSL (10x fewer output tokens)"></vz-toggle>
+                <div class="vz-stat-strip">
+                  <div><div class="v"><vz-out expr="round((cache ? tokens * 0.12 : tokens) * req / 1000)" unit="k"></vz-out></div><div class="l">Tokens / minute</div></div>
+                  <div><div class="v"><vz-out expr="round((cache ? tokens * 0.12 : tokens) * 0.015)" unit=" s"></vz-out></div><div class="l">Est. generation time</div></div>
+                  <div><div class="v"><vz-out expr="cache ? '10x faster' : 'Token heavy'" tone-expr="cache ? 'ok' : 'warn'"></vz-out></div><div class="l">Artifact efficiency</div></div>
+                </div>
+              </div>
+            </vz-state>
+          </div>
+        </div>
+
+        <div class="stage-code-wrap">
+          <pre class="stage-dsl" id="hero-dsl"></pre>
+          <div class="stage-dsl-btns">
+            <button type="button" class="vz-btn sm" id="hero-copy-dsl">Copy</button>
+            <a href="portal/builder.html" class="vz-btn sm" id="hero-studio-link">Studio ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== CURATED LIVE SHOWCASE BENTO ===== -->
+    <div class="tb-sec-title">
+      <h2>Live interactive showcase</h2>
+      <span>Every widget below renders live on demand — switch Light/Dark/Blueprint or click <b>Code</b> to copy.</span>
+    </div>
+
+    <section class="tb-grid" id="cards">
+
+      <!-- 1. On-Demand 3D Studio (Switchable Live!) -->
+      <article class="tb-card span-6" data-cat="illustrate" data-tags="vz-3d three.js 3d layers surface globe model webgl artifact">
+        <div class="tb-ch">
+          <h3>3D Studio (Three.js)</h3><code>&lt;vz-3d&gt;</code>
+          <div class="tb-seg" id="three-seg">
+            <button type="button" class="on" data-m3="layers">Layers</button>
+            <button type="button" data-m3="surface">Surface</button>
+            <button type="button" data-m3="globe">Globe</button>
+          </div>
+          <span class="tb-sp"></span>
+          <div class="tb-seg"><button type="button" class="on" data-v="live">Live</button><button type="button" data-v="code">Code</button></div>
+          <button type="button" class="vz-btn sm" data-copy-code>Copy</button>
+        </div>
+        <div class="tb-cb">
+          <div data-pane="live" id="three-host">
+            <vz-3d type="layers" height="275" title="3D Cloud Edge Stack (Drag to Orbit)">
+              <script type="text/plain">
+                layer Edge (info)    : Web Client, CDN
+                layer API  (accent)  : Gateway, Order Service
+                layer Data (ok)      : Postgres, Redis
+                link Web Client -> Gateway (info)
+                link Order Service -> Postgres (ok)
+              </script>
+            </vz-3d>
+          </div>
+          <pre class="tb-code" data-pane="code" id="three-code">&lt;vz-3d type="layers" height="320" title="3D Cloud Stack"&gt;
   &lt;script type="text/plain"&gt;
-    VizBox v0.1
-      - Headless Core (accent)
-        - @layer vz.*
-      - On-Demand (ok)
-        - Three.js 3D
+    layer Edge (info)   : Web Client, CDN
+    layer API  (accent) : Gateway, Order Service
+    layer Data (ok)     : Postgres, Redis
+    link Web Client -&gt; Gateway (info)
   &lt;/script&gt;
-&lt;/vz-mindmap&gt;</pre>
+&lt;/vz-3d&gt;</pre>
         </div>
       </article>
 
-      <!-- 15. Gantt & Kanban Board -->
-      <article class="tb-card span-6" data-cat="data" data-tags="vz-gantt gantt roadmap sprint schedule milestone timeline">
+      <!-- 2. Multi-Zone Architecture Flow -->
+      <article class="tb-card span-6" data-cat="flow" data-tags="vz-flow architecture swimlane zones pipeline arrows walkthrough">
         <div class="tb-ch">
-          <h3>Roadmap Gantt Chart</h3><code>&lt;vz-gantt&gt;</code>
+          <h3>Multi-Zone Architecture Flow</h3><code>&lt;vz-flow&gt;</code>
+          <span class="tb-sp"></span>
+          <div class="tb-seg"><button type="button" class="on" data-v="live">Live</button><button type="button" data-v="code">Code</button></div>
+          <button type="button" class="vz-btn sm" data-copy-code>Copy</button>
+          <button type="button" class="vz-btn sm" data-copy-ai="Use vizbox <vz-flow route='ortho'> with zone blocks and dashed return loops.">AI</button>
+        </div>
+        <div class="tb-cb">
+          <div data-pane="live">
+            <vz-flow route="ortho">
+              <script type="text/plain">
+                zone edge "Edge & Client" tone=info
+                  web [user] "Web App" : Idempotency key
+                zone core "Order Cluster" tone=accent
+                  api [service] "Order API" : Single atomic TX
+                  db [db] "Postgres" : orders + outbox
+                  relay [warn] "Outbox Relay" : Async webhooks
+                web -> api : "1. POST /orders"
+                api -> db : "2. Atomic TX" (ok)
+                db -> relay : "3. Tail outbox" (warn)
+                relay -> web : "4. Webhook status" (ok, dashed, back)
+              </script>
+            </vz-flow>
+          </div>
+          <pre class="tb-code" data-pane="code">&lt;vz-flow route="ortho"&gt;
+  &lt;script type="text/plain"&gt;
+zone edge "Edge &amp; Client" tone=info
+  web [user] "Web App" : Idempotency key
+zone core "Order Cluster" tone=accent
+  api [service] "Order API" : Single atomic TX
+  db [db] "Postgres" : orders + outbox
+web -&gt; api : "1. POST /orders"
+api -&gt; db : "2. Commit TX" (ok)
+  &lt;/script&gt;
+&lt;/vz-flow&gt;</pre>
+        </div>
+      </article>
+
+      <!-- 3. Editorial Characters & Storyboard -->
+      <article class="tb-card span-7" data-cat="illustrate" data-tags="vz-scene storyboard editorial character comic illustration svg">
+        <div class="tb-ch">
+          <h3>Editorial Characters &amp; Storyboard</h3><code>&lt;vz-scene&gt;</code>
+          <span class="tb-sp"></span>
+          <div class="tb-seg"><button type="button" class="on" data-v="live">Live</button><button type="button" data-v="code">Code</button></div>
+          <button type="button" class="vz-btn sm" data-copy-code>Copy</button>
+          <button type="button" class="vz-btn sm" data-copy-svg>SVG</button>
+        </div>
+        <div class="tb-cb">
+          <div data-pane="live">
+            <vz-scene style="clean" layout="strip" cols="3" exportable>
+              <script type="text/plain">
+                [1 · Deep work blocked]
+                  actor u hair=short pose=tired prop=phone @26,70 label="You"
+                  prop dock kind=charger @76,66 tone=ok label="Door dock"
+                  u -> dock : "Park phone" (up, accent)
+                [2 · Clear headspace]
+                  actor u hair=bob pose=happy mood=happy @50,70 tone=ok label="You" say="Zero alert noise!"
+                [3 · Ship the draft]
+                  actor u hair=part glasses pose=sit-desk prop=laptop @50,70 tone=info label="You" think="15 min is enough"
+              </script>
+            </vz-scene>
+          </div>
+          <pre class="tb-code" data-pane="code">&lt;vz-scene style="clean" layout="strip" cols="3" exportable&gt;
+  &lt;script type="text/plain"&gt;
+[1 · Deep work blocked]
+  actor u hair=short pose=tired prop=phone @26,70 label="You"
+  prop dock kind=charger @76,66 tone=ok label="Door dock"
+  u -&gt; dock : "Park phone" (up, accent)
+[2 · Clear headspace]
+  actor u hair=bob pose=happy mood=happy @50,70 tone=ok say="Zero alert noise!"
+  &lt;/script&gt;
+&lt;/vz-scene&gt;</pre>
+        </div>
+      </article>
+
+      <!-- 4. 7 Conceptual Diagrams (Live Switcher) -->
+      <article class="tb-card span-5" data-cat="illustrate" data-tags="vz-diagram cycle iceberg quadrant pyramid funnel venn scale">
+        <div class="tb-ch">
+          <h3>Conceptual Diagrams</h3>
+          <div class="tb-seg" id="diag-seg">
+            <button type="button" class="on" data-d="cycle">Cycle</button>
+            <button type="button" data-d="iceberg">Iceberg</button>
+            <button type="button" data-d="scale">Scale</button>
+            <button type="button" data-d="venn">Venn</button>
+          </div>
+          <span class="tb-sp"></span>
+          <div class="tb-seg"><button type="button" class="on" data-v="live">Live</button><button type="button" data-v="code">Code</button></div>
+          <button type="button" class="vz-btn sm" data-copy-code>Copy</button>
+        </div>
+        <div class="tb-cb">
+          <div data-pane="live" id="diag-host">
+            <vz-diagram type="cycle" style="clean" title="Build Loop" exportable>
+              <script type="text/plain">
+                1. Spec | Define crisp goal
+                2. Prototype | 10-line DSL
+                3. Verify | Automated check
+                4. Ship | Zero-build deploy
+              </script>
+            </vz-diagram>
+          </div>
+          <pre class="tb-code" data-pane="code" id="diag-code">&lt;vz-diagram type="cycle" title="Build Loop"&gt;
+  &lt;script type="text/plain"&gt;
+1. Spec | Define crisp goal
+2. Prototype | 10-line DSL
+3. Verify | Automated check
+4. Ship | Zero-build deploy
+  &lt;/script&gt;
+&lt;/vz-diagram&gt;</pre>
+        </div>
+      </article>
+
+      <!-- 5. Relational Database ERD -->
+      <article class="tb-card span-6" data-cat="data" data-tags="vz-erd database relational schema crowfoot fk sql">
+        <div class="tb-ch">
+          <h3>Relational Database ERD</h3><code>&lt;vz-erd&gt;</code>
+          <span class="tb-sp"></span>
+          <div class="tb-seg"><button type="button" class="on" data-v="live">Live</button><button type="button" data-v="code">Code</button></div>
+          <button type="button" class="vz-btn sm" data-copy-code>Copy</button>
+        </div>
+        <div class="tb-cb">
+          <div data-pane="live">
+            <vz-erd title="SaaS Billing Schema">
+              <script type="text/plain">
+                table workspaces (info)
+                  id uuid PK
+                  slug varchar(32) UQ
+                  plan text
+                table subscriptions (accent)
+                  id uuid PK
+                  workspace_id uuid FK
+                  seats int
+                  status varchar(16)
+                table invoices (ok)
+                  id uuid PK
+                  sub_id uuid FK
+                  amount_cents bigint
+                workspaces.id 1:N subscriptions.workspace_id : "owns"
+                subscriptions.id 1:N invoices.sub_id : "bills"
+              </script>
+            </vz-erd>
+          </div>
+          <pre class="tb-code" data-pane="code">&lt;vz-erd title="SaaS Billing Schema"&gt;
+  &lt;script type="text/plain"&gt;
+table workspaces (info)
+  id uuid PK
+  slug varchar(32) UQ
+table subscriptions (accent)
+  id uuid PK
+  workspace_id uuid FK
+workspaces.id 1:N subscriptions.workspace_id : "owns"
+  &lt;/script&gt;
+&lt;/vz-erd&gt;</pre>
+        </div>
+      </article>
+
+      <!-- 6. Roadmap Gantt Chart -->
+      <article class="tb-card span-6" data-cat="data" data-tags="vz-gantt gantt roadmap sprint schedule milestone">
+        <div class="tb-ch">
+          <h3>Project Roadmap Gantt</h3><code>&lt;vz-gantt&gt;</code>
           <span class="tb-sp"></span>
           <div class="tb-seg"><button type="button" class="on" data-v="live">Live</button><button type="button" data-v="code">Code</button></div>
           <button type="button" class="vz-btn sm" data-copy-code>Copy</button>
@@ -952,26 +697,27 @@ tools/data/
           <div data-pane="live">
             <vz-gantt today="W2">
               <script type="text/plain">
-                group Release v0.1
-                  Headless Core | W1..W2 | 100% | ok
-                  CLI + MCP     | W1..W3 | 100% | accent
-                  3D & Mindmap  | W2..W4 | 80%  | info
-                  Public Launch | W4 | milestone | warn
+                group Core Architecture
+                  Headless core.js | W1..W2 | 100% | ok
+                  CLI + Edge MCP   | W1..W3 | 100% | accent
+                group Visual Ecosystem
+                  3D, Mindmap, ERD | W2..W4 | 85%  | info
+                  v0.1.0 Release   | W4 | milestone | warn | npm
               </script>
             </vz-gantt>
           </div>
           <pre class="tb-code" data-pane="code">&lt;vz-gantt today="W2"&gt;
   &lt;script type="text/plain"&gt;
-    group Release v0.1
-      Headless Core | W1..W2 | 100% | ok
-      Public Launch | W4 | milestone | warn
+group Core Architecture
+  Headless core.js | W1..W2 | 100% | ok
+  v0.1.0 Release   | W4 | milestone | warn
   &lt;/script&gt;
 &lt;/vz-gantt&gt;</pre>
         </div>
       </article>
 
-      <!-- 16. Kanban Board & ERD -->
-      <article class="tb-card span-6" data-cat="interactive" data-tags="vz-board kanban columns sprint matrix brainstorm">
+      <!-- 7. Kanban Board -->
+      <article class="tb-card span-6" data-cat="interactive" data-tags="vz-board kanban sprint matrix columns brainstorm">
         <div class="tb-ch">
           <h3>Kanban &amp; Matrix Board</h3><code>&lt;vz-board&gt;</code>
           <span class="tb-sp"></span>
@@ -982,33 +728,165 @@ tools/data/
           <div data-pane="live">
             <vz-board cols="3" compact>
               <script type="text/plain">
-                col Next (muted)
-                  - WASM SQL pack | idea | Plugin
-                col Building (accent)
-                  - Three.js 3D | accent | On-demand
-                col Shipped (ok)
-                  - 56 Tools | ok | Apache-2.0
+                col Exploring (muted)
+                  - DuckDB WASM pack | idea | Plugin
+                  - Audio waveform | info | Media
+                col In Progress (accent)
+                  - Cloudflare MCP | accent | Edge
+                  - Context7 index | info | AI Docs
+                col Ready (ok)
+                  - 56 On-Demand Tools | ok | v0.1.0
+                  - 0% CSS Lock-In | ok | Apache-2.0
               </script>
             </vz-board>
           </div>
           <pre class="tb-code" data-pane="code">&lt;vz-board cols="3"&gt;
   &lt;script type="text/plain"&gt;
-    col Building (accent)
-      - Three.js 3D | accent | On-demand
-    col Shipped (ok)
-      - 56 Tools | ok | Apache-2.0
+col In Progress (accent)
+  - Cloudflare MCP | accent | Edge
+col Ready (ok)
+  - 56 On-Demand Tools | ok | v0.1.0
   &lt;/script&gt;
 &lt;/vz-board&gt;</pre>
         </div>
       </article>
 
+      <!-- 8. Multi-State Web UI Mockup -->
+      <article class="tb-card span-6" data-cat="web" data-tags="vz-mock ui mockup wireframe states console">
+        <div class="tb-ch">
+          <h3>Multi-State Web UI Mockup</h3><code>&lt;vz-mock&gt;</code>
+          <span class="tb-sp"></span>
+          <div class="tb-seg"><button type="button" class="on" data-v="live">Live</button><button type="button" data-v="code">Code</button></div>
+          <button type="button" class="vz-btn sm" data-copy-code>Copy</button>
+        </div>
+        <div class="tb-cb">
+          <div data-pane="live">
+            <vz-mock url="app.cloudedge.dev/deployments">
+              <section data-state="Filled" data-default>
+                <div class="m-bar">
+                  <span class="m-seg"><span>All</span><span class="on">Production</span></span>
+                  <span class="m-btn pri" style="margin-left:auto">Deploy</span>
+                </div>
+                <div class="m-table">
+                  <div class="m-tr m-th"><span>Region</span><span>p95</span><span>Status</span></div>
+                  <div class="m-tr"><span>us-east-1</span><span>42 ms</span><span><span class="m-pill ok">Healthy</span></span></div>
+                  <div class="m-tr"><span>eu-west-1</span><span>188 ms</span><span><span class="m-pill warn">Warming</span></span></div>
+                </div>
+              </section>
+              <section data-state="Empty">
+                <div class="m-empty"><b>No active incidents</b><span>All regions are inside SLO budgets.</span></div>
+              </section>
+              <section data-state="Loading">
+                <div class="m-skel" style="width:45%;margin-bottom:.45rem"></div>
+                <div class="m-skel" style="height:24px;margin-bottom:.35rem"></div>
+                <div class="m-skel" style="height:24px"></div>
+              </section>
+            </vz-mock>
+          </div>
+          <pre class="tb-code" data-pane="code">&lt;vz-mock url="app.cloudedge.dev/deployments"&gt;
+  &lt;section data-state="Filled" data-default&gt;...&lt;/section&gt;
+  &lt;section data-state="Empty"&gt;&lt;div class="m-empty"&gt;&lt;b&gt;No active incidents&lt;/b&gt;&lt;/div&gt;&lt;/section&gt;
+&lt;/vz-mock&gt;</pre>
+        </div>
+      </article>
+
+      <!-- 9. API Contract & Sparkline KPIs -->
+      <article class="tb-card span-7" data-cat="data" data-tags="vz-api vz-kpi http rest curl sparkline metrics">
+        <div class="tb-ch">
+          <h3>HTTP API Contract &amp; Sparkline KPIs</h3><code>&lt;vz-api&gt;</code><code>&lt;vz-kpi&gt;</code>
+          <span class="tb-sp"></span>
+          <div class="tb-seg"><button type="button" class="on" data-v="live">Live</button><button type="button" data-v="code">Code</button></div>
+          <button type="button" class="vz-btn sm" data-copy-code>Copy</button>
+        </div>
+        <div class="tb-cb">
+          <div data-pane="live" style="display:grid;gap:.65rem">
+            <vz-kpi cols="3" compact>
+              <script type="text/plain">
+                p95 checkout | 42 ms | -98% ok   | 48,310,2840,1920,95,42
+                Error rate   | 0.1%  | -6.1pp ok | 0.1,0.4,6.2,3.8,0.2,0.1
+                Lost orders  | 0     | 0%        | 0,0,0,0,0,0
+              </script>
+            </vz-kpi>
+            <vz-api>
+              <script type="text/plain">
+                POST /v1/orders  "Create idempotent order"  auth=Bearer
+                header Idempotency-Key  string!  Unique retry token
+                body   items[]          object!  Cart line items
+                res 201 { "id": "ord_981", "status": "PAID", "totalUsd": 48.00 }
+                res 409 { "error": "idempotency_conflict" }
+              </script>
+            </vz-api>
+          </div>
+          <pre class="tb-code" data-pane="code">&lt;vz-api&gt;
+  &lt;script type="text/plain"&gt;
+POST /v1/orders "Create idempotent order" auth=Bearer
+header Idempotency-Key string! Unique retry token
+res 201 { "id": "ord_981", "status": "PAID", "totalUsd": 48.00 }
+  &lt;/script&gt;
+&lt;/vz-api&gt;</pre>
+        </div>
+      </article>
+
+      <!-- 10. Isolated Live Web Sandbox & Synced CLI -->
+      <article class="tb-card span-5" data-cat="web" data-tags="vz-preview vz-command sandbox iframe html css cli">
+        <div class="tb-ch">
+          <h3>Sandbox &amp; Synced CLI</h3><code>&lt;vz-preview&gt;</code><code>&lt;vz-command&gt;</code>
+          <span class="tb-sp"></span>
+          <div class="tb-seg"><button type="button" class="on" data-v="live">Live</button><button type="button" data-v="code">Code</button></div>
+          <button type="button" class="vz-btn sm" data-copy-code>Copy</button>
+        </div>
+        <div class="tb-cb">
+          <div data-pane="live" style="display:grid;gap:.65rem">
+            <vz-command pkg="vizbox" mode="npx">init artifact.html --shell artifact</vz-command>
+            <vz-preview title="Click Edit or Mobile toggle" editable height="145">
+              <template>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px;font-family:system-ui,sans-serif">
+                  <div style="padding:10px;border-radius:8px;background:#eff6ff;border:1px solid #bfdbfe"><b style="color:#1d4ed8">Isolated iframe</b><div style="font-size:12px;color:#475569;margin-top:3px">Zero CSS leak into host page.</div></div>
+                  <div style="padding:10px;border-radius:8px;background:#f0fdf4;border:1px solid #bbf7d0"><b style="color:#15803d">Theme synced</b><div style="font-size:12px;color:#475569;margin-top:3px">Inherits --vz-* tokens live.</div></div>
+                </div>
+              </template>
+            </vz-preview>
+          </div>
+          <pre class="tb-code" data-pane="code">&lt;vz-command pkg="vizbox" mode="npx"&gt;init artifact.html --shell artifact&lt;/vz-command&gt;
+&lt;vz-preview title="Live Demo" editable height="150"&gt;
+  &lt;template&gt;&lt;div&gt;Your custom HTML/CSS/JS&lt;/div&gt;&lt;/template&gt;
+&lt;/vz-preview&gt;</pre>
+        </div>
+      </article>
+
+      <!-- 11. Studio Vector Illustrations (46 Offline + 300+ CDN) -->
+      <article class="tb-card span-12" data-cat="illustrate" data-tags="vz-illust open doodles humaaans gitlab spots flowbite 3d svg">
+        <div class="tb-ch">
+          <h3>46 Offline Studio Illustrations + 300+ CDN Scenes (Click any tile to copy)</h3><code>&lt;vz-illust&gt;</code>
+          <span class="tb-sp"></span>
+          <div class="tb-seg"><button type="button" class="on" data-v="live">Live</button><button type="button" data-v="code">Code</button></div>
+          <button type="button" class="vz-btn sm" data-copy-code>Copy</button>
+        </div>
+        <div class="tb-cb">
+          <div data-pane="live">
+            <div class="ill-row">
+              <div class="ill-tile" data-copy-raw='<vz-illust name="doodle:sitting-reading" tone="accent" height="180"></vz-illust>' data-msg="Copied doodle:sitting-reading"><vz-illust name="doodle:sitting-reading" height="92" exportable="false"></vz-illust><b>Deep Work</b><span>doodle:sitting-reading</span></div>
+              <div class="ill-tile" data-copy-raw='<vz-illust name="doodle:coffee" tone="accent" height="180"></vz-illust>' data-msg="Copied doodle:coffee"><vz-illust name="doodle:coffee" height="92" exportable="false"></vz-illust><b>Recharge</b><span>doodle:coffee</span></div>
+              <div class="ill-tile" data-copy-raw='<vz-illust name="human:standing-5" tone="accent" height="180"></vz-illust>' data-msg="Copied human:standing-5"><vz-illust name="human:standing-5" height="92" exportable="false"></vz-illust><b>Product Lead</b><span>human:standing-5</span></div>
+              <div class="ill-tile" data-copy-raw='<vz-illust name="human:sitting-1" tone="accent" height="180"></vz-illust>' data-msg="Copied human:sitting-1"><vz-illust name="human:sitting-1" height="92" exportable="false"></vz-illust><b>Laptop Build</b><span>human:sitting-1</span></div>
+              <div class="ill-tile" data-copy-raw='<vz-illust name="spot:pipeline" tone="accent" height="180"></vz-illust>' data-msg="Copied spot:pipeline"><vz-illust name="spot:pipeline" height="92" exportable="false"></vz-illust><b>CI Pipeline</b><span>spot:pipeline</span></div>
+              <div class="ill-tile" data-copy-raw='<vz-illust name="spot:ai" tone="accent" height="180"></vz-illust>' data-msg="Copied spot:ai"><vz-illust name="spot:ai" height="92" exportable="false"></vz-illust><b>AI Catalog</b><span>spot:ai</span></div>
+            </div>
+          </div>
+          <pre class="tb-code" data-pane="code">&lt;vz-illust name="doodle:sitting-reading" tone="accent" height="180"&gt;&lt;/vz-illust&gt;
+&lt;vz-illust name="human:standing-5" tone="ok" height="180"&gt;&lt;/vz-illust&gt;
+&lt;vz-illust name="spot:pipeline" height="160"&gt;&lt;/vz-illust&gt;
+&lt;vz-illust name="flowbite:woman-working-servers" height="220"&gt;&lt;/vz-illust&gt;</pre>
+        </div>
+      </article>
+
     </section>
 
-    <!-- Complete 56-Tool Searchable Directory (borderless Swiss rows) -->
+    <!-- Complete 56-Tool Searchable Directory -->
     <section class="tb-matrix" id="matrix-sec">
       <div class="tb-mh">
         <h2>Complete tool directory</h2>
-        <span id="tool-count">56 tools</span>
+        <span id="tool-count">56 / 56 tools</span>
       </div>
       <div class="tb-tbl-wrap">
         <table class="tb-tbl">
@@ -1023,19 +901,76 @@ tools/data/
 </div>
 
 <script>
+const CONNECT = {
+  mcp: {
+    code: 'claude mcp add vizbox -- npx -y vizbox mcp',
+    note: 'Zero-dep stdio MCP server for Claude Code, Cursor, Windsurf, VS Code & Antigravity (7 tools + vz:// packs).',
+  },
+  skills: {
+    code: 'npx skills add tannc28/vizbox',
+    note: 'Open Agent Skills standard (skills.sh) — teaches Claude Code, Cursor, Codex & Gemini CLI how to author VizBox artifacts.',
+  },
+  cdn: {
+    code: '<script src="https://cdn.jsdelivr.net/npm/vizbox@0.1.0/core.js" defer><\/script>',
+    note: '0% CSS lock-in headless runtime (~15 KB boot). Works in plain HTML, AI artifacts, Tailwind, Astro, Next.js & Ghost.',
+  },
+  cloud: {
+    code: 'cd worker && npx wrangler deploy   # -> POST https://<your-worker>.workers.dev/mcp',
+    note: 'Deploy a free Cloudflare Workers Remote Streamable HTTP MCP server (100k req/day) for Claude.ai, ChatGPT & Cloud APIs.',
+  },
+};
+
+const HERO_SNIPPETS = {
+  '3d': {
+    tok: '6 lines · ~68 tokens',
+    studio: '3d',
+    dsl: `layer Client (info)    : Web Artifact, CLI\nlayer Agent  (accent)  : Router, LLM Engine, Tools\nlayer Memory (ok)      : Vector DB, Postgres\nlink Web Artifact -> Router (info)\nlink LLM Engine -> Vector DB (ok)`,
+  },
+  flow: {
+    tok: '9 lines · ~92 tokens',
+    studio: 'flow',
+    dsl: `zone edge "Client & Edge" tone=info\n  web [user] "Chat UI" : Streams tokens\nzone ai "RAG & Guardrails" tone=accent\n  vec [db] "Vector DB" : Top-k retrieval\n  llm [service] "LLM Router" : Grounded answer\n  chk [warn] "Verifier" : Citation check\nweb -> vec : "1. Embed prompt"\nvec -> llm : "2. Context chunks" (ok)\nchk -> web : "4. Stream citation" (ok, dashed, back)`,
+  },
+  mindmap: {
+    tok: '11 lines · ~74 tokens',
+    studio: 'mindmap',
+    dsl: `VizBox v0.1\n  - Headless Core (accent)\n    - @layer vz.*\n    - 0% CSS lock-in\n  - 56 On-Demand Tools (ok)\n    - Three.js 3D\n    - Flows & Mindmaps\n    - ERD, Gantt & API\n  - Every AI Runtime (idea)\n    - Local + Cloud MCP\n    - Progressive llms.txt`,
+  },
+  sim: {
+    tok: '6 tags · 0 lines of JS',
+    studio: 'kpi',
+    dsl: `<vz-state req="450" cache="true" tokens="600">\n  <vz-slider bind="req" min="50" max="2000" label="Requests / min"></vz-slider>\n  <vz-toggle bind="cache" label="Use VizBox DSL (10x fewer tokens)"></vz-toggle>\n  <vz-out expr="round((cache ? tokens * 0.12 : tokens) * req / 1000)" unit="k"></vz-out>\n</vz-state>`,
+  },
+};
+
+const THREE_DEMOS = {
+  layers: {
+    type: 'layers', title: '3D Cloud Edge Stack (Drag to Orbit)',
+    raw: `layer Edge (info)    : Web Client, CDN\nlayer API  (accent)  : Gateway, Order Service\nlayer Data (ok)      : Postgres, Redis\nlink Web Client -> Gateway (info)\nlink Order Service -> Postgres (ok)`,
+  },
+  surface: {
+    type: 'surface', title: '3D ML Loss Surface z = cos(r) * exp(-0.18*r)',
+    raw: `fn: cos(r) * exp(-0.18 * r)\nrange: -3.2..3.2`,
+  },
+  globe: {
+    type: 'globe', title: '3D Global Edge Latency Network',
+    raw: `pin San Francisco | 37.77, -122.42 | accent\npin London | 51.51, -0.13 | info\npin Singapore | 1.35, 103.82 | ok\npin Tokyo | 35.68, 139.69 | idea\narc San Francisco -> London | 132 ms\narc London -> Singapore | 154 ms\narc Singapore -> Tokyo | 68 ms`,
+  },
+};
+
 const DIAGRAMS = {
-  cycle: { title: 'Habit Loop', raw: '1. Cue | Arrive home tired\n2. Craving | Fast dopamine\n3. Action | Autoplay feed\n4. Debt | Sleep late, repeat' },
-  iceberg: { title: 'Latency Iceberg', raw: 'above: Slow API | Customer ticket\nbelow: Missing index | Sync retries | Pool limit' },
-  scale: { title: 'Sync vs Async', raw: 'left: Sync retries | Cascading timeouts | weight=8\nright: Outbox queue | Smooths spikes | weight=3' },
-  venn: { title: 'Sweet Spot', raw: 'A: Zero lock-in | core.js\nB: Fast DSL | AI ready\nAB: vizbox v0.1' },
+  cycle:   { title: 'Build Loop', raw: '1. Spec | Define crisp goal\n2. Prototype | 10-line DSL\n3. Verify | Automated check\n4. Ship | Zero-build deploy' },
+  iceberg: { title: 'Latency Iceberg', raw: 'above: Slow checkout | Customer drop-off\nbelow: Missing DB index | Sync retries | Pool saturation' },
+  scale:   { title: 'Sync vs Async', raw: 'left: Sync retries | Cascading timeouts | weight=8\nright: Outbox queue | Absorbs spikes cleanly | weight=3' },
+  venn:    { title: 'Sweet Spot', raw: 'A: Zero lock-in | core.js\nB: Compact DSL | AI ready\nAB: vizbox v0.1' },
 };
 
 const TOOLS = [
   ['<vz-illust>', 'illustrate', 'name="doodle:*|human:*|spot:*|flowbite:*"', '46 offline CC0/MIT studio illustrations (Open Doodles, Humaaans, GitLab Spots) + 300+ CDN scenes', '<vz-illust name="doodle:sitting-reading" tone="accent" height="200" caption="Focus time"></vz-illust>'],
-  ['<vz-scene>', 'illustrate', '```scene clean|sketch strip', 'Editorial vector characters (hair, glasses, tailored outfits), 16 poses, comic strips & ROI stages', '<vz-scene style="clean" layout="strip" cols="2">\n  <vz-panel title="Before"><vz-actor hair="short" pose="tired" at="50,70" say="Stuck..."></vz-actor></vz-panel>\n  <vz-panel title="After"><vz-actor hair="bob" pose="celebrate" at="50,70" tone="ok" say="Fixed!"></vz-actor></vz-panel>\n</vz-scene>'],
+  ['<vz-scene>', 'illustrate', '```scene clean|sketch strip', 'Editorial vector characters (hair, glasses, tailored outfits), 16 poses, comic strips & ROI stages', '<vz-scene style="clean" layout="strip" cols="2">\n  <vz-panel title="Before"><vz-actor hair="short" pose="tired" at="50,70" say="Stuck..."></vz-actor></vz-panel>\n  <vz-panel title="After"><vz-actor hair="bob" pose="celebrate" at="50,70" tone="ok" say="Shipped!"></vz-actor></vz-panel>\n</vz-scene>'],
   ['<vz-diagram>', 'illustrate', '```diagram cycle|iceberg|scale|venn', '7 conceptual diagrams (cycle, iceberg, quadrant, pyramid, funnel, venn, scale)', '<vz-diagram type="cycle" style="clean" title="Loop">\n  <script type="text/plain">\n1. Plan | Define scope\n2. Build | Ship small\n3. Measure | Watch traces\n  <\/script>\n</vz-diagram>'],
   ['<vz-mindmap>', 'illustrate', '```mindmap [both|right]', 'Zero-dep interactive collapsible vector mindmap from indented Markdown bullets', '<vz-mindmap layout="both">\n  <script type="text/plain">\nVizBox\n  - Headless Core (accent)\n    - Zero lock-in\n  - AI Native (ok)\n    - MCP + CLI\n  <\/script>\n</vz-mindmap>'],
-  ['<vz-3d>', 'illustrate', '```3d layers|surface|globe|model', 'On-demand Three.js ESM 3D scenes (layers, math surfaces, globes, .glb) + offline vector fallback', '<vz-3d type="layers" height="320">\n  <script type="text/plain">\nlayer Edge (info) : Client, CDN\nlayer API (accent) : Gateway, Auth\nlink Client -> Gateway\n  <\/script>\n</vz-3d>'],
+  ['<vz-3d>', 'illustrate', '```3d layers|surface|globe|model', 'On-demand Three.js ESM 3D scenes (layers, math surfaces, globes, .glb) + offline vector fallback', '<vz-3d type="layers" height="320">\n  <script type="text/plain">\nlayer Edge (info) : Web Client, CDN\nlayer API (accent) : Gateway, Order Service\nlink Web Client -> Gateway\n  <\/script>\n</vz-3d>'],
   ['<vz-svg>', 'illustrate', 'sketch | exportable', 'Upgrade any raw SVG with Rough.js hand-drawn look, lightbox zoom & SVG export', '<vz-svg sketch><svg viewBox="0 0 280 90"><rect x="10" y="15" width="260" height="60" rx="10" fill="var(--vz-info-bg)" stroke="var(--vz-accent)" stroke-width="2"/><text x="140" y="50" text-anchor="middle" fill="var(--vz-ink)">Hand-drawn SVG</text></svg></vz-svg>'],
   ['<vz-excalidraw>', 'illustrate', '```excalidraw | src="#id"', 'Render .excalidraw JSON natively with Rough.js + live theme adaptation', '<vz-excalidraw caption="Draft"><script type="application/json">{"type":"excalidraw","elements":[{"type":"rectangle","x":20,"y":20,"width":160,"height":60,"strokeColor":"#1d4ed8","backgroundColor":"#f3f7ff","fillStyle":"solid","roundness":{"type":3}},{"type":"text","x":52,"y":40,"width":96,"height":22,"text":"API Gateway","fontSize":16}]}<\/script></vz-excalidraw>'],
   ['<vz-figure>', 'illustrate', 'caption | dark="dim|paper|invert"', 'Image/SVG frame with numbered pins, Panzoom lightbox zoom and dark-mode modes', '<vz-figure caption="Architecture overview" dark="paper"><img src="diagram.png" alt="Diagram"></vz-figure>'],
@@ -1045,7 +980,7 @@ const TOOLS = [
   ['<vz-graph>', 'flow', 'Cytoscape / dagre JSON', 'Interactive node-link dependency & compound cluster graph with click notes', '<vz-graph height="340"><script type="application/json">{"nodes":[{"id":"a","label":"API","group":"service"},{"id":"b","label":"Postgres","group":"db"}],"edges":[{"from":"a","to":"b","label":"SQL"}]}<\/script></vz-graph>'],
   ['<vz-arrow>', 'flow', 'from="#a" to="#b" route="elbow"', 'Printable SVG connector arrow between any two DOM elements (scoped container)', '<vz-arrow from="#box-a" to="#box-b" route="elbow" label="sync"></vz-arrow>'],
   ['<vz-preview>', 'web', '```preview editable height="240"', 'Isolated iframe HTML/CSS/JS sandbox with Desktop/Tablet/Mobile toggles', '<vz-preview title="Demo" editable height="180"><template><div style="padding:12px">Hello!</div></template></vz-preview>'],
-  ['<vz-mock>', 'web', 'url="…" | wireframe', 'Zero-JS multi-state Web UI mockup (Filled/Empty/Loading pills in top bar)', '<vz-mock url="app.example.com"><section data-state="Filled" data-default>Content</section><section data-state="Empty"><div class="m-empty"><b>Empty</b></div></section></vz-mock>'],
+  ['<vz-mock>', 'web', 'url="…" | wireframe', 'Zero-JS multi-state Web UI mockup (Filled/Empty/Loading pills in top bar)', '<vz-mock url="app.cloudedge.dev"><section data-state="Filled" data-default>Content</section><section data-state="Empty"><div class="m-empty"><b>Empty</b></div></section></vz-mock>'],
   ['<vz-device>', 'web', 'model="phone|tablet|laptop|browser"', 'Pure-CSS crisp modern device frames (zero external CSS bloat)', '<vz-device model="phone"><div class="mm-app"><div class="mm-top"><b>App</b></div></div></vz-device>'],
   ['<vz-compare>', 'web', 'Before / After slider', 'Interactive split-pane image or HTML comparison slider', '<vz-compare><img src="before.png" alt="Before"><img src="after.png" alt="After"></vz-compare>'],
   ['<vz-state>', 'interactive', '<vz-slider> <vz-toggle> <vz-out>', 'Zero-JS reactive state container with safe math/logic expression evaluator', '<vz-state x="5"><vz-slider bind="x" min="1" max="20" label="X"></vz-slider> Square: <vz-out expr="x * x"></vz-out></vz-state>'],
@@ -1070,8 +1005,8 @@ const TOOLS = [
   ['<vz-command>', 'data', '```cmd | pkg="…" mode="npx|add|dev|run"', 'Synced npm / pnpm / yarn / bun install & CLI command bar with 1-click Copy & localStorage sync', '<vz-command pkg="vizbox" mode="npx">init demo.html</vz-command>'],
   ['<vz-api>', 'data', '```api | auth= try="…" | cURL/fetch', 'Compact 2-column HTTP endpoint contract card with params, status tabs, Copy cURL/fetch & Try', '<vz-api>\n  <script type="text/plain">\nPOST /v1/orders  "Create order"  auth=Bearer  try="https://api.example.com"\nheader Idempotency-Key  string!  Unique retry key\nbody   items[]          object!  Cart items\n  .sku                  string!  Product SKU\n  .qty                  int=1    Quantity\nres 201 { "id": "ord_981", "status": "PAID" }\nres 409 { "error": "idempotency_conflict" }\n  <\/script>\n</vz-api>'],
   ['<vz-tree>', 'data', '```tree | !dir/ | +/-/* | target="#tabs"', 'Collapsible native <details> file/repo tree with diff badges, inline notes & tab sync', '<vz-tree title="vizbox/">\n  <script type="text/plain">\ncore.js            # Headless runtime *\ntools/data/\n  + api.js         # Added endpoint card\n  - legacy.js      # Removed\n!vendor/           # Offline libs (collapsed)\n  <\/script>\n</vz-tree>'],
-  ['<vz-schema>', 'data', '```schema name="…" badge="Postgres"', 'Compact DB table / type model card with PK/FK/IDX/GEN pills & cross-table -> hover', '<vz-schema name="group_ticket_session" badge="Postgres">\n  <script type="text/plain">\nid        uuid        PK       Session primary key\nsite_id   varchar(32) IDX,REQ  FK -> sites.id\nscans     int         =0       QR scan count\nmismatch  int         GEN      passes - scans\n  <\/script>\n</vz-schema>'],
-  ['<vz-erd>', 'data', '```erd | table + 1:N / 1:1 / N:M', 'Zero-dep relational database ER diagram with Crow\'s Foot connectors & FK hover highlight', '<vz-erd>\n  <script type="text/plain">\ntable users (info)\n  id uuid PK\ntable orders (accent)\n  id uuid PK\n  user_id uuid FK\nusers.id 1:N orders.user_id : "places"\n  <\/script>\n</vz-erd>'],
+  ['<vz-schema>', 'data', '```schema name="…" badge="Postgres"', 'Compact DB table / type model card with PK/FK/IDX/GEN pills & cross-table -> hover', '<vz-schema name="subscriptions" badge="Postgres">\n  <script type="text/plain">\nid            uuid        PK       Subscription primary key\nworkspace_id  varchar(32) IDX,REQ  FK -> workspaces.id\nseats         int         =10      Licensed seats\navailable     int         GEN      seats - used_seats\n  <\/script>\n</vz-schema>'],
+  ['<vz-erd>', 'data', '```erd | table + 1:N / 1:1 / N:M', 'Zero-dep relational database ER diagram with Crow\'s Foot connectors & FK hover highlight', '<vz-erd>\n  <script type="text/plain">\ntable workspaces (info)\n  id uuid PK\ntable subscriptions (accent)\n  id uuid PK\n  workspace_id uuid FK\nworkspaces.id 1:N subscriptions.workspace_id : "owns"\n  <\/script>\n</vz-erd>'],
   ['<vz-gantt>', 'data', '```gantt | ISO dates or W1..W4', 'Zero-dep SVG project roadmap, sprint & release Gantt chart with milestones & today marker', '<vz-gantt today="W2">\n  <script type="text/plain">\ngroup Launch\n  Build | W1..W3 | 100% | ok\n  Ship  | W4 | milestone | warn\n  <\/script>\n</vz-gantt>'],
   ['<vz-kpi>', 'data', '```kpi | Label | Value | Delta | series', 'Headless metric strip with zero-dep inline SVG sparklines & semantic delta pills', '<vz-kpi>\n  <script type="text/plain">\np95 checkout | 42 ms | -98% ok   | 48,310,2840,1920,95,42\nError rate   | 0.1%  | -6.1pp ok | 0.1,0.4,6.2,3.8,0.2,0.1\nLost orders  | 0     | 0%        | 0,0,0,0,0,0\n  <\/script>\n</vz-kpi>'],
   ['<vz-code>', 'data', 'lang="…" file="…" mark="…" | [!code ++/--/focus]', 'Syntax-highlighted code block with line/diff/focus markers, copy & live theme', '<vz-code lang="js" file="app.js" mark="2"><script type="text/plain">const a = 1;\nconsole.log(a); // [!code ++]\n<\/script></vz-code>'],
@@ -1083,7 +1018,7 @@ const TOOLS = [
   ['<vz-cast>', 'data', '```terminal | ```cast | src="#id"', 'Interactive asciinema terminal replay from plain transcript or asciicast v2', '<vz-cast title="Deploy check"><script type="text/plain">\n$ kubectl get pods\napi-7d9f8   1/1   Running\n<\/script></vz-cast>'],
   ['<vz-cron>', 'data', '<vz-cron [tz="UTC"]>0 9 * * 1-5</vz-cron>', 'Human-readable cron schedule explainer from inline cron expression text', '<vz-cron tz="UTC">0 9 * * 1-5</vz-cron>'],
   ['<vz-math>', 'data', 'KaTeX formula | [display]', 'Fast offline KaTeX display & inline mathematical typesetting', '<vz-math>L = \\lambda \\cdot W</vz-math>'],
-  ['<vz-map>', 'data', 'GeoJSON + <vz-view fit|fly>', 'Interactive MapLibre GL vector/tile map with GeoJSON features & camera tour', '<vz-map height="320" basemap="openfreemap"><script type="application/json">[{"type":"Feature","properties":{"id":"hq","label":"HQ","marker":"pulse","tone":"accent"},"geometry":{"type":"Point","coordinates":[105.8542,21.0285]}}]<\/script></vz-map>'],
+  ['<vz-map>', 'data', 'GeoJSON + <vz-view fit|fly>', 'Interactive MapLibre GL vector/tile map with GeoJSON features & camera tour', '<vz-map height="320" basemap="openfreemap"><script type="application/json">[{"type":"Feature","properties":{"id":"hq","label":"San Francisco Hub","marker":"pulse","tone":"accent"},"geometry":{"type":"Point","coordinates":[-122.4194,37.7749]}}]<\/script></vz-map>'],
   ['<vz-icon>', 'data', 'name="rocket" (172 packed)', 'Crisp Lucide SVG icon (172 common icons bundled in 29KB, full fallback)', '<vz-icon name="rocket"></vz-icon>'],
   ['pre.mermaid', 'data', '```mermaid | elk | sketch', 'Mermaid v11 diagrams with ELK layout, optional hand-drawn look & live theme sync', '<pre class="mermaid">flowchart LR\n  A[Start] --> B[Ship]</pre>'],
   ['bin/bake.py', 'data', 'npx vizbox bake in.html', 'Zero-CDN static HTML compiler — outputs self-contained offline HTML', 'npx vizbox bake page.html -o dist/page-standalone.html'],
@@ -1099,254 +1034,216 @@ const ACCENTS = {
 const VALID_THEMES = ['light', 'paper', 'mono', 'sepia', 'dark', 'blueprint'];
 
 const bootPortal = () => {
-  const tbody = document.getElementById('tool-rows');
-  const countEl = document.getElementById('tool-count');
-  const qEl = document.getElementById('q');
-  let activeCat = 'all';
-  let activeSwatch = null;
-
-  // Keep mobile sidebar disclosure synced with viewport breakpoint
   const navMore = document.getElementById('nav-more');
-  if (navMore && window.matchMedia) {
-    const mq = window.matchMedia('(max-width: 960px)');
-    const syncNavMore = () => { navMore.open = !mq.matches; };
-    syncNavMore();
-    mq.addEventListener?.('change', syncNavMore);
+  const mqMobile = window.matchMedia('(max-width: 820px)');
+  if (navMore) {
+    navMore.open = !mqMobile.matches;
+    mqMobile.addEventListener?.('change', e => { navMore.open = !e.matches; });
   }
 
-  // Restore saved theme on boot & keep theme buttons synced with vz:theme
+  // Theme & Accent
+  let activeAccent = null;
+  function applyAccent(key) {
+    activeAccent = key;
+    const spec = ACCENTS[key];
+    const root = document.documentElement.style;
+    if (!spec) { root.removeProperty('--vz-accent'); root.removeProperty('--vz-on-accent'); return; }
+    const pair = VZ.isDark() ? spec.dark : spec.light;
+    root.setProperty('--vz-accent', pair[0]);
+    root.setProperty('--vz-on-accent', pair[1]);
+  }
+  function syncThemeUI() {
+    const cur = VZ.theme();
+    document.querySelectorAll('.tb-themes button').forEach(b => {
+      const on = b.dataset.th === cur;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+    if (activeAccent) applyAccent(activeAccent);
+  }
   try {
     const saved = localStorage.getItem('vz:theme');
     if (saved && VALID_THEMES.includes(saved)) VZ.setTheme(saved, { persist: false, silent: true });
   } catch {}
+  syncThemeUI();
+  document.addEventListener('vz:theme', syncThemeUI);
 
-  function syncThemeBtns() {
-    const cur = VZ.theme();
-    document.querySelectorAll('.tb-themes button').forEach(b => {
-      const active = b.dataset.th === cur;
-      b.classList.toggle('on', active);
-      b.setAttribute('aria-pressed', active ? 'true' : 'false');
+  document.querySelectorAll('.tb-themes button').forEach(b => b.addEventListener('click', () => VZ.setTheme(b.dataset.th)));
+  document.querySelectorAll('.tb-swatches button').forEach(b => b.addEventListener('click', () => {
+    const key = b.dataset.accent;
+    applyAccent(key);
+    document.querySelectorAll('.tb-swatches button').forEach(x => {
+      const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on));
     });
+    VZ.toast(`Accent: ${ACCENTS[key].label}`);
+  }));
+
+  // Connect tabs
+  let curConnect = 'mcp';
+  const connectCode = document.getElementById('connect-code');
+  const connectNote = document.getElementById('connect-note');
+  document.getElementById('connect-tabs').addEventListener('click', e => {
+    const b = e.target.closest('button[data-c]');
+    if (!b) return;
+    curConnect = b.dataset.c;
+    document.querySelectorAll('#connect-tabs button').forEach(x => x.classList.toggle('on', x === b));
+    connectCode.textContent = CONNECT[curConnect].code;
+    connectNote.textContent = CONNECT[curConnect].note;
+  });
+  document.getElementById('connect-copy').addEventListener('click', async () => {
+    await VZ.copy(CONNECT[curConnect].code);
+    VZ.toast('Copied to clipboard');
+  });
+
+  // Hero Interactive Stage Tabs
+  let curHero = '3d';
+  const heroDsl = document.getElementById('hero-dsl');
+  const heroTok = document.getElementById('hero-tok');
+  function showHero(key) {
+    curHero = key;
+    document.querySelectorAll('#hero-tabs button').forEach(x => x.classList.toggle('on', x.dataset.h === key));
+    ['3d', 'flow', 'mindmap', 'sim'].forEach(k => {
+      document.getElementById(`hero-pane-${k}`).hidden = k !== key;
+    });
+    heroDsl.textContent = HERO_SNIPPETS[key].dsl;
+    heroTok.textContent = HERO_SNIPPETS[key].tok;
+    VZ.scan(document.getElementById(`hero-pane-${key}`));
   }
+  showHero('3d');
+  document.getElementById('hero-tabs').addEventListener('click', e => {
+    const b = e.target.closest('button[data-h]');
+    if (b) showHero(b.dataset.h);
+  });
+  document.getElementById('hero-copy-dsl').addEventListener('click', async () => {
+    await VZ.copy(HERO_SNIPPETS[curHero].dsl);
+    VZ.toast('DSL copied');
+  });
 
-  function clearAccent() {
-    activeSwatch = null;
-    const st = document.documentElement.style;
-    st.removeProperty('--vz-accent');
-    st.removeProperty('--vz-accent-soft');
-    st.removeProperty('--vz-on-accent');
-    document.querySelectorAll('.tb-swatches button').forEach(b => {
-      b.classList.remove('on');
-      b.setAttribute('aria-pressed', 'false');
-    });
-  }
+  // Live 3D Studio Switcher
+  document.getElementById('three-seg').addEventListener('click', e => {
+    const b = e.target.closest('button[data-m3]');
+    if (!b) return;
+    const d = THREE_DEMOS[b.dataset.m3];
+    if (!d) return;
+    document.querySelectorAll('#three-seg button').forEach(x => x.classList.toggle('on', x === b));
+    const host = document.getElementById('three-host');
+    host.innerHTML = `<vz-3d type="${d.type}" height="275" title="${VZ.esc(d.title)}"><script type="text/plain">${d.raw}<\/script></vz-3d>`;
+    document.getElementById('three-code').textContent = `<vz-3d type="${d.type}" height="320" title="${d.title}">\n  <script type="text/plain">\n${d.raw}\n  <\/script>\n</vz-3d>`;
+    VZ.scan(host);
+  });
 
-  function applyAccent(key, { notify = true } = {}) {
-    const cfg = ACCENTS[key];
-    if (!cfg) return;
-    activeSwatch = key;
-    const dark = VZ.isDark();
-    const [accent, onAccent] = dark ? cfg.dark : cfg.light;
-    const st = document.documentElement.style;
-    st.setProperty('--vz-accent', accent);
-    st.setProperty('--vz-accent-soft', `color-mix(in srgb, ${accent} ${dark ? 16 : 10}%, transparent)`);
-    st.setProperty('--vz-on-accent', onAccent);
-    document.querySelectorAll('.tb-swatches button').forEach(b => {
-      const on = b.dataset.accent === key;
-      b.classList.toggle('on', on);
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    });
-    if (notify) {
-      document.dispatchEvent(new CustomEvent('vz:theme', { detail: { theme: VZ.theme(), dark, accentOnly: true } }));
-      VZ.toast(`Accent: ${cfg.label}`);
+  // Live Diagram Switcher
+  document.getElementById('diag-seg').addEventListener('click', e => {
+    const b = e.target.closest('button[data-d]');
+    if (!b) return;
+    const k = b.dataset.d, d = DIAGRAMS[k];
+    if (!d) return;
+    document.querySelectorAll('#diag-seg button').forEach(x => x.classList.toggle('on', x === b));
+    const host = document.getElementById('diag-host');
+    host.innerHTML = `<vz-diagram type="${k}" style="clean" title="${VZ.esc(d.title)}" exportable><script type="text/plain">${d.raw}<\/script></vz-diagram>`;
+    document.getElementById('diag-code').textContent = `<vz-diagram type="${k}" title="${d.title}">\n  <script type="text/plain">\n${d.raw}\n  <\/script>\n</vz-diagram>`;
+    VZ.scan(host);
+  });
+
+  // Card Live/Code toggles & Copy buttons
+  document.addEventListener('click', async e => {
+    const segBtn = e.target.closest('.tb-seg button[data-v]');
+    if (segBtn) {
+      const card = segBtn.closest('.tb-card');
+      segBtn.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === segBtn));
+      card.classList.toggle('show-code', segBtn.dataset.v === 'code');
+      return;
     }
-  }
-
-  document.addEventListener('vz:theme', e => {
-    syncThemeBtns();
-    if (!e.detail?.accentOnly && activeSwatch) applyAccent(activeSwatch, { notify: false });
+    const rawBtn = e.target.closest('[data-copy-raw]');
+    if (rawBtn) {
+      await VZ.copy(rawBtn.dataset.copyRaw);
+      VZ.toast(rawBtn.dataset.msg || 'Copied');
+      return;
+    }
+    const copyCode = e.target.closest('[data-copy-code]');
+    if (copyCode) {
+      const pre = copyCode.closest('.tb-card').querySelector('.tb-code');
+      if (pre) { await VZ.copy(pre.textContent); VZ.toast('Snippet copied'); }
+      return;
+    }
+    const copySvg = e.target.closest('[data-copy-svg]');
+    if (copySvg) {
+      const svg = copySvg.closest('.tb-card').querySelector('svg');
+      if (svg) { await VZ.copy(VZ.serializeSVG(svg)); VZ.toast('Standalone SVG copied'); }
+      return;
+    }
+    const aiBtn = e.target.closest('[data-copy-ai]');
+    if (aiBtn) {
+      await VZ.copy(`${aiBtn.dataset.copyAi}\nReference: https://cdn.jsdelivr.net/npm/vizbox@0.1.0/llms.txt`);
+      VZ.toast('AI prompt copied');
+    }
   });
-  syncThemeBtns();
 
-  // Keep sidebar category badges and search placeholder in sync with TOOLS automatically
-  const catCounts = TOOLS.reduce((m, [, cat]) => { m[cat] = (m[cat] || 0) + 1; return m; }, { all: TOOLS.length });
-  document.querySelectorAll('#cat-list .tb-cat').forEach(b => {
-    const sp = b.querySelector('span');
-    if (sp && b.dataset.cat in catCounts) sp.textContent = String(catCounts[b.dataset.cat]);
-  });
-  qEl.placeholder = `Search ${TOOLS.length} tools, tags, fences...  ( ⌘K / )`;
+  // Render & Filter 56-Tool Directory
+  const tbody = document.getElementById('tool-rows');
+  const countEl = document.getElementById('tool-count');
+  const qEl = document.getElementById('q');
+  let activeCat = 'all';
 
   function renderMatrix() {
     const q = (qEl.value || '').trim().toLowerCase();
-    const filtered = TOOLS.filter(([tag, cat, syntax, desc]) => {
+    const filtered = TOOLS.filter(([tag, cat, syn, desc]) => {
       if (activeCat !== 'all' && cat !== activeCat) return false;
-      if (!q) return true;
-      return `${tag} ${cat} ${syntax} ${desc}`.toLowerCase().includes(q);
+      if (q && !`${tag} ${cat} ${syn} ${desc}`.toLowerCase().includes(q)) return false;
+      return true;
     });
     countEl.textContent = `${filtered.length} / ${TOOLS.length} tools`;
-    tbody.innerHTML = filtered.map(([tag, cat, syntax, desc], i) => `
-      <tr>
-        <td><code>${VZ.esc(tag)}</code></td>
-        <td><span class="tb-cat-badge">${cat}</span></td>
-        <td><code>${VZ.esc(syntax)}</code></td>
-        <td style="color:var(--vz-ink2)">${VZ.esc(desc)}</td>
-        <td><div class="tb-act">
-          <button type="button" class="vz-btn sm" data-mcopy="${i}">Copy</button>
-          <button type="button" class="vz-btn sm" data-mai="${i}">AI</button>
-        </div></td>
-      </tr>`).join('');
-    tbody._items = filtered;
+    tbody.innerHTML = filtered.map((item, idx) => `<tr>
+      <td><code>${VZ.esc(item[0])}</code></td>
+      <td><span class="tb-tag">${VZ.esc(item[1])}</span></td>
+      <td><code>${VZ.esc(item[2])}</code></td>
+      <td>${VZ.esc(item[3])}</td>
+      <td>
+        <button type="button" class="vz-btn sm" data-mcopy="${idx}">Copy</button>
+        <button type="button" class="vz-btn sm" data-mai="${idx}">AI</button>
+      </td>
+    </tr>`).join('');
 
-    document.querySelectorAll('#showcase .tb-card').forEach(c => {
-      const cats = (c.dataset.cats || c.dataset.cat || '').split(/\s+/);
-      const catOk = activeCat === 'all' || cats.includes(activeCat);
-      const qOk = !q || `${c.dataset.cats || c.dataset.cat} ${c.dataset.tags} ${c.querySelector('h3')?.textContent}`.toLowerCase().includes(q);
+    // Filter showcase cards too
+    document.querySelectorAll('#cards .tb-card').forEach(c => {
+      const catOk = activeCat === 'all' || c.dataset.cat === activeCat;
+      const qOk = !q || `${c.dataset.tags || ''} ${c.textContent}`.toLowerCase().includes(q);
       c.hidden = !(catOk && qOk);
     });
+
+    tbody.onclick = async ev => {
+      const mc = ev.target.closest('[data-mcopy]');
+      const ma = ev.target.closest('[data-mai]');
+      if (mc) {
+        const item = filtered[Number(mc.dataset.mcopy)];
+        if (item) { await VZ.copy(item[4]); VZ.toast(`Copied ${item[0]}`); }
+      } else if (ma) {
+        const item = filtered[Number(ma.dataset.mai)];
+        if (item) {
+          await VZ.copy(`Use vizbox ${item[0]} (${item[3]}) with syntax ${item[2]}.\nReference: https://cdn.jsdelivr.net/npm/vizbox@0.1.0/llms.txt`);
+          VZ.toast(`Copied AI prompt for ${item[0]}`);
+        }
+      }
+    };
   }
 
   document.getElementById('cat-list').addEventListener('click', e => {
     const b = e.target.closest('.tb-cat');
     if (!b) return;
     activeCat = b.dataset.cat;
-    document.querySelectorAll('.tb-cat').forEach(x => x.classList.toggle('on', x === b));
+    document.querySelectorAll('#cat-list .tb-cat').forEach(x => x.classList.toggle('on', x === b));
     renderMatrix();
   });
-
   qEl.addEventListener('input', renderMatrix);
   document.addEventListener('keydown', e => {
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-      e.preventDefault(); qEl.focus(); qEl.select();
-      return;
-    }
-    if (e.key === '/' && document.activeElement !== qEl && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) {
-      e.preventDefault(); qEl.focus();
-    }
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); qEl.focus(); qEl.select(); }
+    else if (e.key === '/' && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) { e.preventDefault(); qEl.focus(); }
   });
-
-  document.querySelectorAll('.tb-themes button').forEach(btn => {
-    btn.addEventListener('click', () => {
-      clearAccent();
-      VZ.setTheme(btn.dataset.th);
-    });
-  });
-
-  document.querySelectorAll('.tb-swatches button').forEach(btn => {
-    btn.addEventListener('click', () => applyAccent(btn.dataset.accent));
-  });
-
-  document.addEventListener('click', async e => {
-    const flipBtn = e.target.closest('[data-flip] button');
-    if (flipBtn) {
-      const seg = flipBtn.closest('[data-flip]');
-      const card = flipBtn.closest('.tb-card');
-      seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === flipBtn));
-      const mode = flipBtn.dataset.v;
-      card.querySelector('[data-pane="live"]').hidden = mode !== 'live';
-      card.querySelector('[data-pane="code"]').hidden = mode !== 'code';
-      return;
-    }
-
-    const dBtn = e.target.closest('#diag-switch button');
-    if (dBtn) {
-      const dt = dBtn.dataset.dt, cfg = DIAGRAMS[dt];
-      document.querySelectorAll('#diag-switch button').forEach(b => b.classList.toggle('on', b === dBtn));
-      const host = document.getElementById('diag-host');
-      host.innerHTML = `<vz-diagram type="${dt}" style="clean" title="${VZ.esc(cfg.title)}"><script type="text/plain">${cfg.raw}<\/script></vz-diagram>`;
-      document.getElementById('snip-diag').textContent = `<vz-diagram type="${dt}" style="clean" title="${cfg.title}">\n  <script type="text/plain">\n${cfg.raw}\n  <\/script>\n</vz-diagram>`;
-      await VZ.scan(host);
-      return;
-    }
-
-    const rawBtn = e.target.closest('[data-copy-raw]');
-    if (rawBtn) { await VZ.copy(rawBtn.dataset.copyRaw); VZ.toast(rawBtn.dataset.msg || 'Copied'); return; }
-
-    const snipBtn = e.target.closest('[data-copy-snip]');
-    if (snipBtn) {
-      const el = document.getElementById(snipBtn.dataset.copySnip);
-      if (el) { await VZ.copy(el.textContent.trim()); VZ.toast('Snippet copied'); }
-      return;
-    }
-
-    const aiBtn = e.target.closest('[data-copy-ai]');
-    if (aiBtn) {
-      await VZ.copy(`${aiBtn.dataset.copyAi}\nReference: https://cdn.jsdelivr.net/npm/vizbox@0.1.0/llms.txt`);
-      VZ.toast('AI prompt copied');
-      return;
-    }
-
-    const expBtn = e.target.closest('[data-export-svg]');
-    if (expBtn) {
-      const svg = expBtn.closest('.tb-card')?.querySelector('vz-scene svg, vz-diagram svg, vz-svg svg, vz-illust svg');
-      if (svg) VZ.exportSVG(svg, { filename: 'vizbox-visual.svg', mode: 'copy' });
-      return;
-    }
-
-    const illPackBtn = e.target.closest('#ill-pack-switch button');
-    if (illPackBtn) {
-      document.querySelectorAll('#ill-pack-switch button').forEach(b => b.classList.toggle('on', b === illPackBtn));
-      window.__vzRenderIllGrid?.(illPackBtn.dataset.ipack);
-      return;
-    }
-
-    const illToneBtn = e.target.closest('#ill-tone-switch button');
-    if (illToneBtn) {
-      document.querySelectorAll('#ill-tone-switch button').forEach(b => b.classList.toggle('on', b === illToneBtn));
-      window.__vzIllTone = illToneBtn.dataset.itone;
-      document.querySelectorAll('#ill-grid vz-illust').forEach(el => el.setAttribute('tone', window.__vzIllTone));
-      return;
-    }
-
-    const illTile = e.target.closest('[data-ill-copy]');
-    if (illTile) {
-      const n = illTile.dataset.illCopy;
-      const t = window.__vzIllTone && window.__vzIllTone !== 'accent' ? ` tone="${window.__vzIllTone}"` : '';
-      await VZ.copy(`<vz-illust name="${n}"${t} height="200"></vz-illust>`);
-      VZ.toast(`Copied <vz-illust name="${n}">`);
-      return;
-    }
-
-    const mCopy = e.target.closest('[data-mcopy]');
-    if (mCopy && tbody._items) {
-      const item = tbody._items[+mCopy.dataset.mcopy];
-      if (item) { await VZ.copy(item[4]); VZ.toast(`${item[0]} snippet copied`); }
-      return;
-    }
-
-    const mAi = e.target.closest('[data-mai]');
-    if (mAi && tbody._items) {
-      const item = tbody._items[+mAi.dataset.mai];
-      if (item) {
-        await VZ.copy(`Use vizbox ${item[0]} (${item[3]}) with syntax ${item[2]}.\nReference: https://cdn.jsdelivr.net/npm/vizbox@0.1.0/llms.txt`);
-        VZ.toast(`AI prompt for ${item[0]} copied`);
-      }
-    }
-  });
-
-  window.__vzIllTone = 'accent';
-  const FEATURED_ILLS = [
-    ['doodle:sitting-reading', 'Reading'], ['doodle:coffee', 'Coffee'],
-    ['human:standing-5', 'Product Lead'], ['human:sitting-1', 'Laptop Work'],
-    ['spot:pipeline', 'CI Pipeline'], ['spot:ai', 'AI Catalog'],
-  ];
-  window.__vzRenderIllGrid = async pack => {
-    const grid = document.getElementById('ill-grid');
-    if (!grid) return;
-    await VZ.use('vz-illust').catch(() => {});
-    const all = typeof VZ.listIllusts === 'function' ? VZ.listIllusts() : [];
-    const items = pack === 'featured'
-      ? FEATURED_ILLS.map(([name, label]) => ({ name, label }))
-      : all.filter(it => it.pack === pack);
-    const tone = window.__vzIllTone || 'accent';
-    grid.innerHTML = items.map(it =>
-      `<button type="button" class="tb-ill-tile" data-ill-copy="${VZ.esc(it.name)}"><vz-illust name="${VZ.esc(it.name)}" tone="${VZ.esc(tone)}" height="116" exportable="false"></vz-illust><div class="tb-ill-meta"><span>${VZ.esc(it.label)}</span><code>${VZ.esc(it.name)}</code></div></button>`
-    ).join('');
-    await VZ.scan(grid);
-  };
-
   renderMatrix();
 };
-if (window.VZ?.ready) bootPortal(); else document.addEventListener('vz:ready', bootPortal);
+
+if (window.VZ?.ready) bootPortal();
+else document.addEventListener('vz:ready', bootPortal, { once: true });
 </script>
 </body>
 </html>
