@@ -387,7 +387,7 @@
             <button type="button" class="on" data-c="mcp">Claude / Cursor MCP</button>
             <button type="button" data-c="skills">Agent Skills</button>
             <button type="button" data-c="cdn">Headless HTML</button>
-            <button type="button" data-c="cloud">Cloud AI (Free)</button>
+            <button type="button" data-c="cloud">GitMCP / Context7</button>
           </div>
           <div class="connect-body">
             <pre class="connect-code" id="connect-code">claude mcp add vizbox -- npx -y vizbox mcp</pre>
@@ -732,7 +732,7 @@ group Core Architecture
                   - DuckDB WASM pack | idea | Plugin
                   - Audio waveform | info | Media
                 col In Progress (accent)
-                  - Cloudflare MCP | accent | Edge
+                  - GitMCP live docs | accent | Remote MCP
                   - Context7 index | info | AI Docs
                 col Ready (ok)
                   - 56 On-Demand Tools | ok | v0.1.0
@@ -743,7 +743,7 @@ group Core Architecture
           <pre class="tb-code" data-pane="code">&lt;vz-board cols="3"&gt;
   &lt;script type="text/plain"&gt;
 col In Progress (accent)
-  - Cloudflare MCP | accent | Edge
+  - GitMCP live docs | accent | Remote MCP
 col Ready (ok)
   - 56 On-Demand Tools | ok | v0.1.0
   &lt;/script&gt;
@@ -916,7 +916,7 @@ const CONNECT = {
   },
   cloud: {
     code: 'https://gitmcp.io/tannc28/vizbox',
-    note: 'Free zero-server Remote MCP via GitMCP (reads llms.txt directly from GitHub) & Context7 — plus optional private self-host in worker/.',
+    note: '100% free zero-server Remote MCP via GitMCP (reads llms.txt & recipes from GitHub) + Upstash Context7 (context7.json).',
   },
 };
 

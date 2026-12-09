@@ -64,7 +64,6 @@ def check_kit():
         KIT / "LICENSE", KIT / "NOTICE", KIT / "README.md", KIT / "AGENTS.md",
         KIT / "CHANGELOG.md", KIT / "CONTRIBUTING.md", KIT / "SECURITY.md", KIT / "THIRD_PARTY_LICENSES.md",
         KIT / "package.json", KIT / "server.json", KIT / "context7.json", KIT / "types" / "index.d.ts",
-        KIT / "worker" / "index.mjs", KIT / "worker" / "README.md",
         KIT / "bin" / "cli.mjs", KIT / "bin" / "mcp-server.mjs",
         KIT / ".claude-plugin" / "marketplace.json",
         KIT / "plugin" / ".claude-plugin" / "plugin.json",

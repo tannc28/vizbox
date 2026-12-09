@@ -5,7 +5,7 @@
  * Covers:
  *   - window.VZ runtime API & VZConfig
  *   - All tool extension hooks, exporters (serializeSVG / exportSVG / exportPNG), and DSL parsers
- *   - HTMLElementTagNameMap & JSX.IntrinsicElements for all 51+ <vz-*> web components & child tags
+ *   - HTMLElementTagNameMap & JSX.IntrinsicElements for all 56 <vz-*> web components & child tags
  */
 
 export type VZTheme = 'light' | 'paper' | 'mono' | 'sepia' | 'dark' | 'blueprint' | (string & {});

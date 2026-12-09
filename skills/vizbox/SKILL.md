@@ -1,6 +1,6 @@
 ---
 name: vizbox
-description: Build fast interactive AI artifacts, visual HTML pages, blogs, explainers, specs, slide decks, or standalone illustrations (editorial illustrations, storyboards, conceptual diagrams, multi-zone flows, API contracts, web mockups, live sandboxes, charts) with VizBox v0.1.0 CDN — headless core.js (0% CSS lock-in) or multi-shell page.js. Apache-2.0.
+description: Build fast interactive AI artifacts, visual HTML pages, blogs, explainers, specs, slide decks, or standalone illustrations (Three.js 3D, editorial illustrations, storyboards, conceptual diagrams, mindmaps, multi-zone flows, ERDs, Gantt, Kanban, API contracts, web mockups, live sandboxes, charts) with VizBox v0.1.0 CDN — headless core.js (0% CSS lock-in) or multi-shell page.js. Apache-2.0.
 ---
 
 # Building Web Pages & Fast AI Artifacts with VizBox (v0.1.0)

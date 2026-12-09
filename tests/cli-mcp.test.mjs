@@ -653,7 +653,54 @@ test('Packaging: plugin/.mcp.json, .github/actions/render-svg/action.yml, and ty
     'vz-zone',
     'vz-node',
     'vz-hop',
+    'vz-3d',
+    'vz-mindmap',
+    'vz-gantt',
+    'vz-erd',
+    'vz-board',
   ]) {
     assert.ok(dts.includes(sym), `types/index.d.ts missing ${sym}`);
+  }
+});
+
+test('AI distribution: context7.json, server.json, skills/vizbox, and GitMCP llms.txt links are valid', () => {
+  const version = fs.readFileSync(path.join(KIT, 'VERSION'), 'utf8').trim();
+
+  // 1. Official Upstash Context7 schema check (no non-standard fields, zero duplicate chunks)
+  const c7 = JSON.parse(fs.readFileSync(path.join(KIT, 'context7.json'), 'utf8'));
+  assert.equal(c7.$schema, 'https://context7.com/schema/context7.json');
+  assert.equal(c7.projectTitle, 'VizBox');
+  assert.equal('include' in c7, false, 'context7.json must only use official Upstash schema keys');
+  assert.deepEqual(c7.folders, []);
+  assert.ok(c7.excludeFolders.includes('plugin') && c7.excludeFolders.includes('vendor') && c7.excludeFolders.includes('tests'));
+  assert.ok(c7.excludeFiles.includes('llms-full.txt') && c7.excludeFiles.includes('index.html'));
+  assert.ok(Array.isArray(c7.rules) && c7.rules.length >= 4);
+  assert.ok(c7.rules[0].includes(`vizbox@${version}/core.js`));
+
+  // 2. Official MCP Registry manifest (stdio npm package only, no self-hosted server URL)
+  const srv = JSON.parse(fs.readFileSync(path.join(KIT, 'server.json'), 'utf8'));
+  assert.equal(srv.version, version);
+  assert.equal(srv.packages[0].identifier, 'vizbox');
+  assert.equal(srv.packages[0].version, version);
+  assert.equal(srv.packages[0].transport.type, 'stdio');
+  assert.equal('remotes' in srv, false);
+
+  // 3. GitMCP-friendly llms.txt: every relative link resolves to a real file in repo
+  const llmsTxt = fs.readFileSync(path.join(KIT, 'llms.txt'), 'utf8');
+  assert.ok(llmsTxt.includes('https://gitmcp.io/tannc28/vizbox'));
+  assert.ok(llmsTxt.includes('https://mcp.context7.com/mcp'));
+  const relLinks = [...llmsTxt.matchAll(/\]\(([^)#]+)\)/g)]
+    .map(m => m[1])
+    .filter(href => !/^https?:\/\//.test(href));
+  assert.ok(relLinks.length >= 12, 'llms.txt should link to AGENTS.md, packs, recipes, and llms-full.txt');
+  for (const href of relLinks) {
+    assert.ok(fs.existsSync(path.join(KIT, href)), `Broken relative link in llms.txt: ${href}`);
+  }
+
+  // 4. Open Agent Skills root mirror matches Claude Code plugin skill byte-for-byte
+  for (const name of ['SKILL.md', 'reference.md']) {
+    const a = fs.readFileSync(path.join(KIT, 'skills/vizbox', name), 'utf8');
+    const b = fs.readFileSync(path.join(KIT, 'plugin/skills/vizbox', name), 'utf8');
+    assert.equal(a, b, `skills/vizbox/${name} must match plugin/skills/vizbox/${name}`);
   }
 });

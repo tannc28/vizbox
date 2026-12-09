@@ -114,21 +114,24 @@ claude mcp add vizbox -- npx -y vizbox mcp
 }
 ```
 
-**Cloud AIs (Claude.ai Web/Mobile, ChatGPT Remote Connectors, APIs — Zero Hosting Needed):**
+**Cloud AIs (Claude.ai Web/Mobile, ChatGPT, Cursor, Windsurf — 100% Free & Zero-Server):**
 
-- **Free Centralized Remote MCP via GitMCP** (reads VizBox's live `llms.txt` & source directly from GitHub):
-  `https://gitmcp.io/tannc28/vizbox`
-- **Free Centralized Docs MCP via Upstash Context7** ([`context7.json`](context7.json)):
-  `https://mcp.context7.com/mcp`
+- **GitMCP (hosted directly from GitHub + `llms.txt`)** — add `https://gitmcp.io/tannc28/vizbox` as a Remote MCP server in Claude.ai Custom Connectors, ChatGPT, Cursor, Windsurf, or VS Code:
+  ```json
+  {
+    "mcpServers": {
+      "vizbox-docs": {
+        "url": "https://gitmcp.io/tannc28/vizbox"
+      }
+    }
+  }
+  ```
+- **Upstash Context7** ([`context7.json`](context7.json)) — connect `https://mcp.context7.com/mcp` (or `npx ctx7 setup`) and prompt *"use context7 for vizbox"* to pull clean, zero-duplication DSL docs & rules into any coding agent.
 - **Cross-Agent Open Skill (`skills.sh`)** ([`skills/vizbox/SKILL.md`](skills/vizbox/SKILL.md)):
   ```bash
   npx skills add tannc28/vizbox
   ```
 - **Official MCP Registry manifest**: [`server.json`](server.json) (`npx -y vizbox mcp`).
-- **Optional Private Self-Hosted Remote MCP ([`worker/`](worker/))**: deploy a private-by-default Cloudflare Worker locked behind `VIZBOX_API_KEY` (`64 KB` payload cap + per-IP rate limit) if you want your own private remote `scaffold_page` & `studio_url` endpoint:
-  ```bash
-  cd worker && npx wrangler deploy && npx wrangler secret put VIZBOX_API_KEY
-  ```
 
 Exposes 7 focused tools (`list_tools`, `get_tool_docs`, `list_illustrations`, `scaffold_page`, `studio_url`, `validate_html`, `bake_page`), `vz://` progressive documentation resources, and 4 authoring prompts (`create-artifact`, `create-doc`, `create-explainer`, `create-slides`).
 

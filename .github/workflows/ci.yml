@@ -30,7 +30,7 @@ jobs:
         run: python3 bin/vendor-fetch.py
 
       - name: JavaScript parses
-        run: for f in core.js page.js bin/cli.mjs bin/mcp-server.mjs worker/index.mjs worker/catalog.mjs tools/*/*.js; do node --check "$f"; done
+        run: for f in core.js page.js bin/cli.mjs bin/mcp-server.mjs tools/*/*.js; do node --check "$f"; done
 
       - name: Unit and CLI/MCP tests pass
         run: node --test tests/*.test.mjs
