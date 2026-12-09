@@ -36,7 +36,7 @@
   mark { background: var(--vz-mark); color: var(--vz-ink); padding: 0 .18em; border-radius: 3px; }
   code, kbd { font-family: var(--vz-mono); font-size: .84em; background: var(--vz-code); color: var(--vz-ink); padding: .08em .34em; border-radius: 5px; border: 1px solid var(--vz-line); }
   pre { background: var(--vz-surface); border: 1px solid var(--vz-line); border-radius: var(--vz-radius); padding: .55rem .8rem; margin: .5rem 0; overflow-x: auto; font-family: var(--vz-mono); font-size: 12.5px; line-height: 1.48; color: var(--vz-ink); }
-  pre code { background: none; border: 0; padding: 0; }
+  pre code, pre code.hljs { background: transparent !important; border: 0 !important; padding: 0 !important; }
   blockquote { margin: .55rem 0; padding: .15rem 0 .15rem .85rem; border-left: 2px solid var(--vz-line-strong); color: var(--vz-ink2); }
   .muted { color: var(--vz-muted); }
   .small { font-size: .86em; }

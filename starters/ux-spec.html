@@ -14,11 +14,11 @@ Combines a 3-panel `<vz-scene>` user journey, a zero-JS multi-state `<vz-mock>` 
 
 ```scene clean strip cols=3
 [1 · Alert arrives]
-  actor eng body=editorial hair=short pose=hold-phone prop=phone mood=worried @50,70 say="us-east p95 spiked!"
+  actor eng body=editorial hair=short pose=hold-phone prop=phone mood=worried @50,70 label="On-call" say="us-east p95 spiked!"
 [2 · Inspect release]
-  actor eng body=editorial hair=short pose=sit-desk prop=laptop @50,70 think="Compare v2.14 vs v2.13"
+  actor eng body=editorial hair=short pose=sit-desk prop=laptop @50,70 label="On-call" think="Compare v2.14 vs v2.13"
 [3 · Instant rollback]
-  actor eng body=editorial hair=short pose=celebrate mood=happy @50,70 say="Healthy in 12s"
+  actor eng body=editorial hair=short pose=celebrate mood=happy @50,70 tone=ok label="On-call" say="Healthy in 12s"
 ```
 
 ## 2. Admin Console Mockup (Switch States Live!)

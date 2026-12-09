@@ -92,37 +92,176 @@
     });
   }
 
-  // ---------- 2. Iceberg (Visible tip vs Hidden causes) ----------
-  function drawIceberg(svg, raw, { title, font }) {
+  // ---------- 2. Iceberg (Editorial Faceted 3D Iceberg — Visible tip vs Hidden causes) ----------
+  function drawIceberg(svg, raw, { title, font, id }) {
     const k = parseKeyed(raw);
     const above = k.above || k.top || k.visible || [];
     const below = k.below || k.bottom || k.hidden || [];
-    const W = 760, H = Math.max(360, 175 + Math.max(above.length, 2) * 34 + below.length * 40);
-    const waterY = 152;
+    const aboveN = Math.max(above.length, 1);
+    const belowN = Math.max(below.length, 1);
+    const W = 760;
+    const waterY = Math.max(158, 66 + aboveN * 40 + 18);
+    const H = Math.max(384, waterY + 56 + belowN * 44 + 22);
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
 
-    // Sky & deep ocean backdrop
-    svg.append(el('rect', { x: 0, y: 0, width: W, height: waterY, fill: 'var(--vz-info-bg)', opacity: '0.45', 'data-keep': '1' }));
-    svg.append(el('rect', { x: 0, y: waterY, width: W, height: H - waterY, fill: 'var(--vz-accent-soft)', opacity: '0.55', 'data-keep': '1' }));
-    // Iceberg silhouette (tip + massive submerged body)
-    svg.append(el('polygon', { points: `215,34 285,${waterY} 145,${waterY}`, fill: 'var(--vz-surface)', stroke: 'var(--vz-accent2)', 'stroke-width': 2.2, 'stroke-linejoin': 'round' }));
-    svg.append(el('polygon', { points: `145,${waterY} 285,${waterY} 335,${H - 42} 215,${H - 18} 95,${H - 48}`, fill: 'var(--vz-surface)', stroke: 'var(--vz-accent)', 'stroke-width': 2.2, opacity: '0.88', 'stroke-linejoin': 'round' }));
-    // Water wave line
-    svg.append(el('path', { d: `M0 ${waterY} Q95 ${waterY - 7} 190 ${waterY} T380 ${waterY} T570 ${waterY} T760 ${waterY}`, fill: 'none', stroke: 'var(--vz-accent2)', 'stroke-width': 2.5 }));
-    if (title) addText(svg, 22, 28, title, { size: 15, weight: 700, fill: 'var(--vz-ink)', anchor: 'start', font, maxChars: 24 });
+    // Theme-adaptive editorial gradients & clip
+    const defs = el('defs');
+    const mkGrad = (gid, stops, x1 = '0%', y1 = '0%', x2 = '0%', y2 = '100%') => {
+      const g = el('linearGradient', { id: gid, x1, y1, x2, y2 });
+      stops.forEach(([off, col, op = 1]) => g.append(el('stop', { offset: off, 'stop-color': col, 'stop-opacity': op })));
+      defs.append(g);
+    };
+    const clip = el('clipPath', { id: `${id}-clip` });
+    clip.append(el('rect', { x: 0, y: 0, width: W, height: H, rx: 12 }));
+    defs.append(clip);
 
-    addText(svg, 365, 34, 'VISIBLE / SURFACE', { size: 11, weight: 700, fill: 'var(--vz-accent2)', anchor: 'start', font });
-    above.forEach((txt, i) => {
-      const y = 52 + i * 38;
-      svg.append(el('rect', { x: 365, y, width: 370, height: 30, rx: 8, fill: 'var(--vz-surface)', stroke: 'var(--vz-accent2)', 'stroke-width': 1.5 }));
-      addText(svg, 380, y + 19, txt, { size: 13, weight: 600, fill: 'var(--vz-ink)', anchor: 'start', font, maxChars: 44 });
+    mkGrad(`${id}-sky`, [['0%', 'var(--vz-surface)', 0.9], ['100%', 'var(--vz-info-bg)', 0.72]]);
+    mkGrad(`${id}-sea`, [['0%', 'var(--vz-accent2)', 0.14], ['42%', 'var(--vz-accent)', 0.16], ['100%', 'var(--vz-accent)', 0.28]]);
+    mkGrad(`${id}-ice-hi`, [['0%', 'var(--vz-bg)', 1], ['100%', 'var(--vz-surface)', 0.96]], '0%', '0%', '100%', '100%');
+    mkGrad(`${id}-ice-mid`, [['0%', 'var(--vz-info-bg)', 0.95], ['100%', 'var(--vz-accent-soft)', 0.92]], '0%', '0%', '100%', '100%');
+    mkGrad(`${id}-ice-sh`, [['0%', 'var(--vz-accent2)', 0.24], ['100%', 'var(--vz-accent)', 0.34]], '0%', '0%', '100%', '100%');
+    mkGrad(`${id}-sub-l`, [['0%', 'var(--vz-bg)', 0.72], ['100%', 'var(--vz-accent2)', 0.22]], '0%', '0%', '100%', '100%');
+    mkGrad(`${id}-sub-m`, [['0%', 'var(--vz-accent2)', 0.28], ['100%', 'var(--vz-accent)', 0.36]], '0%', '0%', '100%', '100%');
+    mkGrad(`${id}-sub-r`, [['0%', 'var(--vz-accent)', 0.34], ['100%', 'var(--vz-accent)', 0.56]], '0%', '0%', '100%', '100%');
+    svg.append(defs);
+
+    const root = el('g', { 'clip-path': `url(#${id}-clip)` });
+    svg.append(root);
+
+    // Atmospheric sky & deep ocean backdrop
+    root.append(el('rect', { x: 0, y: 0, width: W, height: waterY, fill: `url(#${id}-sky)`, 'data-keep': '1' }));
+    root.append(el('rect', { x: 0, y: waterY, width: W, height: H - waterY, fill: `url(#${id}-sea)`, 'data-keep': '1' }));
+
+    // Subtle ocean depth contour strata lines
+    [0.28, 0.58, 0.84].forEach((f, idx) => {
+      const sy = waterY + (H - waterY) * f;
+      root.append(el('path', {
+        d: `M0 ${sy.toFixed(1)} Q190 ${(sy + (idx % 2 ? 6 : -6)).toFixed(1)} 380 ${sy.toFixed(1)} T760 ${sy.toFixed(1)}`,
+        fill: 'none', stroke: 'var(--vz-accent)', 'stroke-width': 1, opacity: 0.14 - idx * 0.02, 'data-keep': '1',
+      }));
     });
 
-    addText(svg, 365, waterY + 26, 'HIDDEN / ROOT CAUSES', { size: 11, weight: 700, fill: 'var(--vz-accent)', anchor: 'start', font });
+    // Sculpted 3D multi-faceted glacier geometry (centered around x = 196)
+    const peakTop = Math.max(54, waterY - 104);
+    const pPeak = [204, peakTop];
+    const pLeftPeak = [150, peakTop + 44];
+    const pLeftSaddle = [174, peakTop + 60];
+    const pKnee = [196, peakTop + 54];
+    const pRightRidge = [244, peakTop + 52];
+    const wL = 114, wML = 156, wC = 196, wMR = 230, wR = 276;
+
+    const subH = H - waterY - 20;
+    const y1 = waterY + subH * 0.34;
+    const y2 = waterY + subH * 0.72;
+    const keelY = H - 18;
+    const pts = list => list.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
+
+    // --- Submerged glacier facets (drawn behind waterline sheen) ---
+    const subFacets = [
+      [[[wL, waterY], [wML, waterY], [142, y1], [86, y1 + 8]], `url(#${id}-sub-l)`],
+      [[[86, y1 + 8], [142, y1], [174, y2], [122, y2 + 14]], `url(#${id}-sub-m)`],
+      [[[wML, waterY], [wMR, waterY], [244, y1 + 6], [174, y2], [142, y1]], `url(#${id}-sub-l)`],
+      [[[wMR, waterY], [wR, waterY], [306, y1 - 4], [244, y1 + 6]], `url(#${id}-sub-r)`],
+      [[[244, y1 + 6], [306, y1 - 4], [272, y2 + 10], [202, keelY], [174, y2]], `url(#${id}-sub-r)`],
+      [[[122, y2 + 14], [174, y2], [202, keelY]], `url(#${id}-sub-m)`],
+    ];
+    subFacets.forEach(([poly, fill]) => {
+      root.append(el('polygon', {
+        points: pts(poly), fill, stroke: 'var(--vz-accent)', 'stroke-opacity': 0.24,
+        'stroke-width': 0.9, 'stroke-linejoin': 'round', 'data-keep': '1',
+      }));
+    });
+    // Submerged crisp outer silhouette
+    root.append(el('polygon', {
+      points: pts([[wL, waterY], [wR, waterY], [306, y1 - 4], [272, y2 + 10], [202, keelY], [122, y2 + 14], [86, y1 + 8]]),
+      fill: 'none', stroke: 'var(--vz-accent)', 'stroke-width': 1.8, 'stroke-opacity': 0.7, 'stroke-linejoin': 'round',
+    }));
+
+    // --- Above-water sculpted snow/ice peak facets ---
+    const topFacets = [
+      [[pLeftPeak, [142, waterY], [wL, waterY]], `url(#${id}-ice-hi)`],
+      [[pLeftPeak, pLeftSaddle, [wML, waterY], [142, waterY]], `url(#${id}-ice-mid)`],
+      [[pPeak, pKnee, [wML, waterY], pLeftSaddle], `url(#${id}-ice-hi)`],
+      [[pKnee, [wC, waterY], [wML, waterY]], `url(#${id}-ice-hi)`],
+      [[pPeak, pRightRidge, [wMR, waterY], [wC, waterY], pKnee], `url(#${id}-ice-mid)`],
+      [[pRightRidge, [wR, waterY], [wMR, waterY]], `url(#${id}-ice-sh)`],
+    ];
+    topFacets.forEach(([poly, fill]) => {
+      root.append(el('polygon', {
+        points: pts(poly), fill, stroke: 'var(--vz-accent2)', 'stroke-opacity': 0.26,
+        'stroke-width': 0.85, 'stroke-linejoin': 'round', 'data-keep': '1',
+      }));
+    });
+    // Crisp sunlit ridge line & outer alpine contour
+    root.append(el('polyline', {
+      points: pts([pPeak, pKnee, [wC, waterY]]), fill: 'none',
+      stroke: 'var(--vz-bg)', 'stroke-width': 1.6, opacity: 0.85, 'stroke-linecap': 'round', 'data-keep': '1',
+    }));
+    root.append(el('polygon', {
+      points: pts([[wL, waterY], pLeftPeak, pLeftSaddle, pPeak, pRightRidge, [wR, waterY]]),
+      fill: 'none', stroke: 'var(--vz-accent2)', 'stroke-width': 1.9, 'stroke-linejoin': 'round',
+    }));
+
+    // Translucent wave ribbon & shimmering surface ripples
+    const waveD = `M0 ${waterY} Q95 ${waterY - 6} 190 ${waterY} T380 ${waterY} T570 ${waterY} T760 ${waterY}`;
+    root.append(el('path', {
+      d: `${waveD} L760 ${waterY + 12} Q665 ${waterY + 16} 570 ${waterY + 12} T380 ${waterY + 12} T190 ${waterY + 12} T0 ${waterY + 12} Z`,
+      fill: 'var(--vz-accent2)', opacity: 0.14, 'data-keep': '1',
+    }));
+    root.append(el('path', { d: waveD, fill: 'none', stroke: 'var(--vz-accent2)', 'stroke-width': 2.2, opacity: 0.9 }));
+    // Subtle surface reflection highlights around the iceberg waist
+    [
+      [96, waterY + 6, 134], [254, waterY + 7, 294], [156, waterY + 14, 232],
+    ].forEach(([x1, y, x2]) => {
+      root.append(el('line', { x1, y1: y, x2, y2: y, stroke: 'var(--vz-bg)', 'stroke-width': 1.6, 'stroke-linecap': 'round', opacity: 0.55, 'data-keep': '1' }));
+    });
+
+    // Subtle mass-ratio margin labels on far left
+    addText(root, 18, waterY - 12, '~15% VISIBLE', { size: 9.5, weight: 700, fill: 'var(--vz-accent2)', anchor: 'start', font: 'var(--vz-mono)' });
+    addText(root, 18, waterY + 24, '~85% HIDDEN', { size: 9.5, weight: 700, fill: 'var(--vz-accent)', anchor: 'start', font: 'var(--vz-mono)' });
+
+    if (title) addText(root, 20, 26, title, { size: 15, weight: 700, fill: 'var(--vz-ink)', anchor: 'start', font, maxChars: 22, lineH: 18 });
+
+    // Helper for crisp right-side connected callout cards
+    const cardX = 366, cardW = 372;
+    const drawSectionHead = (y, text, tone) => {
+      root.append(el('circle', { cx: cardX + 5, cy: y - 4, r: 3.5, fill: tone, 'data-keep': '1' }));
+      addText(root, cardX + 15, y, text, { size: 10.5, weight: 700, fill: tone, anchor: 'start', font: 'var(--vz-mono)' });
+    };
+    const drawCard = (y, h, txt, tone, anchorX) => {
+      const midY = y + h / 2;
+      // Leader line + glowing anchor dot on iceberg flank
+      root.append(el('line', {
+        x1: anchorX, y1: midY, x2: cardX - 4, y2: midY,
+        stroke: tone, 'stroke-width': 1.25, 'stroke-dasharray': '3 3', opacity: 0.65, 'data-keep': '1',
+      }));
+      root.append(el('circle', { cx: anchorX, cy: midY, r: 3.4, fill: 'var(--vz-bg)', stroke: tone, 'stroke-width': 1.8, 'data-keep': '1' }));
+      // Card body + crisp left accent bar
+      root.append(el('rect', { x: cardX, y, width: cardW, height: h, rx: 9, fill: 'var(--vz-bg)', stroke: 'var(--vz-line-strong)', 'stroke-width': 1.15 }));
+      root.append(el('rect', { x: cardX + 1, y: y + 5, width: 3.5, height: h - 10, rx: 1.8, fill: tone, 'data-keep': '1' }));
+      addText(root, cardX + 16, y + h / 2 + 4.5, txt, { size: 12.8, weight: 580, fill: 'var(--vz-ink)', anchor: 'start', font, maxChars: 44 });
+    };
+
+    // Above-water surface items
+    drawSectionHead(34, 'VISIBLE · SURFACE', 'var(--vz-accent2)');
+    above.forEach((txt, i) => {
+      const y = 50 + i * 40;
+      const frac = Math.max(0.15, Math.min(0.92, (y + 16 - peakTop) / Math.max(1, waterY - peakTop)));
+      const edgeX = 204 + frac * (wR - 204) + 2;
+      drawCard(y, 32, txt, 'var(--vz-accent2)', edgeX);
+    });
+
+    // Below-water root cause items
+    drawSectionHead(waterY + 28, 'HIDDEN · ROOT CAUSES', 'var(--vz-accent)');
     below.forEach((txt, i) => {
-      const y = waterY + 42 + i * 42;
-      svg.append(el('rect', { x: 365, y, width: 370, height: 34, rx: 8, fill: 'var(--vz-surface)', stroke: 'var(--vz-accent)', 'stroke-width': 1.6 }));
-      addText(svg, 380, y + 21, txt, { size: 13, weight: 550, fill: 'var(--vz-ink)', anchor: 'start', font, maxChars: 44 });
+      const y = waterY + 44 + i * 44;
+      const cy = y + 17;
+      // Follow right submerged flank contour
+      let edgeX = 286;
+      if (cy < y1) edgeX = wR + ((cy - waterY) / Math.max(1, y1 - waterY)) * (306 - wR);
+      else if (cy < y2) edgeX = 306 - ((cy - y1) / Math.max(1, y2 - y1)) * (306 - 272);
+      else edgeX = 272 - Math.min(1, (cy - y2) / Math.max(1, keelY - y2)) * (272 - 204);
+      drawCard(y, 35, txt, 'var(--vz-accent)', Math.max(216, Math.min(308, edgeX)) + 2);
     });
   }
 
@@ -165,8 +304,9 @@
   function drawPyramid(svg, raw, { title, font }) {
     const items = parseLines(raw);
     const n = Math.max(2, items.length);
-    const W = 760, topY = title ? 42 : 16, rowH = 44, H = topY + n * rowH + 16;
-    const cx = 240, maxW = 400;
+    const hasNotes = items.some(it => it.sub);
+    const W = hasNotes ? 760 : 520, topY = title ? 42 : 16, rowH = 44, H = topY + n * rowH + 16;
+    const cx = hasNotes ? 240 : W / 2, maxW = hasNotes ? 400 : 420;
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     if (title) addText(svg, W / 2, 24, title, { size: 16, weight: 700, fill: 'var(--vz-ink)', font });
     const topW = 84;
@@ -197,8 +337,9 @@
   function drawFunnel(svg, raw, { title, font }) {
     const items = parseLines(raw);
     const n = Math.max(2, items.length);
-    const W = 760, topY = title ? 42 : 16, rowH = 44, H = topY + n * rowH + 16;
-    const cx = 250, maxW = 420;
+    const hasNotes = items.some(it => it.extra);
+    const W = hasNotes ? 760 : 520, topY = title ? 42 : 16, rowH = 44, H = topY + n * rowH + 16;
+    const cx = hasNotes ? 250 : W / 2, maxW = hasNotes ? 420 : 430;
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     if (title) addText(svg, W / 2, 24, title, { size: 16, weight: 700, fill: 'var(--vz-ink)', font });
     items.forEach((it, i) => {

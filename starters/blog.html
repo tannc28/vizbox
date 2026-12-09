@@ -27,13 +27,13 @@ Trying to fight the phone at 9:30 PM on the couch is the hardest possible point 
 
 ```scene clean strip cols=3
 [1 · At the threshold]
-  actor u body=stick pose=tired prop=phone @26,70 label="7:15 PM"
-  prop door kind=door @76,66 label="Charger shelf"
+  actor u hair=short pose=tired prop=phone @26,70 label="You (7:15 PM)"
+  prop door kind=charger @76,66 tone=ok label="Charger dock"
   u -> door : "Plug in first" (up, accent)
 [2 · Real recovery]
-  actor u body=stick pose=happy mood=happy @50,70 say="Actually rested!"
+  actor u hair=bob pose=happy mood=happy @50,70 tone=ok label="You" say="Actually rested!"
 [3 · Small start]
-  actor u body=stick pose=sit-desk prop=laptop @50,70 think="Just 15 minutes"
+  actor u hair=part glasses pose=sit-desk prop=laptop @50,70 tone=info label="You" think="Just 15 minutes"
 ```
 
 ## 3. What sits under the surface

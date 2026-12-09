@@ -33,6 +33,7 @@
 
   function parseSceneDSL(text) {
     const panels = [];
+    const knownLabels = new Map();
     let cur = null;
     const ensurePanel = (title = '') => { if (!cur) { cur = { title, zones: [], items: [], links: [] }; panels.push(cur); } };
     for (const raw of String(text || '').split('\n')) {
@@ -66,7 +67,9 @@
       const am = line.match(/^actor\s+([\w-]+)(.*)$/i);
       if (am) {
         const a = parseAttrs(am[2] || '');
-        cur.items.push({ kind: 'actor', id: am[1], x: a.x ?? 50, y: a.y ?? 68, scale: parseFloat(a.scale) || 1, label: a.label ?? (am[1].startsWith('_') ? '' : am[1]), body: a.body, pose: a.pose || 'stand', mood: a.mood, hair: a.hair, glasses: a.glasses === 'true' || /\bglasses\b/.test(am[2]), prop: a.prop, fx: a.fx, tone: a.tone || 'accent', say: a.say, think: a.think, flip: a.flip === 'true' || /\bflip\b/.test(am[2]) });
+        if (a.label !== undefined) knownLabels.set(am[1], a.label);
+        const autoLabel = a.label ?? knownLabels.get(am[1]) ?? ((am[1].startsWith('_') || am[1].length <= 2) ? '' : am[1]);
+        cur.items.push({ kind: 'actor', id: am[1], x: a.x ?? 50, y: a.y ?? 68, scale: parseFloat(a.scale) || 1, label: autoLabel, body: a.body, pose: a.pose || 'stand', mood: a.mood, hair: a.hair, glasses: a.glasses === 'true' || /\bglasses\b/.test(am[2]), prop: a.prop, fx: a.fx, tone: a.tone || 'accent', say: a.say, think: a.think, flip: a.flip === 'true' || /\bflip\b/.test(am[2]) });
         continue;
       }
       // Prop: prop id kind=door @75,66 label="…"
