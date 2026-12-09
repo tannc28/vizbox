@@ -569,12 +569,77 @@
     return { vb, inner: svg.innerHTML, rootFill, colorScene };
   }
 
+  let PREFERRED_MIRROR = null;
+
+  function mirrorEntriesFor(url) {
+    const out = [];
+    const gh = url.match(/^https:\/\/cdn\.jsdelivr\.net\/gh\/([^/]+)\/([^/@]+)@([^/]+)\/(.+)$/);
+    if (gh) {
+      const [, user, repo, ref, path] = gh;
+      out.push(
+        { id: 'cdn',    url },
+        { id: 'fastly', url: `https://fastly.jsdelivr.net/gh/${user}/${repo}@${ref}/${path}` },
+        { id: 'raw',    url: `https://raw.githubusercontent.com/${user}/${repo}/${ref}/${path}` },
+        { id: 'gcore',  url: `https://gcore.jsdelivr.net/gh/${user}/${repo}@${ref}/${path}` },
+      );
+    } else {
+      const npm = url.match(/^https:\/\/cdn\.jsdelivr\.net\/npm\/((?:@[^/]+\/)?[^/@]+)@([^/]+)\/(.+)$/);
+      if (npm) {
+        const [, pkg, ver, path] = npm;
+        out.push(
+          { id: 'cdn',    url },
+          { id: 'fastly', url: `https://fastly.jsdelivr.net/npm/${pkg}@${ver}/${path}` },
+          { id: 'unpkg',  url: `https://unpkg.com/${pkg}@${ver}/${path}` },
+          { id: 'gcore',  url: `https://gcore.jsdelivr.net/npm/${pkg}@${ver}/${path}` },
+        );
+      } else {
+        out.push({ id: 'direct', url });
+      }
+    }
+    if (PREFERRED_MIRROR && out.length > 1) {
+      const idx = out.findIndex(e => e.id === PREFERRED_MIRROR);
+      if (idx > 0) out.unshift(out.splice(idx, 1)[0]);
+    }
+    return out;
+  }
+
+  async function fetchOnceWithTimeout(url, ms = 6000) {
+    const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), ms) : null;
+    try {
+      const r = await fetch(url, ctrl ? { signal: ctrl.signal } : undefined);
+      if (!r.ok) {
+        const err = new Error(`HTTP ${r.status}`);
+        err.status = r.status;
+        throw err;
+      }
+      return await r.text();
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
   async function fetchRemoteText(url) {
     if (REMOTE_CACHE.has(url)) return REMOTE_CACHE.get(url);
-    const p = fetch(url).then(r => {
-      if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      return r.text();
-    });
+    const p = (async () => {
+      const mirrors = mirrorEntriesFor(url);
+      let lastErr = new Error('Failed to fetch');
+      for (const m of mirrors) {
+        try {
+          const text = await fetchOnceWithTimeout(m.url);
+          if (m.id !== 'direct') PREFERRED_MIRROR = m.id;
+          return text;
+        } catch (err) {
+          lastErr = err;
+          // 404 on a specific pinned slug won't exist on mirrors either; only failover on network/5xx/429/timeout
+          if (err && err.status === 404 && m.id === 'cdn') {
+            // Still try 1 alternate origin in case jsDelivr cache served a stale 404
+            continue;
+          }
+        }
+      }
+      throw lastErr;
+    })();
     REMOTE_CACHE.set(url, p);
     try {
       return await p;
@@ -888,7 +953,11 @@
           this._mountSvg(parsed.vb, parsed.inner, label, label, parsed);
         } catch (err) {
           if (seq !== this._seq) return;
-          VZ.fail(this, `vz-illust: failed to load src "${rawSrc}" (${err.message})`);
+          if (/\.svg(?:[?#]|$)/i.test(rawSrc)) {
+            this._mountImgFallback(mirrorEntriesFor(rawSrc).map(m => m.url), label, rawSrc, err.message, seq);
+          } else {
+            this._mountOfflineFallback(label, err.message);
+          }
         }
         return;
       }
@@ -963,8 +1032,74 @@
         this._mountSvg(parsed.vb, parsed.inner, catalogHit?.label || key, key, parsed);
       } catch (err) {
         if (seq !== this._seq) return;
-        VZ.fail(this, `vz-illust: failed to load "${key}" (${err.message})`);
+        const catalogHit = reg.items.find(it => it.name === key);
+        if (!reg.transform && /\.svg(?:[?#]|$)/i.test(remoteUrl)) {
+          this._mountImgFallback(mirrorEntriesFor(remoteUrl).map(m => m.url), catalogHit?.label || key, key, err.message, seq);
+        } else {
+          this._mountOfflineFallback(key, err.message);
+        }
       }
+    }
+
+    _mountImgFallback(urls, label, key, reason, seq) {
+      let idx = 0;
+      const img = document.createElement('img');
+      img.className = 'vzill-svg vzill-svg--color';
+      img.alt = this.getAttribute('caption') || label;
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      const tryNext = () => {
+        if (seq !== this._seq) return;
+        if (idx >= urls.length) {
+          this._mountOfflineFallback(key, reason);
+          return;
+        }
+        img.src = urls[idx++];
+      };
+      img.onload = () => {
+        if (seq !== this._seq) return;
+        this.innerHTML = '';
+        const wrap = document.createElement('div');
+        wrap.className = 'vzill-wrap';
+        const stage = document.createElement('div');
+        stage.className = 'vzill-stage';
+        stage.append(img);
+        wrap.append(stage);
+        const cap = this.getAttribute('caption');
+        if (cap) {
+          const c = document.createElement('div');
+          c.className = 'vzill-cap';
+          c.textContent = cap;
+          wrap.append(c);
+        }
+        this.append(wrap);
+      };
+      img.onerror = tryNext;
+      tryNext();
+    }
+
+    _mountOfflineFallback(label, reason) {
+      this.innerHTML = '';
+      const wrap = document.createElement('div');
+      wrap.className = 'vzill-wrap';
+      const box = document.createElement('div');
+      box.className = 'vzill-fallback';
+      const short = String(label || '').replace(/^https?:\/\/[^/]+\//i, '').slice(0, 36);
+      box.innerHTML = `<span>CDN unavailable</span><code>${VZ.esc(short)}</code>`;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'vzill-retry';
+      btn.textContent = 'Retry';
+      btn.title = reason || 'Retry loading illustration';
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        PREFERRED_MIRROR = null;
+        REMOTE_CACHE.clear();
+        this._render();
+      });
+      box.append(btn);
+      wrap.append(box);
+      this.append(wrap);
     }
 
     _mountSvg(vb, inner, label, key, opts = {}) {
