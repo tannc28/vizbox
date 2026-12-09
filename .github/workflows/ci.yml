@@ -61,7 +61,7 @@ jobs:
           claude plugin validate plugin --strict
 
       - name: vizbox-check passes on the example pages
-        run: for f in examples/*.html; do plugin/bin/vizbox-check "$f"; done
+        run: for f in examples/*.html; do plugin/scripts/vizbox-check "$f"; done
 
   release:
     needs: check

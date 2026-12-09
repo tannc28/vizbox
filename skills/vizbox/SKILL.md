@@ -175,4 +175,4 @@ cpu    | MCP Server   | 7 zero-dep tools for Claude Code, Cursor & VS Code    | 
 ## 5. Component reference
 
 Every `<vz-*>` tool's attributes and DSL syntax live in `reference.md` next to this file (or topic packs under `llms/`).
-After writing a page or artifact, run `npx vizbox check <page.html>` or `vizbox-check <page.html>` (when Chrome is available) to catch DOM, JS, broken-image, overflow and SVG errors.
+After writing a page or artifact, run `npx vizbox check <page.html>` (when Chrome is available) to catch DOM, JS, broken-image, overflow and SVG errors.
