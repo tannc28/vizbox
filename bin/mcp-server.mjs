@@ -257,6 +257,20 @@ export function getToolDocs({ tool }) {
     copy: 'vz-copy-md',
     markdown: 'vz-copy-md',
     mermaid: 'vz-seq',
+    stick: 'vz-motion',
+    'stick-scene': 'vz-motion',
+    isometric: 'vz-iso',
+    isoflow: 'vz-iso',
+    magiccode: 'vz-magic-code',
+    'magic-move': 'vz-magic-code',
+    bytefield: 'vz-packet',
+    ebnf: 'vz-railroad',
+    syntax: 'vz-railroad',
+    algorithm: 'vz-algo',
+    gitgraph: 'vz-git',
+    'state-machine': 'vz-fsm',
+    statemachine: 'vz-fsm',
+    xstate: 'vz-fsm',
   };
   const lookup = shortMap[norm] || norm;
 
@@ -419,7 +433,7 @@ core -> svg : "Export" (ok)
 
 \`\`\`kpi cols=3
 Bundle size | 15 KB | zero deps ok | 420,180,95,40,15
-Tools       | 51    | headless info | 12,24,36,48,51
+Tools       | 66    | on-demand info | 12,28,44,56,66
 Lock-in     | 0%    | static SVG ok | 100,60,25,5,0
 \`\`\`
 `;
@@ -738,7 +752,11 @@ ${md.trimEnd()}
  * shared with portal/builder.html (CompressionStream('deflate-raw')).
  */
 export function studioUrl({ mode = 'scene', source = '', style, theme, opts } = {}) {
-  const validModes = new Set(['scene', 'illust', 'diagram', 'flow', 'mindmap', '3d', 'gantt', 'erd', 'board', 'api', 'schema', 'kpi', 'tree']);
+  const validModes = new Set([
+    'scene', 'motion', 'iso', 'illust', 'diagram', 'flow', 'git', 'fsm',
+    'mindmap', '3d', 'roadmap', 'algo', 'gantt', 'erd', 'board',
+    'magic-code', 'packet', 'railroad', 'sankey', 'api', 'schema', 'kpi', 'tree',
+  ]);
   const m = String(mode || 'scene').toLowerCase();
   if (!validModes.has(m)) {
     throw new Error(`Invalid studio mode "${mode}". Choose one of: ${[...validModes].join(', ')}`);
@@ -1038,6 +1056,16 @@ export async function validateHtml({ file, headless = false, expectErrors = 0 } 
       ['vz-callout', ['class="', '<details']],
       ['vz-cards', ['class="', '<vz-card', '<a ', '<div']],
       ['vz-command', ['class="', '<button', '<code']],
+      ['vz-motion', ['<canvas']],
+      ['vz-iso', ['<svg']],
+      ['vz-magic-code', ['class="vzmc-']],
+      ['vz-roadmap', ['<svg']],
+      ['vz-packet', ['<svg']],
+      ['vz-railroad', ['<svg']],
+      ['vz-algo', ['<svg']],
+      ['vz-git', ['<svg']],
+      ['vz-fsm', ['<svg']],
+      ['vz-sankey', ['<svg']],
     ];
 
     for (const [tag, markers] of widgetChecks) {
@@ -1299,7 +1327,11 @@ const MCP_TOOLS = [
       properties: {
         mode: {
           type: 'string',
-          enum: ['scene', 'illust', 'diagram', 'flow', 'mindmap', '3d', 'gantt', 'erd', 'board', 'api', 'schema', 'kpi', 'tree'],
+          enum: [
+            'scene', 'motion', 'iso', 'illust', 'diagram', 'flow', 'git', 'fsm',
+            'mindmap', '3d', 'roadmap', 'algo', 'gantt', 'erd', 'board',
+            'magic-code', 'packet', 'railroad', 'sankey', 'api', 'schema', 'kpi', 'tree',
+          ],
           description: 'Visual Studio mode (default: "scene").',
         },
         source: {

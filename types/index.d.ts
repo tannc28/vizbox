@@ -5,7 +5,7 @@
  * Covers:
  *   - window.VZ runtime API & VZConfig
  *   - All tool extension hooks, exporters (serializeSVG / exportSVG / exportPNG), and DSL parsers
- *   - HTMLElementTagNameMap & JSX.IntrinsicElements for all 56 <vz-*> web components & child tags
+ *   - HTMLElementTagNameMap & JSX.IntrinsicElements for all 66 <vz-*> web components & child tags
  */
 
 export type VZTheme = 'light' | 'paper' | 'mono' | 'sepia' | 'dark' | 'blueprint' | (string & {});
@@ -143,6 +143,8 @@ export interface VZRuntime {
   registerTheme(name: string, vars: Record<string, string>): void;
   registerIllust?(name: string, def: VZIllustDef): void;
   listIllusts?(): VZIllustItem[];
+  registerMotion?(name: string, def: { dur?: number; width?: number; label?: string; draw: (ctx: CanvasRenderingContext2D, state: Record<string, unknown>, rig: Record<string, unknown>) => void }): VZRuntime;
+  motionRig?: Record<string, unknown>;
 
   theme(): VZTheme;
   isDark(): boolean;
@@ -208,10 +210,20 @@ export interface VZRuntime {
   parseCalloutDSL?(text: string): Record<string, unknown>;
   parseCardsDSL?(text: string): unknown[];
   parseCommandDSL?(text: string, opts?: Record<string, unknown>): Array<{ id?: string; label: string; cmd?: string; command?: string }>;
+  parseMotionDSL?(text: string): Record<string, unknown>;
+  parseIsoDSL?(text: string): { groups: unknown[]; nodes: unknown[]; edges: unknown[] };
+  parseMagicCodeDSL?(text: string): Array<{ title: string; note: string; code: string }>;
+  parseRoadmapDSL?(text: string): unknown[];
+  parsePacketDSL?(text: string): unknown[];
+  parseRailroadDSL?(text: string): Record<string, unknown>;
+  parseAlgoDSL?(text: string): { type: string; steps: unknown[] };
+  parseGitDSL?(text: string): { branches: unknown[]; commits: unknown[]; tips: Map<string, number>; head: string };
+  parseFsmDSL?(text: string): { states: unknown[]; transitions: unknown[] };
+  parseSankeyDSL?(text: string): Array<{ from: string; to: string; value: number; tone: string }>;
 }
 
 // ============================================================================
-// Web Component Element & JSX Attribute Definitions (all 51+ <vz-*> tags)
+// Web Component Element & JSX Attribute Definitions (all 66 <vz-*> tags)
 // ============================================================================
 
 export interface VZBaseAttributes {
@@ -807,11 +819,21 @@ export interface VZIntrinsicElements {
   'vz-command': VZCommandAttributes;
 
   // Illustrate & 3D
+  'vz-motion': VZBaseAttributes & { preset?: 'cache' | 'queue' | 'binary-search' | 'ci-pipeline' | 'auth-cookie' | 'retry-storm' | (string & {}); play?: 'view' | 'click' | 'hover' | 'loop' | 'idle'; height?: number | string; width?: number | string; caption?: string };
+  'vz-iso': VZBaseAttributes & { title?: string; caption?: string; exportable?: boolean | string };
   'vz-mindmap': VZBaseAttributes & { layout?: 'both' | 'right'; title?: string; caption?: string; exportable?: boolean | string };
   'vz-3d': VZBaseAttributes & { type?: 'layers' | 'surface' | 'globe' | 'model'; height?: number | string; title?: string; caption?: string; src?: string; rotate?: boolean | string; vector?: boolean | string; renderer?: 'webgl' | 'svg' };
   'vz-gantt': VZBaseAttributes & { title?: string; today?: string; caption?: string; exportable?: boolean | string };
   'vz-erd': VZBaseAttributes & { title?: string; caption?: string; exportable?: boolean | string };
   'vz-board': VZBaseAttributes & { cols?: number | string; compact?: boolean | string };
+  'vz-magic-code': VZBaseAttributes & { lang?: string; title?: string; speed?: number | string };
+  'vz-roadmap': VZBaseAttributes & { title?: string; storage?: string; caption?: string; exportable?: boolean | string };
+  'vz-packet': VZBaseAttributes & { title?: string; bits?: number | string; caption?: string; exportable?: boolean | string };
+  'vz-railroad': VZBaseAttributes & { title?: string; caption?: string; exportable?: boolean | string };
+  'vz-algo': VZBaseAttributes & { title?: string; caption?: string };
+  'vz-git': VZBaseAttributes & { title?: string; caption?: string; exportable?: boolean | string };
+  'vz-fsm': VZBaseAttributes & { title?: string; caption?: string; exportable?: boolean | string };
+  'vz-sankey': VZBaseAttributes & { title?: string; unit?: string; caption?: string; exportable?: boolean | string };
 
   // Markdown container
   'vz-md': VZMdAttributes;
@@ -918,9 +940,19 @@ declare global {
     'vz-command': HTMLElement;
     'vz-mindmap': HTMLElement;
     'vz-3d': HTMLElement;
+    'vz-motion': HTMLElement;
+    'vz-iso': HTMLElement;
     'vz-gantt': HTMLElement;
     'vz-erd': HTMLElement;
     'vz-board': HTMLElement;
+    'vz-magic-code': HTMLElement;
+    'vz-roadmap': HTMLElement;
+    'vz-packet': HTMLElement;
+    'vz-railroad': HTMLElement;
+    'vz-algo': HTMLElement;
+    'vz-git': HTMLElement;
+    'vz-fsm': HTMLElement;
+    'vz-sankey': HTMLElement;
     'vz-md': HTMLElement;
   }
 

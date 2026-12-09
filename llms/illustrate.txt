@@ -47,6 +47,28 @@ Packs:
 API: VZ.listIllusts(), VZ.registerIllust(name, { vb, svg, pack, label }).
 ```
 
+## vz-iso
+
+```text
+vz-iso — Pure-SVG 2.5D isometric cloud & infrastructure architecture diagram (Isoflow / FossFLOW style).
+<vz-iso [title="CloudEdge Architecture"] [exportable]>
+  <script type="text/plain">
+    group edge "Edge Network" 0,0..1,2 tone=info
+    group vpc  "Cloud VPC"    2,0..4,2 tone=accent
+    node web [client]  "Web App"    at 0,1 tone=info
+    node gw  [gateway] "API Gate"   at 2,1 tone=accent
+    node api [service] "Order API"  at 3,0 tone=accent
+    node q   [queue]   "Kafka"      at 3,2 tone=warn
+    node db  [db]      "Postgres"   at 4,1 tone=ok
+    web -> gw  : "HTTPS" (info)
+    gw  -> api : "gRPC" (accent)
+    api -> db  : "TX" (ok)
+    api -> q   : "Events" (warn, dashed)
+  </script>
+</vz-iso>
+In Markdown: ```iso [title="…"]. Zero dependencies, crisp standalone SVG & 2x PNG export, adapts to all 6 themes.
+```
+
 ## vz-mindmap
 
 ```text
@@ -65,6 +87,31 @@ vz-mindmap — zero-dependency interactive vector mindmap from plain indented Ma
 In Markdown: ```mindmap [right|both] [exportable] fence.
 Supports semantic branch tones (accent|ok|warn|bad|info|idea), click-to-collapse subtrees,
 live 6-theme adaptation, lightbox zoom, and standalone SVG / 2x PNG export.
+```
+
+## vz-motion
+
+```text
+vz-motion — 60fps living hand-drawn IK animated explainer stage on Retina Canvas.
+Inspired by nilbuild/stick-scene (MIT) and extended with compact declarative choreography DSL & 6-theme adaptation.
+Presets: <vz-motion preset="cache|queue|binary-search|ci-pipeline|auth-cookie|retry-storm" play="view|click|hover|loop|idle" height="230"></vz-motion>
+Declarative DSL:
+  <vz-motion play="view" height="240" caption="Cache hit">
+    <script type="text/plain">
+      dur: 6
+      width: 460
+      actor dev at -150 label="Dev" tone=accent
+      prop shelf kind=shelf at -40 label="Cache" tone=ok
+      prop db kind=db at 150 label="Postgres" tone=info
+      0.0..1.4 : dev walk -> db : "MISS 48ms" (bad)
+      1.4..2.2 : dev grab "row #7" (warn)
+      2.2..3.6 : dev walk -> shelf
+      3.6..4.3 : dev place "cached" (ok)
+      4.3..5.6 : dev celebrate "2ms HIT!" (ok)
+    </script>
+  </vz-motion>
+In Markdown: ```motion [preset] [play=view|loop|click|hover|idle] [height=230].
+Extensible via VZ.registerMotion(name, { dur, width, label, draw(g, S, R) }).
 ```
 
 ## vz-scene

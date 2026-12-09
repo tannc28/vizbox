@@ -176,8 +176,11 @@ test('MCP server: list_tools, get_tool_docs, list_illustrations, scaffold_page &
     // 1. list_tools
     const allToolsRes = await mcp.request('tools/call', { name: 'list_tools', arguments: {} });
     const allTools = JSON.parse(allToolsRes.result.content[0].text);
-    assert.ok(allTools.count >= 42, `expected >= 42 tool modules, got ${allTools.count}`);
+    assert.ok(allTools.count >= 52, `expected >= 52 tool modules, got ${allTools.count}`);
     assert.ok(allTools.tools.every(t => t.tag.startsWith('vz-')), 'every tool tag must use canonical vz-* prefix');
+    for (const tag of ['vz-motion', 'vz-iso', 'vz-magic-code', 'vz-roadmap', 'vz-packet', 'vz-railroad', 'vz-algo', 'vz-git', 'vz-fsm', 'vz-sankey']) {
+      assert.ok(allTools.tools.some(t => t.tag === tag), `list_tools missing ${tag}`);
+    }
 
     const illToolsRes = await mcp.request('tools/call', {
       name: 'list_tools',

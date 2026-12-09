@@ -32,6 +32,45 @@ Markdown fence (```flow static ortho):
 Static mode shows every directed arrow + numbered badge pill immediately and lets readers toggle step-by-step walkthrough.
 ```
 
+## vz-fsm
+
+```text
+vz-fsm — interactive clickable Finite State Machine visualizer (XState / Stately Viz style).
+<vz-fsm title="Checkout Payment Lifecycle" [exportable]>
+  <script type="text/plain">
+    state Idle (initial)
+    state Authorizing (info)
+    state Paid (ok, final)
+    state Failed (bad)
+    Idle -> Authorizing : SUBMIT
+    Authorizing -> Paid : CAPTURE (ok)
+    Authorizing -> Failed : DECLINE (bad)
+    Failed -> Authorizing : RETRY (warn)
+  </script>
+</vz-fsm>
+Click event buttons in the top bar (or states directly) to fire live state transitions & inspect the trace history.
+In Markdown: ```fsm [title="…"]. Zero dependencies, crisp SVG export, live 6-theme adaptation.
+```
+
+## vz-git
+
+```text
+vz-git — pure-SVG Git branch, commit, merge & release tag graph.
+<vz-git [title="Release Flow"] [exportable]>
+  <script type="text/plain">
+    branch main
+    commit "init repo" tag="v0.1.0"
+    branch feat/outbox
+    commit "add outbox table"
+    commit "relay worker"
+    checkout main
+    commit "hotfix timeout"
+    merge feat/outbox "merge outbox" tag="v0.2.0"
+  </script>
+</vz-git>
+In Markdown: ```git [title="…"]. Zero dependencies, crisp standalone SVG & 2x PNG export.
+```
+
 ## vz-graph
 
 ```text

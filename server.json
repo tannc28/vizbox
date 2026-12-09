@@ -1,7 +1,7 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-07-09/server.schema.json",
   "name": "io.github.tannc28/vizbox",
-  "description": "Headless visual toolbox for web pages & fast AI artifacts — 56 on-demand zero-build <vz-*> web components (Three.js 3D, flows, mindmaps, Gantt, ERDs, illustrations, charts, API cards) with scaffold, Studio URL, headless Chrome linter, and offline HTML baker.",
+  "description": "Headless visual encyclopedia & toolbox for web pages & fast AI artifacts — 66 on-demand zero-build <vz-*> web components (IK motion, 2.5D isometric, Three.js 3D, Magic Code, FSM, Sankey, Git, RFC packets, railroads, roadmaps, algo steppers, flows, mindmaps, Gantt, ERDs, charts) with scaffold, Studio URL, headless Chrome linter, and offline HTML baker.",
   "repository": {
     "url": "https://github.com/tannc28/vizbox",
     "source": "github"

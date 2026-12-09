@@ -1,0 +1,26 @@
+@layer vz.components {
+  vz-git {
+    display: block;
+    margin: .75rem 0;
+    font-family: var(--vz-sans);
+  }
+  .vzgit-frame {
+    position: relative;
+    border: 1px solid var(--vz-line);
+    border-radius: var(--vz-radius);
+    background: var(--vz-bg);
+    padding: .55rem .7rem;
+    overflow-x: auto;
+  }
+  .vzgit-svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+  .vzgit-cap {
+    margin-top: .38rem;
+    font-size: 12px;
+    color: var(--vz-muted);
+    text-align: center;
+  }
+}

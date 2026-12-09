@@ -1,0 +1,65 @@
+@layer vz.components {
+  vz-fsm {
+    display: block;
+    margin: .75rem 0;
+    border: 1px solid var(--vz-line);
+    border-radius: var(--vz-radius);
+    background: var(--vz-bg);
+    overflow: hidden;
+    font-family: var(--vz-sans);
+  }
+  .vzfsm-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .45rem;
+    padding: .44rem .75rem;
+    background: var(--vz-surface);
+    border-bottom: 1px solid var(--vz-line);
+    font-size: 12px;
+  }
+  .vzfsm-title { font-weight: 660; color: var(--vz-ink); }
+  .vzfsm-active {
+    font: 650 11px/1 var(--vz-mono);
+    padding: .2rem .52rem;
+    border-radius: 999px;
+    background: var(--vz-accent-soft);
+    color: var(--vz-accent);
+  }
+  .vzfsm-sp { flex: 1; }
+  .vzfsm-events {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: .3rem;
+  }
+  .vzfsm-ev {
+    border: 1px solid var(--vz-accent);
+    background: var(--vz-bg);
+    color: var(--vz-accent);
+    font: 650 11px/1 var(--vz-mono);
+    padding: .28rem .58rem;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background .12s, color .12s;
+  }
+  .vzfsm-ev:hover { background: var(--vz-accent); color: var(--vz-on-accent); }
+  .vzfsm-stage {
+    position: relative;
+    padding: .55rem;
+    overflow-x: auto;
+  }
+  .vzfsm-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .vzfsm-foot {
+    padding: .38rem .75rem;
+    border-top: 1px solid var(--vz-line);
+    background: var(--vz-surface);
+    font: 500 11.5px/1.4 var(--vz-mono);
+    color: var(--vz-muted);
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+}

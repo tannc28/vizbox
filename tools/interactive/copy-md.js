@@ -460,6 +460,65 @@
       const raw = readRawScript(node);
       return raw.trim() ? fence(`3d ${type}`, raw) : '';
     }
+    if (tag === 'VZ-MOTION') {
+      const preset = node.getAttribute?.('preset') || '';
+      const play = node.getAttribute?.('play') || '';
+      const raw = readRawScript(node);
+      const info = ['motion', preset, play ? `play=${play}` : ''].filter(Boolean).join(' ');
+      if (raw.trim()) return fence(info, raw);
+      return preset ? fence(info, `preset: ${preset}`) : '';
+    }
+    if (tag === 'VZ-ISO') {
+      const title = node.getAttribute?.('title');
+      const raw = readRawScript(node);
+      return raw.trim() ? fence(`iso${title ? ` title="${title}"` : ''}`, raw) : '';
+    }
+    if (tag === 'VZ-MAGIC-CODE') {
+      const lang = node.getAttribute?.('lang') || '';
+      const title = node.getAttribute?.('title') || '';
+      const raw = readRawScript(node);
+      const info = `magic-code${lang ? ` ${lang}` : ''}${title ? ` title="${title}"` : ''}`;
+      return raw.trim() ? fence(info, raw) : '';
+    }
+    if (tag === 'VZ-ROADMAP') {
+      const title = node.getAttribute?.('title');
+      const raw = readRawScript(node);
+      return raw.trim() ? fence(`roadmap${title ? ` title="${title}"` : ''}`, raw) : '';
+    }
+    if (tag === 'VZ-PACKET') {
+      const bits = node.getAttribute?.('bits');
+      const title = node.getAttribute?.('title');
+      const raw = readRawScript(node);
+      const info = `packet${bits ? ` bits=${bits}` : ''}${title ? ` title="${title}"` : ''}`;
+      return raw.trim() ? fence(info, raw) : '';
+    }
+    if (tag === 'VZ-RAILROAD') {
+      const title = node.getAttribute?.('title');
+      const raw = readRawScript(node);
+      return raw.trim() ? fence(`railroad${title ? ` title="${title}"` : ''}`, raw) : '';
+    }
+    if (tag === 'VZ-ALGO') {
+      const title = node.getAttribute?.('title');
+      const raw = readRawScript(node);
+      return raw.trim() ? fence(`algo${title ? ` title="${title}"` : ''}`, raw) : '';
+    }
+    if (tag === 'VZ-GIT') {
+      const title = node.getAttribute?.('title');
+      const raw = readRawScript(node);
+      return raw.trim() ? fence(`git${title ? ` title="${title}"` : ''}`, raw) : '';
+    }
+    if (tag === 'VZ-FSM') {
+      const title = node.getAttribute?.('title');
+      const raw = readRawScript(node);
+      return raw.trim() ? fence(`fsm${title ? ` title="${title}"` : ''}`, raw) : '';
+    }
+    if (tag === 'VZ-SANKEY') {
+      const title = node.getAttribute?.('title');
+      const unit = node.getAttribute?.('unit');
+      const raw = readRawScript(node);
+      const info = `sankey${title ? ` title="${title}"` : ''}${unit ? ` unit="${unit}"` : ''}`;
+      return raw.trim() ? fence(info, raw) : '';
+    }
 
     // Mermaid pre blocks
     if (tag === 'PRE' && hasClass(node, 'mermaid')) {

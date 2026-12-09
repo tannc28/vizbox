@@ -11,6 +11,7 @@ function loadModule(relPath, extraCtx = {}) {
   const code = fs.readFileSync(path.join(KIT, relPath), 'utf8');
   const VZ = {
     esc: s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])),
+    slug: s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'item',
     dedent: text => {
       const lines = String(text || '').replace(/^\s*\n|\n\s*$/g, '').split('\n');
       const widths = lines.filter(l => l.trim()).map(l => l.match(/^\s*/)[0].length);
@@ -714,4 +715,208 @@ test('VZ.toMarkdown serializes mindmap, gantt, erd, board, and 3d DSL fences', (
   assert.ok(md.includes('```erd\ntable a\n  id uuid PK\n```'));
   assert.ok(md.includes('```board\ncol Done (ok)\n  - Ship\n```'));
   assert.ok(md.includes('```3d surface\nfn: sin(x) + cos(y)\n```'));
+});
+
+// ---------- 11. Visual Encyclopedia Pack (10 new zero-dep on-demand tools) ----------
+test('VZ.parseMotionDSL parses duration, actors, props, and timed choreography actions', () => {
+  const { VZ } = loadModule('tools/illustrate/motion.js');
+  const spec = VZ.parseMotionDSL(`
+    dur: 6
+    width: 460
+    actor dev at -150 label="Dev" tone=accent
+    prop shelf kind=shelf at -40 label="Cache" tone=ok
+    prop db kind=db at 150 label="Postgres" tone=info
+    0.0..1.4 : dev walk -> db : "MISS 48ms" (bad)
+    1.4..2.2 : dev grab "row #7" (warn)
+    4.3..5.6 : dev celebrate "2ms HIT!" (ok)
+  `);
+  assert.equal(spec.dur, 6);
+  assert.equal(spec.width, 460);
+  assert.equal(spec.actors.length, 1);
+  assert.equal(spec.actors[0].id, 'dev');
+  assert.equal(spec.props.length, 2);
+  assert.equal(spec.props[1].kind, 'db');
+  assert.equal(spec.beats.length, 3);
+  assert.equal(spec.beats[0].action, 'walk');
+  assert.equal(spec.beats[0].target, 'db');
+  assert.equal(spec.beats[2].action, 'celebrate');
+  assert.equal(typeof VZ.registerMotion, 'function');
+  assert.ok(VZ.motionRig && typeof VZ.motionRig.drawFig === 'function');
+});
+
+test('VZ.parseIsoDSL parses groups, typed isometric nodes, and directed links', () => {
+  const { VZ } = loadModule('tools/illustrate/iso.js');
+  const iso = VZ.parseIsoDSL(`
+    group edge "Edge Network" 0,0..1,2 tone=info
+    node web [client] "Web App" at 0,1 tone=info
+    node db [db] "Postgres" at 4,1 tone=ok
+    web -> db : "SQL" (ok, dashed)
+  `);
+  assert.equal(iso.groups.length, 1);
+  assert.equal(iso.groups[0].tone, 'info');
+  assert.equal(iso.nodes.length, 2);
+  assert.equal(iso.nodes[1].kind, 'db');
+  assert.equal(iso.nodes[1].x, 4);
+  assert.equal(iso.edges.length, 1);
+  assert.equal(iso.edges[0].label, 'SQL');
+  assert.equal(iso.edges[0].dashed, true);
+});
+
+test('VZ.parseMagicCodeDSL parses multi-step code sections with titles and notes', () => {
+  const { VZ } = loadModule('tools/data/magic-code.js');
+  const steps = VZ.parseMagicCodeDSL(`
+    --- 1. Sync call | Risk: holds DB lock
+    const x = await fetch(url);
+    --- 2. Retry wrapper | Safe: exponential backoff
+    const x = await retry(() => fetch(url));
+  `);
+  assert.equal(steps.length, 2);
+  assert.equal(steps[0].title, '1. Sync call');
+  assert.equal(steps[0].note, 'Risk: holds DB lock');
+  assert.match(steps[1].code, /retry/);
+});
+
+test('VZ.parseRoadmapDSL parses spine milestones, child statuses & descriptions', () => {
+  const { VZ } = loadModule('tools/interactive/roadmap.js');
+  const groups = VZ.parseRoadmapDSL(`
+    - Foundations (accent)
+      - HTTP & DNS [done] | TLS & lifecycle
+      - Indexes [learning] | B-Tree
+    - Distributed Systems (info)
+      - Outbox | Reliable events
+  `);
+  assert.equal(groups.length, 2);
+  assert.equal(groups[0].tone, 'accent');
+  assert.equal(groups[0].items.length, 2);
+  assert.equal(groups[0].items[0].status, 'done');
+  assert.equal(groups[0].items[1].status, 'learning');
+  assert.equal(groups[1].items[0].status, 'todo');
+});
+
+test('VZ.parsePacketDSL parses explicit bit ranges and +N width shorthands', () => {
+  const { VZ } = loadModule('tools/data/packet.js');
+  const explicit = VZ.parsePacketDSL(`
+    0-15: Source Port (info)
+    16-31: Destination Port (info)
+    32-63: Sequence Number (accent)
+  `);
+  assert.equal(explicit.length, 3);
+  assert.equal(explicit[0].start, 0);
+  assert.equal(explicit[0].end, 15);
+  assert.equal(explicit[2].end, 63);
+  assert.equal(explicit[2].tone, 'accent');
+
+  const widths = VZ.parsePacketDSL(`
+    +8: Magic (accent)
+    +16: Length (ok)
+  `);
+  assert.equal(widths[0].start, 0);
+  assert.equal(widths[0].end, 7);
+  assert.equal(widths[1].start, 8);
+  assert.equal(widths[1].end, 23);
+});
+
+test('VZ.parseRailroadDSL parses sequences, choices, optionals, and repetition loops', () => {
+  const { VZ } = loadModule('tools/data/railroad.js');
+  const ast = VZ.parseRailroadDSL('"SELECT" ( "DISTINCT" | "ALL" )? column ( "," column )* "FROM" table');
+  assert.equal(ast.kind, 'seq');
+  assert.equal(ast.items.length, 6);
+  assert.equal(ast.items[0].kind, 'term');
+  assert.equal(ast.items[0].text, 'SELECT');
+  assert.equal(ast.items[1].kind, 'opt');
+  assert.equal(ast.items[1].item.kind, 'choice');
+  assert.equal(ast.items[3].kind, 'opt');
+  assert.equal(ast.items[3].item.kind, 'rep');
+});
+
+test('VZ.parseAlgoDSL parses structure type, values, highlights, pointers & notes', () => {
+  const { VZ } = loadModule('tools/interactive/algo.js');
+  const algo = VZ.parseAlgoDSL(`
+    type: array
+    step "Check mid" : [2, 5, 8, 12, 23] | hi=2 | dim=0,1 | ptr=L:0,M:2,R:4 | note="8 < 23"
+    step "Found!"    : [2, 5, 8, 12, 23] | ok=4 | ptr=M:4
+  `);
+  assert.equal(algo.type, 'array');
+  assert.equal(algo.steps.length, 2);
+  assert.deepEqual([...algo.steps[0].values], ['2', '5', '8', '12', '23']);
+  assert.equal(algo.steps[0].hi.has(2), true);
+  assert.equal(algo.steps[0].dim.has(1), true);
+  assert.equal(algo.steps[0].ptrs.length, 3);
+  assert.equal(algo.steps[0].note, '8 < 23');
+  assert.equal(algo.steps[1].ok.has(4), true);
+});
+
+test('VZ.parseGitDSL parses branches, commits, checkouts, tags & merges', () => {
+  const { VZ } = loadModule('tools/flow/git.js');
+  const git = VZ.parseGitDSL(`
+    branch main
+    commit "init" tag="v0.1.0"
+    branch feat/api
+    commit "add route"
+    checkout main
+    merge feat/api "release" tag="v0.2.0"
+  `);
+  assert.equal(git.branches.length, 2);
+  assert.equal(git.commits.length, 3);
+  assert.equal(git.commits[0].tag, 'v0.1.0');
+  assert.equal(git.commits[2].parents.length, 2);
+  assert.equal(git.commits[2].tag, 'v0.2.0');
+  assert.equal(git.head, 'main');
+});
+
+test('VZ.parseFsmDSL parses initial/final states and directed event transitions', () => {
+  const { VZ } = loadModule('tools/flow/fsm.js');
+  const fsm = VZ.parseFsmDSL(`
+    state Idle (initial)
+    state Paid (ok, final)
+    Idle -> Paid : CAPTURE (ok)
+  `);
+  assert.equal(fsm.states.length, 2);
+  assert.equal(fsm.states[0].id, 'Idle');
+  assert.equal(fsm.states[0].initial, true);
+  assert.equal(fsm.states[1].final, true);
+  assert.equal(fsm.transitions.length, 1);
+  assert.equal(fsm.transitions[0].event, 'CAPTURE');
+  assert.equal(fsm.transitions[0].tone, 'ok');
+});
+
+test('VZ.parseSankeyDSL parses weighted links and tones', () => {
+  const { VZ } = loadModule('tools/data/sankey.js');
+  const flows = VZ.parseSankeyDSL(`
+    Organic -> Signups : 42 (accent)
+    Referral -> Signups : 18 (info)
+    Signups -> Active : 38 (ok)
+  `);
+  assert.equal(flows.length, 3);
+  assert.equal(flows[0].from, 'Organic');
+  assert.equal(flows[0].to, 'Signups');
+  assert.equal(flows[0].value, 42);
+  assert.equal(flows[2].tone, 'ok');
+});
+
+test('VZ.toMarkdown serializes all 10 new Encyclopedia Pack components cleanly', () => {
+  const { VZ } = loadModule('tools/interactive/copy-md.js');
+  const root = h('main', {}, [
+    h('vz-motion', { preset: 'cache', play: 'loop' }, []),
+    h('vz-iso', { title: 'Cloud' }, [], { _raw: 'node a [service] "A" at 0,0' }),
+    h('vz-magic-code', { lang: 'js', title: 'Step' }, [], { _raw: '--- 1\nconst a = 1;' }),
+    h('vz-roadmap', { title: 'Path' }, [], { _raw: '- Core\n  - HTTP [done]' }),
+    h('vz-packet', { bits: '32', title: 'TCP' }, [], { _raw: '0-15: Port (info)' }),
+    h('vz-railroad', { title: 'SQL' }, [], { _raw: '"SELECT" col' }),
+    h('vz-algo', { title: 'Search' }, [], { _raw: 'step "s1" : [1, 2]' }),
+    h('vz-git', { title: 'History' }, [], { _raw: 'commit "init"' }),
+    h('vz-fsm', { title: 'Order' }, [], { _raw: 'Idle -> Paid : PAY' }),
+    h('vz-sankey', { title: 'Flow', unit: 'k' }, [], { _raw: 'A -> B : 10' }),
+  ]);
+  const md = VZ.toMarkdown(root, { ignoreRaw: true });
+  assert.ok(md.includes('```motion cache play=loop\npreset: cache\n```'));
+  assert.ok(md.includes('```iso title="Cloud"\nnode a [service] "A" at 0,0\n```'));
+  assert.ok(md.includes('```magic-code js title="Step"\n--- 1\nconst a = 1;\n```'));
+  assert.ok(md.includes('```roadmap title="Path"\n- Core\n  - HTTP [done]\n```'));
+  assert.ok(md.includes('```packet bits=32 title="TCP"\n0-15: Port (info)\n```'));
+  assert.ok(md.includes('```railroad title="SQL"\n"SELECT" col\n```'));
+  assert.ok(md.includes('```algo title="Search"\nstep "s1" : [1, 2]\n```'));
+  assert.ok(md.includes('```git title="History"\ncommit "init"\n```'));
+  assert.ok(md.includes('```fsm title="Order"\nIdle -> Paid : PAY\n```'));
+  assert.ok(md.includes('```sankey title="Flow" unit="k"\nA -> B : 10\n```'));
 });

@@ -1,0 +1,26 @@
+@layer vz.components {
+  vz-packet {
+    display: block;
+    margin: .75rem 0;
+    font-family: var(--vz-sans);
+  }
+  .vzpk-frame {
+    position: relative;
+    border: 1px solid var(--vz-line);
+    border-radius: var(--vz-radius);
+    background: var(--vz-bg);
+    padding: .55rem;
+    overflow-x: auto;
+  }
+  .vzpk-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .vzpk-cap {
+    margin-top: .38rem;
+    font-size: 12px;
+    color: var(--vz-muted);
+    text-align: center;
+  }
+}

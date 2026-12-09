@@ -1,5 +1,20 @@
 # VizBox v0.1.0 — Callouts, Cards, Steps, Reactive State, Tabs, Drawers, Sidenotes, Scrollytelling & Copy-MD
 
+## vz-algo
+
+```text
+vz-algo — step-by-step data structure & algorithm visualizer (array, stack, queue, list, tree).
+<vz-algo title="Binary Search (target = 23)">
+  <script type="text/plain">
+    type: array
+    step "Check midpoint"    : [2, 5, 8, 12, 16, 23, 38] | hi=3 | ptr=L:0,M:3,R:6 | note="12 < 23 -> discard left half"
+    step "Narrow to right"   : [2, 5, 8, 12, 16, 23, 38] | dim=0,1,2,3 | hi=5 | ptr=L:4,M:5,R:6 | note="Compare index 5 (23)"
+    step "Match found!"      : [2, 5, 8, 12, 16, 23, 38] | dim=0,1,2,3 | ok=5 | ptr=M:5 | note="Found 23 in 2 comparisons"
+  </script>
+</vz-algo>
+In Markdown: ```algo [title="…"]. Zero dependencies, interactive Prev/Play/Next player, adapts to all 6 themes.
+```
+
 ## vz-board
 
 ```text
@@ -119,6 +134,26 @@ Dictionary form — define entries once in <script type="application/json" id="v
   </script>
 Inline form — put details directly on the tag (body inside <template> or data-body):
   <vz-peek title="…" kicker="…" point="…" source="…">trigger<template><p>…</p></template></vz-peek>
+```
+
+## vz-roadmap
+
+```text
+vz-roadmap — interactive learning / architecture roadmap & skill tree (roadmap.sh style).
+<vz-roadmap title="Backend Engineer Path" [storage="backend-path"] [exportable]>
+  <script type="text/plain">
+    - Foundations (accent)
+      - HTTP & DNS [done] | Request lifecycle, TLS
+      - Linux & Networking [done] | Sockets, TCP/IP
+    - Data & Storage (ok)
+      - Postgres Indexing [learning] | B-Tree, partial indexes
+      - Redis Caching | TTL, eviction, stampede
+    - Distributed Systems (info)
+      - Transactional Outbox | Reliable async events
+      - Observability | Traces, p95 metrics, SLOs
+  </script>
+</vz-roadmap>
+In Markdown: ```roadmap [title="…"]. Click any node to cycle todo -> learning -> done (persisted in localStorage).
 ```
 
 ## vz-scrolly

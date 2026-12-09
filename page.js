@@ -227,6 +227,40 @@
       const rot = flags.includes('rotate') ? ' rotate' : '';
       return `<vz-3d${type ? ` type="${VZ.esc(type.toLowerCase())}"` : ''}${rot}${attrs}><script type="text/plain">${scriptText(text)}</script></vz-3d>`;
     }
+    if (kind === 'motion') {
+      const play = !/\bplay=/.test(attrs) ? flags.find(f => ['view', 'click', 'hover', 'loop', 'idle'].includes(f.toLowerCase())) : '';
+      const preset = !/\bpreset=/.test(attrs) ? flags.find(f => !['view', 'click', 'hover', 'loop', 'idle'].includes(f.toLowerCase())) : '';
+      const body = text.trim() ? `<script type="text/plain">${scriptText(text)}</script>` : '';
+      return `<vz-motion${preset ? ` preset="${VZ.esc(preset.toLowerCase())}"` : ''}${play ? ` play="${VZ.esc(play.toLowerCase())}"` : ''}${attrs}>${body}</vz-motion>`;
+    }
+    if (kind === 'iso' || kind === 'isometric') {
+      return `<vz-iso${attrs}><script type="text/plain">${scriptText(text)}</script></vz-iso>`;
+    }
+    if (kind === 'magic-code' || kind === 'magiccode') {
+      const langAttr = !/\blang=/.test(attrs) && bare ? ` lang="${VZ.esc(bare)}"` : '';
+      return `<vz-magic-code${langAttr}${attrs}><script type="text/plain">${scriptText(text)}</script></vz-magic-code>`;
+    }
+    if (kind === 'roadmap') {
+      return `<vz-roadmap${attrs}><script type="text/plain">${scriptText(text)}</script></vz-roadmap>`;
+    }
+    if (kind === 'packet') {
+      return `<vz-packet${attrs}><script type="text/plain">${scriptText(text)}</script></vz-packet>`;
+    }
+    if (kind === 'railroad') {
+      return `<vz-railroad${attrs}><script type="text/plain">${scriptText(text)}</script></vz-railroad>`;
+    }
+    if (kind === 'algo') {
+      return `<vz-algo${attrs}><script type="text/plain">${scriptText(text)}</script></vz-algo>`;
+    }
+    if (kind === 'git') {
+      return `<vz-git${attrs}><script type="text/plain">${scriptText(text)}</script></vz-git>`;
+    }
+    if (kind === 'fsm' || kind === 'state-machine') {
+      return `<vz-fsm${attrs}><script type="text/plain">${scriptText(text)}</script></vz-fsm>`;
+    }
+    if (kind === 'sankey') {
+      return `<vz-sankey${attrs}><script type="text/plain">${scriptText(text)}</script></vz-sankey>`;
+    }
     if (kind) return `<vz-code lang="${VZ.esc(kind)}"${attrs}><script type="text/plain">${scriptText(text)}</script></vz-code>`;
     return false;
   }

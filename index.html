@@ -272,7 +272,7 @@
     <span class="tb-ver">v0.1.0</span>
     <span class="tb-lic">Apache-2.0</span>
   </div>
-  <input id="q" class="tb-search" type="search" placeholder="Search 56 tools, tags, fences...  ( ⌘K / )" aria-label="Filter tools">
+  <input id="q" class="tb-search" type="search" placeholder="Search 66 tools, tags, fences...  ( ⌘K / )" aria-label="Filter tools">
   <div style="display:inline-flex;gap:.3rem;flex-wrap:wrap">
     <button type="button" class="vz-btn sm" data-copy-raw='<script src="https://cdn.jsdelivr.net/npm/vizbox@0.1.0/core.js" defer></script>' data-msg="Headless core.js CDN copied">core.js</button>
     <button type="button" class="vz-btn sm" data-copy-raw='<script src="https://cdn.jsdelivr.net/npm/vizbox@0.1.0/page.js" data-shell="doc"></script>' data-msg="Instant page.js CDN copied">page.js</button>
@@ -302,12 +302,12 @@
     <div>
       <div class="tb-sec-h">Toolbox</div>
       <div class="tb-cat-list" id="cat-list">
-        <button type="button" class="tb-cat on" data-cat="all">All tools <span>56</span></button>
-        <button type="button" class="tb-cat" data-cat="illustrate">Illustrate &amp; 3D <span>9</span></button>
-        <button type="button" class="tb-cat" data-cat="flow">Flows &amp; diagrams <span>4</span></button>
+        <button type="button" class="tb-cat on" data-cat="all">All tools <span>66</span></button>
+        <button type="button" class="tb-cat" data-cat="illustrate">Illustrate &amp; 3D <span>11</span></button>
+        <button type="button" class="tb-cat" data-cat="flow">Flows &amp; diagrams <span>6</span></button>
         <button type="button" class="tb-cat" data-cat="web">Web UI &amp; sandbox <span>4</span></button>
-        <button type="button" class="tb-cat" data-cat="interactive">Interactive &amp; prose <span>19</span></button>
-        <button type="button" class="tb-cat" data-cat="data">Data, charts &amp; code <span>20</span></button>
+        <button type="button" class="tb-cat" data-cat="interactive">Interactive &amp; prose <span>21</span></button>
+        <button type="button" class="tb-cat" data-cat="data">Data, charts &amp; code <span>24</span></button>
       </div>
     </div>
 
@@ -368,10 +368,10 @@
     <section class="hero" aria-label="VizBox live interactive showcase">
       <div class="hero-left">
         <div style="display:grid;gap:.55rem">
-          <span class="hero-kicker">56 On-Demand &lt;vz-*&gt; Tools · Zero Build · 0% CSS Lock-In</span>
+          <span class="hero-kicker">66 On-Demand &lt;vz-*&gt; Tools · Zero Build · 0% CSS Lock-In</span>
           <h1>Visual superpowers for web pages &amp; fast AI artifacts.</h1>
           <p class="hero-sub">
-            Stop letting AI burn 4,000 tokens hand-coding brittle SVGs. Drop <strong>one <code>&lt;script&gt;</code> tag</strong> into any custom HTML page, React/Astro/Tailwind site, or AI artifact to render on-demand <strong>Three.js 3D</strong>, multi-zone flows, mindmaps, ERDs, Gantt charts, API cards, studio illustrations, and zero-JS simulators.
+            Stop letting AI burn 4,000 tokens hand-coding brittle SVGs. Drop <strong>one <code>&lt;script&gt;</code> tag</strong> into any custom HTML page, React/Astro/Tailwind site, or AI artifact to render on-demand <strong>Three.js 3D</strong>, living stick-figure motion explainers, 2.5D isometric cloud diagrams, animated code evolution, interactive state machines, Sankey/Git/RFC packet visuals, and zero-JS simulators.
           </p>
         </div>
 
@@ -402,8 +402,9 @@
         <div class="stage-bar">
           <div class="stage-tabs" id="hero-tabs" role="tablist" aria-label="Interactive hero demo">
             <button type="button" class="on" data-h="3d">3D Stack</button>
-            <button type="button" data-h="flow">AI RAG Flow</button>
-            <button type="button" data-h="mindmap">Mindmap</button>
+            <button type="button" data-h="motion">Motion IK</button>
+            <button type="button" data-h="iso">Iso 2.5D</button>
+            <button type="button" data-h="flow">RAG Flow</button>
             <button type="button" data-h="sim">Zero-JS Sim</button>
           </div>
           <span class="tb-sp"></span>
@@ -423,6 +424,28 @@
             </vz-3d>
           </div>
 
+          <div id="hero-pane-motion" hidden>
+            <vz-motion preset="cache" play="loop" height="248"></vz-motion>
+          </div>
+
+          <div id="hero-pane-iso" hidden>
+            <vz-iso title="CloudEdge 2.5D Architecture" exportable>
+              <script type="text/plain">
+                group edge "Edge" 0,0..1,2 tone=info
+                group vpc  "Cloud VPC" 2,0..4,2 tone=accent
+                node web [client]  "Web App"  at 0,1 tone=info
+                node gw  [gateway] "API Gate" at 2,1 tone=accent
+                node api [service] "Order API" at 3,0 tone=accent
+                node q   [queue]   "Kafka"    at 3,2 tone=warn
+                node db  [db]      "Postgres" at 4,1 tone=ok
+                web -> gw  : "HTTPS" (info)
+                gw  -> api : "gRPC" (accent)
+                api -> db  : "TX" (ok)
+                api -> q   : "Events" (warn, dashed)
+              </script>
+            </vz-iso>
+          </div>
+
           <div id="hero-pane-flow" hidden>
             <vz-flow route="ortho">
               <script type="text/plain">
@@ -438,24 +461,6 @@
                 chk -> web : "4. Stream citation" (ok, dashed, back)
               </script>
             </vz-flow>
-          </div>
-
-          <div id="hero-pane-mindmap" hidden>
-            <vz-mindmap layout="both">
-              <script type="text/plain">
-                VizBox v0.1
-                  - Headless Core (accent)
-                    - @layer vz.*
-                    - 0% CSS lock-in
-                  - 56 On-Demand Tools (ok)
-                    - Three.js 3D
-                    - Flows & Mindmaps
-                    - ERD, Gantt & API
-                  - Every AI Runtime (idea)
-                    - Local + Cloud MCP
-                    - Progressive llms.txt
-              </script>
-            </vz-mindmap>
           </div>
 
           <div id="hero-pane-sim" hidden>
@@ -565,6 +570,220 @@ web -&gt; api : "1. POST /orders"
 api -&gt; db : "2. Commit TX" (ok)
   &lt;/script&gt;
 &lt;/vz-flow&gt;</pre>
+        </div>
+      </article>
+
+      <!-- 2b. Living Stick-Figure Motion Explainer (Switchable Presets!) -->
+      <article class="tb-card span-6" data-cat="illustrate" data-tags="vz-motion stick figure animation canvas ik explainer cache queue ci binary">
+        <div class="tb-ch">
+          <h3>Living Motion Stage (IK Canvas)</h3><code>&lt;vz-motion&gt;</code>
+          <div class="tb-seg" id="motion-seg">
+            <button type="button" class="on" data-mo="cache">Cache</button>
+            <button type="button" data-mo="queue">Queue</button>
+            <button type="button" data-mo="binary-search">Search</button>
+            <button type="button" data-mo="ci-pipeline">CI</button>
+            <button type="button" data-mo="retry-storm">Retry</button>
+          </div>
+          <span class="tb-sp"></span>
+          <div class="tb-seg"><button type="button" class="on" data-v="live">Live</button><button type="button" data-v="code">Code</button></div>
+          <button type="button" class="vz-btn sm" data-copy-code>Copy</button>
+        </div>
+        <div class="tb-cb">
+          <div data-pane="live" id="motion-host">
+            <vz-motion preset="cache" play="loop" height="232" caption="60fps 2-bone IK animation · adapts to all 6 themes"></vz-motion>
+          </div>
+          <pre class="tb-code" data-pane="code" id="motion-code">&lt;vz-motion preset="cache" play="loop" height="232"&gt;&lt;/vz-motion&gt;
+&lt;!-- Or write a 10-line custom choreography DSL inside &lt;script type="text/plain"&gt; --&gt;</pre>
+        </div>
+      </article>
+
+      <!-- 2c. 2.5D Isometric Cloud Architecture -->
+      <article class="tb-card span-6" data-cat="illustrate" data-tags="vz-iso isometric 2.5d cloud isoflow vpc kubernetes infrastructure svg">
+        <div class="tb-ch">
+          <h3>Isometric 2.5D Cloud Architecture</h3><code>&lt;vz-iso&gt;</code>
+          <span class="tb-sp"></span>
+          <div class="tb-seg"><button type="button" class="on" data-v="live">Live</button><button type="button" data-v="code">Code</button></div>
+          <button type="button" class="vz-btn sm" data-copy-code>Copy</button>
+          <button type="button" class="vz-btn sm" data-copy-svg>SVG</button>
+        </div>
+        <div class="tb-cb">
+          <div data-pane="live">
+            <vz-iso title="CloudEdge VPC" exportable>
+              <script type="text/plain">
+                group edge "Edge Network" 0,0..1,2 tone=info
+                group vpc  "Cloud VPC"    2,0..4,2 tone=accent
+                node web [client]  "Web App"    at 0,1 tone=info
+                node gw  [gateway] "API Gate"   at 2,1 tone=accent
+                node api [service] "Order API"  at 3,0 tone=accent
+                node q   [queue]   "Kafka"      at 3,2 tone=warn
+                node db  [db]      "Postgres"   at 4,1 tone=ok
+                web -> gw  : "HTTPS" (info)
+                gw  -> api : "gRPC" (accent)
+                api -> db  : "TX" (ok)
+                api -> q   : "Events" (warn, dashed)
+              </script>
+            </vz-iso>
+          </div>
+          <pre class="tb-code" data-pane="code">&lt;vz-iso title="CloudEdge VPC" exportable&gt;
+  &lt;script type="text/plain"&gt;
+group edge "Edge Network" 0,0..1,2 tone=info
+group vpc  "Cloud VPC"    2,0..4,2 tone=accent
+node web [client]  "Web App"   at 0,1 tone=info
+node gw  [gateway] "API Gate"  at 2,1 tone=accent
+node db  [db]      "Postgres"  at 4,1 tone=ok
+web -&gt; gw : "HTTPS" (info)
+  &lt;/script&gt;
+&lt;/vz-iso&gt;</pre>
+        </div>
+      </article>
+
+      <!-- 2d. Animated Code Evolution (Magic Move) -->
+      <article class="tb-card span-6" data-cat="data" data-tags="vz-magic-code magic move shiki diff animation code evolution flip">
+        <div class="tb-ch">
+          <h3>Animated Code Evolution</h3><code>&lt;vz-magic-code&gt;</code>
+          <span class="tb-sp"></span>
+          <div class="tb-seg"><button type="button" class="on" data-v="live">Live</button><button type="button" data-v="code">Code</button></div>
+          <button type="button" class="vz-btn sm" data-copy-code>Copy</button>
+        </div>
+        <div class="tb-cb">
+          <div data-pane="live">
+            <vz-magic-code lang="js" title="OrderService.js">
+              <script type="text/plain">
+                --- 1. Sync call | Risk: slow webhook holds DB connection
+                async function place(cart) {
+                  const order = await db.insert(cart);
+                  await fraudApi.check(order);
+                  return order;
+                }
+                --- 2. Transactional outbox | Safe: atomic commit + async relay
+                async function place(cart, key) {
+                  return db.tx(async (tx) => {
+                    const order = await tx.insert(cart, { key });
+                    await tx.outbox.enqueue('order.created', order.id);
+                    return order;
+                  });
+                }
+              </script>
+            </vz-magic-code>
+          </div>
+          <pre class="tb-code" data-pane="code">&lt;vz-magic-code lang="js" title="OrderService.js"&gt;
+  &lt;script type="text/plain"&gt;
+--- 1. Sync call | Slow webhook holds lock
+async function place(cart) { ... }
+--- 2. Outbox TX | Atomic commit + async relay
+async function place(cart, key) { ... }
+  &lt;/script&gt;
+&lt;/vz-magic-code&gt;</pre>
+        </div>
+      </article>
+
+      <!-- 2e. Interactive Clickable Finite State Machine -->
+      <article class="tb-card span-6" data-cat="flow" data-tags="vz-fsm state machine xstate stately interactive transitions workflow">
+        <div class="tb-ch">
+          <h3>Live State Machine (Click Events!)</h3><code>&lt;vz-fsm&gt;</code>
+          <span class="tb-sp"></span>
+          <div class="tb-seg"><button type="button" class="on" data-v="live">Live</button><button type="button" data-v="code">Code</button></div>
+          <button type="button" class="vz-btn sm" data-copy-code>Copy</button>
+          <button type="button" class="vz-btn sm" data-copy-svg>SVG</button>
+        </div>
+        <div class="tb-cb">
+          <div data-pane="live">
+            <vz-fsm title="Payment Lifecycle" exportable>
+              <script type="text/plain">
+                state Idle (initial)
+                state Authorizing (info)
+                state Paid (ok, final)
+                state Failed (bad)
+                Idle -> Authorizing : SUBMIT
+                Authorizing -> Paid : CAPTURE (ok)
+                Authorizing -> Failed : DECLINE (bad)
+                Failed -> Authorizing : RETRY (warn)
+              </script>
+            </vz-fsm>
+          </div>
+          <pre class="tb-code" data-pane="code">&lt;vz-fsm title="Payment Lifecycle" exportable&gt;
+  &lt;script type="text/plain"&gt;
+state Idle (initial)
+state Authorizing (info)
+state Paid (ok, final)
+Idle -&gt; Authorizing : SUBMIT
+Authorizing -&gt; Paid : CAPTURE (ok)
+  &lt;/script&gt;
+&lt;/vz-fsm&gt;</pre>
+        </div>
+      </article>
+
+      <!-- 2f. CS & Protocol Suite (Sankey / Packet / Railroad / Git) -->
+      <article class="tb-card span-6" data-cat="data" data-tags="vz-sankey vz-packet vz-railroad vz-git funnel tcp header ebnf grammar git branch">
+        <div class="tb-ch">
+          <h3>CS &amp; Protocol Suite</h3>
+          <div class="tb-seg" id="cs-seg">
+            <button type="button" class="on" data-cs="sankey">Sankey</button>
+            <button type="button" data-cs="packet">Packet</button>
+            <button type="button" data-cs="railroad">Railroad</button>
+            <button type="button" data-cs="git">Git</button>
+          </div>
+          <span class="tb-sp"></span>
+          <div class="tb-seg"><button type="button" class="on" data-v="live">Live</button><button type="button" data-v="code">Code</button></div>
+          <button type="button" class="vz-btn sm" data-copy-code>Copy</button>
+        </div>
+        <div class="tb-cb">
+          <div data-pane="live" id="cs-host">
+            <vz-sankey title="Monthly Traffic &amp; Conversion" unit="k" exportable>
+              <script type="text/plain">
+                Organic  -> Signups : 42 (accent)
+                Referral -> Signups : 18 (info)
+                Signups  -> Active  : 38 (ok)
+                Signups  -> Churned : 22 (muted)
+                Active   -> Paid    : 14 (ok)
+                Active   -> Free    : 24 (info)
+              </script>
+            </vz-sankey>
+          </div>
+          <pre class="tb-code" data-pane="code" id="cs-code">&lt;vz-sankey title="Monthly Traffic &amp; Conversion" unit="k" exportable&gt;
+  &lt;script type="text/plain"&gt;
+Organic  -&gt; Signups : 42 (accent)
+Referral -&gt; Signups : 18 (info)
+Signups  -&gt; Active  : 38 (ok)
+Active   -&gt; Paid    : 14 (ok)
+  &lt;/script&gt;
+&lt;/vz-sankey&gt;</pre>
+        </div>
+      </article>
+
+      <!-- 2g. Interactive Learning Suite (Roadmap / Algo Stepper) -->
+      <article class="tb-card span-6" data-cat="interactive" data-tags="vz-roadmap vz-algo skill tree learning path binary search array algorithm stepper">
+        <div class="tb-ch">
+          <h3>Interactive Learning Tools</h3>
+          <div class="tb-seg" id="learn-seg">
+            <button type="button" class="on" data-lr="roadmap">Roadmap</button>
+            <button type="button" data-lr="algo">Algo Stepper</button>
+          </div>
+          <span class="tb-sp"></span>
+          <div class="tb-seg"><button type="button" class="on" data-v="live">Live</button><button type="button" data-v="code">Code</button></div>
+          <button type="button" class="vz-btn sm" data-copy-code>Copy</button>
+        </div>
+        <div class="tb-cb">
+          <div data-pane="live" id="learn-host">
+            <vz-roadmap title="Backend Engineer Path (Click nodes!)" storage="index-backend-path" exportable>
+              <script type="text/plain">
+                - Foundations (accent)
+                  - HTTP & DNS [done] | Request lifecycle, TLS
+                  - Linux & TCP [done] | Sockets, ports
+                - Data & Scale (ok)
+                  - Postgres Indexes [learning] | B-Tree, partial
+                  - Outbox Pattern | Reliable async events
+              </script>
+            </vz-roadmap>
+          </div>
+          <pre class="tb-code" data-pane="code" id="learn-code">&lt;vz-roadmap title="Backend Engineer Path" storage="backend-path"&gt;
+  &lt;script type="text/plain"&gt;
+- Foundations (accent)
+  - HTTP &amp; DNS [done] | Request lifecycle, TLS
+- Data &amp; Scale (ok)
+  - Postgres Indexes [learning] | B-Tree, partial
+  &lt;/script&gt;
+&lt;/vz-roadmap&gt;</pre>
         </div>
       </article>
 
@@ -735,7 +954,7 @@ group Core Architecture
                   - GitMCP live docs | accent | Remote MCP
                   - Context7 index | info | AI Docs
                 col Ready (ok)
-                  - 56 On-Demand Tools | ok | v0.1.0
+                  - 66 On-Demand Tools | ok | Encyclopedia
                   - 0% CSS Lock-In | ok | Apache-2.0
               </script>
             </vz-board>
@@ -745,7 +964,7 @@ group Core Architecture
 col In Progress (accent)
   - GitMCP live docs | accent | Remote MCP
 col Ready (ok)
-  - 56 On-Demand Tools | ok | v0.1.0
+  - 66 On-Demand Tools | ok | Encyclopedia
   &lt;/script&gt;
 &lt;/vz-board&gt;</pre>
         </div>
@@ -882,11 +1101,11 @@ res 201 { "id": "ord_981", "status": "PAID", "totalUsd": 48.00 }
 
     </section>
 
-    <!-- Complete 56-Tool Searchable Directory -->
+    <!-- Complete 66-Tool Searchable Directory -->
     <section class="tb-matrix" id="matrix-sec">
       <div class="tb-mh">
         <h2>Complete tool directory</h2>
-        <span id="tool-count">56 / 56 tools</span>
+        <span id="tool-count">66 / 66 tools</span>
       </div>
       <div class="tb-tbl-wrap">
         <table class="tb-tbl">
@@ -926,20 +1145,55 @@ const HERO_SNIPPETS = {
     studio: '3d',
     dsl: `layer Client (info)    : Web Artifact, CLI\nlayer Agent  (accent)  : Router, LLM Engine, Tools\nlayer Memory (ok)      : Vector DB, Postgres\nlink Web Artifact -> Router (info)\nlink LLM Engine -> Vector DB (ok)`,
   },
+  motion: {
+    tok: '1 tag · 60fps IK Canvas',
+    studio: 'motion',
+    dsl: `<vz-motion preset="cache" play="loop" height="248"></vz-motion>\n<!-- Presets: cache | queue | binary-search | ci-pipeline | retry-storm -->\n<!-- Or write a 10-line choreography DSL / VZ.registerMotion() -->`,
+  },
+  iso: {
+    tok: '11 lines · ~110 tokens',
+    studio: 'iso',
+    dsl: `group edge "Edge" 0,0..1,2 tone=info\ngroup vpc  "Cloud VPC" 2,0..4,2 tone=accent\nnode web [client]  "Web App"  at 0,1 tone=info\nnode gw  [gateway] "API Gate" at 2,1 tone=accent\nnode api [service] "Order API" at 3,0 tone=accent\nnode q   [queue]   "Kafka"    at 3,2 tone=warn\nnode db  [db]      "Postgres" at 4,1 tone=ok\nweb -> gw : "HTTPS" (info)\napi -> db : "TX" (ok)`,
+  },
   flow: {
     tok: '9 lines · ~92 tokens',
     studio: 'flow',
     dsl: `zone edge "Client & Edge" tone=info\n  web [user] "Chat UI" : Streams tokens\nzone ai "RAG & Guardrails" tone=accent\n  vec [db] "Vector DB" : Top-k retrieval\n  llm [service] "LLM Router" : Grounded answer\n  chk [warn] "Verifier" : Citation check\nweb -> vec : "1. Embed prompt"\nvec -> llm : "2. Context chunks" (ok)\nchk -> web : "4. Stream citation" (ok, dashed, back)`,
   },
-  mindmap: {
-    tok: '11 lines · ~74 tokens',
-    studio: 'mindmap',
-    dsl: `VizBox v0.1\n  - Headless Core (accent)\n    - @layer vz.*\n    - 0% CSS lock-in\n  - 56 On-Demand Tools (ok)\n    - Three.js 3D\n    - Flows & Mindmaps\n    - ERD, Gantt & API\n  - Every AI Runtime (idea)\n    - Local + Cloud MCP\n    - Progressive llms.txt`,
-  },
   sim: {
     tok: '6 tags · 0 lines of JS',
     studio: 'kpi',
     dsl: `<vz-state req="450" cache="true" tokens="600">\n  <vz-slider bind="req" min="50" max="2000" label="Requests / min"></vz-slider>\n  <vz-toggle bind="cache" label="Use VizBox DSL (10x fewer tokens)"></vz-toggle>\n  <vz-out expr="round((cache ? tokens * 0.12 : tokens) * req / 1000)" unit="k"></vz-out>\n</vz-state>`,
+  },
+};
+
+const CS_DEMOS = {
+  sankey: {
+    html: `<vz-sankey title="Monthly Traffic &amp; Conversion" unit="k" exportable><script type="text/plain">Organic -> Signups : 42 (accent)\nReferral -> Signups : 18 (info)\nSignups -> Active : 38 (ok)\nSignups -> Churned : 22 (muted)\nActive -> Paid : 14 (ok)\nActive -> Free : 24 (info)<\/script></vz-sankey>`,
+    code: `<vz-sankey title="Monthly Traffic & Conversion" unit="k" exportable>\n  <script type="text/plain">\nOrganic  -> Signups : 42 (accent)\nReferral -> Signups : 18 (info)\nSignups  -> Active  : 38 (ok)\nActive   -> Paid    : 14 (ok)\n  <\/script>\n</vz-sankey>`,
+  },
+  packet: {
+    html: `<vz-packet title="TCP Header (32-bit RFC layout)" bits="32" exportable><script type="text/plain">0-15: Source Port (info)\n16-31: Destination Port (info)\n32-63: Sequence Number (accent)\n64-95: Acknowledgment Number (accent)\n96-99: Offset (muted)\n100-105: Reserved (muted)\n106-111: Flags SYN/ACK (warn)\n112-127: Window Size (ok)<\/script></vz-packet>`,
+    code: `<vz-packet title="TCP Header" bits="32" exportable>\n  <script type="text/plain">\n0-15: Source Port (info)\n16-31: Destination Port (info)\n32-63: Sequence Number (accent)\n106-111: Flags SYN/ACK (warn)\n  <\/script>\n</vz-packet>`,
+  },
+  railroad: {
+    html: `<vz-railroad title="SQL SELECT Grammar" exportable><script type="text/plain">"SELECT" ( "DISTINCT" )? column ( "," column )* "FROM" table ( "WHERE" expr )?<\/script></vz-railroad>`,
+    code: `<vz-railroad title="SQL SELECT Grammar" exportable>\n  <script type="text/plain">\n"SELECT" ( "DISTINCT" )? column ( "," column )* "FROM" table ( "WHERE" expr )?\n  <\/script>\n</vz-railroad>`,
+  },
+  git: {
+    html: `<vz-git title="Release Branch History" exportable><script type="text/plain">branch main\ncommit "init repo" tag="v0.1.0"\nbranch feat/outbox\ncommit "add outbox table"\ncommit "relay worker"\ncheckout main\ncommit "hotfix timeout"\nmerge feat/outbox "merge outbox" tag="v0.2.0"<\/script></vz-git>`,
+    code: `<vz-git title="Release Branch History" exportable>\n  <script type="text/plain">\nbranch main\ncommit "init repo" tag="v0.1.0"\nbranch feat/outbox\ncommit "add outbox table"\ncheckout main\nmerge feat/outbox "merge outbox" tag="v0.2.0"\n  <\/script>\n</vz-git>`,
+  },
+};
+
+const LEARN_DEMOS = {
+  roadmap: {
+    html: `<vz-roadmap title="Backend Engineer Path (Click nodes!)" storage="index-backend-path" exportable><script type="text/plain">- Foundations (accent)\n  - HTTP & DNS [done] | Request lifecycle, TLS\n  - Linux & TCP [done] | Sockets, ports\n- Data & Scale (ok)\n  - Postgres Indexes [learning] | B-Tree, partial\n  - Outbox Pattern | Reliable async events<\/script></vz-roadmap>`,
+    code: `<vz-roadmap title="Backend Engineer Path" storage="backend-path">\n  <script type="text/plain">\n- Foundations (accent)\n  - HTTP & DNS [done] | Request lifecycle, TLS\n- Data & Scale (ok)\n  - Postgres Indexes [learning] | B-Tree, partial\n  <\/script>\n</vz-roadmap>`,
+  },
+  algo: {
+    html: `<vz-algo title="Binary Search (target = 23)"><script type="text/plain">type: array\nstep "Check midpoint" : [2, 5, 8, 12, 16, 23, 38] | hi=3 | ptr=L:0,M:3,R:6 | note="12 < 23 -> discard left half"\nstep "Narrow to right" : [2, 5, 8, 12, 16, 23, 38] | dim=0,1,2,3 | hi=5 | ptr=L:4,M:5,R:6 | note="Compare index 5 (23)"\nstep "Match found!" : [2, 5, 8, 12, 16, 23, 38] | dim=0,1,2,3 | ok=5 | ptr=M:5 | note="Found 23 in 2 comparisons"<\/script></vz-algo>`,
+    code: `<vz-algo title="Binary Search (target = 23)">\n  <script type="text/plain">\ntype: array\nstep "Check midpoint" : [2, 5, 8, 12, 16, 23, 38] | hi=3 | ptr=L:0,M:3,R:6 | note="12 < 23 -> right"\nstep "Match found!" : [2, 5, 8, 12, 16, 23, 38] | dim=0,1,2,3 | ok=5 | ptr=M:5\n  <\/script>\n</vz-algo>`,
   },
 };
 
@@ -967,6 +1221,8 @@ const DIAGRAMS = {
 
 const TOOLS = [
   ['<vz-illust>', 'illustrate', 'name="doodle:*|human:*|spot:*|flowbite:*"', '46 offline CC0/MIT studio illustrations (Open Doodles, Humaaans, GitLab Spots) + 300+ CDN scenes', '<vz-illust name="doodle:sitting-reading" tone="accent" height="200" caption="Focus time"></vz-illust>'],
+  ['<vz-motion>', 'illustrate', '```motion [preset] | play="view|loop|click"', '60fps living hand-drawn 2-bone IK Canvas explainer stage (6 presets + choreography DSL + VZ.registerMotion)', '<vz-motion preset="cache" play="loop" height="230"></vz-motion>'],
+  ['<vz-iso>', 'illustrate', '```iso | group + node [client|gw|service|db|queue|llm]', 'Pure-SVG 2.5D isometric cloud & infrastructure architecture (Isoflow style) with animated links & SVG/PNG export', '<vz-iso title="Cloud VPC" exportable>\n  <script type="text/plain">\ngroup vpc "Cloud VPC" 0,0..2,1 tone=accent\nnode gw [gateway] "API Gate" at 0,0 tone=accent\nnode db [db] "Postgres" at 2,1 tone=ok\ngw -> db : "SQL" (ok)\n  <\/script>\n</vz-iso>'],
   ['<vz-scene>', 'illustrate', '```scene clean|sketch strip', 'Editorial vector characters (hair, glasses, tailored outfits), 16 poses, comic strips & ROI stages', '<vz-scene style="clean" layout="strip" cols="2">\n  <vz-panel title="Before"><vz-actor hair="short" pose="tired" at="50,70" say="Stuck..."></vz-actor></vz-panel>\n  <vz-panel title="After"><vz-actor hair="bob" pose="celebrate" at="50,70" tone="ok" say="Shipped!"></vz-actor></vz-panel>\n</vz-scene>'],
   ['<vz-diagram>', 'illustrate', '```diagram cycle|iceberg|scale|venn', '7 conceptual diagrams (cycle, iceberg, quadrant, pyramid, funnel, venn, scale)', '<vz-diagram type="cycle" style="clean" title="Loop">\n  <script type="text/plain">\n1. Plan | Define scope\n2. Build | Ship small\n3. Measure | Watch traces\n  <\/script>\n</vz-diagram>'],
   ['<vz-mindmap>', 'illustrate', '```mindmap [both|right]', 'Zero-dep interactive collapsible vector mindmap from indented Markdown bullets', '<vz-mindmap layout="both">\n  <script type="text/plain">\nVizBox\n  - Headless Core (accent)\n    - Zero lock-in\n  - AI Native (ok)\n    - MCP + CLI\n  <\/script>\n</vz-mindmap>'],
@@ -976,6 +1232,8 @@ const TOOLS = [
   ['<vz-figure>', 'illustrate', 'caption | dark="dim|paper|invert"', 'Image/SVG frame with numbered pins, Panzoom lightbox zoom and dark-mode modes', '<vz-figure caption="Architecture overview" dark="paper"><img src="diagram.png" alt="Diagram"></vz-figure>'],
   ['VZ_STAMPS', 'illustrate', 'VZ.registerStamp(name, fn)', 'Parametric 12-joint character & 17-prop registry (extensible)', 'VZ.registerStamp("robot", (el) => el("circle", { cx: 50, cy: 50, r: 24 }));'],
   ['<vz-flow>', 'flow', '```flow static ortho', 'Multi-zone architecture flows with arrowheads, return loops & walkthrough mode', '<vz-flow route="ortho">\n  <script type="text/plain">\nzone app "App"\n  api [service] "API" : Handles traffic\n  db [db] "Postgres" : Stores state\napi -> db : "Query" (ok)\n  <\/script>\n</vz-flow>'],
+  ['<vz-git>', 'flow', '```git | branch / commit / checkout / merge', 'Pure-SVG Git branch, commit, merge & release tag graph with Bezier rails & HEAD pill', '<vz-git title="Release Flow" exportable>\n  <script type="text/plain">\nbranch main\ncommit "init" tag="v0.1.0"\nbranch feat/api\ncommit "add endpoint"\ncheckout main\nmerge feat/api "release" tag="v0.2.0"\n  <\/script>\n</vz-git>'],
+  ['<vz-fsm>', 'flow', '```fsm | state + A -> B : EVENT', 'Interactive clickable Finite State Machine (XState/Stately style) with live event triggers & trace log', '<vz-fsm title="Payment Lifecycle" exportable>\n  <script type="text/plain">\nstate Idle (initial)\nstate Paid (ok, final)\nIdle -> Paid : PAY (ok)\n  <\/script>\n</vz-fsm>'],
   ['<vz-seq>', 'flow', '```seq | Mermaid sequence', 'Interactive message-by-message Mermaid sequence diagram with timeline player', '<vz-seq caption="Checkout flow">\n  participant Web\n  participant API\n  Web->>API: POST /orders\n  API-->>Web: 201 Created\n</vz-seq>'],
   ['<vz-graph>', 'flow', 'Cytoscape / dagre JSON', 'Interactive node-link dependency & compound cluster graph with click notes', '<vz-graph height="340"><script type="application/json">{"nodes":[{"id":"a","label":"API","group":"service"},{"id":"b","label":"Postgres","group":"db"}],"edges":[{"from":"a","to":"b","label":"SQL"}]}<\/script></vz-graph>'],
   ['<vz-arrow>', 'flow', 'from="#a" to="#b" route="elbow"', 'Printable SVG connector arrow between any two DOM elements (scoped container)', '<vz-arrow from="#box-a" to="#box-b" route="elbow" label="sync"></vz-arrow>'],
@@ -984,6 +1242,8 @@ const TOOLS = [
   ['<vz-device>', 'web', 'model="phone|tablet|laptop|browser"', 'Pure-CSS crisp modern device frames (zero external CSS bloat)', '<vz-device model="phone"><div class="mm-app"><div class="mm-top"><b>App</b></div></div></vz-device>'],
   ['<vz-compare>', 'web', 'Before / After slider', 'Interactive split-pane image or HTML comparison slider', '<vz-compare><img src="before.png" alt="Before"><img src="after.png" alt="After"></vz-compare>'],
   ['<vz-state>', 'interactive', '<vz-slider> <vz-toggle> <vz-out>', 'Zero-JS reactive state container with safe math/logic expression evaluator', '<vz-state x="5"><vz-slider bind="x" min="1" max="20" label="X"></vz-slider> Square: <vz-out expr="x * x"></vz-out></vz-state>'],
+  ['<vz-roadmap>', 'interactive', '```roadmap | storage="key"', 'Interactive roadmap.sh-style skill & learning path with localStorage progress tracking & SVG export', '<vz-roadmap title="Backend Path" storage="backend-path">\n  <script type="text/plain">\n- Foundations (accent)\n  - HTTP & DNS [done] | TLS & lifecycle\n  - Postgres Indexes [learning] | B-Tree\n  <\/script>\n</vz-roadmap>'],
+  ['<vz-algo>', 'interactive', '```algo | array|stack|queue|list|tree', 'Step-by-step data structure & algorithm visualizer with named pointers, highlight tones & player', '<vz-algo title="Binary Search">\n  <script type="text/plain">\ntype: array\nstep "Check mid" : [2, 5, 8, 12, 23] | hi=2 | ptr=L:0,M:2,R:4 | note="8 < 23"\nstep "Found!" : [2, 5, 8, 12, 23] | dim=0,1,2 | ok=4 | ptr=M:4\n  <\/script>\n</vz-algo>'],
   ['<vz-tabs>', 'interactive', '<section data-tab="…"> | sync="key"', 'Accessible tabbed content switcher with cross-group localStorage sync', '<vz-tabs sync="client">\n  <section data-tab="cURL"><pre>curl https://api.example.com/v1/orders</pre></section>\n  <section data-tab="JS"><pre>fetch("https://api.example.com/v1/orders")</pre></section>\n</vz-tabs>'],
   ['<vz-steps>', 'interactive', '<section data-title="…"> | [static]', 'Guided interactive stepper or static vertical numbered step list with element highlights', '<vz-steps static>\n  <section data-title="Install">Load <code>core.js</code> with one script tag.</section>\n  <section data-title="Render">Drop any <code>&lt;vz-*&gt;</code> tag into HTML.</section>\n</vz-steps>'],
   ['<vz-callout>', 'interactive', '```callout tone="note|tip|info|warn|danger|ok" [collapsible]', 'Headless admonition / callout box with semantic tone, Lucide icon & optional collapsible details', '<vz-callout tone="tip" title="Zero lock-in">Works in Astro, Next.js, Tailwind, AI artifacts, or plain HTML with zero layout CSS.</vz-callout>'],
@@ -1010,6 +1270,10 @@ const TOOLS = [
   ['<vz-gantt>', 'data', '```gantt | ISO dates or W1..W4', 'Zero-dep SVG project roadmap, sprint & release Gantt chart with milestones & today marker', '<vz-gantt today="W2">\n  <script type="text/plain">\ngroup Launch\n  Build | W1..W3 | 100% | ok\n  Ship  | W4 | milestone | warn\n  <\/script>\n</vz-gantt>'],
   ['<vz-kpi>', 'data', '```kpi | Label | Value | Delta | series', 'Headless metric strip with zero-dep inline SVG sparklines & semantic delta pills', '<vz-kpi>\n  <script type="text/plain">\np95 checkout | 42 ms | -98% ok   | 48,310,2840,1920,95,42\nError rate   | 0.1%  | -6.1pp ok | 0.1,0.4,6.2,3.8,0.2,0.1\nLost orders  | 0     | 0%        | 0,0,0,0,0,0\n  <\/script>\n</vz-kpi>'],
   ['<vz-code>', 'data', 'lang="…" file="…" mark="…" | [!code ++/--/focus]', 'Syntax-highlighted code block with line/diff/focus markers, copy & live theme', '<vz-code lang="js" file="app.js" mark="2"><script type="text/plain">const a = 1;\nconsole.log(a); // [!code ++]\n<\/script></vz-code>'],
+  ['<vz-magic-code>', 'data', '```magic-code lang | --- Step | note', 'Animated token-by-token code evolution (Shiki Magic Move FLIP style, zero extra vendor bytes)', '<vz-magic-code lang="js" title="Refactor">\n  <script type="text/plain">\n--- 1. Before\nconst res = await fetch(url);\n--- 2. With retry\nconst res = await retry(() => fetch(url));\n  <\/script>\n</vz-magic-code>'],
+  ['<vz-packet>', 'data', '```packet bits=32 | 0-15: Label (tone)', 'Bit-accurate SVG binary protocol packet & memory layout (RFC / Bytefield style) with byte offsets', '<vz-packet title="Header" bits="32" exportable>\n  <script type="text/plain">\n0-15: Source Port (info)\n16-31: Dest Port (info)\n32-63: Sequence Number (accent)\n  <\/script>\n</vz-packet>'],
+  ['<vz-railroad>', 'data', '```railroad | "term" ( A | B )? * +', 'Pure-SVG syntax, EBNF & regex railroad diagram from compact grammar expressions', '<vz-railroad title="SQL SELECT" exportable>\n  <script type="text/plain">\n"SELECT" ( "DISTINCT" )? column ( "," column )* "FROM" table\n  <\/script>\n</vz-railroad>'],
+  ['<vz-sankey>', 'data', '```sankey unit="k" | A -> B : val (tone)', 'Zero-dep pure-SVG proportional Sankey flow diagram for funnels, budgets, traffic & LLM token splits', '<vz-sankey title="Funnel" unit="k" exportable>\n  <script type="text/plain">\nOrganic -> Signups : 42 (accent)\nSignups -> Active : 30 (ok)\n  <\/script>\n</vz-sankey>'],
   ['<vz-diff>', 'data', '<template data-before/after>', 'Side-by-side or unified code diff (auto-responsive + live theme switch)', '<vz-diff file="cfg.yml"><template data-before>port: 80</template><template data-after>port: 443</template></vz-diff>'],
   ['<vz-table>', 'data', '```table | CSV/JSON | wide freeze="1"', 'Sortable CSV/TSV/JSON data table with numeric alignment, filter & frozen columns', '<vz-table caption="Service latency"><script type="text/csv">\nService,p95 (ms),Status\nAPI,12,OK\nWorker,48,OK\n<\/script></vz-table>'],
   ['<vz-chart>', 'data', 'ECharts CSV / JSON', 'Interactive Apache ECharts bar, line, area, pie & donut charts', '<vz-chart type="line" title="Latency"><script type="text/csv">Hour,p95\n08,40\n09,95\n10,60<\/script></vz-chart>'],
@@ -1102,7 +1366,7 @@ const bootPortal = () => {
   function showHero(key) {
     curHero = key;
     document.querySelectorAll('#hero-tabs button').forEach(x => x.classList.toggle('on', x.dataset.h === key));
-    ['3d', 'flow', 'mindmap', 'sim'].forEach(k => {
+    ['3d', 'motion', 'iso', 'flow', 'sim'].forEach(k => {
       document.getElementById(`hero-pane-${k}`).hidden = k !== key;
     });
     heroDsl.textContent = HERO_SNIPPETS[key].dsl;
@@ -1117,6 +1381,44 @@ const bootPortal = () => {
   document.getElementById('hero-copy-dsl').addEventListener('click', async () => {
     await VZ.copy(HERO_SNIPPETS[curHero].dsl);
     VZ.toast('DSL copied');
+  });
+
+  // Live Motion Stage Preset Switcher
+  document.getElementById('motion-seg').addEventListener('click', e => {
+    const b = e.target.closest('button[data-mo]');
+    if (!b) return;
+    const preset = b.dataset.mo;
+    document.querySelectorAll('#motion-seg button').forEach(x => x.classList.toggle('on', x === b));
+    const host = document.getElementById('motion-host');
+    host.innerHTML = `<vz-motion preset="${VZ.esc(preset)}" play="loop" height="232" caption="60fps 2-bone IK animation · adapts to all 6 themes"></vz-motion>`;
+    document.getElementById('motion-code').textContent = `<vz-motion preset="${preset}" play="loop" height="232"></vz-motion>\n<!-- Or write a 10-line custom choreography DSL inside <script type="text/plain"> -->`;
+    VZ.scan(host);
+  });
+
+  // Live CS & Protocol Suite Switcher
+  document.getElementById('cs-seg').addEventListener('click', e => {
+    const b = e.target.closest('button[data-cs]');
+    if (!b) return;
+    const d = CS_DEMOS[b.dataset.cs];
+    if (!d) return;
+    document.querySelectorAll('#cs-seg button').forEach(x => x.classList.toggle('on', x === b));
+    const host = document.getElementById('cs-host');
+    host.innerHTML = d.html;
+    document.getElementById('cs-code').textContent = d.code;
+    VZ.scan(host);
+  });
+
+  // Live Interactive Learning Switcher
+  document.getElementById('learn-seg').addEventListener('click', e => {
+    const b = e.target.closest('button[data-lr]');
+    if (!b) return;
+    const d = LEARN_DEMOS[b.dataset.lr];
+    if (!d) return;
+    document.querySelectorAll('#learn-seg button').forEach(x => x.classList.toggle('on', x === b));
+    const host = document.getElementById('learn-host');
+    host.innerHTML = d.html;
+    document.getElementById('learn-code').textContent = d.code;
+    VZ.scan(host);
   });
 
   // Live 3D Studio Switcher

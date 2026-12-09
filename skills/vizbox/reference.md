@@ -49,6 +49,28 @@ Packs:
 API: VZ.listIllusts(), VZ.registerIllust(name, { vb, svg, pack, label }).
 ```
 
+### vz-iso
+
+```text
+vz-iso — Pure-SVG 2.5D isometric cloud & infrastructure architecture diagram (Isoflow / FossFLOW style).
+<vz-iso [title="CloudEdge Architecture"] [exportable]>
+  <script type="text/plain">
+    group edge "Edge Network" 0,0..1,2 tone=info
+    group vpc  "Cloud VPC"    2,0..4,2 tone=accent
+    node web [client]  "Web App"    at 0,1 tone=info
+    node gw  [gateway] "API Gate"   at 2,1 tone=accent
+    node api [service] "Order API"  at 3,0 tone=accent
+    node q   [queue]   "Kafka"      at 3,2 tone=warn
+    node db  [db]      "Postgres"   at 4,1 tone=ok
+    web -> gw  : "HTTPS" (info)
+    gw  -> api : "gRPC" (accent)
+    api -> db  : "TX" (ok)
+    api -> q   : "Events" (warn, dashed)
+  </script>
+</vz-iso>
+In Markdown: ```iso [title="…"]. Zero dependencies, crisp standalone SVG & 2x PNG export, adapts to all 6 themes.
+```
+
 ### vz-mindmap
 
 ```text
@@ -67,6 +89,31 @@ vz-mindmap — zero-dependency interactive vector mindmap from plain indented Ma
 In Markdown: ```mindmap [right|both] [exportable] fence.
 Supports semantic branch tones (accent|ok|warn|bad|info|idea), click-to-collapse subtrees,
 live 6-theme adaptation, lightbox zoom, and standalone SVG / 2x PNG export.
+```
+
+### vz-motion
+
+```text
+vz-motion — 60fps living hand-drawn IK animated explainer stage on Retina Canvas.
+Inspired by nilbuild/stick-scene (MIT) and extended with compact declarative choreography DSL & 6-theme adaptation.
+Presets: <vz-motion preset="cache|queue|binary-search|ci-pipeline|auth-cookie|retry-storm" play="view|click|hover|loop|idle" height="230"></vz-motion>
+Declarative DSL:
+  <vz-motion play="view" height="240" caption="Cache hit">
+    <script type="text/plain">
+      dur: 6
+      width: 460
+      actor dev at -150 label="Dev" tone=accent
+      prop shelf kind=shelf at -40 label="Cache" tone=ok
+      prop db kind=db at 150 label="Postgres" tone=info
+      0.0..1.4 : dev walk -> db : "MISS 48ms" (bad)
+      1.4..2.2 : dev grab "row #7" (warn)
+      2.2..3.6 : dev walk -> shelf
+      3.6..4.3 : dev place "cached" (ok)
+      4.3..5.6 : dev celebrate "2ms HIT!" (ok)
+    </script>
+  </vz-motion>
+In Markdown: ```motion [preset] [play=view|loop|click|hover|idle] [height=230].
+Extensible via VZ.registerMotion(name, { dur, width, label, draw(g, S, R) }).
 ```
 
 ### vz-scene
@@ -161,6 +208,45 @@ Markdown fence (```flow static ortho):
 Static mode shows every directed arrow + numbered badge pill immediately and lets readers toggle step-by-step walkthrough.
 ```
 
+### vz-fsm
+
+```text
+vz-fsm — interactive clickable Finite State Machine visualizer (XState / Stately Viz style).
+<vz-fsm title="Checkout Payment Lifecycle" [exportable]>
+  <script type="text/plain">
+    state Idle (initial)
+    state Authorizing (info)
+    state Paid (ok, final)
+    state Failed (bad)
+    Idle -> Authorizing : SUBMIT
+    Authorizing -> Paid : CAPTURE (ok)
+    Authorizing -> Failed : DECLINE (bad)
+    Failed -> Authorizing : RETRY (warn)
+  </script>
+</vz-fsm>
+Click event buttons in the top bar (or states directly) to fire live state transitions & inspect the trace history.
+In Markdown: ```fsm [title="…"]. Zero dependencies, crisp SVG export, live 6-theme adaptation.
+```
+
+### vz-git
+
+```text
+vz-git — pure-SVG Git branch, commit, merge & release tag graph.
+<vz-git [title="Release Flow"] [exportable]>
+  <script type="text/plain">
+    branch main
+    commit "init repo" tag="v0.1.0"
+    branch feat/outbox
+    commit "add outbox table"
+    commit "relay worker"
+    checkout main
+    commit "hotfix timeout"
+    merge feat/outbox "merge outbox" tag="v0.2.0"
+  </script>
+</vz-git>
+In Markdown: ```git [title="…"]. Zero dependencies, crisp standalone SVG & 2x PNG export.
+```
+
 ### vz-graph
 
 ```text
@@ -217,6 +303,21 @@ vz-preview — isolated HTML/CSS/JS live web sandbox inside an iframe with respo
   </template>
 </vz-preview>
 In Markdown: ```preview editable title="Live demo". Auto-syncs host theme tokens into the sandbox.
+```
+
+### vz-algo
+
+```text
+vz-algo — step-by-step data structure & algorithm visualizer (array, stack, queue, list, tree).
+<vz-algo title="Binary Search (target = 23)">
+  <script type="text/plain">
+    type: array
+    step "Check midpoint"    : [2, 5, 8, 12, 16, 23, 38] | hi=3 | ptr=L:0,M:3,R:6 | note="12 < 23 -> discard left half"
+    step "Narrow to right"   : [2, 5, 8, 12, 16, 23, 38] | dim=0,1,2,3 | hi=5 | ptr=L:4,M:5,R:6 | note="Compare index 5 (23)"
+    step "Match found!"      : [2, 5, 8, 12, 16, 23, 38] | dim=0,1,2,3 | ok=5 | ptr=M:5 | note="Found 23 in 2 comparisons"
+  </script>
+</vz-algo>
+In Markdown: ```algo [title="…"]. Zero dependencies, interactive Prev/Play/Next player, adapts to all 6 themes.
 ```
 
 ### vz-board
@@ -338,6 +439,26 @@ Dictionary form — define entries once in <script type="application/json" id="v
   </script>
 Inline form — put details directly on the tag (body inside <template> or data-body):
   <vz-peek title="…" kicker="…" point="…" source="…">trigger<template><p>…</p></template></vz-peek>
+```
+
+### vz-roadmap
+
+```text
+vz-roadmap — interactive learning / architecture roadmap & skill tree (roadmap.sh style).
+<vz-roadmap title="Backend Engineer Path" [storage="backend-path"] [exportable]>
+  <script type="text/plain">
+    - Foundations (accent)
+      - HTTP & DNS [done] | Request lifecycle, TLS
+      - Linux & Networking [done] | Sockets, TCP/IP
+    - Data & Storage (ok)
+      - Postgres Indexing [learning] | B-Tree, partial indexes
+      - Redis Caching | TTL, eviction, stampede
+    - Distributed Systems (info)
+      - Transactional Outbox | Reliable async events
+      - Observability | Traces, p95 metrics, SLOs
+  </script>
+</vz-roadmap>
+In Markdown: ```roadmap [title="…"]. Click any node to cycle todo -> learning -> done (persisted in localStorage).
 ```
 
 ### vz-scrolly
@@ -628,6 +749,31 @@ In Markdown: ```kpi fence. Zero external dependencies: renders smooth inline SVG
 with subtle area fill, tabular-nums values, and ok/warn/bad/info delta pills.
 ```
 
+### vz-magic-code
+
+```text
+vz-magic-code — animated token-by-token code evolution (Shiki Magic Move style, powered by existing hljs).
+<vz-magic-code lang="js" title="OrderService.js">
+  <script type="text/plain">
+    --- 1. Sync call | Risk: slow webhook holds DB lock
+    async function place(cart) {
+      const order = await db.insert(cart);
+      await fraudApi.check(order);
+      return order;
+    }
+    --- 2. Transactional outbox | Safe: atomic commit + async relay
+    async function place(cart, key) {
+      return db.tx(async (tx) => {
+        const order = await tx.insert(cart, { key });
+        await tx.outbox.enqueue('order.created', order.id);
+        return order;
+      });
+    }
+  </script>
+</vz-magic-code>
+In Markdown: ```magic-code js title="OrderService.js". Zero extra vendor bytes; smooth FLIP token morphing.
+```
+
 ### vz-map
 
 ```text
@@ -658,6 +804,55 @@ basemap="openfreemap" (default, free vector tiles, needs network; falls back to 
 vz-math — a LaTeX formula, inline or as a block.
 <vz-math>\frac{a}{b}</vz-math> inline, or <vz-math display>…</vz-math> as a centred block. KaTeX syntax.
 The page must start with <!doctype html> (KaTeX refuses quirks mode).
+```
+
+### vz-packet
+
+```text
+vz-packet — bit-accurate SVG binary protocol packet & memory layout diagram (RFC / Bytefield style).
+<vz-packet [title="TCP Header"] [bits="32"] [exportable]>
+  <script type="text/plain">
+    0-15:  Source Port (info)
+    16-31: Destination Port (info)
+    32-63: Sequence Number (accent)
+    64-95: Acknowledgment Number (accent)
+    96-99: Offset (muted)
+    100-105: Reserved (muted)
+    106-111: Flags SYN/ACK (warn)
+    112-127: Window Size (ok)
+  </script>
+</vz-packet>
+Also supports +N width shorthand (`+16: Source Port (info)`). In Markdown: ```packet bits=32 title="…".
+```
+
+### vz-railroad
+
+```text
+vz-railroad — pure-SVG syntax, EBNF & regex railroad diagram (Tab Atkins style).
+<vz-railroad [title="SQL SELECT"] [exportable]>
+  <script type="text/plain">
+    "SELECT" ( "DISTINCT" )? column ( "," column )* "FROM" table ( "WHERE" expr )?
+  </script>
+</vz-railroad>
+Supports sequences, choices ( A | B ), optional ?, zero-or-more *, one-or-more +, "terminal" pills & non-terminal boxes.
+In Markdown: ```railroad [title="…"]. Zero dependencies, crisp standalone SVG & 2x PNG export.
+```
+
+### vz-sankey
+
+```text
+vz-sankey — zero-dependency pure-SVG proportional Sankey flow diagram (funnels, budgets, LLM tokens, traffic).
+<vz-sankey [title="Monthly Traffic & Conversion"] [unit="k"] [exportable]>
+  <script type="text/plain">
+    Organic  -> Signups : 42 (accent)
+    Referral -> Signups : 18 (info)
+    Signups  -> Active  : 38 (ok)
+    Signups  -> Churned : 22 (muted)
+    Active   -> Paid    : 14 (ok)
+    Active   -> Free    : 24 (info)
+  </script>
+</vz-sankey>
+In Markdown: ```sankey [title="…"] [unit="…"]. Auto-lays out columns, draws proportional Bezier ribbons, hover tooltips & SVG export.
 ```
 
 ### vz-schema

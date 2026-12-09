@@ -8,9 +8,9 @@
 
 **Headless Visual Toolbox for Web Pages & Fast AI Artifacts — Zero Build · Zero Lock-In · Apache-2.0.**
 
-56 zero-build on-demand CDN `<vz-*>` web components for editorial illustrations, declarative Three.js 3D scenes, mindmaps, multi-zone system flows, Gantt roadmaps, ERDs, Kanban boards, HTTP API contracts, live sandboxes, sparklines, charts, and interactive explainers — plus 5 opt-in page shells, a zero-dependency CLI, and an MCP server.
+66 zero-build on-demand CDN `<vz-*>` web components for living 60fps IK stick-figure motion explainers, 2.5D isometric cloud diagrams, declarative Three.js 3D scenes, animated code evolution, interactive state machines, Sankey flows, Git commit graphs, RFC bit packets, EBNF railroads, skill roadmaps, algorithm steppers, mindmaps, multi-zone system flows, Gantt roadmaps, ERDs, Kanban boards, HTTP API contracts, live sandboxes, sparklines, and charts — plus 5 opt-in page shells, a zero-dependency CLI, and an MCP server.
 
-Explore all 56 live components in the **[Interactive Toolbox](https://tannc28.github.io/vizbox/)** or craft shareable `#s=` visuals with 1-click 2x PNG export in **[Visual Studio](https://tannc28.github.io/vizbox/portal/builder.html)**.
+Explore all 66 live components in the **[Interactive Toolbox](https://tannc28.github.io/vizbox/)** or craft shareable `#s=` visuals with 1-click 2x PNG export in **[Visual Studio](https://tannc28.github.io/vizbox/portal/builder.html)**.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
@@ -152,7 +152,7 @@ Exposes 7 focused tools (`list_tools`, `get_tool_docs`, `list_illustrations`, `s
 | --- | --- | --- | --- | --- | --- |
 | **Build step / `node_modules`** | **None (1 `<script>` tag)** | Managed SaaS | Full SSG build | None | None |
 | **Creative & CSS freedom** | **Headless `@layer vz.*` (0% lock-in)** | No (hosted) | No (owns site) | Static embed | Static embed |
-| **Visual scope** | **56 tools** (art, 3D, mindmap, flows, Gantt, ERD, API, charts, UI mocks, reactive) | Docs UI + OpenAPI | Docs UI + Markdown | Graph diagrams | Freehand canvas |
+| **Visual scope** | **66 tools** (IK motion, 2.5D iso, 3D, Magic Code, FSM, Sankey, Git, RFC packet, railroad, roadmap, algo, flows, Gantt, ERD, API, charts, UI mocks) | Docs UI + OpenAPI | Docs UI + Markdown | Graph diagrams | Freehand canvas |
 | **Fast AI Artifacts** | **Built-in (`--shell artifact` + MCP)** | No | No | Manual | Manual |
 | **Offline single-file HTML** | **Yes (`file://` & `bake`)** | No | No | No | `.excalidraw` only |
 | **Shareable links + 2x PNG** | **Yes (`#s=` + `VZ.exportPNG`)** | No | No | Yes | Yes |
@@ -161,15 +161,15 @@ Exposes 7 focused tools (`list_tools`, `get_tool_docs`, `list_illustrations`, `s
 
 ---
 
-## 56-Tool On-Demand Toolbox at a Glance
+## 66-Tool On-Demand Toolbox at a Glance
 
 | Group | Components | Highlights |
 | --- | --- | --- |
-| **Illustrations & 3D (9)** | `<vz-illust>`, `<vz-scene>`, `<vz-diagram>`, `<vz-mindmap>`, `<vz-3d>`, `<vz-svg>`, `<vz-excalidraw>`, `<vz-figure>`, `VZ_STAMPS` | **46 offline** CC0/MIT SVGs + **300+ CDN** Flowbite 3D & GitLab SVGs; Swiss `editorial` characters; 7 conceptual diagrams; zero-dep collapsible **mindmap**; on-demand **Three.js 3D** (`layers`, `surface`, `globe`, `.glb` + instant offline vector fallback). |
-| **Flows & Graphs (4)** | `<vz-flow>`, `<vz-seq>`, `<vz-graph>`, `<vz-arrow>` | Multi-zone `<vz-zone>` swimlanes, obstacle-avoiding ortho/curve arrows, mobile gutter return loops, interactive walkthroughs, Cytoscape compound clusters, plus Mermaid v11 (`sketch` / `elk` / live theme swap). |
+| **Illustrations & 3D (11)** | `<vz-illust>`, `<vz-motion>`, `<vz-iso>`, `<vz-scene>`, `<vz-diagram>`, `<vz-mindmap>`, `<vz-3d>`, `<vz-svg>`, `<vz-excalidraw>`, `<vz-figure>`, `VZ_STAMPS` | **46 offline** CC0/MIT SVGs + **300+ CDN** Flowbite 3D & GitLab SVGs; **60fps 2-bone IK** living motion explainers (`<vz-motion>` — 6 presets + choreography DSL); **2.5D isometric** cloud diagrams (`<vz-iso>`); Swiss `editorial` characters; 7 conceptual diagrams; zero-dep collapsible **mindmap**; on-demand **Three.js 3D** (`layers`, `surface`, `globe`, `.glb` + instant offline vector fallback). |
+| **Flows & Graphs (6)** | `<vz-flow>`, `<vz-git>`, `<vz-fsm>`, `<vz-seq>`, `<vz-graph>`, `<vz-arrow>` | Multi-zone `<vz-zone>` swimlanes, obstacle-avoiding ortho/curve arrows, **Git branch/commit/merge graphs** (`<vz-git>`), **live clickable Finite State Machines** (`<vz-fsm>`), Cytoscape compound clusters, plus Mermaid v11 (`sketch` / `elk` / live theme swap). |
 | **Web & Mockups (4)** | `<vz-preview>`, `<vz-mock>`, `<vz-device>`, `<vz-compare>` | Sandboxed `iframe` HTML/CSS/JS playground (Desktop/Tablet/Mobile + live editor), zero-JS multi-state UI mockups, pure-CSS device frames (`phone`/`tablet`/`laptop`/`browser`), before/after comparison slider. |
-| **Interactive (19)** | `<vz-callout>`, `<vz-cards>` / `<vz-card>`, `<vz-board>`, `<vz-steps>` (+ `static`), `<vz-state>` / `<vz-slider>` / `<vz-toggle>` / `<vz-select>` / `<vz-out>`, `<vz-tabs>`, `<vz-drawer>`, `<vz-peek>`, `<vz-note>`, `<vz-sidenote>`, `<vz-scrolly>`, `<vz-tour>`, `<vz-timeline>`, `<vz-zoom>`, `<vz-mark>`, `<vz-term>` / `<vz-glossary>`, `<vz-video>`, `<vz-copy-md>` | Headless admonitions, responsive card grids, Kanban/matrix boards, static & interactive step rails, zero-`eval` reactive sliders/formulas, Tufte sidenotes, scrollytelling, spotlight tours, and 1-click **Copy as Markdown** for LLMs. |
-| **Data, Specs & Code (20)** | `<vz-command>`, `<vz-api>`, `<vz-schema>`, `<vz-erd>`, `<vz-gantt>`, `<vz-tree>`, `<vz-kpi>`, `<vz-code>`, `<vz-diff>`, `<vz-table>`, `<vz-chart>`, `<vz-vega>`, `<vz-json>`, `<vz-cast>`, `<vz-cron>`, `<vz-math>`, `<vz-map>`, `<vz-icon>`, `pre.mermaid`, `bin/bake.py` | Synced `npm`/`pnpm`/`yarn`/`bun` bars, 2-column HTTP API cards, DB schemas, Crow's Foot **ERDs**, project **Gantt** roadmaps, diffable file trees, zero-dep sparklines, Apache ECharts, Vega-Lite, MapLibre GL, KaTeX, asciinema, and 172 bundled Lucide icons. |
+| **Interactive (21)** | `<vz-roadmap>`, `<vz-algo>`, `<vz-callout>`, `<vz-cards>` / `<vz-card>`, `<vz-board>`, `<vz-steps>` (+ `static`), `<vz-state>` / `<vz-slider>` / `<vz-toggle>` / `<vz-select>` / `<vz-out>`, `<vz-tabs>`, `<vz-drawer>`, `<vz-peek>`, `<vz-note>`, `<vz-sidenote>`, `<vz-scrolly>`, `<vz-tour>`, `<vz-timeline>`, `<vz-zoom>`, `<vz-mark>`, `<vz-term>` / `<vz-glossary>`, `<vz-video>`, `<vz-copy-md>` | **Interactive skill roadmaps** (`<vz-roadmap>` with `localStorage` persistence), **step-by-step algorithm & data structure visualizers** (`<vz-algo>`), headless admonitions, card grids, Kanban boards, static & interactive step rails, zero-`eval` reactive sliders/formulas, Tufte sidenotes, scrollytelling, spotlight tours, and 1-click **Copy as Markdown** for LLMs. |
+| **Data, Specs & Code (24)** | `<vz-magic-code>`, `<vz-packet>`, `<vz-railroad>`, `<vz-sankey>`, `<vz-command>`, `<vz-api>`, `<vz-schema>`, `<vz-erd>`, `<vz-gantt>`, `<vz-tree>`, `<vz-kpi>`, `<vz-code>`, `<vz-diff>`, `<vz-table>`, `<vz-chart>`, `<vz-vega>`, `<vz-json>`, `<vz-cast>`, `<vz-cron>`, `<vz-math>`, `<vz-map>`, `<vz-icon>`, `pre.mermaid`, `bin/bake.py` | **Animated FLIP code evolution** (`<vz-magic-code>`), **RFC/Bytefield bit packets** (`<vz-packet>`), **EBNF syntax railroads** (`<vz-railroad>`), **proportional Sankey flows** (`<vz-sankey>`), synced CLI bars, 2-column HTTP API cards, DB schemas, Crow's Foot **ERDs**, project **Gantt** roadmaps, diffable file trees, zero-dep sparklines, Apache ECharts, Vega-Lite, MapLibre GL, KaTeX, asciinema, and 172 bundled Lucide icons. |
 
 ---
 
@@ -254,7 +254,7 @@ node bin/cli.mjs bake starters/blog.html -o /tmp/blog-static.html
 ## Community, Security & Licensing
 
 - **License**: [Apache License, Version 2.0](LICENSE) — Copyright 2026 Tan Nguyen. See [`NOTICE`](NOTICE).
-- **Third-Party Notices**: All 30 vendored libraries and 5 illustration/icon packs use permissive OSI, CC0, or OFL licenses — see [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md).
+- **Third-Party Notices**: All 30 vendored libraries and 5 illustration/icon packs use permissive OSI, CC0, or OFL licenses — see [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md). `<vz-motion>`'s 2-bone IK living explainer stage was inspired by Kamran Ahmed's [`stick-scene`](https://github.com/nilbuild/stick-scene) (MIT).
 - **Contributing**: See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 - **Changelog**: See [`CHANGELOG.md`](CHANGELOG.md).
 - **Security**: See [`SECURITY.md`](SECURITY.md).

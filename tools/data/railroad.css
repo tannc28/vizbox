@@ -1,0 +1,27 @@
+@layer vz.components {
+  vz-railroad {
+    display: block;
+    margin: .75rem 0;
+    font-family: var(--vz-sans);
+  }
+  .vzrr-frame {
+    position: relative;
+    border: 1px solid var(--vz-line);
+    border-radius: var(--vz-radius);
+    background: var(--vz-bg);
+    padding: .65rem .8rem;
+    overflow-x: auto;
+  }
+  .vzrr-svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
+  }
+  .vzrr-cap {
+    margin-top: .38rem;
+    font-size: 12px;
+    color: var(--vz-muted);
+    text-align: center;
+  }
+}

@@ -65,11 +65,21 @@ Set `data-shell="doc|blog|magazine|slides|bento|none"` and optional `data-theme=
 All VizBox styles live inside `@layer vz.*`, so ANY `<style>` you write overrides the kit cleanly without `!important`.
 Opt out of specific behaviors anytime via `data-chrome="none"`, `data-no-autolayout`, `data-no-autotable`, `data-no-persist`.
 
-## 2. Visual Decision Tree — Pick the Right Tool Fast (56 Tools)
+## 2. Visual Decision Tree — Pick the Right Tool Fast (66 Tools)
 
 | What you want to show | Markdown fence | HTML tag |
 |---|---|---|
 | **Studio vector illustrations** (Open Doodles, Humaaans, GitLab Tech Spots, Flowbite 3D) | ```` ```illust ```` (`name: doodle:coffee`) | `<vz-illust name="doodle:*\|human:*\|spot:*\|flowbite:*\|gitlab:*" tone="accent" height="200">` (46 offline CC0/MIT + 300+ CDN, auto Light/Dark, Export SVG/PNG) |
+| **Living 60fps 2-bone IK hand-drawn motion explainers** (scroll/click/loop Canvas scenes + choreography DSL) | ```` ```motion [cache\|queue\|binary-search\|ci-pipeline\|auth-cookie\|retry-storm] ```` | `<vz-motion preset="cache" play="view\|loop\|click" height="230">` or custom choreography DSL / `VZ.registerMotion()` |
+| **2.5D Isometric cloud & VPC architecture** (Isoflow style prisms, groups, animated traffic) | ```` ```iso [title="…"] ```` | `<vz-iso title="…" exportable>` (`group`, `node [client\|cdn\|gateway\|service\|db\|cache\|queue\|bucket\|k8s\|llm\|shield]`, `a -> b`) |
+| **Animated token-by-token code evolution** (Shiki Magic Move FLIP style, zero extra vendor bytes) | ```` ```magic-code js title="…" ```` | `<vz-magic-code lang="js" title="…">` (`--- Step Title \| note` blocks or `<section data-step>`) |
+| **Interactive learning / skill roadmap** (roadmap.sh style spine + branches with progress persistence) | ```` ```roadmap [title="…"] ```` | `<vz-roadmap title="…" storage="key" exportable>` (click nodes to cycle `todo -> learning -> done`) |
+| **Bit-accurate protocol packet / memory layout** (RFC / Bytefield style) | ```` ```packet bits=32 title="…" ```` | `<vz-packet bits="32" title="…" exportable>` (`0-15: Source Port (info)` or `+16: Length`) |
+| **Syntax / EBNF / regex railroad diagram** | ```` ```railroad [title="…"] ```` | `<vz-railroad title="…" exportable>` (`"SELECT" ( "DISTINCT" )? column ( "," column )* "FROM" table`) |
+| **Step-by-step data structure & algorithm visualizer** (`array`, `stack`, `queue`, `list`, `tree`) | ```` ```algo [title="…"] ```` | `<vz-algo title="…">` (`step "Label" : [values] \| hi=3 \| ok=5 \| dim=0,1 \| ptr=L:0,M:3 \| note="…"`) |
+| **Git branch, commit, merge & release tag graph** | ```` ```git [title="…"] ```` | `<vz-git title="…" exportable>` (`branch`, `commit "msg" tag="…"`, `checkout`, `merge src "msg"`) |
+| **Interactive clickable Finite State Machine** (XState / Stately Viz style live simulator) | ```` ```fsm [title="…"] ```` | `<vz-fsm title="…" exportable>` (`state Name (initial\|final\|tone)` + `A -> B : EVENT (tone)`) |
+| **Proportional Sankey flow diagram** (funnels, budgets, traffic, LLM token splits) | ```` ```sankey unit="k" title="…" ```` | `<vz-sankey title="…" unit="k" exportable>` (`Source -> Target : value (tone)`) |
 | **On-demand 3D scenes** (stacked architecture layers, 3D math/ML surface, network globe, `.glb` model) | ```` ```3d layers\|surface\|globe\|model ```` | `<vz-3d type="layers\|surface\|globe\|model" height="340">` (lazy-loads Three.js ESM from CDN + instant offline/print vector fallback) |
 | **Interactive collapsible mindmap** from indented bullets | ```` ```mindmap [both\|right] ```` | `<vz-mindmap layout="both\|right">` |
 | **Project roadmap / sprint / release Gantt chart** | ```` ```gantt ```` (`Label \| 2026-12-01..2026-12-06 \| 80% \| ok` or `W1..W4`) | `<vz-gantt today="2026-12-09">` |

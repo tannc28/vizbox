@@ -1,0 +1,50 @@
+@layer vz.components {
+  vz-iso {
+    display: block;
+    margin: .75rem 0;
+    font-family: var(--vz-sans);
+  }
+  .vziso-stage {
+    position: relative;
+    border: 1px solid var(--vz-line);
+    border-radius: var(--vz-radius);
+    background-color: var(--vz-surface);
+    background-image: radial-gradient(color-mix(in srgb, var(--vz-line-strong) 55%, transparent) 1px, transparent 1px);
+    background-size: 16px 16px;
+    padding: .5rem;
+    overflow: hidden;
+  }
+  .vziso-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .vziso-node {
+    cursor: pointer;
+    transition: opacity .15s ease, transform .15s ease;
+  }
+  .vziso-edge {
+    transition: opacity .15s ease;
+  }
+  .vziso-stage.has-hover .vziso-node:not(.is-hi),
+  .vziso-stage.has-hover .vziso-edge:not(.is-hi) {
+    opacity: .28;
+  }
+  @keyframes vziso-flow {
+    from { stroke-dashoffset: 24; }
+    to { stroke-dashoffset: 0; }
+  }
+  .vziso-pulse {
+    stroke-dasharray: 4 20;
+    animation: vziso-flow 1.4s linear infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .vziso-pulse { animation: none; display: none; }
+  }
+  .vziso-cap {
+    margin-top: .38rem;
+    font-size: 12px;
+    color: var(--vz-muted);
+    text-align: center;
+  }
+}

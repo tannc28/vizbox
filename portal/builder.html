@@ -115,11 +115,21 @@
       <label>Mode
         <select id="mode">
           <option value="scene">Scene / Editorial Characters</option>
+          <option value="motion">Living Motion Stage (IK Canvas)</option>
+          <option value="iso">Isometric 2.5D Cloud (Isoflow)</option>
           <option value="illust">Studio Illustrations (46+ SVGs)</option>
           <option value="diagram">Conceptual Diagram</option>
           <option value="flow">Multi-Zone Flow</option>
+          <option value="git">Git Branch &amp; Commit Graph</option>
+          <option value="fsm">Interactive State Machine (FSM)</option>
           <option value="mindmap">Interactive Mindmap</option>
           <option value="3d">On-Demand 3D Scene (Three.js)</option>
+          <option value="roadmap">Interactive Skill Roadmap</option>
+          <option value="algo">Algorithm &amp; Data Structure Stepper</option>
+          <option value="magic-code">Animated Code Evolution</option>
+          <option value="packet">Protocol Packet / Bit Layout</option>
+          <option value="railroad">Syntax / EBNF Railroad</option>
+          <option value="sankey">Proportional Sankey Flow</option>
           <option value="gantt">Project Gantt Roadmap</option>
           <option value="erd">Relational ERD (Crow's Foot)</option>
           <option value="board">Kanban / Matrix Board</option>
@@ -261,7 +271,10 @@
 <script>
 const VALID_THEMES = ['light', 'paper', 'mono', 'sepia', 'dark', 'blueprint'];
 const STYLE_MODES = new Set(['scene', 'diagram', 'flow']);
-const SVG_MODES = new Set(['scene', 'illust', 'diagram', 'flow', 'mindmap', 'gantt', 'erd']);
+const SVG_MODES = new Set([
+  'scene', 'iso', 'illust', 'diagram', 'flow', 'git', 'fsm',
+  'mindmap', 'roadmap', 'algo', 'packet', 'railroad', 'sankey', 'gantt', 'erd',
+]);
 
 const PRESETS = {
   scene: [
@@ -327,6 +340,47 @@ const PRESETS = {
   ],
   board: [
     { name: 'Roadmap Kanban', text: `col Backlog (muted)\n  - SQLite WASM pack | idea | Plugin\n  - Slide PDF helper | info | CLI\ncol In Progress (accent)\n  - Declarative 3D | accent | Three.js ESM\n  - Mindmap & Gantt | info | Zero-dep SVG\ncol Shipped (ok)\n  - Headless core.js | ok | 0% lock-in\n  - CLI + MCP Server | ok | Apache-2.0` },
+  ],
+  motion: [
+    { name: 'Preset: Cache Hit', text: `preset: cache` },
+    { name: 'Preset: Async Queue', text: `preset: queue` },
+    { name: 'Preset: Binary Search', text: `preset: binary-search` },
+    { name: 'Preset: CI Pipeline', text: `preset: ci-pipeline` },
+    { name: 'Preset: Auth Cookie', text: `preset: auth-cookie` },
+    { name: 'Preset: Retry Storm', text: `preset: retry-storm` },
+    { name: 'Custom Choreography DSL', text: `dur: 6\nwidth: 460\nactor dev at -150 label="Dev" tone=accent\nprop shelf kind=shelf at -40 label="Cache" tone=ok\nprop db kind=db at 150 label="Postgres" tone=info\n0.0..1.4 : dev walk -> db : "MISS 48ms" (bad)\n1.4..2.2 : dev grab "row #7" (warn)\n2.2..3.6 : dev walk -> shelf\n3.6..4.3 : dev place "cached" (ok)\n4.3..5.6 : dev celebrate "2ms HIT!" (ok)` },
+  ],
+  iso: [
+    { name: 'CloudEdge Architecture', text: `group edge "Edge Network" 0,0..1,2 tone=info\ngroup vpc  "Cloud VPC"    2,0..4,2 tone=accent\nnode web [client]  "Web App"   at 0,1 tone=info\nnode gw  [gateway] "API Gate"  at 2,1 tone=accent\nnode api [service] "Order API" at 3,0 tone=accent\nnode q   [queue]   "Kafka"     at 3,2 tone=warn\nnode db  [db]      "Postgres"  at 4,1 tone=ok\nweb -> gw  : "HTTPS" (info)\ngw  -> api : "gRPC" (accent)\napi -> db  : "TX" (ok)\napi -> q   : "Events" (warn, dashed)` },
+    { name: 'AI Inference Cluster', text: `group ingress "Ingress" 0,0..1,1 tone=info\ngroup gpu     "GPU Mesh" 2,0..4,1 tone=idea\nnode cli [client] "Agent SDK"  at 0,0 tone=info\nnode cdn [cdn]    "Edge Cache" at 1,1 tone=ok\nnode llm [llm]    "Model Pool" at 2,0 tone=idea\nnode vec [db]     "Vector DB"  at 3,1 tone=accent\nnode s3  [bucket] "Weights S3" at 4,0 tone=warn\ncli -> llm : "Prompt" (info)\nllm -> vec : "Top-k" (accent)\nllm -> s3  : "Checkpoints" (warn, dashed)\ncli -> cdn : "Static" (ok)` },
+  ],
+  'magic-code': [
+    { name: 'Sync -> Atomic Outbox', text: `--- 1. Sync call | Risk: slow webhook holds DB connection\nasync function place(cart) {\n  const order = await db.insert(cart);\n  await fraudApi.check(order);\n  return order;\n}\n--- 2. Idempotency key | Guard against duplicate retries\nasync function place(cart, key) {\n  const existing = await db.findByKey(key);\n  if (existing) return existing;\n  const order = await db.insert(cart, { key });\n  await fraudApi.check(order);\n  return order;\n}\n--- 3. Transactional outbox | Safe: atomic commit + async relay\nasync function place(cart, key) {\n  return db.tx(async (tx) => {\n    const order = await tx.insert(cart, { key });\n    await tx.outbox.enqueue('order.created', order.id);\n    return order;\n  });\n}` },
+  ],
+  roadmap: [
+    { name: 'Backend Engineer Path', text: `- Foundations (accent)\n  - HTTP & DNS [done] | Request lifecycle, TLS\n  - Linux & Networking [done] | Sockets, TCP/IP\n- Data & Storage (ok)\n  - Postgres Indexing [learning] | B-Tree, partial indexes\n  - Redis Caching | TTL, eviction, stampede\n- Distributed Systems (info)\n  - Transactional Outbox | Reliable async events\n  - Observability | Traces, p95 metrics, SLOs` },
+  ],
+  packet: [
+    { name: 'TCP Header (32-bit)', text: `0-15:    Source Port (info)\n16-31:   Destination Port (info)\n32-63:   Sequence Number (accent)\n64-95:   Acknowledgment Number (accent)\n96-99:   Offset (muted)\n100-105: Reserved (muted)\n106-111: Flags SYN/ACK (warn)\n112-127: Window Size (ok)` },
+    { name: 'Custom Binary Frame', text: `+8:  Magic 0x56 (accent)\n+8:  Version (info)\n+16: Payload Length (ok)\n+32: Stream ID (idea)\n+32: CRC-32 Checksum (warn)` },
+  ],
+  railroad: [
+    { name: 'SQL SELECT', text: `"SELECT" ( "DISTINCT" )? column ( "," column )* "FROM" table ( "WHERE" expr )?` },
+    { name: 'JSON Value', text: `string | number | "true" | "false" | "null" | ( "[" ( value ( "," value )* )? "]" )` },
+  ],
+  algo: [
+    { name: 'Binary Search', text: `type: array\nstep "Check midpoint"  : [2, 5, 8, 12, 16, 23, 38] | hi=3 | ptr=L:0,M:3,R:6 | note="12 < 23 -> discard left half"\nstep "Narrow to right" : [2, 5, 8, 12, 16, 23, 38] | dim=0,1,2,3 | hi=5 | ptr=L:4,M:5,R:6 | note="Compare index 5 (23)"\nstep "Match found!"    : [2, 5, 8, 12, 16, 23, 38] | dim=0,1,2,3 | ok=5 | ptr=M:5 | note="Found 23 in 2 comparisons"` },
+    { name: 'FIFO Queue Ops', text: `type: queue\nstep "Enqueue A, B" : [A, B] | hi=1 | note="Push onto tail"\nstep "Enqueue C"    : [A, B, C] | ok=2 | note="Tail advances"\nstep "Dequeue A"    : [B, C] | hi=0 | note="Pop from head"` },
+  ],
+  git: [
+    { name: 'Feature + Hotfix Merge', text: `branch main\ncommit "init repo" tag="v0.1.0"\nbranch feat/outbox\ncommit "add outbox table"\ncommit "relay worker"\ncheckout main\ncommit "hotfix timeout"\nmerge feat/outbox "merge outbox" tag="v0.2.0"` },
+  ],
+  fsm: [
+    { name: 'Checkout Payment FSM', text: `state Idle (initial)\nstate Authorizing (info)\nstate Paid (ok, final)\nstate Failed (bad)\nIdle -> Authorizing : SUBMIT\nAuthorizing -> Paid : CAPTURE (ok)\nAuthorizing -> Failed : DECLINE (bad)\nFailed -> Authorizing : RETRY (warn)` },
+  ],
+  sankey: [
+    { name: 'SaaS Funnel Flow', text: `Organic  -> Signups : 42 (accent)\nReferral -> Signups : 18 (info)\nSignups  -> Active  : 38 (ok)\nSignups  -> Churned : 22 (muted)\nActive   -> Paid    : 14 (ok)\nActive   -> Free    : 24 (info)` },
+    { name: 'LLM Token Budget', text: `Context -> System   : 12 (info)\nContext -> History  : 34 (accent)\nContext -> ToolDocs : 18 (idea)\nHistory -> Cached   : 26 (ok)\nHistory -> Uncached : 8 (warn)\nToolDocs -> Cached  : 14 (ok)` },
   ],
 };
 
@@ -528,6 +582,85 @@ const bootBuilder = async () => {
         pic,
       };
     }
+    if (mode === 'motion') {
+      const m = srcEl.value.trim().match(/^preset\s*:\s*([a-z0-9-]+)$/i);
+      if (m) {
+        const p = m[1].toLowerCase();
+        return {
+          html: `<vz-motion preset="${VZ.esc(p)}" play="loop" height="240"></vz-motion>`,
+          md: `\`\`\`motion ${p} play=loop height=240\n\`\`\``,
+          pic,
+        };
+      }
+      return {
+        html: `<vz-motion play="loop" height="240">\n  <script type="text/plain">\n${safe}\n  <\/script>\n</vz-motion>`,
+        md: `\`\`\`motion play=loop height=240\n${srcEl.value}\n\`\`\``,
+        pic,
+      };
+    }
+    if (mode === 'iso') {
+      return {
+        html: `<vz-iso title="Isometric Architecture" exportable>\n  <script type="text/plain">\n${safe}\n  <\/script>\n</vz-iso>`,
+        md: `\`\`\`iso title="Isometric Architecture"\n${srcEl.value}\n\`\`\``,
+        pic,
+      };
+    }
+    if (mode === 'magic-code') {
+      return {
+        html: `<vz-magic-code lang="js" title="Code Evolution">\n  <script type="text/plain">\n${safe}\n  <\/script>\n</vz-magic-code>`,
+        md: `\`\`\`magic-code js title="Code Evolution"\n${srcEl.value}\n\`\`\``,
+        pic,
+      };
+    }
+    if (mode === 'roadmap') {
+      return {
+        html: `<vz-roadmap title="Learning Roadmap" exportable>\n  <script type="text/plain">\n${safe}\n  <\/script>\n</vz-roadmap>`,
+        md: `\`\`\`roadmap title="Learning Roadmap"\n${srcEl.value}\n\`\`\``,
+        pic,
+      };
+    }
+    if (mode === 'packet') {
+      return {
+        html: `<vz-packet title="Protocol Layout" bits="32" exportable>\n  <script type="text/plain">\n${safe}\n  <\/script>\n</vz-packet>`,
+        md: `\`\`\`packet bits=32 title="Protocol Layout"\n${srcEl.value}\n\`\`\``,
+        pic,
+      };
+    }
+    if (mode === 'railroad') {
+      return {
+        html: `<vz-railroad title="Syntax Grammar" exportable>\n  <script type="text/plain">\n${safe}\n  <\/script>\n</vz-railroad>`,
+        md: `\`\`\`railroad title="Syntax Grammar"\n${srcEl.value}\n\`\`\``,
+        pic,
+      };
+    }
+    if (mode === 'algo') {
+      return {
+        html: `<vz-algo title="Algorithm Stepper">\n  <script type="text/plain">\n${safe}\n  <\/script>\n</vz-algo>`,
+        md: `\`\`\`algo title="Algorithm Stepper"\n${srcEl.value}\n\`\`\``,
+        pic,
+      };
+    }
+    if (mode === 'git') {
+      return {
+        html: `<vz-git title="Git History" exportable>\n  <script type="text/plain">\n${safe}\n  <\/script>\n</vz-git>`,
+        md: `\`\`\`git title="Git History"\n${srcEl.value}\n\`\`\``,
+        pic,
+      };
+    }
+    if (mode === 'fsm') {
+      return {
+        html: `<vz-fsm title="Interactive State Machine" exportable>\n  <script type="text/plain">\n${safe}\n  <\/script>\n</vz-fsm>`,
+        md: `\`\`\`fsm title="Interactive State Machine"\n${srcEl.value}\n\`\`\``,
+        pic,
+      };
+    }
+    if (mode === 'sankey') {
+      return {
+        html: `<vz-sankey title="Flow Breakdown" unit="k" exportable>\n  <script type="text/plain">\n${safe}\n  <\/script>\n</vz-sankey>`,
+        md: `\`\`\`sankey title="Flow Breakdown" unit="k"\n${srcEl.value}\n\`\`\``,
+        pic,
+      };
+    }
     const title = ttitleEl.value.trim();
     const tAttr = title ? ` title="${VZ.esc(title)}"` : '';
     const tMd = title ? ` title="${title}"` : '';
@@ -625,7 +758,13 @@ const bootBuilder = async () => {
 
   function findExportSvg() {
     if (!SVG_MODES.has(modeEl.value)) return null;
-    return outEl.querySelector('vz-scene svg, vz-illust svg, vz-diagram svg, vz-flow svg.df-edges, vz-flow svg:not(.ico)');
+    return outEl.querySelector(
+      'vz-scene svg, vz-illust svg, vz-diagram svg, vz-flow svg.df-edges, vz-flow svg:not(.ico), '
+      + 'vz-mindmap svg:not(.ico), vz-gantt svg:not(.ico), vz-erd svg:not(.ico), '
+      + 'vz-iso svg:not(.ico), vz-roadmap svg:not(.ico), vz-packet svg:not(.ico), '
+      + 'vz-railroad svg:not(.ico), vz-algo svg:not(.ico), vz-git svg:not(.ico), '
+      + 'vz-fsm svg:not(.ico), vz-sankey svg:not(.ico)'
+    );
   }
 
   const queue = () => { clearTimeout(timer); timer = setTimeout(renderPreview, 180); };

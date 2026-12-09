@@ -171,6 +171,31 @@ In Markdown: ```kpi fence. Zero external dependencies: renders smooth inline SVG
 with subtle area fill, tabular-nums values, and ok/warn/bad/info delta pills.
 ```
 
+## vz-magic-code
+
+```text
+vz-magic-code — animated token-by-token code evolution (Shiki Magic Move style, powered by existing hljs).
+<vz-magic-code lang="js" title="OrderService.js">
+  <script type="text/plain">
+    --- 1. Sync call | Risk: slow webhook holds DB lock
+    async function place(cart) {
+      const order = await db.insert(cart);
+      await fraudApi.check(order);
+      return order;
+    }
+    --- 2. Transactional outbox | Safe: atomic commit + async relay
+    async function place(cart, key) {
+      return db.tx(async (tx) => {
+        const order = await tx.insert(cart, { key });
+        await tx.outbox.enqueue('order.created', order.id);
+        return order;
+      });
+    }
+  </script>
+</vz-magic-code>
+In Markdown: ```magic-code js title="OrderService.js". Zero extra vendor bytes; smooth FLIP token morphing.
+```
+
 ## vz-map
 
 ```text
@@ -201,6 +226,55 @@ basemap="openfreemap" (default, free vector tiles, needs network; falls back to 
 vz-math — a LaTeX formula, inline or as a block.
 <vz-math>\frac{a}{b}</vz-math> inline, or <vz-math display>…</vz-math> as a centred block. KaTeX syntax.
 The page must start with <!doctype html> (KaTeX refuses quirks mode).
+```
+
+## vz-packet
+
+```text
+vz-packet — bit-accurate SVG binary protocol packet & memory layout diagram (RFC / Bytefield style).
+<vz-packet [title="TCP Header"] [bits="32"] [exportable]>
+  <script type="text/plain">
+    0-15:  Source Port (info)
+    16-31: Destination Port (info)
+    32-63: Sequence Number (accent)
+    64-95: Acknowledgment Number (accent)
+    96-99: Offset (muted)
+    100-105: Reserved (muted)
+    106-111: Flags SYN/ACK (warn)
+    112-127: Window Size (ok)
+  </script>
+</vz-packet>
+Also supports +N width shorthand (`+16: Source Port (info)`). In Markdown: ```packet bits=32 title="…".
+```
+
+## vz-railroad
+
+```text
+vz-railroad — pure-SVG syntax, EBNF & regex railroad diagram (Tab Atkins style).
+<vz-railroad [title="SQL SELECT"] [exportable]>
+  <script type="text/plain">
+    "SELECT" ( "DISTINCT" )? column ( "," column )* "FROM" table ( "WHERE" expr )?
+  </script>
+</vz-railroad>
+Supports sequences, choices ( A | B ), optional ?, zero-or-more *, one-or-more +, "terminal" pills & non-terminal boxes.
+In Markdown: ```railroad [title="…"]. Zero dependencies, crisp standalone SVG & 2x PNG export.
+```
+
+## vz-sankey
+
+```text
+vz-sankey — zero-dependency pure-SVG proportional Sankey flow diagram (funnels, budgets, LLM tokens, traffic).
+<vz-sankey [title="Monthly Traffic & Conversion"] [unit="k"] [exportable]>
+  <script type="text/plain">
+    Organic  -> Signups : 42 (accent)
+    Referral -> Signups : 18 (info)
+    Signups  -> Active  : 38 (ok)
+    Signups  -> Churned : 22 (muted)
+    Active   -> Paid    : 14 (ok)
+    Active   -> Free    : 24 (info)
+  </script>
+</vz-sankey>
+In Markdown: ```sankey [title="…"] [unit="…"]. Auto-lays out columns, draws proportional Bezier ribbons, hover tooltips & SVG export.
 ```
 
 ## vz-schema
