@@ -164,7 +164,7 @@
     background: var(--vz-ok-bg); color: var(--vz-ok); border: 1px solid var(--vz-ok-line); white-space: nowrap;
   }
   .stage-view { padding: .7rem .8rem; flex: 1; min-width: 0; }
-  .stage-view vz-3d, .stage-view vz-flow, .stage-view vz-mindmap, .stage-view vz-state { margin: 0 !important; }
+  .stage-view vz-3d, .stage-view vz-flow, .stage-view vz-iso, .stage-view vz-mindmap, .stage-view vz-state { margin: 0 !important; }
   .stage-code-wrap {
     border-top: 1px solid var(--vz-line); background: var(--vz-surface);
     padding: .46rem .75rem; display: flex; align-items: flex-start; justify-content: space-between; gap: .6rem;
@@ -429,19 +429,21 @@
           </div>
 
           <div id="hero-pane-iso" hidden>
-            <vz-iso title="CloudEdge 2.5D Architecture" exportable>
+            <vz-iso title="Commerce Microservices (2.5D)" exportable>
               <script type="text/plain">
-                group edge "Edge" 0,0..1,2 tone=info
-                group vpc  "Cloud VPC" 2,0..4,2 tone=accent
-                node web [client]  "Web App"  at 0,1 tone=info
-                node gw  [gateway] "API Gate" at 2,1 tone=accent
-                node api [service] "Order API" at 3,0 tone=accent
-                node q   [queue]   "Kafka"    at 3,2 tone=warn
-                node db  [db]      "Postgres" at 4,1 tone=ok
-                web -> gw  : "HTTPS" (info)
-                gw  -> api : "gRPC" (accent)
-                api -> db  : "TX" (ok)
-                api -> q   : "Events" (warn, dashed)
+                group mesh "Commerce Mesh" 3,0..5,4 tone=accent
+                node users [crowd]   "Shoppers" at 0,2 tone=info
+                node gw    [gateway] "API Gate" at 2,2 tone=accent badge="99.9% SLA"
+                node cat   [service] "Catalog"  at 4,0 tone=info
+                node ord   [cart]    "Orders"   at 4,2 tone=warn
+                node pay   [card]    "Payments" at 4,4 tone=idea
+                node db    [db]      "Postgres" at 6,2 tone=ok
+                users -> gw  : "HTTPS" (request)
+                gw    -> cat : "cached · 5m" (response)
+                gw    -> ord : "checkout" (request)
+                gw    -> pay : "charge" (request)
+                ord   -> db  : "write TX" (write)
+                pay   -> db  : "ledger" (write)
               </script>
             </vz-iso>
           </div>
@@ -597,8 +599,8 @@ api -&gt; db : "2. Commit TX" (ok)
         </div>
       </article>
 
-      <!-- 2c. 2.5D Isometric Cloud Architecture -->
-      <article class="tb-card span-6" data-cat="illustrate" data-tags="vz-iso isometric 2.5d cloud isoflow vpc kubernetes infrastructure svg">
+      <!-- 2c. 2.5D Isometric Cloud Architecture & 3-Step Walkthrough -->
+      <article class="tb-card span-6" data-cat="illustrate" data-tags="vz-iso isometric 2.5d cloud walkthrough scaling kpi cluster load packets architecture svg">
         <div class="tb-ch">
           <h3>Isometric 2.5D Cloud Architecture</h3><code>&lt;vz-iso&gt;</code>
           <span class="tb-sp"></span>
@@ -608,30 +610,92 @@ api -&gt; db : "2. Commit TX" (ok)
         </div>
         <div class="tb-cb">
           <div data-pane="live">
-            <vz-iso title="CloudEdge VPC" exportable>
+            <vz-iso title="Capacity Scaling Walkthrough" exportable>
               <script type="text/plain">
-                group edge "Edge Network" 0,0..1,2 tone=info
-                group vpc  "Cloud VPC"    2,0..4,2 tone=accent
-                node web [client]  "Web App"    at 0,1 tone=info
-                node gw  [gateway] "API Gate"   at 2,1 tone=accent
-                node api [service] "Order API"  at 3,0 tone=accent
-                node q   [queue]   "Kafka"      at 3,2 tone=warn
-                node db  [db]      "Postgres"   at 4,1 tone=ok
-                web -> gw  : "HTTPS" (info)
-                gw  -> api : "gRPC" (accent)
-                api -> db  : "TX" (ok)
-                api -> q   : "Events" (warn, dashed)
+                step "One server?" badge=PROBLEM
+                explain "A single web server handles average traffic fine, until evening spikes push CPU into the red."
+                tip "Size for 3x peak concurrency rather than 24-hour averages."
+                kpi "DAILY USERS" "12M" info
+                kpi "AVG REQ/S" "2,800" accent
+                kpi "SERVER LOAD" "85%" bad
+                note "THE BRIEF" : 12M daily active users | ~2,800 avg req/sec | Peak bursts hit 8,400/s
+                node users [crowd]  "12M users"  at 0,1 tone=info
+                node srv   [server] "Web Server" at 3,1 tone=warn load=85% badge="! enough?"
+                node db    [db]     "Postgres"   at 6,1 tone=ok load=64%
+                users -> srv : "HTTPS" (request)
+                srv   -> db  : "SQL reads" (write)
+
+                step "Add Read Cache" badge=TECHNIQUE
+                explain "Placing Redis in front of Postgres serves hot product reads from memory, cutting app load in half."
+                tip "Cache-aside with a 5-minute TTL absorbs over 80% of repeated catalog reads."
+                change + Added Redis read cache layer
+                change ~ Web Server load dropped 85% -> 42%
+                kpi "DAILY USERS" "12M" info
+                kpi "CACHE HIT" "82%" ok
+                kpi "SERVER LOAD" "42%" ok
+                note "READ PATH" : 82% served in <2 ms | DB read IOPS cut 4x | TTL = 5 min
+                node users [crowd]  "12M users"  at 0,1 tone=info
+                node srv   [server] "Web Server" at 3,1 tone=accent load=42% badge="healthy"
+                node cache [cache]  "Redis"      at 5,0 tone=ok load=28%
+                node db    [db]     "Postgres"   at 5,2 tone=info load=31%
+                users -> srv   : "HTTPS" (request)
+                srv   -> cache : "cached · 5m" (response)
+                srv   -> db    : "cache miss" (write)
+
+                step "Scale to Cluster" badge=SOLUTION
+                explain "An edge load balancer spreads requests across a 6-node stateless web cluster with zero single point of failure."
+                tip "Keep sessions in Redis so web nodes can scale out or drain cleanly."
+                change + Added Load Balancer at the edge
+                change + Scaled Web Tier to 6 stateless nodes
+                change - Removed single-server bottleneck
+                kpi "DAILY USERS" "12M" info
+                kpi "WEB NODES" "6x" accent
+                kpi "CLUSTER LOAD" "58%" ok
+                note "RESULT" : Zero single point of failure | 3x burst headroom | Sub-40ms p95
+                node users [crowd]   "12M users"     at 0,1 tone=info
+                node lb    [gateway] "Load Balancer" at 2,1 tone=accent
+                node web   [cluster] "Web Tier"      at 5,1 tone=accent count=6 load=58% badge="6x nodes"
+                node cache [cache]   "Redis"         at 8,0 tone=ok load=34%
+                node db    [db]      "Postgres"      at 8,2 tone=ok load=38%
+                users -> lb    : "HTTPS" (request)
+                lb    -> web   : "round-robin" (request)
+                web   -> cache : "hit · 2ms" (response)
+                web   -> db    : "write TX" (write)
               </script>
             </vz-iso>
           </div>
-          <pre class="tb-code" data-pane="code">&lt;vz-iso title="CloudEdge VPC" exportable&gt;
+          <pre class="tb-code" data-pane="code">&lt;vz-iso title="Capacity Scaling Walkthrough" exportable&gt;
   &lt;script type="text/plain"&gt;
-group edge "Edge Network" 0,0..1,2 tone=info
-group vpc  "Cloud VPC"    2,0..4,2 tone=accent
-node web [client]  "Web App"   at 0,1 tone=info
-node gw  [gateway] "API Gate"  at 2,1 tone=accent
-node db  [db]      "Postgres"  at 4,1 tone=ok
-web -&gt; gw : "HTTPS" (info)
+step "One server?" badge=PROBLEM
+explain "A single web server saturates during evening traffic spikes."
+kpi "DAILY USERS" "12M" info
+kpi "AVG REQ/S" "2,800" accent
+note "THE BRIEF" : 12M daily active users | ~2,800 avg req/sec
+node users [crowd]  "12M users"  at 0,1 tone=info
+node srv   [server] "Web Server" at 3,1 tone=warn load=85% badge="! enough?"
+node db    [db]     "Postgres"   at 6,1 tone=ok
+users -&gt; srv : "HTTPS" (request)
+srv   -&gt; db  : "SQL reads" (write)
+
+step "Add Read Cache" badge=TECHNIQUE
+change + Added Redis read cache layer
+change ~ Web Server load dropped 85% -&gt; 42%
+node users [crowd]  "12M users"  at 0,1 tone=info
+node srv   [server] "Web Server" at 3,1 tone=accent load=42%
+node cache [cache]  "Redis"      at 5,0 tone=ok
+node db    [db]     "Postgres"   at 5,2 tone=info
+users -&gt; srv   : "HTTPS" (request)
+srv   -&gt; cache : "cached · 5m" (response)
+
+step "Scale to Cluster" badge=SOLUTION
+change + Added Load Balancer + 6-node Web Tier
+node users [crowd]   "12M users"     at 0,1 tone=info
+node lb    [gateway] "Load Balancer" at 2,1 tone=accent
+node web   [cluster] "Web Tier"      at 5,1 tone=accent count=6 load=58%
+node db    [db]      "Postgres"      at 8,2 tone=ok
+users -&gt; lb  : "HTTPS" (request)
+lb    -&gt; web : "round-robin" (request)
+web   -&gt; db  : "write TX" (write)
   &lt;/script&gt;
 &lt;/vz-iso&gt;</pre>
         </div>
@@ -1073,10 +1137,10 @@ res 201 { "id": "ord_981", "status": "PAID", "totalUsd": 48.00 }
         </div>
       </article>
 
-      <!-- 11. Studio Vector Illustrations (46 Offline + 300+ CDN) -->
-      <article class="tb-card span-12" data-cat="illustrate" data-tags="vz-illust open doodles humaaans gitlab spots flowbite 3d svg">
+      <!-- 11. Studio Vector Illustrations (58 Offline + 2,200+ On-Demand CDN across 8 Packs) -->
+      <article class="tb-card span-12" data-cat="illustrate" data-tags="vz-illust open doodles humaaans gitlab spots flowbite 3d open peeps illlustrations vjy carbon pictograms custom svg url">
         <div class="tb-ch">
-          <h3>46 Offline Studio Illustrations + 300+ CDN Scenes (Click any tile to copy)</h3><code>&lt;vz-illust&gt;</code>
+          <h3>58 Offline Studio Illustrations + 2,200+ On-Demand CDN Scenes across 8 Packs (Click any tile to copy)</h3><code>&lt;vz-illust&gt;</code>
           <span class="tb-sp"></span>
           <div class="tb-seg"><button type="button" class="on" data-v="live">Live</button><button type="button" data-v="code">Code</button></div>
           <button type="button" class="vz-btn sm" data-copy-code>Copy</button>
@@ -1085,17 +1149,28 @@ res 201 { "id": "ord_981", "status": "PAID", "totalUsd": 48.00 }
           <div data-pane="live">
             <div class="ill-row">
               <div class="ill-tile" data-copy-raw='<vz-illust name="doodle:sitting-reading" tone="accent" height="180"></vz-illust>' data-msg="Copied doodle:sitting-reading"><vz-illust name="doodle:sitting-reading" height="92" exportable="false"></vz-illust><b>Deep Work</b><span>doodle:sitting-reading</span></div>
-              <div class="ill-tile" data-copy-raw='<vz-illust name="doodle:coffee" tone="accent" height="180"></vz-illust>' data-msg="Copied doodle:coffee"><vz-illust name="doodle:coffee" height="92" exportable="false"></vz-illust><b>Recharge</b><span>doodle:coffee</span></div>
+              <div class="ill-tile" data-copy-raw='<vz-illust name="doodle:dancing" tone="idea" height="180"></vz-illust>' data-msg="Copied doodle:dancing"><vz-illust name="doodle:dancing" tone="idea" height="92" exportable="false"></vz-illust><b>Open Doodles CDN</b><span>doodle:dancing</span></div>
               <div class="ill-tile" data-copy-raw='<vz-illust name="human:standing-5" tone="accent" height="180"></vz-illust>' data-msg="Copied human:standing-5"><vz-illust name="human:standing-5" height="92" exportable="false"></vz-illust><b>Product Lead</b><span>human:standing-5</span></div>
-              <div class="ill-tile" data-copy-raw='<vz-illust name="human:sitting-1" tone="accent" height="180"></vz-illust>' data-msg="Copied human:sitting-1"><vz-illust name="human:sitting-1" height="92" exportable="false"></vz-illust><b>Laptop Build</b><span>human:sitting-1</span></div>
               <div class="ill-tile" data-copy-raw='<vz-illust name="spot:pipeline" tone="accent" height="180"></vz-illust>' data-msg="Copied spot:pipeline"><vz-illust name="spot:pipeline" height="92" exportable="false"></vz-illust><b>CI Pipeline</b><span>spot:pipeline</span></div>
               <div class="ill-tile" data-copy-raw='<vz-illust name="spot:ai" tone="accent" height="180"></vz-illust>' data-msg="Copied spot:ai"><vz-illust name="spot:ai" height="92" exportable="false"></vz-illust><b>AI Catalog</b><span>spot:ai</span></div>
+              <div class="ill-tile" data-copy-raw='<vz-illust name="flowbite:woman-rocket-flying" height="200"></vz-illust>' data-msg="Copied flowbite:woman-rocket-flying"><vz-illust name="flowbite:woman-rocket-flying" height="92" exportable="false"></vz-illust><b>Flowbite 3D</b><span>flowbite:woman-rocket-flying</span></div>
+              <div class="ill-tile" data-copy-raw='<vz-illust name="vjy:coding" height="200"></vz-illust>' data-msg="Copied vjy:coding"><vz-illust name="vjy:coding" height="92" exportable="false"></vz-illust><b>illlustrations.co</b><span>vjy:coding</span></div>
+              <div class="ill-tile" data-copy-raw='<vz-illust name="peep:standing-1" height="200"></vz-illust>' data-msg="Copied peep:standing-1"><vz-illust name="peep:standing-1" height="92" exportable="false"></vz-illust><b>Open Peeps</b><span>peep:standing-1</span></div>
+              <div class="ill-tile" data-copy-raw='<vz-illust name="carbon:kubernetes" tone="accent" height="160"></vz-illust>' data-msg="Copied carbon:kubernetes"><vz-illust name="carbon:kubernetes" tone="accent" height="92" exportable="false"></vz-illust><b>IBM Carbon</b><span>carbon:kubernetes</span></div>
+              <div class="ill-tile" data-copy-raw='<vz-illust name="gitlab:empty-state/empty-agent-sessions-md" tone="info" height="180"></vz-illust>' data-msg="Copied gitlab:empty-state/empty-agent-sessions-md"><vz-illust name="gitlab:empty-state/empty-agent-sessions-md" tone="info" height="92" exportable="false"></vz-illust><b>GitLab Pajamas</b><span>gitlab:empty-agent-sessions</span></div>
+              <div class="ill-tile" data-copy-raw='<vz-illust name="flowbite:woman-working-servers" height="200"></vz-illust>' data-msg="Copied flowbite:woman-working-servers"><vz-illust name="flowbite:woman-working-servers" height="92" exportable="false"></vz-illust><b>Server Ops 3D</b><span>flowbite:woman-working-servers</span></div>
+              <div class="ill-tile" data-copy-raw='<vz-illust src="https://cdn.jsdelivr.net/npm/@gitlab/svgs@3.175.0/dist/illustrations/rocket-launch-md.svg" height="160"></vz-illust>' data-msg="Copied custom SVG src"><vz-illust src="https://cdn.jsdelivr.net/npm/@gitlab/svgs@3.175.0/dist/illustrations/rocket-launch-md.svg" height="92" exportable="false"></vz-illust><b>Custom SVG URL</b><span>src="https://…svg"</span></div>
             </div>
           </div>
-          <pre class="tb-code" data-pane="code">&lt;vz-illust name="doodle:sitting-reading" tone="accent" height="180"&gt;&lt;/vz-illust&gt;
-&lt;vz-illust name="human:standing-5" tone="ok" height="180"&gt;&lt;/vz-illust&gt;
-&lt;vz-illust name="spot:pipeline" height="160"&gt;&lt;/vz-illust&gt;
-&lt;vz-illust name="flowbite:woman-working-servers" height="220"&gt;&lt;/vz-illust&gt;</pre>
+          <pre class="tb-code" data-pane="code">&lt;!-- 8 permissive CC0/MIT/Apache-2.0 packs (58 offline + 2,200+ on-demand CDN) --&gt;
+&lt;vz-illust name="doodle:dancing" tone="idea" height="200"&gt;&lt;/vz-illust&gt;
+&lt;vz-illust name="vjy:coding" height="200"&gt;&lt;/vz-illust&gt;
+&lt;vz-illust name="peep:standing-1" height="200"&gt;&lt;/vz-illust&gt;
+&lt;vz-illust name="carbon:kubernetes" tone="accent" height="160"&gt;&lt;/vz-illust&gt;
+&lt;vz-illust name="flowbite:woman-rocket-flying" height="200"&gt;&lt;/vz-illust&gt;
+&lt;vz-illust name="gitlab:empty-state/empty-agent-sessions-md" tone="info" height="180"&gt;&lt;/vz-illust&gt;
+&lt;!-- Or render any custom SVG URL (or register a pack via VZ.registerIllustPack) --&gt;
+&lt;vz-illust src="https://cdn.jsdelivr.net/npm/@gitlab/svgs@3.175.0/dist/illustrations/rocket-launch-md.svg" height="160"&gt;&lt;/vz-illust&gt;</pre>
         </div>
       </article>
 
@@ -1151,9 +1226,9 @@ const HERO_SNIPPETS = {
     dsl: `<vz-motion preset="cache" play="loop" height="248"></vz-motion>\n<!-- Presets: cache | queue | binary-search | ci-pipeline | retry-storm -->\n<!-- Or write a 10-line choreography DSL / VZ.registerMotion() -->`,
   },
   iso: {
-    tok: '11 lines · ~110 tokens',
+    tok: '13 lines · ~135 tokens',
     studio: 'iso',
-    dsl: `group edge "Edge" 0,0..1,2 tone=info\ngroup vpc  "Cloud VPC" 2,0..4,2 tone=accent\nnode web [client]  "Web App"  at 0,1 tone=info\nnode gw  [gateway] "API Gate" at 2,1 tone=accent\nnode api [service] "Order API" at 3,0 tone=accent\nnode q   [queue]   "Kafka"    at 3,2 tone=warn\nnode db  [db]      "Postgres" at 4,1 tone=ok\nweb -> gw : "HTTPS" (info)\napi -> db : "TX" (ok)`,
+    dsl: `group mesh "Commerce Mesh" 3,0..5,4 tone=accent\nnode users [crowd]   "Shoppers" at 0,2 tone=info\nnode gw    [gateway] "API Gate" at 2,2 tone=accent badge="99.9% SLA"\nnode cat   [service] "Catalog"  at 4,0 tone=info\nnode ord   [cart]    "Orders"   at 4,2 tone=warn\nnode pay   [card]    "Payments" at 4,4 tone=idea\nnode db    [db]      "Postgres" at 6,2 tone=ok\nusers -> gw  : "HTTPS" (request)\ngw    -> cat : "cached · 5m" (response)\ngw    -> ord : "checkout" (request)\ngw    -> pay : "charge" (request)\nord   -> db  : "write TX" (write)\npay   -> db  : "ledger" (write)`,
   },
   flow: {
     tok: '9 lines · ~92 tokens',
@@ -1220,9 +1295,9 @@ const DIAGRAMS = {
 };
 
 const TOOLS = [
-  ['<vz-illust>', 'illustrate', 'name="doodle:*|human:*|spot:*|flowbite:*"', '46 offline CC0/MIT studio illustrations (Open Doodles, Humaaans, GitLab Spots) + 300+ CDN scenes', '<vz-illust name="doodle:sitting-reading" tone="accent" height="200" caption="Focus time"></vz-illust>'],
+  ['<vz-illust>', 'illustrate', 'name="doodle:*|human:*|spot:*|flowbite:*|gitlab:*|peep:*|vjy:*|carbon:*" | src="…svg"', '58 offline CC0/MIT SVGs + 2,200+ on-demand CDN scenes across 8 permissive packs + custom SVG URLs & VZ.registerIllustPack()', '<vz-illust name="vjy:coding" height="200" caption="illlustrations.co (MIT)"></vz-illust>'],
   ['<vz-motion>', 'illustrate', '```motion [preset] | play="view|loop|click"', '60fps living hand-drawn 2-bone IK Canvas explainer stage (6 presets + choreography DSL + VZ.registerMotion)', '<vz-motion preset="cache" play="loop" height="230"></vz-motion>'],
-  ['<vz-iso>', 'illustrate', '```iso | group + node [client|gw|service|db|queue|llm]', 'Pure-SVG 2.5D isometric cloud & infrastructure architecture (Isoflow style) with animated links & SVG/PNG export', '<vz-iso title="Cloud VPC" exportable>\n  <script type="text/plain">\ngroup vpc "Cloud VPC" 0,0..2,1 tone=accent\nnode gw [gateway] "API Gate" at 0,0 tone=accent\nnode db [db] "Postgres" at 2,1 tone=ok\ngw -> db : "SQL" (ok)\n  <\/script>\n</vz-iso>'],
+  ['<vz-iso>', 'illustrate', '```iso | node [crowd|cluster|gateway|server|db|cache] + load= + kpi + note + step', 'Pure-SVG tactile 2.5D isometric blocks with animated packets, load bars, KPIs, notes & multi-step interactive walkthroughs', '<vz-iso title="Microservices Mesh" exportable>\n  <script type="text/plain">\ngroup mesh "Services" 2,0..4,2 tone=accent\nnode users [crowd]   "Shoppers" at 0,1 tone=info\nnode gw    [gateway] "API Gate" at 2,1 tone=accent badge="99.9% SLA"\nnode db    [db]      "Postgres" at 4,1 tone=ok load=42%\nusers -> gw : "HTTPS" (request)\ngw    -> db : "write TX" (write)\n  <\/script>\n</vz-iso>'],
   ['<vz-scene>', 'illustrate', '```scene clean|sketch strip', 'Editorial vector characters (hair, glasses, tailored outfits), 16 poses, comic strips & ROI stages', '<vz-scene style="clean" layout="strip" cols="2">\n  <vz-panel title="Before"><vz-actor hair="short" pose="tired" at="50,70" say="Stuck..."></vz-actor></vz-panel>\n  <vz-panel title="After"><vz-actor hair="bob" pose="celebrate" at="50,70" tone="ok" say="Shipped!"></vz-actor></vz-panel>\n</vz-scene>'],
   ['<vz-diagram>', 'illustrate', '```diagram cycle|iceberg|scale|venn', '7 conceptual diagrams (cycle, iceberg, quadrant, pyramid, funnel, venn, scale)', '<vz-diagram type="cycle" style="clean" title="Loop">\n  <script type="text/plain">\n1. Plan | Define scope\n2. Build | Ship small\n3. Measure | Watch traces\n  <\/script>\n</vz-diagram>'],
   ['<vz-mindmap>', 'illustrate', '```mindmap [both|right]', 'Zero-dep interactive collapsible vector mindmap from indented Markdown bullets', '<vz-mindmap layout="both">\n  <script type="text/plain">\nVizBox\n  - Headless Core (accent)\n    - Zero lock-in\n  - AI Native (ok)\n    - MCP + CLI\n  <\/script>\n</vz-mindmap>'],

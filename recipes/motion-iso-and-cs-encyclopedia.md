@@ -27,23 +27,110 @@ prop db kind=db at 150 label="Postgres" tone=info
 ```
 ````
 
-## 2. 2.5D Isometric Cloud Architecture (`vz-iso`)
+## 2. Tactile 2.5D Isometric Architecture & Interactive Walkthroughs (`vz-iso`)
+
+Pure-SVG tactile 2.5D isometric blocks on an isometric diamond grid with soft drop shadows, bespoke icons (`crowd`, `cluster`, `laptop`, `phone`, `gateway`, `server`, `service`, `cart`, `card`, `db`, `cache`, `queue`, `cdn`, `shield`, `llm`, `bucket`), custom extensibility (`icon="cpu|svg:<path/>|#dom-id|emoji:🚀|https://…"`, `shape=cube|slab|cylinder|stack|tall|wide|pill`, `color="#hex"` on nodes & groups, plus JS hooks `VZ.registerIsoIcon()` & `VZ.registerIsoKind()`), animated packet traffic (`request`, `response`, `write`, `failed`, `handshake`), node `load=` bars, floating `badge=` pills, `kpi` metric cards, docked `note` cards, and optional multi-step walkthroughs (`step`, `explain`, `tip`, `change +|-|~`).
+
+### Single-frame tactile microservices mesh
 
 ````markdown
-```iso title="CloudEdge VPC Architecture"
-group edge "Edge Network" 0,0..1,2 tone=info
-group vpc  "Cloud VPC"    2,0..4,2 tone=accent
-node web [client]  "Web App"    at 0,1 tone=info
-node gw  [gateway] "API Gate"   at 2,1 tone=accent
-node api [service] "Order API"  at 3,0 tone=accent
-node q   [queue]   "Kafka"      at 3,2 tone=warn
-node db  [db]      "Postgres"   at 4,1 tone=ok
-web -> gw  : "HTTPS" (info)
-gw  -> api : "gRPC" (accent)
-api -> db  : "TX" (ok)
-api -> q   : "Events" (warn, dashed)
+```iso title="Commerce Microservices Mesh"
+group mesh "Commerce Mesh" 3,0..5,4 tone=accent
+node users [crowd]   "Shoppers" at 0,2 tone=info
+node gw    [gateway] "API Gate" at 2,2 tone=accent badge="99.9% SLA"
+node cat   [service] "Catalog"  at 4,0 tone=info
+node ord   [cart]    "Orders"   at 4,2 tone=warn
+node pay   [card]    "Payments" at 4,4 tone=idea
+node db    [db]      "Postgres" at 6,2 tone=ok
+users -> gw  : "HTTPS" (request)
+gw    -> cat : "cached · 5m" (response)
+gw    -> ord : "checkout" (request)
+gw    -> pay : "charge" (request)
+ord   -> db  : "write TX" (write)
+pay   -> db  : "ledger" (write)
 ```
 ````
+
+### Multi-step interactive capacity scaling walkthrough
+
+````markdown
+```iso title="Scaling to 12M Daily Users"
+step "One server?" badge=PROBLEM
+explain "A single web server handles average load, until evening bursts push CPU into the red."
+tip "Always size for 3x peak concurrency rather than 24-hour averages."
+kpi "DAILY USERS" "12M" info
+kpi "AVG REQ/S" "2,800" accent
+kpi "SERVER LOAD" "85%" bad
+note "THE BRIEF" : 12M daily active users | ~2,800 avg req/sec | Peak bursts hit 8,400/s
+node users [crowd]  "12M users"  at 0,1 tone=info
+node srv   [server] "Web Server" at 3,1 tone=warn load=85% badge="! enough?"
+node db    [db]     "Postgres"   at 6,1 tone=ok load=64%
+users -> srv : "HTTPS" (request)
+srv   -> db  : "SQL reads" (write)
+
+step "Add Read Cache" badge=TECHNIQUE
+explain "Putting Redis in front of Postgres serves hot catalog reads in under 2 ms."
+tip "Cache-aside with a 5-minute TTL absorbs 80%+ of repeated reads."
+change + Added Redis read cache tier
+change ~ Web Server CPU dropped from 85% to 42%
+kpi "DAILY USERS" "12M" info
+kpi "CACHE HIT" "82%" ok
+kpi "SERVER LOAD" "42%" ok
+note "READ PATH" : 82% hits in <2 ms | DB read IOPS cut 4x | TTL = 5 min
+node users [crowd]  "12M users"  at 0,1 tone=info
+node srv   [server] "Web Server" at 3,1 tone=accent load=42% badge="healthy"
+node cache [cache]  "Redis"      at 5,0 tone=ok load=28%
+node db    [db]     "Postgres"   at 5,2 tone=info load=31%
+users -> srv   : "HTTPS" (request)
+srv   -> cache : "cached · 5m" (response)
+srv   -> db    : "cache miss" (write)
+
+step "Scale to Cluster" badge=SOLUTION
+explain "An edge load balancer spreads traffic across a 6-node stateless web cluster."
+tip "Keep sessions in Redis so any instance can join or drain with zero downtime."
+change + Added Load Balancer at the edge
+change + Scaled Web Tier to 6 stateless nodes
+change - Removed single-server bottleneck
+kpi "DAILY USERS" "12M" info
+kpi "WEB NODES" "6x" accent
+kpi "CLUSTER LOAD" "58%" ok
+note "RESULT" : Zero single point of failure | 3x burst headroom | Sub-40ms p95
+node users [crowd]   "12M users"     at 0,1 tone=info
+node lb    [gateway] "Load Balancer" at 2,1 tone=accent
+node web   [cluster] "Web Tier"      at 5,1 tone=accent count=6 load=58% badge="6x nodes"
+node cache [cache]   "Redis"         at 8,0 tone=ok load=34%
+node db    [db]      "Postgres"      at 8,2 tone=ok load=38%
+users -> lb    : "HTTPS" (request)
+lb    -> web   : "round-robin" (request)
+web   -> cache : "hit · 2ms" (response)
+web   -> db    : "write TX" (write)
+```
+````
+
+### Custom shapes, Lucide/SVG/Emoji icons & JS extension hooks
+
+````markdown
+```iso title="Custom 2.5D Shapes & Icons"
+group custom "Custom Nodes" 2,0..6,3 color="#7c3aed"
+node launch [custom] "Launchpad"    at 0,1 shape=pill     icon="emoji:🚀" color="#ec4899" badge="custom"
+node gpu    [custom] "H100 Pod"     at 3,1 shape=tall     icon="cpu"      color="#7c3aed" load=78%
+node pool   [custom] "Worker Stack" at 5,0 shape=stack    icon="layers"   color="#0d9488" load=45%
+node vault  [custom] "Vector Vault" at 5,3 shape=cylinder icon="svg:<circle cx='12' cy='12' r='7'/>" color="#d97706"
+launch -> gpu   : "dispatch" (request)
+gpu    -> pool  : "fan-out" (request)
+gpu    -> vault : "embed" (write)
+```
+````
+
+Register reusable icons or full custom 2.5D node renderers in JS:
+
+```js
+VZ.registerIsoIcon('my-bot', '<circle cx="12" cy="12" r="7"/><path d="M9 11h.01M15 11h.01"/>');
+VZ.registerIsoKind('gpu-rack', (g, ctx) => {
+  ctx.drawBlock(g, ctx.cx, ctx.cy, { shape: 'tall', tone: ctx.tone });
+  ctx.drawIcon(g, ctx.cx, ctx.cy, 'cpu', ctx.tone.glyph);
+});
+```
 
 ## 3. Animated Code Evolution (`vz-magic-code`)
 

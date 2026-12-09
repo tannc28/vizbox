@@ -24,7 +24,7 @@ Explore all 66 live components in the **[Interactive Toolbox](https://tannc28.gi
 
 - **10 lines instead of 400 lines of hand-coded SVG & CSS**: Instead of burning tokens generating brittle inline SVGs, custom chart plumbing, and bespoke diagram layouts from scratch, humans and AI agents drop concise `<vz-*>` web components and compact DSLs — getting crisp multi-zone flows, studio illustrations, editorial character scenes, API contracts, sparklines, live sandboxes, and reactive sliders immediately.
 - **100% Creative Freedom (Headless Core, Zero Lock-In)**: `core.js` (~15 KB gzipped) touches **nothing** outside `<vz-*>` elements. Zero global CSS resets, zero forced navigation bars, zero layout takeover. All rules live inside CSS Cascade Layers (`@layer vz.*`), so your custom layout, Tailwind, Astro, Next.js, or bespoke AI artifact design always wins without `!important`.
-- **Open Extension Surface (`window.VZ`) & Universal Export**: Register custom tools (`VZ.registerTool`), character stamps (`VZ.registerStamp`), diagrams (`VZ.registerDiagram`), Markdown fences (`VZ.registerFence`), or themes (`VZ.registerTheme`) without forking — and export any visual as standalone resolved SVG or 2x Retina PNG for GitHub READMEs, Slack, Notion, Linear, or slide decks.
+- **Open Extension Surface (`window.VZ`) & Universal Export**: Register custom tools (`VZ.registerTool`), character stamps (`VZ.registerStamp`), diagrams (`VZ.registerDiagram`), 2.5D iso icons & kinds (`VZ.registerIsoIcon`, `VZ.registerIsoKind`), illustration packs (`VZ.registerIllustPack`), Markdown fences (`VZ.registerFence`), or themes (`VZ.registerTheme`) without forking — and export any visual as standalone resolved SVG or 2x Retina PNG for GitHub READMEs, Slack, Notion, Linear, or slide decks.
 
 ---
 
@@ -165,7 +165,7 @@ Exposes 7 focused tools (`list_tools`, `get_tool_docs`, `list_illustrations`, `s
 
 | Group | Components | Highlights |
 | --- | --- | --- |
-| **Illustrations & 3D (11)** | `<vz-illust>`, `<vz-motion>`, `<vz-iso>`, `<vz-scene>`, `<vz-diagram>`, `<vz-mindmap>`, `<vz-3d>`, `<vz-svg>`, `<vz-excalidraw>`, `<vz-figure>`, `VZ_STAMPS` | **46 offline** CC0/MIT SVGs + **300+ CDN** Flowbite 3D & GitLab SVGs; **60fps 2-bone IK** living motion explainers (`<vz-motion>` — 6 presets + choreography DSL); **2.5D isometric** cloud diagrams (`<vz-iso>`); Swiss `editorial` characters; 7 conceptual diagrams; zero-dep collapsible **mindmap**; on-demand **Three.js 3D** (`layers`, `surface`, `globe`, `.glb` + instant offline vector fallback). |
+| **Illustrations & 3D (11)** | `<vz-illust>`, `<vz-motion>`, `<vz-iso>`, `<vz-scene>`, `<vz-diagram>`, `<vz-mindmap>`, `<vz-3d>`, `<vz-svg>`, `<vz-excalidraw>`, `<vz-figure>`, `VZ_STAMPS` | **58 offline** CC0/MIT SVGs + **2,200+ on-demand CDN** scenes across **8 permissive packs** (Open Doodles, Humaaans, GitLab Pajamas, Flowbite 3D, Open Peeps, illlustrations.co, IBM Carbon) + custom `src=` & `VZ.registerIllustPack()`; **60fps 2-bone IK** living motion explainers (`<vz-motion>` — 6 presets + choreography DSL); tactile **2.5D isometric** architecture & multi-step walkthroughs (`<vz-iso>` with custom shapes, Lucide/SVG/emoji icons & hex colors); Swiss `editorial` characters; 7 conceptual diagrams; zero-dep collapsible **mindmap**; on-demand **Three.js 3D** (`layers`, `surface`, `globe`, `.glb` + instant offline vector fallback). |
 | **Flows & Graphs (6)** | `<vz-flow>`, `<vz-git>`, `<vz-fsm>`, `<vz-seq>`, `<vz-graph>`, `<vz-arrow>` | Multi-zone `<vz-zone>` swimlanes, obstacle-avoiding ortho/curve arrows, **Git branch/commit/merge graphs** (`<vz-git>`), **live clickable Finite State Machines** (`<vz-fsm>`), Cytoscape compound clusters, plus Mermaid v11 (`sketch` / `elk` / live theme swap). |
 | **Web & Mockups (4)** | `<vz-preview>`, `<vz-mock>`, `<vz-device>`, `<vz-compare>` | Sandboxed `iframe` HTML/CSS/JS playground (Desktop/Tablet/Mobile + live editor), zero-JS multi-state UI mockups, pure-CSS device frames (`phone`/`tablet`/`laptop`/`browser`), before/after comparison slider. |
 | **Interactive (21)** | `<vz-roadmap>`, `<vz-algo>`, `<vz-callout>`, `<vz-cards>` / `<vz-card>`, `<vz-board>`, `<vz-steps>` (+ `static`), `<vz-state>` / `<vz-slider>` / `<vz-toggle>` / `<vz-select>` / `<vz-out>`, `<vz-tabs>`, `<vz-drawer>`, `<vz-peek>`, `<vz-note>`, `<vz-sidenote>`, `<vz-scrolly>`, `<vz-tour>`, `<vz-timeline>`, `<vz-zoom>`, `<vz-mark>`, `<vz-term>` / `<vz-glossary>`, `<vz-video>`, `<vz-copy-md>` | **Interactive skill roadmaps** (`<vz-roadmap>` with `localStorage` persistence), **step-by-step algorithm & data structure visualizers** (`<vz-algo>`), headless admonitions, card grids, Kanban boards, static & interactive step rails, zero-`eval` reactive sliders/formulas, Tufte sidenotes, scrollytelling, spotlight tours, and 1-click **Copy as Markdown** for LLMs. |
@@ -218,6 +218,8 @@ VZ.configure({
   themes: ['light', 'paper', 'mono', 'sepia', 'dark', 'blueprint'],
 });
 VZ.registerStamp('satellite', (opts, el) => /* custom SVG <g> */);
+VZ.registerIsoIcon('my-bot', '<circle cx="12" cy="12" r="7"/>');
+VZ.registerIllustPack('brand', { label: 'Brand', license: 'MIT', resolveUrl: slug => `/svg/${slug}.svg` });
 VZ.registerDiagram('roadmap', (svg, raw, ctx) => /* custom conceptual diagram */);
 VZ.registerFence('myblock', ({ text }) => `<div>…</div>`);
 VZ.registerTool('vz-custom', { path: '/my-tool', eager: true });
@@ -254,7 +256,7 @@ node bin/cli.mjs bake starters/blog.html -o /tmp/blog-static.html
 ## Community, Security & Licensing
 
 - **License**: [Apache License, Version 2.0](LICENSE) — Copyright 2026 Tan Nguyen. See [`NOTICE`](NOTICE).
-- **Third-Party Notices**: All 30 vendored libraries and 5 illustration/icon packs use permissive OSI, CC0, or OFL licenses — see [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md). `<vz-motion>`'s 2-bone IK living explainer stage was inspired by Kamran Ahmed's [`stick-scene`](https://github.com/nilbuild/stick-scene) (MIT).
+- **Third-Party Notices**: All 30 vendored libraries and 8 illustration/icon packs use permissive OSI, CC0, or OFL licenses — see [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md). `<vz-motion>`'s 2-bone IK living explainer stage was inspired by Kamran Ahmed's [`stick-scene`](https://github.com/nilbuild/stick-scene) (MIT).
 - **Contributing**: See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 - **Changelog**: See [`CHANGELOG.md`](CHANGELOG.md).
 - **Security**: See [`SECURITY.md`](SECURITY.md).

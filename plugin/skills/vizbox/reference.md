@@ -36,39 +36,60 @@ vz-figure — image or SVG with numbered pins, unified Panzoom Lightbox zoom, da
 ### vz-illust
 
 ```text
-vz-illust — Studio-grade vector illustration library (46 offline CC0/MIT SVGs + 300+ on-demand CDN scenes).
-Attrs: name="doodle:coffee | human:standing-5 | spot:pipeline | flowbite:woman-working-servers | gitlab:empty-state/empty-ai-catalog-md"
+vz-illust — Studio-grade vector illustration library (58 offline CC0/MIT SVGs + 2,200+ on-demand CDN scenes across 8 permissive open-source packs + custom SVG URLs).
+Attrs: name="doodle:coffee | human:standing-5 | spot:pipeline | flowbite:woman-working-servers | gitlab:empty-state/empty-ai-catalog-md | peep:standing-1 | vjy:coding | carbon:kubernetes"
+       src="https://example.com/custom.svg" (render ANY custom SVG URL with sanitization, dark-mode adaptation, lightbox & SVG/2x PNG export)
        tone="accent|info|ok|warn|bad|idea|muted" height="210" align="center|left|right"
-       caption="..." frame="card|none" (default frameless) flip exportable="true|false"
-Packs:
-  - doodle:*   12 offline Open Doodles editorial ink-and-accent scenes (CC0 Public Domain)
-  - human:*    12 offline Humaaans flat editorial human figures (CC0 Public Domain)
-  - spot:*     22 offline GitLab Pajamas technical spot illustrations (MIT)
+       caption="..." frame="card|none" (default frameless) adapt="auto|ink|none" flip exportable="true|false"
+Packs (326 curated cataloged + 2,200+ reachable on-demand, all CC0-1.0 / MIT / Apache-2.0):
+  - doodle:*   32 Open Doodles editorial ink-and-accent scenes (16 offline + 16 CDN, CC0-1.0)
+  - human:*    32 Humaaans flat editorial human figures (16 offline + 16 CDN, CC0-1.0)
+  - spot:*     26 offline GitLab Pajamas technical spot illustrations (MIT)
   - flowbite:* 54 on-demand Flowbite 3D product scenes via jsDelivr (MIT, auto Light/Dark)
-  - gitlab:*   253 on-demand GitLab Pajamas SVGs via jsDelivr (MIT, CSS-variable native)
-API: VZ.listIllusts(), VZ.registerIllust(name, { vb, svg, pack, label }).
+  - gitlab:*   50 curated (253 total) on-demand GitLab Pajamas SVGs via jsDelivr (MIT, CSS-var native)
+  - peep:*     36 curated (153 total) on-demand Open Peeps characters via jsDelivr (CC0-1.0, dark-mode native)
+  - vjy:*      48 curated (130 total) on-demand illlustrations.co colorful scenes via jsDelivr (MIT)
+  - carbon:*   48 curated (1,584 total) on-demand IBM Carbon enterprise pictograms via jsDelivr (Apache-2.0, tone-aware)
+API: VZ.listIllusts(), VZ.listIllustPacks(), VZ.registerIllust(name, { vb, svg, pack, label }),
+     VZ.registerIllustPack(prefix, { label, license, resolveUrl, items, transform, themeAware }).
 ```
 
 ### vz-iso
 
 ```text
-vz-iso — Pure-SVG 2.5D isometric cloud & infrastructure architecture diagram (Isoflow / FossFLOW style).
-<vz-iso [title="CloudEdge Architecture"] [exportable]>
+vz-iso — Pure-SVG tactile 2.5D isometric architecture & interactive multi-step explainer engine.
+<vz-iso [title="Capacity Scaling"] [caption="…"] [exportable] [no-tools]>
   <script type="text/plain">
-    group edge "Edge Network" 0,0..1,2 tone=info
-    group vpc  "Cloud VPC"    2,0..4,2 tone=accent
-    node web [client]  "Web App"    at 0,1 tone=info
-    node gw  [gateway] "API Gate"   at 2,1 tone=accent
-    node api [service] "Order API"  at 3,0 tone=accent
-    node q   [queue]   "Kafka"      at 3,2 tone=warn
-    node db  [db]      "Postgres"   at 4,1 tone=ok
-    web -> gw  : "HTTPS" (info)
-    gw  -> api : "gRPC" (accent)
-    api -> db  : "TX" (ok)
-    api -> q   : "Events" (warn, dashed)
+    kpi "DAILY USERS" "12M" accent
+    note "THE BRIEF" : 12M daily users | Peak 5x traffic | Zero downtime
+    group vpc "Cloud VPC" 1,0..4,2 tone=accent [color="#2563eb"]
+    node users [crowd]   "Shoppers"   at 0,1 tone=muted
+    node gw    [gateway] "API Gate"   at 2,1 tone=accent load=45%
+    node gpu   [custom]  "H100 Pod"   at 3,0 shape=tall icon="cpu" color="#7c3aed" load=78% badge="hot!"
+    node pay   [card]    "Payments"   at 3,2 tone=idea sub="Stripe"
+    node db    [db]      "Postgres"   at 4,1 tone=ok
+    users -> gw  : "HTTPS" (request)
+    gw    -> gpu : "Infer" (request)
+    gpu   -> db  : "Write TX" (write)
+    db    -> gpu : "200 OK" (response)
   </script>
 </vz-iso>
-In Markdown: ```iso [title="…"]. Zero dependencies, crisp standalone SVG & 2x PNG export, adapts to all 6 themes.
+Built-in kinds: crowd|users, cluster|k8s (count=N), db, laptop|client, phone|mobile, gateway|lb, server, service|api,
+cart|orders, card|payments, cache|redis, queue|kafka, cdn|dns, shield|auth, llm|ai, bucket|storage.
+Custom node attrs:
+  - icon="…"   : Lucide name ("cpu", "rocket", auto-loads iconsPack/lucide), inline SVG ("svg:<path .../>"),
+                 DOM ref ("#my-icon-id"), emoji ("emoji:🚀" or "🚀"), image URL ("https://…", "data:image/…"),
+                 or custom name registered via VZ.registerIsoIcon(name, svgInnerOrFn).
+  - shape=…    : cube | slab | cylinder | stack | tall | wide | pill.
+  - color="#…" : custom hex override (auto-generates harmonious 2-tone Light & Dark jewel gradients; works on group too).
+  - tone=accent|info|ok|warn|bad|idea|muted, load=80%, badge="…", sub="…", count=6.
+JS Extension APIs:
+  - VZ.registerIsoIcon(name, svgInnerOrFn)
+  - VZ.registerIsoKind(name, (g, ctx) => …)  // ctx: { proj, node, tone, palette, el, cx, cy, drawBlock, drawCylinder, drawIcon }
+Edge flags: request|response|write|failed|handshake, tone, dashed (also --> dashed, <-> bidirectional).
+Multi-step walkthrough: add 1+ blocks starting with `step "Title" [badge=PROBLEM|TECHNIQUE|SOLUTION]`,
+plus `explain "…"`, `tip "…"`, `change +|-|~ …`, `kpi "LABEL" "VALUE" [tone]`, `note "TITLE" : Line 1 | Line 2`.
+In Markdown: ```iso [title="…"]. Zero dependencies, animated packets, 6 themes, crisp SVG & 2x PNG export.
 ```
 
 ### vz-mindmap

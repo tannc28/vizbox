@@ -1,4 +1,4 @@
-/* vz-illust — Studio-grade vector illustration component (CC0/MIT packs, zero layout bloat) */
+/* vz-illust — Studio-grade vector illustration component (CC0/MIT/Apache-2.0 packs, zero layout bloat) */
 @layer vz.components {
   vz-illust {
     display: block;
@@ -8,6 +8,7 @@
     --vz-ill-accent-soft: var(--vz-accent-soft, rgba(29, 78, 216, 0.08));
     --vz-ill-accent-dark: color-mix(in srgb, var(--vz-ill-accent) 74%, #000);
     --vz-ill-skin: #eabfa0;
+    --vz-ill-skin-light: #f4cfb4;
     --vz-ill-skin-dark: #d19e7c;
     --vz-ill-hair: #222634;
     --vz-ill-shirt: var(--vz-surface, #f4f4f2);
@@ -19,6 +20,7 @@
     --vz-ill-obj: color-mix(in srgb, var(--vz-ill-accent) 32%, var(--vz-surface, #f4f4f2));
     --vz-ill-obj-dark: color-mix(in srgb, var(--vz-ill-accent) 48%, var(--vz-line-strong, #cbd5e1));
     --vz-ill-bg: var(--vz-bg, #ffffff);
+    --vz-ill-carbon: var(--vz-ill-ink);
 
     /* Native GitLab Pajamas SVG token mapping */
     --gl-illustration-base-fill-color: var(--vz-ill-accent-soft);
@@ -42,6 +44,7 @@
   :root[data-theme="dark"] vz-illust,
   :root[data-theme="blueprint"] vz-illust {
     --vz-ill-skin: #dfae8d;
+    --vz-ill-skin-light: #eabca0;
     --vz-ill-skin-dark: #c08a69;
     --vz-ill-hair: #4b5568;
     --vz-ill-shirt: #272d3b;
@@ -54,6 +57,7 @@
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme]) vz-illust {
       --vz-ill-skin: #dfae8d;
+      --vz-ill-skin-light: #eabca0;
       --vz-ill-skin-dark: #c08a69;
       --vz-ill-hair: #4b5568;
       --vz-ill-shirt: #272d3b;
@@ -65,13 +69,15 @@
     }
   }
 
-  /* Semantic tones */
-  vz-illust[tone="info"]  { --vz-ill-accent: var(--vz-accent2, #0f766e); --vz-ill-accent-soft: var(--vz-info-bg); }
-  vz-illust[tone="ok"]    { --vz-ill-accent: var(--vz-ok, #15803d);      --vz-ill-accent-soft: var(--vz-ok-bg); }
-  vz-illust[tone="warn"]  { --vz-ill-accent: var(--vz-warn, #b45309);    --vz-ill-accent-soft: var(--vz-warn-bg); }
-  vz-illust[tone="bad"]   { --vz-ill-accent: var(--vz-bad, #b91c1c);     --vz-ill-accent-soft: var(--vz-bad-bg); }
-  vz-illust[tone="idea"]  { --vz-ill-accent: var(--vz-idea, #6d28d9);    --vz-ill-accent-soft: var(--vz-idea-bg); }
-  vz-illust[tone="muted"] { --vz-ill-accent: var(--vz-muted, #6f6e69);   --vz-ill-accent-soft: var(--vz-surface); }
+  /* Semantic tones (also tints monochrome Carbon pictograms when tone is explicitly set) */
+  vz-illust[tone]         { --vz-ill-carbon: var(--vz-ill-accent); }
+  vz-illust[tone="accent"]{ --vz-ill-accent: var(--vz-accent, #1d4ed8);   --vz-ill-accent-soft: var(--vz-accent-soft, rgba(29, 78, 216, 0.08)); }
+  vz-illust[tone="info"]  { --vz-ill-accent: var(--vz-accent2, #0f766e);  --vz-ill-accent-soft: var(--vz-info-bg); }
+  vz-illust[tone="ok"]    { --vz-ill-accent: var(--vz-ok, #15803d);       --vz-ill-accent-soft: var(--vz-ok-bg); }
+  vz-illust[tone="warn"]  { --vz-ill-accent: var(--vz-warn, #b45309);     --vz-ill-accent-soft: var(--vz-warn-bg); }
+  vz-illust[tone="bad"]   { --vz-ill-accent: var(--vz-bad, #b91c1c);      --vz-ill-accent-soft: var(--vz-bad-bg); }
+  vz-illust[tone="idea"]  { --vz-ill-accent: var(--vz-idea, #6d28d9);     --vz-ill-accent-soft: var(--vz-idea-bg); }
+  vz-illust[tone="muted"] { --vz-ill-accent: var(--vz-muted, #6f6e69);    --vz-ill-accent-soft: var(--vz-surface); }
 
   .vzill-wrap {
     position: relative;
@@ -107,9 +113,19 @@
     width: auto;
     max-width: 100%;
     height: var(--vz-ill-h, 210px);
-    max-height: 400px;
-    fill: none;
+    max-height: 480px;
     overflow: visible;
+  }
+
+  /* Gentle separation for full-color scenes on dark canvases */
+  :root[data-theme="dark"] .vzill-svg--color,
+  :root[data-theme="blueprint"] .vzill-svg--color {
+    filter: drop-shadow(0 6px 18px rgba(0, 0, 0, .28));
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) .vzill-svg--color {
+      filter: drop-shadow(0 6px 18px rgba(0, 0, 0, .28));
+    }
   }
 
   vz-illust[flip] .vzill-svg {

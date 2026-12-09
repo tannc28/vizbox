@@ -74,9 +74,9 @@ Opt out of specific behaviors anytime via `data-chrome="none"`, `data-no-autolay
 
 | What you want to show | Markdown fence | HTML tag |
 |---|---|---|
-| **Studio vector illustrations** (Open Doodles, Humaaans, GitLab Tech Spots, Flowbite 3D) | ```` ```illust ```` (`name: doodle:coffee`) | `<vz-illust name="doodle:*\|human:*\|spot:*\|flowbite:*\|gitlab:*" tone="accent" height="200">` (46 offline CC0/MIT + 300+ CDN, auto Light/Dark, Export SVG/PNG) |
+| **Studio vector illustrations** (8 permissive CC0/MIT/Apache-2.0 packs + custom SVG URLs) | ```` ```illust ```` (`name: vjy:coding` or `src: https://…svg`) | `<vz-illust name="doodle:*\|human:*\|spot:*\|flowbite:*\|gitlab:*\|peep:*\|vjy:*\|carbon:*" tone="accent" height="200">` or `src="https://…svg" adapt="auto\|ink\|none"` (58 offline + 268 curated CDN / 2,200+ reachable, auto Light/Dark, `VZ.registerIllustPack()`, Export SVG/PNG) |
 | **Living 60fps 2-bone IK hand-drawn motion explainers** (scroll/click/loop Canvas scenes + choreography DSL) | ```` ```motion [cache\|queue\|binary-search\|ci-pipeline\|auth-cookie\|retry-storm] ```` | `<vz-motion preset="cache" play="view\|loop\|click" height="230">` or custom choreography DSL / `VZ.registerMotion()` |
-| **2.5D Isometric cloud & VPC architecture** (Isoflow style prisms, groups, animated traffic) | ```` ```iso [title="…"] ```` | `<vz-iso title="…" exportable>` (`group`, `node [client\|cdn\|gateway\|service\|db\|cache\|queue\|bucket\|k8s\|llm\|shield]`, `a -> b`) |
+| **Tactile 2.5D isometric architecture & multi-step walkthroughs** (rounded 2.5D blocks, custom shapes/icons/colors, animated packets, load bars, KPIs, notes & stepper) | ```` ```iso [title="…"] ```` | `<vz-iso title="…" exportable [no-tools]>` (`group [color="#hex"]`, `node [crowd\|cluster\|laptop\|phone\|gateway\|server\|service\|cart\|card\|db\|cache\|queue\|cdn\|shield\|llm\|bucket\|custom]` with `icon="lucide\|svg:…\|#id\|emoji:🚀\|https://…"`, `shape=cube\|slab\|cylinder\|stack\|tall\|wide\|pill`, `color="#hex"`, `load=`, `badge=`, `sub=`, `count=`; `a -> b` with `request\|response\|write\|failed\|handshake`; `kpi`, `note`; `step`/`explain`/`tip`/`change +\|-\|~`; JS hooks `VZ.registerIsoIcon()`, `VZ.registerIsoKind()`) |
 | **Animated token-by-token code evolution** (Shiki Magic Move FLIP style, zero extra vendor bytes) | ```` ```magic-code js title="…" ```` | `<vz-magic-code lang="js" title="…">` (`--- Step Title \| note` blocks or `<section data-step>`) |
 | **Interactive learning / skill roadmap** (roadmap.sh style spine + branches with progress persistence) | ```` ```roadmap [title="…"] ```` | `<vz-roadmap title="…" storage="key" exportable>` (click nodes to cycle `todo -> learning -> done`) |
 | **Bit-accurate protocol packet / memory layout** (RFC / Bytefield style) | ```` ```packet bits=32 title="…" ```` | `<vz-packet bits="32" title="…" exportable>` (`0-15: Source Port (info)` or `+16: Length`) |
@@ -153,6 +153,38 @@ relay -> web : "Payment webhook" (ok, dashed, back)
 ```
 ````
 
+### Tactile 2.5D isometric architecture & walkthrough (`iso`)
+````markdown
+```iso title="Scaling to 12M Users"
+step "One server?" badge=PROBLEM
+explain "A single server saturates under evening bursts."
+tip "Size for 3x peak concurrency, not daily averages."
+kpi "DAILY USERS" "12M" info
+kpi "SERVER LOAD" "85%" bad
+note "THE BRIEF" : 12M DAU | 2,800 avg req/s | 8,400 peak req/s
+node users [crowd]  "12M users"  at 0,1 tone=info
+node srv   [server] "Web Server" at 3,1 tone=warn load=85% badge="! enough?"
+node db    [db]     "Postgres"   at 6,1 tone=ok
+users -> srv : "HTTPS" (request)
+srv   -> db  : "SQL reads" (write)
+
+step "Scale to Cluster" badge=SOLUTION
+explain "Add Redis caching and a 6-node stateless web tier behind a load balancer."
+change + Added Redis cache & 6x stateless Web Tier
+change - Removed single-server bottleneck
+kpi "CLUSTER LOAD" "58%" ok
+node users [crowd]   "12M users"     at 0,1 tone=info
+node lb    [gateway] "Load Balancer" at 2,1 tone=accent
+node web   [cluster] "Web Tier"      at 5,1 tone=accent count=6 load=58%
+node cache [cache]   "Redis"         at 8,0 tone=ok
+node db    [db]      "Postgres"      at 8,2 tone=ok
+users -> lb    : "HTTPS" (request)
+lb    -> web   : "round-robin" (request)
+web   -> cache : "cached · 5m" (response)
+web   -> db    : "write TX" (write)
+```
+````
+
 ### Quickstart blocks (`callout`, `cards`, `cmd`)
 ````markdown
 ```cmd
@@ -174,7 +206,7 @@ cpu    | MCP Server   | 7 zero-dep tools for Claude Code, Cursor & VS Code    | 
 
 ## 4. Extensibility, CLI & Rules for Great Pages
 
-- **Customize freely without fighting the toolbox**: override `--vz-accent`, `--vz-bg`, `--vz-surface`, `--vz-ink`, `--vz-sans`, `--vz-serif`, `--vz-radius` in a small `<style>`. Register your own tools, fences, stamps, diagrams, or themes via `VZ.registerTool()`, `VZ.registerFence()`, `VZ.registerStamp()`, `VZ.registerDiagram()`, `VZ.registerTheme()`.
+- **Customize freely without fighting the toolbox**: override `--vz-accent`, `--vz-bg`, `--vz-surface`, `--vz-ink`, `--vz-sans`, `--vz-serif`, `--vz-radius` in a small `<style>`. Register your own tools, fences, stamps, diagrams, iso icons/kinds, illustration packs, or themes via `VZ.registerTool()`, `VZ.registerFence()`, `VZ.registerStamp()`, `VZ.registerDiagram()`, `VZ.registerIsoIcon()`, `VZ.registerIsoKind()`, `VZ.registerIllustPack()`, `VZ.registerTheme()`.
 - **Live themes, no page reloads**: calling `VZ.setTheme('dark')` or cycling across all 6 themes (`light`, `paper`, `mono`, `sepia`, `dark`, `blueprint`) updates Mermaid, ECharts, MapLibre, graphs, scenes, diagrams, diffs, and previews in place.
 - **Keep surface prose short, layer details down**: pair short paragraphs with visuals (`<vz-illust>`, `<vz-scene>`, `<vz-diagram>`, `<vz-flow>`, `<vz-mock>`). Group siblings into `<vz-tabs>`, contrasts into `<vz-compare>`, feature links into `<vz-cards>`, notes into `<vz-callout>`, deep dives into `<vz-drawer>` or `<vz-peek>`, margin remarks into `<vz-sidenote>`.
 - **Universal payload convention**: every tool accepts `src="#id"`, a child `<script type="...">` / `<template>`, or direct text consistently.

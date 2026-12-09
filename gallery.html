@@ -511,9 +511,13 @@ sequenceDiagram
     <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));align-items:stretch;margin:.6rem 0">
       <vz-illust name="doodle:sitting-reading" tone="accent" height="145" frame="card" caption="Open Doodles (CC0) · sitting-reading"></vz-illust>
       <vz-illust name="human:standing-5" tone="info" height="145" frame="card" caption="Humaaans (CC0) · standing-5"></vz-illust>
-      <vz-illust name="human:sitting-1" tone="ok" height="145" frame="card" caption="Humaaans (CC0) · sitting-1"></vz-illust>
       <vz-illust name="spot:pipeline" tone="accent" height="145" frame="card" caption="GitLab Spot (MIT) · pipeline"></vz-illust>
-      <vz-illust name="spot:ai" tone="idea" height="145" frame="card" caption="GitLab Spot (MIT) · ai"></vz-illust>
+      <vz-illust name="flowbite:woman-rocket-flying" height="145" frame="card" caption="Flowbite 3D (MIT) · rocket"></vz-illust>
+      <vz-illust name="vjy:coding" height="145" frame="card" caption="illlustrations.co (MIT) · coding"></vz-illust>
+      <vz-illust name="peep:standing-1" height="145" frame="card" caption="Open Peeps (CC0) · standing-1"></vz-illust>
+      <vz-illust name="carbon:kubernetes" tone="accent" height="145" frame="card" caption="IBM Carbon (Apache-2.0) · kubernetes"></vz-illust>
+      <vz-illust name="gitlab:empty-state/empty-agent-sessions-md" tone="info" height="145" frame="card" caption="GitLab Pajamas (MIT) · agent-sessions"></vz-illust>
+      <vz-illust src="https://cdn.jsdelivr.net/npm/@gitlab/svgs@3.175.0/dist/illustrations/rocket-launch-md.svg" height="145" frame="card" caption="Custom SVG URL (src=)"></vz-illust>
     </div>
     <vz-state rps="200" latency="50">
       <vz-slider bind="rps" min="20" max="1000" step="20" unit=" req/s" label="Traffic"></vz-slider>
@@ -674,19 +678,75 @@ sequenceDiagram
 
     <vz-motion preset="cache" play="loop" height="230" caption="Living 60fps 2-bone IK hand-drawn motion stage (6 presets + choreography DSL)"></vz-motion>
 
-    <vz-iso title="CloudEdge 2.5D Isometric Architecture" exportable>
+    <vz-iso title="Commerce Microservices (Tactile 2.5D)" exportable>
       <script type="text/plain">
-        group edge "Edge Network" 0,0..1,2 tone=info
-        group vpc  "Cloud VPC"    2,0..4,2 tone=accent
-        node web [client]  "Web App"    at 0,1 tone=info
-        node gw  [gateway] "API Gate"   at 2,1 tone=accent
-        node api [service] "Order API"  at 3,0 tone=accent
-        node q   [queue]   "Kafka"      at 3,2 tone=warn
-        node db  [db]      "Postgres"   at 4,1 tone=ok
-        web -> gw  : "HTTPS" (info)
-        gw  -> api : "gRPC" (accent)
-        api -> db  : "TX" (ok)
-        api -> q   : "Events" (warn, dashed)
+        group mesh "Commerce Mesh" 3,0..5,4 tone=accent
+        node users [crowd]   "Shoppers" at 0,2 tone=info
+        node gw    [gateway] "API Gate" at 2,2 tone=accent badge="99.9% SLA"
+        node cat   [service] "Catalog"  at 4,0 tone=info
+        node ord   [cart]    "Orders"   at 4,2 tone=warn
+        node pay   [card]    "Payments" at 4,4 tone=idea
+        node db    [db]      "Postgres" at 6,2 tone=ok
+        users -> gw  : "HTTPS" (request)
+        gw    -> cat : "cached · 5m" (response)
+        gw    -> ord : "checkout" (request)
+        gw    -> pay : "charge" (request)
+        ord   -> db  : "write TX" (write)
+        pay   -> db  : "ledger" (write)
+      </script>
+    </vz-iso>
+
+    <vz-iso title="Capacity Scaling Walkthrough (3 Steps)" exportable>
+      <script type="text/plain">
+        step "One server?" badge=PROBLEM
+        explain "A single web server handles steady daytime load, until evening traffic spikes push CPU into the red."
+        tip "Size for 3x peak concurrency instead of 24-hour averages."
+        kpi "DAILY USERS" "12M" info
+        kpi "AVG REQ/S" "2,800" accent
+        kpi "SERVER LOAD" "85%" bad
+        note "THE BRIEF" : 12M daily active users | ~2,800 avg req/sec | Peak bursts hit 8,400/s
+        node users [crowd]  "12M users"  at 0,1 tone=info
+        node srv   [server] "Web Server" at 3,1 tone=warn load=85% badge="! enough?"
+        node db    [db]     "Postgres"   at 6,1 tone=ok load=64%
+        users -> srv : "HTTPS" (request)
+        srv   -> db  : "SQL reads" (write)
+
+        step "Add Read Cache" badge=TECHNIQUE
+        explain "Adding Redis in front of Postgres absorbs hot catalog reads in memory and cuts app CPU in half."
+        tip "Cache-aside with a 5-minute TTL serves over 80% of repeated reads under 2 ms."
+        change + Added Redis read cache tier
+        change ~ Web Server load dropped 85% -> 42%
+        kpi "DAILY USERS" "12M" info
+        kpi "CACHE HIT" "82%" ok
+        kpi "SERVER LOAD" "42%" ok
+        note "READ PATH" : 82% served in <2 ms | DB read IOPS cut 4x | TTL = 5 min
+        node users [crowd]  "12M users"  at 0,1 tone=info
+        node srv   [server] "Web Server" at 3,1 tone=accent load=42% badge="healthy"
+        node cache [cache]  "Redis"      at 5,0 tone=ok load=28%
+        node db    [db]     "Postgres"   at 5,2 tone=info load=31%
+        users -> srv   : "HTTPS" (request)
+        srv   -> cache : "cached · 5m" (response)
+        srv   -> db    : "cache miss" (write)
+
+        step "Scale to Cluster" badge=SOLUTION
+        explain "An edge load balancer distributes traffic across a 6-node stateless web cluster with automatic failover."
+        tip "Keep session state in Redis so web nodes can scale out or drain cleanly."
+        change + Added Load Balancer at the edge
+        change + Scaled Web Tier to 6 stateless nodes
+        change - Removed single-server bottleneck
+        kpi "DAILY USERS" "12M" info
+        kpi "WEB NODES" "6x" accent
+        kpi "CLUSTER LOAD" "58%" ok
+        note "RESULT" : Zero single point of failure | 3x burst headroom | Sub-40ms p95
+        node users [crowd]   "12M users"     at 0,1 tone=info
+        node lb    [gateway] "Load Balancer" at 2,1 tone=accent
+        node web   [cluster] "Web Tier"      at 5,1 tone=accent count=6 load=58% badge="6x nodes"
+        node cache [cache]   "Redis"         at 8,0 tone=ok load=34%
+        node db    [db]      "Postgres"      at 8,2 tone=ok load=38%
+        users -> lb    : "HTTPS" (request)
+        lb    -> web   : "round-robin" (request)
+        web   -> cache : "hit · 2ms" (response)
+        web   -> db    : "write TX" (write)
       </script>
     </vz-iso>
 

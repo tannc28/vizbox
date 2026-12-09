@@ -336,8 +336,10 @@ export function getToolDocs({ tool }) {
  */
 export function listIllustrations({ pack = 'all', query = '' } = {}) {
   const items = [];
+  const seen = new Set();
+  const offlineLicenses = { doodle: 'CC0-1.0', human: 'CC0-1.0', spot: 'MIT' };
 
-  // 1. Offline art-pack (46 open-licensed SVGs: doodle:*, human:*, spot:*)
+  // 1. Offline art-pack (58 open-licensed SVGs: doodle:*, human:*, spot:*)
   const packPath = path.join(KIT_ROOT, 'tools/illustrate/art-pack.js');
   if (fs.existsSync(packPath)) {
     const raw = fs.readFileSync(packPath, 'utf8');
@@ -349,10 +351,12 @@ export function listIllustrations({ pack = 'all', query = '' } = {}) {
       for (const [name, entry] of Object.entries(data)) {
         const p = entry.pack || name.split(':')[0] || 'custom';
         const label = entry.label || name;
+        seen.add(name);
         items.push({
           name,
           pack: p,
           label,
+          license: offlineLicenses[p] || 'CC0-1.0',
           offline: true,
           tag: `<vz-illust name="${name}" height="220"></vz-illust>`,
           fence: `\`\`\`illust height=220\nname: ${name}\n\`\`\``,
@@ -361,19 +365,35 @@ export function listIllustrations({ pack = 'all', query = '' } = {}) {
     }
   }
 
-  // 2. Curated on-demand Flowbite 3D catalog from tools/illustrate/illust.js
+  // 2. Curated on-demand CDN catalogs from tools/illustrate/illust.js
   const illustPath = path.join(KIT_ROOT, 'tools/illustrate/illust.js');
   if (fs.existsSync(illustPath)) {
     const raw = fs.readFileSync(illustPath, 'utf8');
-    const catMatch = raw.match(/const\s+FLOWBITE_CATALOG\s*=\s*\[([\s\S]*?)\];/);
-    if (catMatch) {
-      for (const m of catMatch[1].matchAll(/\[\s*'([^']+)'\s*,\s*'([^']+)'\s*\]/g)) {
+    const cdnCatalogs = [
+      ['DOODLE_CDN_CATALOG', 'doodle',   'CC0-1.0',    3],
+      ['HUMAN_CDN_CATALOG',  'human',    'CC0-1.0',    3],
+      ['FLOWBITE_CATALOG',   'flowbite', 'MIT',        2],
+      ['GITLAB_CATALOG',     'gitlab',   'MIT',        2],
+      ['PEEP_CATALOG',       'peep',     'CC0-1.0',    2],
+      ['VJY_CATALOG',        'vjy',      'MIT',        3],
+      ['CARBON_CATALOG',     'carbon',   'Apache-2.0', 2],
+    ];
+    for (const [varName, packId, license, cols] of cdnCatalogs) {
+      const catMatch = raw.match(new RegExp(`const\\s+${varName}\\s*=\\s*\\[([\\s\\S]*?)\\];`));
+      if (!catMatch) continue;
+      const rowRe = cols === 3
+        ? /\[\s*'([^']+)'\s*,\s*'([^']+)'\s*,\s*'([^']+)'\s*\]/g
+        : /\[\s*'([^']+)'\s*,\s*'([^']+)'\s*\]/g;
+      for (const m of catMatch[1].matchAll(rowRe)) {
         const name = m[1];
-        const label = m[2];
+        if (seen.has(name)) continue;
+        seen.add(name);
+        const label = cols === 3 ? m[3] : m[2];
         items.push({
           name,
-          pack: 'flowbite',
+          pack: packId,
           label,
+          license,
           offline: false,
           tag: `<vz-illust name="${name}" height="220"></vz-illust>`,
           fence: `\`\`\`illust height=220\nname: ${name}\n\`\`\``,
@@ -1263,18 +1283,18 @@ const MCP_TOOLS = [
   },
   {
     name: 'list_illustrations',
-    description: 'List curated vector illustrations for <vz-illust> (46 offline open-licensed SVGs in doodle/human/spot packs + 16 curated Flowbite 3D CDN scenes).',
+    description: 'List curated vector illustrations for <vz-illust> (58 offline SVGs + 268 curated on-demand CDN scenes across 8 permissive open-source packs: doodle, human, spot, flowbite, gitlab, peep, vjy, carbon; 2,200+ total reachable on-demand).',
     inputSchema: {
       type: 'object',
       properties: {
         pack: {
           type: 'string',
-          enum: ['all', 'doodle', 'human', 'spot', 'flowbite'],
+          enum: ['all', 'doodle', 'human', 'spot', 'flowbite', 'gitlab', 'peep', 'vjy', 'carbon'],
           description: 'Illustration pack filter (default: "all").',
         },
         query: {
           type: 'string',
-          description: 'Optional search keyword (e.g. "coffee", "pipeline", "server", "reading").',
+          description: 'Optional search keyword (e.g. "coffee", "pipeline", "server", "kubernetes", "coding").',
         },
       },
       additionalProperties: false,

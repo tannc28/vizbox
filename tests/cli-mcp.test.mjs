@@ -218,11 +218,15 @@ test('MCP server: list_tools, get_tool_docs, list_illustrations, scaffold_page &
       arguments: {},
     });
     const allIll = JSON.parse(allIllRes.result.content[0].text);
-    assert.ok(allIll.total >= 62, `expected >= 62 illustrations (46 offline + 16 flowbite), got ${allIll.total}`);
-    assert.equal(allIll.packs.doodle, 12);
-    assert.equal(allIll.packs.human, 12);
-    assert.equal(allIll.packs.spot, 22);
-    assert.equal(allIll.packs.flowbite, 16);
+    assert.ok(allIll.total >= 326, `expected >= 326 curated illustrations (58 offline + 268 CDN), got ${allIll.total}`);
+    assert.equal(allIll.packs.doodle, 32);
+    assert.equal(allIll.packs.human, 32);
+    assert.equal(allIll.packs.spot, 26);
+    assert.equal(allIll.packs.flowbite, 54);
+    assert.equal(allIll.packs.gitlab, 50);
+    assert.equal(allIll.packs.peep, 36);
+    assert.equal(allIll.packs.vjy, 48);
+    assert.equal(allIll.packs.carbon, 48);
 
     const coffeeRes = await mcp.request('tools/call', {
       name: 'list_illustrations',

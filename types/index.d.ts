@@ -103,6 +103,29 @@ export interface VZIllustItem {
   pack: string;
   label: string;
   offline: boolean;
+  license?: string;
+}
+
+export interface VZIllustPackSpec {
+  label?: string;
+  license?: string;
+  themeAware?: boolean;
+  recolorInk?: boolean;
+  colorScene?: boolean;
+  rootFill?: string;
+  fallbackFill?: string;
+  resolveUrl: (slug: string, opts: { isDark: boolean; name: string; prefix: string }) => string | null;
+  transform?: (src: string, opts: { slug: string; isDark: boolean; uid: string; name: string }) => string | null;
+  items?: Array<[string, string] | [string, string, string] | { name?: string; slug?: string; label?: string; offline?: boolean }>;
+}
+
+export interface VZIllustPackSummary {
+  id: string;
+  label: string;
+  license: string;
+  count: number;
+  offlineCount: number;
+  cdnCount: number;
 }
 
 export type VZFenceRenderer = (code: string, meta: string, lang: string) => string;
@@ -142,9 +165,13 @@ export interface VZRuntime {
   registerShell(name: string, cssPath: string): VZRuntime;
   registerTheme(name: string, vars: Record<string, string>): void;
   registerIllust?(name: string, def: VZIllustDef): void;
+  registerIllustPack?(prefix: string, spec: VZIllustPackSpec): void;
   listIllusts?(): VZIllustItem[];
+  listIllustPacks?(): VZIllustPackSummary[];
   registerMotion?(name: string, def: { dur?: number; width?: number; label?: string; draw: (ctx: CanvasRenderingContext2D, state: Record<string, unknown>, rig: Record<string, unknown>) => void }): VZRuntime;
   motionRig?: Record<string, unknown>;
+  registerIsoIcon?(name: string, svgInnerOrFn: string | ((ctx: Record<string, unknown>) => SVGElement | string | void)): VZRuntime;
+  registerIsoKind?(name: string, renderFn: (g: SVGGElement, ctx: Record<string, unknown>) => void): VZRuntime;
 
   theme(): VZTheme;
   isDark(): boolean;
@@ -211,7 +238,7 @@ export interface VZRuntime {
   parseCardsDSL?(text: string): unknown[];
   parseCommandDSL?(text: string, opts?: Record<string, unknown>): Array<{ id?: string; label: string; cmd?: string; command?: string }>;
   parseMotionDSL?(text: string): Record<string, unknown>;
-  parseIsoDSL?(text: string): { groups: unknown[]; nodes: unknown[]; edges: unknown[] };
+  parseIsoDSL?(text: string): { steps: unknown[]; groups: unknown[]; nodes: unknown[]; edges: unknown[]; kpis: unknown[]; notes: unknown[] };
   parseMagicCodeDSL?(text: string): Array<{ title: string; note: string; code: string }>;
   parseRoadmapDSL?(text: string): unknown[];
   parsePacketDSL?(text: string): unknown[];
@@ -243,6 +270,8 @@ export interface VZBaseAttributes {
 
 export interface VZIllustAttributes extends VZBaseAttributes {
   name?: string;
+  src?: string;
+  adapt?: 'auto' | 'ink' | 'none';
   tone?: VZTone;
   height?: number | string;
   align?: 'left' | 'center' | 'right';
@@ -820,7 +849,7 @@ export interface VZIntrinsicElements {
 
   // Illustrate & 3D
   'vz-motion': VZBaseAttributes & { preset?: 'cache' | 'queue' | 'binary-search' | 'ci-pipeline' | 'auth-cookie' | 'retry-storm' | (string & {}); play?: 'view' | 'click' | 'hover' | 'loop' | 'idle'; height?: number | string; width?: number | string; caption?: string };
-  'vz-iso': VZBaseAttributes & { title?: string; caption?: string; exportable?: boolean | string };
+  'vz-iso': VZBaseAttributes & { title?: string; caption?: string; exportable?: boolean | string; 'no-tools'?: boolean | string };
   'vz-mindmap': VZBaseAttributes & { layout?: 'both' | 'right'; title?: string; caption?: string; exportable?: boolean | string };
   'vz-3d': VZBaseAttributes & { type?: 'layers' | 'surface' | 'globe' | 'model'; height?: number | string; title?: string; caption?: string; src?: string; rotate?: boolean | string; vector?: boolean | string; renderer?: 'webgl' | 'svg' };
   'vz-gantt': VZBaseAttributes & { title?: string; today?: string; caption?: string; exportable?: boolean | string };

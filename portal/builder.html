@@ -116,8 +116,8 @@
         <select id="mode">
           <option value="scene">Scene / Editorial Characters</option>
           <option value="motion">Living Motion Stage (IK Canvas)</option>
-          <option value="iso">Isometric 2.5D Cloud (Isoflow)</option>
-          <option value="illust">Studio Illustrations (46+ SVGs)</option>
+          <option value="iso">Isometric 2.5D Architecture &amp; Walkthrough</option>
+          <option value="illust">Studio Illustrations (58 Offline + 2,200+ CDN)</option>
           <option value="diagram">Conceptual Diagram</option>
           <option value="flow">Multi-Zone Flow</option>
           <option value="git">Git Branch &amp; Commit Graph</option>
@@ -244,7 +244,7 @@
             <p><b>Bodies:</b> <code>editorial</code> (default) · <code>flat</code> · <code>bean</code> · <code>stick</code></p>
             <p><b>Hair &amp; Style:</b> <code>hair=short|bob|part|wave|bun|cap|none</code> · <code>glasses</code></p>
             <p><b>Poses:</b> <code>stand</code> <code>walk</code> <code>run</code> <code>wave</code> <code>point-right</code> <code>think</code> <code>tired</code> <code>happy</code> <code>celebrate</code> <code>shrug</code> <code>sit-desk</code> <code>hold-phone</code> <code>carry</code> <code>crowd</code></p>
-            <p><b>Studios:</b> <code>&lt;vz-illust&gt;</code> · <code>doodle:*</code> · <code>human:*</code> · <code>spot:*</code> · <code>flowbite:*</code></p>
+            <p><b>Studios (8 Packs + Custom URL):</b> <code>&lt;vz-illust&gt;</code> · <code>doodle:*</code> · <code>human:*</code> · <code>spot:*</code> · <code>flowbite:*</code> · <code>gitlab:*</code> · <code>peep:*</code> · <code>vjy:*</code> · <code>carbon:*</code> · <code>src="https://…svg"</code></p>
           </div>
           <div>
             <h4>Props, Diagrams &amp; Flows</h4>
@@ -284,15 +284,16 @@ const PRESETS = {
   ],
   illust: [
     { name: 'Doodle: Reading', text: `name: doodle:sitting-reading\ncaption: Deep work without distractions` },
-    { name: 'Doodle: Coffee', text: `name: doodle:coffee\ncaption: Afternoon recharge` },
-    { name: 'Doodle: Unboxing', text: `name: doodle:unboxing\ncaption: Shipping a release` },
+    { name: 'Doodle CDN: Dancing', text: `name: doodle:dancing\ncaption: Open Doodles CDN (CC0)` },
     { name: 'Human: Product Lead', text: `name: human:standing-5\ncaption: Design & architecture review` },
-    { name: 'Human: Laptop Work', text: `name: human:sitting-1\ncaption: Building from first principles` },
     { name: 'Tech Spot: Pipeline', text: `name: spot:pipeline\ncaption: Automated CI/CD pipeline` },
-    { name: 'Tech Spot: AI Catalog', text: `name: spot:ai\ncaption: Progressive AI context packs` },
-    { name: 'Tech Spot: Rocket', text: `name: spot:rocket\ncaption: Production rollout` },
+    { name: '3D CDN: Rocket', text: `name: flowbite:woman-rocket-flying\ncaption: Flowbite 3D Light/Dark (MIT)` },
     { name: '3D CDN: Servers', text: `name: flowbite:woman-working-servers\ncaption: Edge infrastructure (auto Light/Dark)` },
-    { name: '3D CDN: Brainstorm', text: `name: flowbite:group-brainstorming\ncaption: Architecture brainstorm` },
+    { name: 'vjy: Coding', text: `name: vjy:coding\ncaption: illlustrations.co (MIT)` },
+    { name: 'Peep: Standing', text: `name: peep:standing-1\ncaption: Open Peeps (CC0, auto dark ink)` },
+    { name: 'Carbon: Kubernetes', text: `name: carbon:kubernetes\ncaption: IBM Carbon Pictograms (Apache-2.0)` },
+    { name: 'GitLab: AI Sessions', text: `name: gitlab:empty-state/empty-agent-sessions-md\ncaption: GitLab Pajamas (MIT)` },
+    { name: 'Custom SVG URL', text: `src: https://cdn.jsdelivr.net/npm/@gitlab/svgs@3.175.0/dist/illustrations/rocket-launch-md.svg\nadapt: auto\ncaption: Custom external SVG URL` },
   ],
   diagram: [
     { name: 'Cycle Loop', type: 'cycle', title: 'Habit Feedback Loop', text: `1. Cue | Arrive home at 7 PM\n2. Craving | Want effortless relief\n3. Response | Endless video feed\n4. Result | Sleep late, wake tired` },
@@ -351,8 +352,10 @@ const PRESETS = {
     { name: 'Custom Choreography DSL', text: `dur: 6\nwidth: 460\nactor dev at -150 label="Dev" tone=accent\nprop shelf kind=shelf at -40 label="Cache" tone=ok\nprop db kind=db at 150 label="Postgres" tone=info\n0.0..1.4 : dev walk -> db : "MISS 48ms" (bad)\n1.4..2.2 : dev grab "row #7" (warn)\n2.2..3.6 : dev walk -> shelf\n3.6..4.3 : dev place "cached" (ok)\n4.3..5.6 : dev celebrate "2ms HIT!" (ok)` },
   ],
   iso: [
-    { name: 'CloudEdge Architecture', text: `group edge "Edge Network" 0,0..1,2 tone=info\ngroup vpc  "Cloud VPC"    2,0..4,2 tone=accent\nnode web [client]  "Web App"   at 0,1 tone=info\nnode gw  [gateway] "API Gate"  at 2,1 tone=accent\nnode api [service] "Order API" at 3,0 tone=accent\nnode q   [queue]   "Kafka"     at 3,2 tone=warn\nnode db  [db]      "Postgres"  at 4,1 tone=ok\nweb -> gw  : "HTTPS" (info)\ngw  -> api : "gRPC" (accent)\napi -> db  : "TX" (ok)\napi -> q   : "Events" (warn, dashed)` },
-    { name: 'AI Inference Cluster', text: `group ingress "Ingress" 0,0..1,1 tone=info\ngroup gpu     "GPU Mesh" 2,0..4,1 tone=idea\nnode cli [client] "Agent SDK"  at 0,0 tone=info\nnode cdn [cdn]    "Edge Cache" at 1,1 tone=ok\nnode llm [llm]    "Model Pool" at 2,0 tone=idea\nnode vec [db]     "Vector DB"  at 3,1 tone=accent\nnode s3  [bucket] "Weights S3" at 4,0 tone=warn\ncli -> llm : "Prompt" (info)\nllm -> vec : "Top-k" (accent)\nllm -> s3  : "Checkpoints" (warn, dashed)\ncli -> cdn : "Static" (ok)` },
+    { name: 'Microservices Mesh (2.5D)', text: `group mesh "Commerce Mesh" 3,0..5,4 tone=accent\nnode users [crowd]   "Shoppers" at 0,2 tone=info\nnode gw    [gateway] "API Gate" at 2,2 tone=accent badge="99.9% SLA"\nnode cat   [service] "Catalog"  at 4,0 tone=info\nnode ord   [cart]    "Orders"   at 4,2 tone=warn\nnode pay   [card]    "Payments" at 4,4 tone=idea\nnode db    [db]      "Postgres" at 6,2 tone=ok\nusers -> gw  : "HTTPS" (request)\ngw    -> cat : "cached · 5m" (response)\ngw    -> ord : "checkout" (request)\ngw    -> pay : "charge" (request)\nord   -> db  : "write TX" (write)\npay   -> db  : "ledger" (write)` },
+    { name: '3-Step Capacity Scaling', text: `step "One server?" badge=PROBLEM\nexplain "A single web server handles average traffic fine, until evening spikes push CPU into the red."\ntip "Size for 3x peak concurrency rather than 24-hour averages."\nkpi "DAILY USERS" "12M" info\nkpi "AVG REQ/S" "2,800" accent\nkpi "SERVER LOAD" "85%" bad\nnote "THE BRIEF" : 12M daily active users | ~2,800 avg req/sec | Peak bursts hit 8,400/s\nnode users [crowd]  "12M users"  at 0,1 tone=info\nnode srv   [server] "Web Server" at 3,1 tone=warn load=85% badge="! enough?"\nnode db    [db]     "Postgres"   at 6,1 tone=ok load=64%\nusers -> srv : "HTTPS" (request)\nsrv   -> db  : "SQL reads" (write)\n\nstep "Add Read Cache" badge=TECHNIQUE\nexplain "Placing Redis in front of Postgres serves hot product reads from memory, cutting app load in half."\ntip "Cache-aside with a 5-minute TTL absorbs over 80% of repeated catalog reads."\nchange + Added Redis read cache layer\nchange ~ Web Server load dropped 85% -> 42%\nkpi "DAILY USERS" "12M" info\nkpi "CACHE HIT" "82%" ok\nkpi "SERVER LOAD" "42%" ok\nnote "READ PATH" : 82% served in <2 ms | DB read IOPS cut 4x | TTL = 5 min\nnode users [crowd]  "12M users"  at 0,1 tone=info\nnode srv   [server] "Web Server" at 3,1 tone=accent load=42% badge="healthy"\nnode cache [cache]  "Redis"      at 5,0 tone=ok load=28%\nnode db    [db]     "Postgres"   at 5,2 tone=info load=31%\nusers -> srv   : "HTTPS" (request)\nsrv   -> cache : "cached · 5m" (response)\nsrv   -> db    : "cache miss" (write)\n\nstep "Scale to Cluster" badge=SOLUTION\nexplain "An edge load balancer spreads requests across a 6-node stateless web cluster with automatic failover."\ntip "Keep sessions in Redis so web nodes can scale out or drain cleanly."\nchange + Added Load Balancer at the edge\nchange + Scaled Web Tier to 6 stateless nodes\nchange - Removed single-server bottleneck\nkpi "DAILY USERS" "12M" info\nkpi "WEB NODES" "6x" accent\nkpi "CLUSTER LOAD" "58%" ok\nnote "RESULT" : Zero single point of failure | 3x burst headroom | Sub-40ms p95\nnode users [crowd]   "12M users"     at 0,1 tone=info\nnode lb    [gateway] "Load Balancer" at 2,1 tone=accent\nnode web   [cluster] "Web Tier"      at 5,1 tone=accent count=6 load=58% badge="6x nodes"\nnode cache [cache]   "Redis"         at 8,0 tone=ok load=34%\nnode db    [db]      "Postgres"      at 8,2 tone=ok load=38%\nusers -> lb    : "HTTPS" (request)\nlb    -> web   : "round-robin" (request)\nweb   -> cache : "hit · 2ms" (response)\nweb   -> db    : "write TX" (write)` },
+    { name: 'AI Inference Cluster', text: `group ingress "Ingress" 0,0..3,0 tone=info\ngroup gpu     "GPU Mesh" 3,1..6,3 tone=idea\nkpi "P95 TTFT" "140 ms" ok\nkpi "GPU UTIL" "74%" warn\nnode cli [client] "Agent SDK"  at 0,0 tone=info\nnode cdn [cdn]    "Edge Cache" at 3,0 tone=ok\nnode llm [llm]    "Model Pool" at 3,2 tone=idea load=74% badge="8x H100"\nnode vec [db]     "Vector DB"  at 6,3 tone=accent load=46%\nnode s3  [bucket] "Weights S3" at 6,1 tone=warn\ncli -> cdn : "static assets" (response)\ncli -> llm : "stream prompt" (request)\nllm -> vec : "top-k RAG" (request)\nllm -> s3  : "checkpoints" (write, dashed)` },
+    { name: 'Custom Shapes & Icons', text: `group custom "Custom Nodes" 2,0..6,3 color="#7c3aed"\nkpi "SHAPES" "7 geometries" accent\nkpi "ICONS" "Lucide · SVG · Emoji" ok\nnode launch [custom] "Launchpad"    at 0,1 shape=pill     icon="emoji:🚀" color="#ec4899" badge="custom"\nnode gpu    [custom] "H100 Pod"     at 3,1 shape=tall     icon="cpu"      color="#7c3aed" load=78% badge="8x GPU"\nnode pool   [custom] "Worker Stack" at 5,0 shape=stack    icon="layers"   color="#0d9488" load=45%\nnode vault  [custom] "Vector Vault" at 5,3 shape=cylinder icon="database" color="#d97706"\nlaunch -> gpu   : "dispatch" (request)\ngpu    -> pool  : "fan-out" (request)\ngpu    -> vault : "embed" (write)\npool   -> vault : "checkpoint" (response)` },
   ],
   'magic-code': [
     { name: 'Sync -> Atomic Outbox', text: `--- 1. Sync call | Risk: slow webhook holds DB connection\nasync function place(cart) {\n  const order = await db.insert(cart);\n  await fraudApi.check(order);\n  return order;\n}\n--- 2. Idempotency key | Guard against duplicate retries\nasync function place(cart, key) {\n  const existing = await db.findByKey(key);\n  if (existing) return existing;\n  const order = await db.insert(cart, { key });\n  await fraudApi.check(order);\n  return order;\n}\n--- 3. Transactional outbox | Safe: atomic commit + async relay\nasync function place(cart, key) {\n  return db.tx(async (tx) => {\n    const order = await tx.insert(cart, { key });\n    await tx.outbox.enqueue('order.created', order.id);\n    return order;\n  });\n}` },
@@ -485,15 +488,19 @@ const bootBuilder = async () => {
       const kv = {};
       for (const l of lines) {
         const m = l.match(/^([a-z0-9_-]+)\s*:\s*(.+)$/i);
-        if (m) kv[m[1].toLowerCase()] = m[2].trim();
-        else if (!kv.name) kv.name = l;
+        if (m && m[1].toLowerCase() !== 'https' && m[1].toLowerCase() !== 'http') kv[m[1].toLowerCase()] = m[2].trim();
+        else if (/^(?:https?:\/\/|\.{0,2}\/)/i.test(l) && !kv.src) kv.src = l;
+        else if (!kv.name && !kv.src) kv.name = l;
       }
-      const name = kv.name || 'doodle:sitting-reading';
       const tone = itoneEl.value || 'accent';
       const height = iheightEl.value || '240';
       const cap = kv.caption ? ` caption="${VZ.esc(kv.caption)}"` : '';
+      const adapt = kv.adapt ? ` adapt="${VZ.esc(kv.adapt)}"` : '';
+      const srcOrName = kv.src
+        ? `src="${VZ.esc(kv.src)}"`
+        : `name="${VZ.esc(kv.name || 'doodle:sitting-reading')}"`;
       return {
-        html: `<vz-illust name="${VZ.esc(name)}" tone="${VZ.esc(tone)}" height="${VZ.esc(height)}"${cap}></vz-illust>`,
+        html: `<vz-illust ${srcOrName} tone="${VZ.esc(tone)}" height="${VZ.esc(height)}"${adapt}${cap}></vz-illust>`,
         md: `\`\`\`illust tone=${tone} height=${height}\n${srcEl.value}\n\`\`\``,
         pic,
       };

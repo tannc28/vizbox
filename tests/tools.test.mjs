@@ -399,11 +399,18 @@ test('VZ.toMarkdown prefers window.__VZ_RAW_MD for whole-page export and seriali
   assert.ok(md.includes('| Key | Value |\n| --- | --- |\n| Mode | Strict |'), 'emits GFM table');
 });
 
-// ---------- 6. VZ.parseIllustDSL & VZ_ART_PACK ----------
-test('VZ.parseIllustDSL parses single-line and key-value blocks & VZ_ART_PACK has 46 valid SVGs', () => {
-  const { VZ } = loadModule('tools/illustrate/illust.js');
+// ---------- 6. VZ.parseIllustDSL, VZ_ART_PACK & 8-Pack Registry ----------
+test('VZ.parseIllustDSL parses names/URLs, VZ_ART_PACK has 58 valid SVGs, and 8-pack registry + registerIllustPack work', () => {
+  const artCtx = vm.createContext({ window: {} });
+  vm.runInContext(fs.readFileSync(path.join(KIT, 'tools/illustrate/art-pack.js'), 'utf8'), artCtx);
+  const pack = artCtx.window.VZ_ART_PACK;
+
+  const { VZ } = loadModule('tools/illustrate/illust.js', { window: { VZ_ART_PACK: pack } });
   const single = VZ.parseIllustDSL('doodle:coffee');
   assert.equal(single.name, 'doodle:coffee');
+
+  const urlSingle = VZ.parseIllustDSL('https://example.com/a.svg');
+  assert.equal(urlSingle.src, 'https://example.com/a.svg');
 
   const multi = VZ.parseIllustDSL(`
     name: human:standing-5
@@ -418,12 +425,9 @@ test('VZ.parseIllustDSL parses single-line and key-value blocks & VZ_ART_PACK ha
   assert.equal(multi.caption, 'Architecture lead');
   assert.equal(multi.flip, 'true');
 
-  // Verify bundled art-pack.js integrity (zero unconverted JSX braces, valid viewBox, --vz-ill-* tokens, all 3 packs present)
-  const artCtx = vm.createContext({ window: {} });
-  vm.runInContext(fs.readFileSync(path.join(KIT, 'tools/illustrate/art-pack.js'), 'utf8'), artCtx);
-  const pack = artCtx.window.VZ_ART_PACK;
+  // Verify bundled art-pack.js integrity (zero unconverted JSX braces, valid viewBox, all 3 offline packs present)
   const keys = Object.keys(pack);
-  assert.equal(keys.length, 46);
+  assert.equal(keys.length, 58);
   const packs = new Set();
   for (const k of keys) {
     const it = pack[k];
@@ -433,6 +437,31 @@ test('VZ.parseIllustDSL parses single-line and key-value blocks & VZ_ART_PACK ha
     assert.ok(!/\{[^}]+\}/.test(it.svg), `${k} contains unconverted JSX expression`);
   }
   assert.deepEqual([...packs].sort(), ['doodle', 'human', 'spot']);
+
+  // Verify 8 curated packs (58 offline + 268 CDN = 326 total) & custom pack registration
+  assert.equal(typeof VZ.listIllustPacks, 'function');
+  assert.equal(typeof VZ.registerIllustPack, 'function');
+  const packList = VZ.listIllustPacks();
+  const byId = Object.fromEntries(packList.map(p => [p.id, p]));
+  assert.equal(packList.length, 8);
+  assert.equal(byId.doodle.count, 32);
+  assert.equal(byId.human.count, 32);
+  assert.equal(byId.spot.count, 26);
+  assert.equal(byId.flowbite.count, 54);
+  assert.equal(byId.gitlab.count, 50);
+  assert.equal(byId.peep.count, 36);
+  assert.equal(byId.vjy.count, 48);
+  assert.equal(byId.carbon.count, 48);
+  assert.equal(VZ.listIllusts().length, 326);
+
+  VZ.registerIllustPack('acme', {
+    label: 'Acme Pack',
+    license: 'MIT',
+    resolveUrl: slug => `https://cdn.example.com/${slug}.svg`,
+    items: [['rocket', 'Launch rocket']],
+  });
+  assert.equal(VZ.listIllustPacks().length, 9);
+  assert.ok(VZ.listIllusts().some(it => it.name === 'acme:rocket' && it.pack === 'acme'));
 });
 
 // ---------- 7. VZ.parseCalloutDSL ----------
@@ -744,22 +773,113 @@ test('VZ.parseMotionDSL parses duration, actors, props, and timed choreography a
   assert.ok(VZ.motionRig && typeof VZ.motionRig.drawFig === 'function');
 });
 
-test('VZ.parseIsoDSL parses groups, typed isometric nodes, and directed links', () => {
+test('VZ.parseIsoDSL parses single-frame groups, tactile nodes, edges, KPIs & notes and multi-step walkthroughs', () => {
   const { VZ } = loadModule('tools/illustrate/iso.js');
-  const iso = VZ.parseIsoDSL(`
+  const single = VZ.parseIsoDSL(`
     group edge "Edge Network" 0,0..1,2 tone=info
-    node web [client] "Web App" at 0,1 tone=info
-    node db [db] "Postgres" at 4,1 tone=ok
-    web -> db : "SQL" (ok, dashed)
+    kpi "DAILY USERS" "12M" info
+    note "THE BRIEF" : 12M daily users | 2,800 req/s
+    node users [crowd]   "Shoppers"   at 0,1 tone=info
+    node srv   [server]  "Web Server" at 2,1 tone=warn load=85% badge="! enough?" sub="4 vCPU"
+    node web   [cluster] "Web Tier"   at 3,1 tone=accent count=6 load=58%
+    node db    [db]      "Postgres"   at 4,1 tone=ok
+    users -> srv : "HTTPS" (request)
+    srv   -> db  : "SQL" (write, ok, dashed)
+    web  <-> db  : "sync" (handshake)
   `);
-  assert.equal(iso.groups.length, 1);
-  assert.equal(iso.groups[0].tone, 'info');
-  assert.equal(iso.nodes.length, 2);
-  assert.equal(iso.nodes[1].kind, 'db');
-  assert.equal(iso.nodes[1].x, 4);
-  assert.equal(iso.edges.length, 1);
-  assert.equal(iso.edges[0].label, 'SQL');
-  assert.equal(iso.edges[0].dashed, true);
+  assert.equal(single.steps.length, 1);
+  assert.equal(single.groups.length, 1);
+  assert.equal(single.groups[0].tone, 'info');
+  assert.equal(single.kpis.length, 1);
+  assert.equal(single.kpis[0].label, 'DAILY USERS');
+  assert.equal(single.kpis[0].value, '12M');
+  assert.equal(single.kpis[0].tone, 'info');
+  assert.equal(single.notes.length, 1);
+  assert.equal(single.notes[0].title, 'THE BRIEF');
+  assert.deepEqual([...single.notes[0].lines], ['12M daily users', '2,800 req/s']);
+  assert.equal(single.nodes.length, 4);
+  assert.equal(single.nodes[1].kind, 'server');
+  assert.equal(single.nodes[1].load, 85);
+  assert.equal(single.nodes[1].badge, '! enough?');
+  assert.equal(single.nodes[1].sub, '4 vCPU');
+  assert.equal(single.nodes[2].kind, 'cluster');
+  assert.equal(single.nodes[2].count, 6);
+  assert.equal(single.nodes[2].load, 58);
+  assert.equal(single.nodes[3].kind, 'db');
+  assert.equal(single.nodes[3].x, 4);
+  assert.equal(single.edges.length, 3);
+  assert.equal(single.edges[0].type, 'request');
+  assert.equal(single.edges[1].label, 'SQL');
+  assert.equal(single.edges[1].type, 'write');
+  assert.equal(single.edges[1].dashed, true);
+  assert.equal(single.edges[2].both, true);
+  assert.equal(single.edges[2].type, 'handshake');
+
+  const multi = VZ.parseIsoDSL(`
+    step "One server?" badge=PROBLEM
+    explain "A single web server saturates under evening bursts."
+    tip "Size for 3x peak concurrency."
+    kpi "SERVER LOAD" "85%" bad
+    note "THE BRIEF" : 12M users | 2,800 req/s
+    node users [crowd]  "12M users"  at 0,1 tone=info
+    node srv   [server] "Web Server" at 2,1 tone=warn load=85% badge="! enough?"
+    users -> srv : "HTTPS" (request)
+
+    step "Scale to Cluster" badge=SOLUTION
+    explain "Spread traffic across a 6-node cluster."
+    tip "Keep sessions in Redis."
+    change + Added Load Balancer
+    change - Removed single-server bottleneck
+    change ~ Load dropped to 58%
+    kpi "CLUSTER LOAD" "58%" ok
+    note "RESULT" : Zero SPOF | 3x headroom
+    node lb  [gateway] "Load Balancer" at 1,1 tone=accent
+    node web [cluster] "Web Tier"      at 3,1 tone=accent count=6 load=58%
+    lb -> web : "round-robin" (response)
+  `);
+  assert.equal(multi.steps.length, 2);
+  assert.equal(multi.steps[0].title, 'One server?');
+  assert.equal(multi.steps[0].badge, 'PROBLEM');
+  assert.equal(multi.steps[0].explain, 'A single web server saturates under evening bursts.');
+  assert.equal(multi.steps[0].tip, 'Size for 3x peak concurrency.');
+  assert.equal(multi.steps[0].kpis.length, 1);
+  assert.equal(multi.steps[0].notes.length, 1);
+  assert.equal(multi.steps[0].nodes.length, 2);
+  assert.equal(multi.steps[0].edges.length, 1);
+  assert.equal(multi.steps[1].title, 'Scale to Cluster');
+  assert.equal(multi.steps[1].badge, 'SOLUTION');
+  assert.equal(multi.steps[1].changes.length, 3);
+  assert.deepEqual([...multi.steps[1].changes].map(c => c.op), ['+', '-', '~']);
+  assert.equal(multi.steps[1].changes[0].text, 'Added Load Balancer');
+  assert.equal(multi.steps[1].kpis[0].value, '58%');
+  assert.deepEqual([...multi.steps[1].notes[0].lines], ['Zero SPOF', '3x headroom']);
+  assert.equal(multi.steps[1].nodes[1].count, 6);
+  assert.equal(multi.steps[1].edges[0].type, 'response');
+  // Top-level fields mirror step 0
+  assert.equal(multi.nodes.length, 2);
+  assert.equal(multi.kpis[0].value, '85%');
+
+  // Custom shapes, icons, hex colors & open JS registries
+  const custom = VZ.parseIsoDSL(`
+    group gpu "GPU Mesh" 2,0..5,2 color="#7c3aed"
+    node launch [custom] "Launchpad" at 0,1 shape=pill icon="emoji:🚀" color="#ec4899"
+    node pod    [custom] "H100 Pod"  at 3,1 shape=tall icon="cpu"      color="#7c3aed" load=78%
+    node vault  [custom] "Vault"     at 5,1 shape=stack icon="svg:<circle cx='12' cy='12' r='6'/>"
+    launch -> pod : "infer" (request)
+  `);
+  assert.equal(custom.groups[0].color, '#7c3aed');
+  assert.equal(custom.nodes[0].shape, 'pill');
+  assert.equal(custom.nodes[0].icon, 'emoji:🚀');
+  assert.equal(custom.nodes[0].color, '#ec4899');
+  assert.equal(custom.nodes[1].shape, 'tall');
+  assert.equal(custom.nodes[1].icon, 'cpu');
+  assert.equal(custom.nodes[1].color, '#7c3aed');
+  assert.equal(custom.nodes[1].load, 78);
+  assert.equal(custom.nodes[2].shape, 'stack');
+  assert.equal(custom.nodes[2].icon, "svg:<circle cx='12' cy='12' r='6'/>");
+  assert.equal(custom.nodes[2].color, '');
+  assert.equal(typeof VZ.registerIsoIcon, 'function');
+  assert.equal(typeof VZ.registerIsoKind, 'function');
 });
 
 test('VZ.parseMagicCodeDSL parses multi-step code sections with titles and notes', () => {

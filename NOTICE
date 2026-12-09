@@ -11,3 +11,10 @@ full attributions, versions, and SHA-256 verification instructions.
 
 The 2-bone IK rig and walk-cycle helpers in tools/illustrate/motion.js are
 adapted from nilbuild/stick-scene (Copyright (c) 2026 Kamran Ahmed, MIT License).
+
+On-demand <vz-illust> vector packs referenced via jsDelivr CDN include:
+- Open Doodles, Humaaans, and Open Peeps by Pablo Stanley (CC0-1.0 Public Domain)
+- GitLab Pajamas Illustrations by GitLab Inc. (@gitlab/svgs, MIT License)
+- Flowbite 3D Illustrations by Themesberg (Copyright (c) 2025 Themesberg, MIT License)
+- illlustrations.co by Vijay Verma (Copyright (c) 2015-2019 Vijay Verma, MIT License)
+- IBM Carbon Pictograms by IBM Corp. (@carbon/pictograms, Apache License 2.0)
