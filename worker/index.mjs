@@ -1,48 +1,111 @@
 /**
- * VizBox Edge Remote MCP Server (Streamable HTTP JSON-RPC 2.0) & llms.txt API.
- * Deploy FREE on Cloudflare Workers (100,000 req/day free tier, 0 ms cold start, zero npm dependencies).
+ * VizBox Private Self-Hosted Remote MCP Server (Streamable HTTP JSON-RPC 2.0) & llms.txt API.
+ * Deploy FREE on your own Cloudflare Workers account (private-by-default, zero npm dependencies).
  *
- * Works natively with Cloud AI clients that cannot run local stdio `npx`:
- *   - Claude.ai Web & Mobile (Custom Connectors -> https://<your-worker>.workers.dev/mcp)
- *   - ChatGPT Remote MCP Connectors
- *   - Anthropic Messages API (`mcp_servers`) & OpenAI Responses API
- *   - Cursor, Windsurf, VS Code Copilot, Claude Code (`type: "http"`)
+ * Security model (Private by Default / Fail-Closed):
+ *   - Requires `VIZBOX_API_KEY` secret (`npx wrangler secret put VIZBOX_API_KEY`).
+ *   - Clients pass `Authorization: Bearer <VIZBOX_API_KEY>` (or `X-API-Key: <VIZBOX_API_KEY>`).
+ *   - If `VIZBOX_API_KEY` is unset and `VIZBOX_PUBLIC` is not `"true"`, every protected route returns 503.
+ *   - Hardened with 64 KB payload cap (413), max 10 batch items (400), and per-IP burst rate limiting (429).
+ *
+ * Need a zero-server public remote MCP without touching your Cloudflare account?
+ *   - GitMCP:   https://gitmcp.io/tannc28/vizbox  (free hosted MCP reading VizBox's llms.txt from GitHub)
+ *   - Context7: https://mcp.context7.com/mcp      (free hosted docs MCP via context7.json)
  *
  * Endpoints:
- *   POST /mcp                — Stateless Streamable HTTP JSON-RPC 2.0 MCP server
- *   GET  /llms.txt           — Progressive 3 KB AI router
- *   GET  /llms/:pack.txt     — Topic pack (illustrate, flow, web, interactive, data, shells)
- *   GET  /llms-full.txt      — Complete single-URL reference
- *   GET  /AGENTS.md          — Authoring guide & decision tree
+ *   POST /mcp                  — Stateless Streamable HTTP JSON-RPC 2.0 MCP server
+ *   GET  /llms.txt             — Progressive 3 KB AI router
+ *   GET  /llms/:pack.txt       — Topic pack (illustrate, flow, web, interactive, data, shells)
+ *   GET  /llms-full.txt        — Complete single-URL reference
+ *   GET  /AGENTS.md            — Authoring guide & decision tree
  *   GET  /.well-known/mcp.json — Machine-readable discovery document
- *   GET  /health             — Health & version metadata
+ *   GET  /health               — Minimal health & mode status (no secrets exposed)
  */
 import { CATALOG } from './catalog.mjs';
 
 const PROTOCOL_VERSION = '2025-03-26';
 const FALLBACK_PROTOCOL = '2024-11-05';
+const MAX_BODY_BYTES = 65536;   // 64 KB hard payload guard
+const MAX_BATCH_SIZE = 10;      // prevent JSON-RPC batch amplification
+const DEFAULT_RATE_LIMIT = 60;  // requests per 60s window per IP per isolate
+const RATE_WINDOW_MS = 60_000;
 const VALID_STUDIO_MODES = new Set([
   'scene', 'illust', 'diagram', 'flow', 'mindmap', '3d', 'gantt', 'erd', 'board', 'api', 'schema', 'kpi', 'tree',
 ]);
 
-const CORS_HEADERS = {
+const BASE_HEADERS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, Accept, Mcp-Session-Id, MCP-Protocol-Version',
+  'Access-Control-Allow-Headers': 'Content-Type, Accept, Authorization, X-API-Key, Mcp-Session-Id, MCP-Protocol-Version',
   'Access-Control-Max-Age': '86400',
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'no-referrer',
 };
+
+const rateBuckets = new Map();
+
+function constantTimeEqual(a, b) {
+  const enc = new TextEncoder();
+  const ba = enc.encode(String(a));
+  const bb = enc.encode(String(b));
+  const len = Math.max(ba.length, bb.length);
+  let diff = ba.length ^ bb.length;
+  for (let i = 0; i < len; i++) diff |= (ba[i] ?? 0) ^ (bb[i] ?? 0);
+  return diff === 0;
+}
+
+function checkRateLimit(request, env) {
+  const rawLimit = env?.VIZBOX_RATE_LIMIT;
+  const limit = rawLimit === undefined || rawLimit === '' ? DEFAULT_RATE_LIMIT : Number(rawLimit);
+  if (!Number.isFinite(limit) || limit <= 0) return { ok: true };
+
+  const ip = request.headers.get('CF-Connecting-IP')
+    || request.headers.get('X-Forwarded-For')?.split(',')[0]?.trim()
+    || 'local';
+  const now = Date.now();
+
+  // Opportunistic prune so long-lived isolates stay bounded in memory
+  if (rateBuckets.size > 2048) {
+    for (const [k, v] of rateBuckets) if (now - v.start >= RATE_WINDOW_MS) rateBuckets.delete(k);
+  }
+
+  let bucket = rateBuckets.get(ip);
+  if (!bucket || now - bucket.start >= RATE_WINDOW_MS) {
+    bucket = { start: now, count: 1 };
+    rateBuckets.set(ip, bucket);
+    return { ok: true };
+  }
+  bucket.count += 1;
+  if (bucket.count > limit) {
+    const retryAfter = Math.max(1, Math.ceil((bucket.start + RATE_WINDOW_MS - now) / 1000));
+    return { ok: false, retryAfter };
+  }
+  return { ok: true };
+}
+
+function extractToken(request) {
+  const auth = request.headers.get('Authorization') || '';
+  if (/^Bearer\s+/i.test(auth)) return auth.replace(/^Bearer\s+/i, '').trim();
+  const headerKey = request.headers.get('X-API-Key');
+  return headerKey ? headerKey.trim() : '';
+}
 
 function jsonResp(body, status = 200, extra = {}) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { 'Content-Type': 'application/json; charset=utf-8', ...CORS_HEADERS, ...extra },
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+      ...BASE_HEADERS,
+      ...extra,
+    },
   });
 }
 
-function textResp(body, status = 200, contentType = 'text/plain; charset=utf-8') {
+function textResp(body, status = 200, contentType = 'text/plain; charset=utf-8', cacheControl = 'no-store') {
   return new Response(body, {
     status,
-    headers: { 'Content-Type': contentType, 'Cache-Control': 'public, max-age=300', ...CORS_HEADERS },
+    headers: { 'Content-Type': contentType, 'Cache-Control': cacheControl, ...BASE_HEADERS },
   });
 }
 
@@ -371,23 +434,57 @@ async function handleRpc(msg) {
 }
 
 export default {
-  async fetch(request) {
-    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS_HEADERS });
+  async fetch(request, env = {}) {
+    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: BASE_HEADERS });
 
     const url = new URL(request.url);
     const p = url.pathname.replace(/\/+$/, '') || '/';
+    const isPublic = String(env?.VIZBOX_PUBLIC || '').toLowerCase() === 'true';
+    const expectedKey = String(env?.VIZBOX_API_KEY || '').trim();
+    const mode = isPublic ? 'public' : 'private';
 
+    // Minimal health check (never leaks secrets or catalog contents)
     if (p === '/health' || p === '/') {
       return jsonResp({
+        ok: true,
         name: 'vizbox',
         version: CATALOG.version,
         transport: 'streamable-http',
-        mcp: `${url.origin}/mcp`,
-        llms: `${url.origin}/llms.txt`,
-        cdn: CATALOG.cdn,
-        tools: CATALOG.tools.length,
+        mode,
+        configured: isPublic || Boolean(expectedKey),
       });
     }
+
+    // Per-IP isolate burst guard before doing any work
+    const rl = checkRateLimit(request, env);
+    if (!rl.ok) {
+      return jsonResp(
+        { error: 'Too many requests. Slow down and retry shortly.' },
+        429,
+        { 'Retry-After': String(rl.retryAfter) },
+      );
+    }
+
+    // Fail-closed private auth guard (default mode)
+    if (!isPublic) {
+      if (!expectedKey) {
+        return jsonResp(
+          { error: 'Private Worker not configured. Run "npx wrangler secret put VIZBOX_API_KEY" before use.' },
+          503,
+        );
+      }
+      const token = extractToken(request);
+      if (!token || !constantTimeEqual(token, expectedKey)) {
+        return jsonResp(
+          { error: 'Unauthorized. Pass Authorization: Bearer <VIZBOX_API_KEY> or X-API-Key.' },
+          401,
+          { 'WWW-Authenticate': 'Bearer realm="vizbox-mcp"' },
+        );
+      }
+    }
+
+    const docCache = isPublic ? 'public, max-age=3600' : 'no-store';
+
     if (p === '/.well-known/mcp.json') {
       return jsonResp({
         name: 'vizbox',
@@ -395,16 +492,16 @@ export default {
         description: 'Headless visual toolbox for web pages & fast AI artifacts (56 on-demand <vz-*> tools).',
         endpoint: `${url.origin}/mcp`,
         transport: 'streamable-http',
-        auth: 'none',
+        auth: isPublic ? 'none' : 'bearer',
         llms: `${url.origin}/llms.txt`,
-      });
+      }, 200, { 'Cache-Control': docCache });
     }
-    if (p === '/llms.txt') return textResp(CATALOG.packs.llms, 200, 'text/markdown; charset=utf-8');
-    if (p === '/llms-full.txt') return textResp(CATALOG.packs.full, 200, 'text/markdown; charset=utf-8');
-    if (p === '/AGENTS.md') return textResp(CATALOG.packs.agents, 200, 'text/markdown; charset=utf-8');
+    if (p === '/llms.txt') return textResp(CATALOG.packs.llms, 200, 'text/markdown; charset=utf-8', docCache);
+    if (p === '/llms-full.txt') return textResp(CATALOG.packs.full, 200, 'text/markdown; charset=utf-8', docCache);
+    if (p === '/AGENTS.md') return textResp(CATALOG.packs.agents, 200, 'text/markdown; charset=utf-8', docCache);
     if (p.startsWith('/llms/') && p.endsWith('.txt')) {
       const key = p.slice('/llms/'.length, -4);
-      if (CATALOG.packs[key]) return textResp(CATALOG.packs[key], 200, 'text/markdown; charset=utf-8');
+      if (CATALOG.packs[key]) return textResp(CATALOG.packs[key], 200, 'text/markdown; charset=utf-8', docCache);
       return textResp('Pack not found', 404);
     }
 
@@ -412,18 +509,34 @@ export default {
       if (request.method !== 'POST') {
         return jsonResp({ error: 'Use HTTP POST with JSON-RPC 2.0 body for Streamable HTTP MCP.' }, 405);
       }
+      const declaredLen = Number(request.headers.get('Content-Length') || 0);
+      if (declaredLen > MAX_BODY_BYTES) {
+        return jsonResp({ jsonrpc: '2.0', id: null, error: { code: -32600, message: `Payload too large (max ${MAX_BODY_BYTES} bytes)` } }, 413);
+      }
+      let raw;
+      try {
+        raw = await request.text();
+      } catch {
+        return jsonResp({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Failed to read request body' } }, 400);
+      }
+      if (new TextEncoder().encode(raw).length > MAX_BODY_BYTES) {
+        return jsonResp({ jsonrpc: '2.0', id: null, error: { code: -32600, message: `Payload too large (max ${MAX_BODY_BYTES} bytes)` } }, 413);
+      }
       let body;
       try {
-        body = await request.json();
+        body = JSON.parse(raw);
       } catch {
         return jsonResp({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error: invalid JSON' } }, 400);
       }
       if (Array.isArray(body)) {
+        if (body.length === 0 || body.length > MAX_BATCH_SIZE) {
+          return jsonResp({ jsonrpc: '2.0', id: null, error: { code: -32600, message: `Invalid batch size (1..${MAX_BATCH_SIZE})` } }, 400);
+        }
         const results = (await Promise.all(body.map(handleRpc))).filter(Boolean);
-        return results.length ? jsonResp(results) : new Response(null, { status: 202, headers: CORS_HEADERS });
+        return results.length ? jsonResp(results) : new Response(null, { status: 202, headers: BASE_HEADERS });
       }
       const res = await handleRpc(body);
-      if (res === null) return new Response(null, { status: 202, headers: CORS_HEADERS });
+      if (res === null) return new Response(null, { status: 202, headers: BASE_HEADERS });
       return jsonResp(res);
     }
 

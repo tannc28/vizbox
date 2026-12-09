@@ -2,3 +2,13 @@ name = "vizbox-mcp"
 main = "index.mjs"
 compatibility_date = "2025-03-01"
 workers_dev = true
+
+# Private by default (fail-closed):
+#   1. Set a personal secret before use:
+#      npx wrangler secret put VIZBOX_API_KEY
+#   2. Pass `Authorization: Bearer <VIZBOX_API_KEY>` (or `X-API-Key`) from your MCP client.
+#
+# Optional tuning variables:
+# [vars]
+# VIZBOX_RATE_LIMIT = "60"   # max requests per minute per IP per edge isolate (0 = disable)
+# VIZBOX_PUBLIC = "false"    # set "true" ONLY if you intentionally want an unauthenticated public mirror

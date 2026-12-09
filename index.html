@@ -387,7 +387,7 @@
             <button type="button" class="on" data-c="mcp">Claude / Cursor MCP</button>
             <button type="button" data-c="skills">Agent Skills</button>
             <button type="button" data-c="cdn">Headless HTML</button>
-            <button type="button" data-c="cloud">Cloud AI / Worker</button>
+            <button type="button" data-c="cloud">Cloud AI (Free)</button>
           </div>
           <div class="connect-body">
             <pre class="connect-code" id="connect-code">claude mcp add vizbox -- npx -y vizbox mcp</pre>
@@ -915,8 +915,8 @@ const CONNECT = {
     note: '0% CSS lock-in headless runtime (~15 KB boot). Works in plain HTML, AI artifacts, Tailwind, Astro, Next.js & Ghost.',
   },
   cloud: {
-    code: 'cd worker && npx wrangler deploy   # -> POST https://<your-worker>.workers.dev/mcp',
-    note: 'Deploy a free Cloudflare Workers Remote Streamable HTTP MCP server (100k req/day) for Claude.ai, ChatGPT & Cloud APIs.',
+    code: 'https://gitmcp.io/tannc28/vizbox',
+    note: 'Free zero-server Remote MCP via GitMCP (reads llms.txt directly from GitHub) & Context7 — plus optional private self-host in worker/.',
   },
 };
 
