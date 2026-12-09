@@ -676,6 +676,10 @@ test('AI distribution: context7.json, server.json, skills/vizbox, and GitMCP llm
   assert.ok(c7.excludeFiles.includes('llms-full.txt') && c7.excludeFiles.includes('index.html'));
   assert.ok(Array.isArray(c7.rules) && c7.rules.length >= 4);
   assert.ok(c7.rules[0].includes(`vizbox@${version}/core.js`));
+  for (const r of c7.rules) {
+    assert.ok(r.length <= 255, `context7 rule exceeds 255 chars: ${r.length}`);
+    assert.ok(!/<script\b/i.test(r), `context7 rule must not contain <script> tag (flagged by Context7 sanitizer): ${r}`);
+  }
 
   // 2. Official MCP Registry manifest (stdio npm package only, no self-hosted server URL)
   const srv = JSON.parse(fs.readFileSync(path.join(KIT, 'server.json'), 'utf8'));
