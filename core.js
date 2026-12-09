@@ -1,7 +1,7 @@
-/* VizBox v0.1 — Headless Core Runtime (core.js).
+/* VizBox v0.2 — Headless Core Runtime (core.js).
    Zero global CSS resets, zero forced layout, zero TOC injection, zero form hijacking.
    Drop into ANY custom HTML page, AI artifact, blog, Astro/Next/WordPress site, or Tailwind layout:
-     <script src="https://cdn.jsdelivr.net/npm/vizbox@0.1.0/core.js" defer></script>
+     <script src="https://cdn.jsdelivr.net/npm/vizbox@0.2.0/core.js" defer></script>
    Every <vz-*> widget lazy-loads on demand, inherits --vz-* tokens, and exposes clean extension APIs on window.VZ. */
 (() => {
   if (window.VZ && window.VZ._core) return;
@@ -1013,7 +1013,7 @@
   // ---------- Public API (window.VZ) ----------
   const VZ = {
     _core: true,
-    version: '0.1.0',
+    version: '0.2.0',
     base: BASE,
     shared: BASE,
     config: CONFIG,

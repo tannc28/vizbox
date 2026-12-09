@@ -1,4 +1,4 @@
-# VizBox v0.1.0 — Editorial Illustrations, Storyboards & Conceptual Diagrams
+# VizBox v0.2.0 — Editorial Illustrations, Storyboards & Conceptual Diagrams
 
 ## vz-diagram
 

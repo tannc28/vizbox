@@ -1,4 +1,4 @@
-# VizBox v0.1.0 — Callouts, Cards, Steps, Reactive State, Tabs, Drawers, Sidenotes, Scrollytelling & Copy-MD
+# VizBox v0.2.0 — Callouts, Cards, Steps, Reactive State, Tabs, Drawers, Sidenotes, Scrollytelling & Copy-MD
 
 ## vz-algo
 

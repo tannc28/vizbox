@@ -1,5 +1,5 @@
 /**
- * TypeScript definitions for vizbox v0.1.0
+ * TypeScript definitions for vizbox v0.2.0
  *
  * Headless Visual Toolbox for Fast AI Artifacts & Creative Web Pages.
  * Covers:

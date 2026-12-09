@@ -1,4 +1,4 @@
-# VizBox v0.1.0 — Commands, APIs, Schemas, File Trees, KPIs, Charts, Tables, Code, Diffs, JSON, Maps, Math & Icons
+# VizBox v0.2.0 — Commands, APIs, Schemas, File Trees, KPIs, Charts, Tables, Code, Diffs, JSON, Maps, Math & Icons
 
 ## vz-api
 

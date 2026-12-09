@@ -5,8 +5,8 @@
 > Sankey flows, Git commit graphs, RFC bit packets, EBNF railroads, interactive roadmaps, algorithm steppers, mindmaps, multi-zone flows, Crow's Foot ERDs,
 > Gantt charts, Kanban boards, editorial illustrations, API contracts, live sandboxes, charts, and opt-in page shells. Zero CSS lock-in (`@layer vz.*`). Apache-2.0.
 
-- Headless / Custom AI Artifacts (0% layout CSS): `<script src="https://cdn.jsdelivr.net/npm/vizbox@0.1.0/core.js" defer></script>`
-- Instant Page (`doc|blog|magazine|slides|bento|none`): `<script src="https://cdn.jsdelivr.net/npm/vizbox@0.1.0/page.js" data-shell="blog"></script>`
+- Headless / Custom AI Artifacts (0% layout CSS): `<script src="https://cdn.jsdelivr.net/npm/vizbox@0.2.0/core.js" defer></script>`
+- Instant Page (`doc|blog|magazine|slides|bento|none`): `<script src="https://cdn.jsdelivr.net/npm/vizbox@0.2.0/page.js" data-shell="blog"></script>`
 - Local CLI & Stdio MCP (Claude Code, Antigravity, Codex): `npx vizbox init artifact.html --shell artifact` · `claude mcp add vizbox -- npx -y vizbox mcp` · `codex mcp add vizbox -- npx -y vizbox mcp` · Antigravity `~/.gemini/config/mcp_config.json`
 - Zero-Server Hosted AI Docs: GitMCP `https://gitmcp.io/tannc28/vizbox` · Context7 `https://mcp.context7.com/mcp` · Open Skill `npx skills add tannc28/vizbox`
 

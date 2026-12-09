@@ -36,7 +36,7 @@
     "context7.json"
   ],
   "rules": [
-    "Load VizBox headless from https://cdn.jsdelivr.net/npm/vizbox@0.1.0/core.js for custom AI artifacts (0% CSS lock-in), or page.js with data-shell for Markdown pages.",
+    "Load VizBox headless from https://cdn.jsdelivr.net/npm/vizbox@0.2.0/core.js for custom AI artifacts (0% CSS lock-in), or page.js with data-shell for Markdown pages.",
     "Always use canonical vz-* custom elements, window.VZ globals, and --vz-* CSS custom properties inside @layer vz.*.",
     "Prefer compact declarative DSL blocks (vz-motion, vz-iso, vz-3d, vz-magic-code, vz-fsm, vz-sankey, vz-git, vz-packet, vz-railroad, vz-roadmap, vz-algo, vz-flow, vz-mindmap, vz-gantt, vz-erd, vz-scene, vz-api, vz-kpi) over hand-coded inline SVGs.",
     "Write raw ampersand (&) rather than &amp; inside text/plain DSL blocks.",

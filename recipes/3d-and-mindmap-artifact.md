@@ -1,6 +1,6 @@
 # Recipe: On-Demand Three.js 3D & Interactive Mindmap Artifact
 
-Drop `<script src="https://cdn.jsdelivr.net/npm/vizbox@0.1.0/core.js" defer></script>` into any custom HTML page or AI artifact to render interactive Three.js WebGL 3D scenes (`layers`, `surface`, `globe`, `model`) and collapsible vector mindmaps in ~10 lines of declarative DSL — zero bundler, zero `eval`, automatic interactive vector fallback offline.
+Drop `<script src="https://cdn.jsdelivr.net/npm/vizbox@0.2.0/core.js" defer></script>` into any custom HTML page or AI artifact to render interactive Three.js WebGL 3D scenes (`layers`, `surface`, `globe`, `model`) and collapsible vector mindmaps in ~10 lines of declarative DSL — zero bundler, zero `eval`, automatic interactive vector fallback offline.
 
 ## 3D Architecture Stack (`<vz-3d type="layers">`)
 

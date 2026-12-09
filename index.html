@@ -269,14 +269,14 @@
 <header class="tb-bar">
   <div class="tb-brand">
     <span class="tb-mark">vz</span>vizbox
-    <span class="tb-ver">v0.1.0</span>
+    <span class="tb-ver">v0.2.0</span>
     <span class="tb-lic">Apache-2.0</span>
   </div>
   <input id="q" class="tb-search" type="search" placeholder="Search 66 tools, tags, fences...  ( ⌘K / )" aria-label="Filter tools">
   <div style="display:inline-flex;gap:.3rem;flex-wrap:wrap">
-    <button type="button" class="vz-btn sm" data-copy-raw='<script src="https://cdn.jsdelivr.net/npm/vizbox@0.1.0/core.js" defer></script>' data-msg="Headless core.js CDN copied">core.js</button>
-    <button type="button" class="vz-btn sm" data-copy-raw='<script src="https://cdn.jsdelivr.net/npm/vizbox@0.1.0/page.js" data-shell="doc"></script>' data-msg="Instant page.js CDN copied">page.js</button>
-    <button type="button" class="vz-btn sm" data-copy-raw="https://cdn.jsdelivr.net/npm/vizbox@0.1.0/llms.txt" data-msg="AI llms.txt URL copied">llms.txt</button>
+    <button type="button" class="vz-btn sm" data-copy-raw='<script src="https://cdn.jsdelivr.net/npm/vizbox@0.2.0/core.js" defer></script>' data-msg="Headless core.js CDN copied">core.js</button>
+    <button type="button" class="vz-btn sm" data-copy-raw='<script src="https://cdn.jsdelivr.net/npm/vizbox@0.2.0/page.js" data-shell="doc"></script>' data-msg="Instant page.js CDN copied">page.js</button>
+    <button type="button" class="vz-btn sm" data-copy-raw="https://cdn.jsdelivr.net/npm/vizbox@0.2.0/llms.txt" data-msg="AI llms.txt URL copied">llms.txt</button>
   </div>
   <span class="tb-sp"></span>
   <div class="tb-swatches" role="group" aria-label="Accent color">
@@ -340,13 +340,13 @@
         <div>
           <div class="tb-sec-h">AI Context Packs</div>
           <div>
-            <div class="tb-ai-row"><span>llms.txt (3 KB)</span><button type="button" data-copy-raw="https://cdn.jsdelivr.net/npm/vizbox@0.1.0/llms.txt" data-msg="llms.txt URL copied">Copy</button></div>
-            <div class="tb-ai-row"><span>llms/illustrate.txt</span><button type="button" data-copy-raw="https://cdn.jsdelivr.net/npm/vizbox@0.1.0/llms/illustrate.txt" data-msg="illustrate.txt URL copied">Copy</button></div>
-            <div class="tb-ai-row"><span>llms/flow.txt</span><button type="button" data-copy-raw="https://cdn.jsdelivr.net/npm/vizbox@0.1.0/llms/flow.txt" data-msg="flow.txt URL copied">Copy</button></div>
-            <div class="tb-ai-row"><span>llms/web.txt</span><button type="button" data-copy-raw="https://cdn.jsdelivr.net/npm/vizbox@0.1.0/llms/web.txt" data-msg="web.txt URL copied">Copy</button></div>
-            <div class="tb-ai-row"><span>llms/interactive.txt</span><button type="button" data-copy-raw="https://cdn.jsdelivr.net/npm/vizbox@0.1.0/llms/interactive.txt" data-msg="interactive.txt URL copied">Copy</button></div>
-            <div class="tb-ai-row"><span>llms/data.txt</span><button type="button" data-copy-raw="https://cdn.jsdelivr.net/npm/vizbox@0.1.0/llms/data.txt" data-msg="data.txt URL copied">Copy</button></div>
-            <div class="tb-ai-row"><span>llms/shells.txt</span><button type="button" data-copy-raw="https://cdn.jsdelivr.net/npm/vizbox@0.1.0/llms/shells.txt" data-msg="shells.txt URL copied">Copy</button></div>
+            <div class="tb-ai-row"><span>llms.txt (3 KB)</span><button type="button" data-copy-raw="https://cdn.jsdelivr.net/npm/vizbox@0.2.0/llms.txt" data-msg="llms.txt URL copied">Copy</button></div>
+            <div class="tb-ai-row"><span>llms/illustrate.txt</span><button type="button" data-copy-raw="https://cdn.jsdelivr.net/npm/vizbox@0.2.0/llms/illustrate.txt" data-msg="illustrate.txt URL copied">Copy</button></div>
+            <div class="tb-ai-row"><span>llms/flow.txt</span><button type="button" data-copy-raw="https://cdn.jsdelivr.net/npm/vizbox@0.2.0/llms/flow.txt" data-msg="flow.txt URL copied">Copy</button></div>
+            <div class="tb-ai-row"><span>llms/web.txt</span><button type="button" data-copy-raw="https://cdn.jsdelivr.net/npm/vizbox@0.2.0/llms/web.txt" data-msg="web.txt URL copied">Copy</button></div>
+            <div class="tb-ai-row"><span>llms/interactive.txt</span><button type="button" data-copy-raw="https://cdn.jsdelivr.net/npm/vizbox@0.2.0/llms/interactive.txt" data-msg="interactive.txt URL copied">Copy</button></div>
+            <div class="tb-ai-row"><span>llms/data.txt</span><button type="button" data-copy-raw="https://cdn.jsdelivr.net/npm/vizbox@0.2.0/llms/data.txt" data-msg="data.txt URL copied">Copy</button></div>
+            <div class="tb-ai-row"><span>llms/shells.txt</span><button type="button" data-copy-raw="https://cdn.jsdelivr.net/npm/vizbox@0.2.0/llms/shells.txt" data-msg="shells.txt URL copied">Copy</button></div>
           </div>
         </div>
 
@@ -1215,7 +1215,7 @@ const CONNECT = {
     note: 'Open Agent Skills standard (skills.sh) — teaches Claude Code, Antigravity, Codex & other agents how to author VizBox artifacts.',
   },
   cdn: {
-    code: '<script src="https://cdn.jsdelivr.net/npm/vizbox@0.1.0/core.js" defer><\/script>',
+    code: '<script src="https://cdn.jsdelivr.net/npm/vizbox@0.2.0/core.js" defer><\/script>',
     note: '0% CSS lock-in headless runtime (~15 KB boot). Works in plain HTML, AI artifacts, Tailwind, Astro, Next.js & Ghost.',
   },
   cloud: {
@@ -1561,7 +1561,7 @@ const bootPortal = () => {
     }
     const aiBtn = e.target.closest('[data-copy-ai]');
     if (aiBtn) {
-      await VZ.copy(`${aiBtn.dataset.copyAi}\nReference: https://cdn.jsdelivr.net/npm/vizbox@0.1.0/llms.txt`);
+      await VZ.copy(`${aiBtn.dataset.copyAi}\nReference: https://cdn.jsdelivr.net/npm/vizbox@0.2.0/llms.txt`);
       VZ.toast('AI prompt copied');
     }
   });
@@ -1607,7 +1607,7 @@ const bootPortal = () => {
       } else if (ma) {
         const item = filtered[Number(ma.dataset.mai)];
         if (item) {
-          await VZ.copy(`Use vizbox ${item[0]} (${item[3]}) with syntax ${item[2]}.\nReference: https://cdn.jsdelivr.net/npm/vizbox@0.1.0/llms.txt`);
+          await VZ.copy(`Use vizbox ${item[0]} (${item[3]}) with syntax ${item[2]}.\nReference: https://cdn.jsdelivr.net/npm/vizbox@0.2.0/llms.txt`);
           VZ.toast(`Copied AI prompt for ${item[0]}`);
         }
       }

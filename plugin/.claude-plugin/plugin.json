@@ -1,8 +1,8 @@
 {
   "name": "vizbox",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "displayName": "VizBox",
-  "description": "Headless visual toolbox for fast AI artifacts, interactive docs, and creative web pages via the VizBox CDN: 56 zero-build on-demand <vz-*> web components for illustrations, 3D scenes, mindmaps, flows, Gantt roadmaps, ERDs, boards, charts, sortable tables, maps, terminal replays, live sandboxes, and API contracts with zero CSS lock-in.",
+  "description": "Headless visual encyclopedia & toolbox for fast AI artifacts, interactive docs, and creative web pages via the VizBox CDN: 66 zero-build on-demand <vz-*> web components (living IK motion, 2.5D isometric cloud, 3D scenes, Magic Code, FSM, Sankey, Git, RFC packets, railroads, roadmaps, algo steppers, illustrations, mindmaps, flows, Gantt roadmaps, ERDs, boards, charts, sortable tables, maps, terminal replays, live sandboxes, and API contracts) with zero CSS lock-in.",
   "license": "Apache-2.0",
   "author": {
     "name": "tannc28",

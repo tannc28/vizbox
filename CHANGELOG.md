@@ -4,6 +4,34 @@ All notable changes to **VizBox** (`vizbox`) are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-12-09
+
+Visual Encyclopedia Pack release (**56 → 66 on-demand `<vz-*>` tools**), tactile 2.5D extensible `<vz-iso>`, authentic 60fps IK `<vz-motion>`, 8-pack permissive `<vz-illust>` expansion, and first-class Claude Code / Antigravity / Codex guides.
+
+### Added
+
+- **10 Zero-Dependency Visual Encyclopedia Tools (`56 → 66 tools`)**:
+  - `<vz-motion>` (`tools/illustrate/motion.js`): 60fps 2-bone IK hand-drawn Canvas explainer stage porting the authentic MIT `stick-scene` rig (zero-slip Hermite `footCycle`, 24-substep velocity-integrated `walkSeg`, hint-based anatomical IK, `bot` robot, `bubble`, `plane`, `tickBadge`, 6 presets + choreography DSL + `VZ.registerMotion()`).
+  - `<vz-iso>` (`tools/illustrate/iso.js`): Clean-room tactile 2.5D isometric cloud architecture & interactive multi-step walkthrough engine — diamond isometric grid, rounded 2.5D extruded blocks with 2-tone gradients, 16+ bespoke icons (`crowd`, `cluster`, `db`, `gateway`, `server`, `cart`, `card`, `cache`, `queue`, `cdn`, `shield`, `llm`, `bucket`), animated packets (`request`, `response`, `write`, `failed`, `handshake`), `load=` / `badge=` / `kpi` / `note`, optional `step`/`explain`/`tip`/`change` stepper, plus custom `shape=`, `icon=` (Lucide / `emoji:` / `svg:` / `#id` / URL), `color="#hex"`, `VZ.registerIsoIcon()`, and `VZ.registerIsoKind()`.
+  - `<vz-magic-code>` (`tools/data/magic-code.js`): Animated FLIP token-by-token code evolution.
+  - `<vz-roadmap>` (`tools/interactive/roadmap.js`): Interactive skill/learning roadmap with `localStorage` status cycling.
+  - `<vz-packet>` (`tools/data/packet.js`): Bit-accurate RFC/Bytefield protocol packet diagrams.
+  - `<vz-railroad>` (`tools/data/railroad.js`): EBNF / regex / SQL syntax railroad diagrams.
+  - `<vz-algo>` (`tools/interactive/algo.js`): Step-by-step data structure & algorithm visualizer (`array`, `stack`, `queue`, `list`, `tree`).
+  - `<vz-git>` (`tools/flow/git.js`): Git branch, commit, merge & release tag graph.
+  - `<vz-fsm>` (`tools/flow/fsm.js`): Live clickable Finite State Machine simulator.
+  - `<vz-sankey>` (`tools/data/sankey.js`): Proportional Sankey flow diagrams.
+- **8-Pack Open-Source `<vz-illust>` Expansion (100% CC0 / MIT / Apache-2.0)**:
+  - **58 offline SVGs** (while shrinking `art-pack.js` from 488 KB → 335 KB, -31%) + **268 curated on-demand CDN scenes** = **326 cataloged / 2,264+ reachable** across `doodle`, `human`, `spot`, `flowbite`, `gitlab`, `peep`, `vjy`, and `carbon`.
+  - Custom `<vz-illust src="https://...svg" adapt="auto|ink|none">` and `VZ.registerIllustPack()`.
+- **First-Class Claude Code, Antigravity & Codex Guides**:
+  - Updated Hero Connect Box (`index.html`), `README.md`, `AGENTS.md`, `llms.txt`, and `skills/vizbox/` with dedicated copy-paste setups for **Claude Code**, **Antigravity** (`~/.gemini/config/mcp_config.json`), and **OpenAI Codex** (`codex mcp add vizbox -- npx -y vizbox mcp` / `~/.codex/config.toml`).
+
+### Fixed
+
+- Fixed Flowbite Dark-mode `-dark.svg` 404 fallback and scoped inline SVG `<style>` classes (`.st0-iN`) in `<vz-illust>` to prevent cross-SVG color collisions.
+- Fixed Context7 `context7.json` rule length and markup sanitization so all 5 rules validate cleanly on `context7.com`.
+
 ## [0.1.0] - 2026-12-08
 
 First public open-source release of **VizBox** — a headless visual toolbox for fast AI artifacts, interactive docs, and creative web pages, licensed under Apache-2.0.
@@ -37,4 +65,5 @@ First public open-source release of **VizBox** — a headless visual toolbox for
 - **Open-Source Governance & Licensing**:
   - Apache License 2.0 (`LICENSE` + `NOTICE`), verified 30-library + 5-pack `THIRD_PARTY_LICENSES.md`, `CONTRIBUTING.md`, `SECURITY.md`, GitHub issue forms, and PR template.
 
+[0.2.0]: https://github.com/tannc28/vizbox/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/tannc28/vizbox/releases/tag/v0.1.0
