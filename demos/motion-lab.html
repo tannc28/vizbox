@@ -18,6 +18,7 @@
   .row3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 14px 18px; align-items: start; }
   pre.dsl { margin: 0; padding: 10px 12px; font: 12px/1.5 var(--vz-mono, ui-monospace, monospace); background: var(--vz-code, #f4f4f1); border: 1px solid var(--vz-line, #e5e5e5); border-radius: 8px; overflow: auto; white-space: pre; }
   .wide { display: grid; gap: 10px; }
+  pre.dsl.wrap { white-space: pre-wrap; overflow-wrap: anywhere; }
   .tools { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 0; }
 </style>
 </head>
@@ -28,14 +29,239 @@
     <line x1="6" y1="11" x2="120" y2="11" stroke="var(--vz-accent, #2563eb)" stroke-width="3" stroke-linecap="round"/>
     <circle cx="120" cy="11" r="6" fill="var(--vz-accent, #2563eb)"/>
   </svg>
-  <p class="lead">The motion engine is open now: composable props with icons and real images, prop states, a registry for new prop kinds and new verbs, tweens, depth lanes, elevation, a camera, a timeline you can scrub, still frames, WebM export, and a warning panel instead of silent failures. Hover a stage for the controls; focus it and press Space to pause, arrow keys to seek.</p>
+  <p class="lead">Scenes are drawn in the film style by default (section 1). The engine is open: composable props with icons and real images, prop states, a registry for new prop kinds and new verbs, tweens, depth lanes, elevation, a camera, a timeline you can scrub, still frames, WebM export, and a warning panel instead of silent failures. The engineering scenes in sections 2 to 7 add <code>labels: on</code> so their props and people keep name tags. Hover a stage for the controls; focus it and press Space to pause, arrow keys to seek.</p>
 
-  <h2>1. Composable props, a registered prop kind, prop state and a hand-off</h2>
+  <h2 id="film">1. Film style: the default look for DSL scenes</h2>
+  <p class="note">Every DSL scene is drawn as a small 2D film by default. The people are <a href="https://github.com/microsoft/fluentui-emoji">Microsoft Fluent Emoji</a> Flat characters (MIT) bent to the IK skeleton by skinning, so each body is one smooth drawing with a face that blinks, changes expression and lip-syncs. They walk with a classic cycle, settle with spring follow-through, sit and mount in stages, and cast soft contact shadows; there are no outlines. Objects come from the redrawn <code>everyday</code> pack, backgrounds from the 19 painted <code>set</code>s, and the far layer is blurred with a colour grade by time of day. Name tags are off (<code>labels: on</code> shows them); <code>look: stick</code> or <code>principles: off</code> brings back the classic stick figures, and the six presets are unchanged. Compare both looks side by side in the <a href="art-direction.html">art-direction page</a>.</p>
+  <div class="row3">
+    <div class="wide">
+      <vz-motion id="film-walk" play="loop" height="250" caption="A classic walk cycle with a heel-to-toe roll, soft contact shadows, no outlines">
+        <script type="text/plain">
+        dur: 7
+        width: 520
+        label: Lan walks down a street in the Hanoi old quarter and waves.
+        set hanoi-old-quarter-street
+        actor lan at -220 hair=bob top=red bottom=navy
+        0.2..5.2 : lan walk -> 190
+        5.4..6.8 : lan wave
+        </script>
+      </vz-motion>
+      <pre class="dsl wrap">dur: 7
+width: 520
+label: Lan walks down a street in the Hanoi old quarter and waves.
+set hanoi-old-quarter-street
+actor lan at -220 hair=bob top=red bottom=navy
+0.2..5.2 : lan walk -&gt; 190
+5.4..6.8 : lan wave</pre>
+    </div>
+    <div class="wide">
+      <vz-motion id="film-cast" play="loop" height="250" caption="Five people from one line each: build, hair, top, bottom, skin and a conical hat">
+        <script type="text/plain">
+        dur: 8
+        width: 560
+        label: Five different people stand in a park; they wave, laugh and cheer.
+        set park
+        actor mai at -210 build=slim hair=long top=pink bottom=denim skin="#f5c9a0"
+        actor tuan at -105 build=broad hair=bald top=green bottom=charcoal skin="#8d5524"
+        actor ha at 0 hair=bun top=yellow bottom=brown skin="#e0ac69"
+        actor ba at 105 hair=grey top=white bottom=navy hat face=left
+        actor khoa at 210 build=slim hair=short top=sky bottom=olive skin="#c68642" face=left
+        0.4..2.2 : mai wave
+        1.2..3.0 : tuan laugh
+        2.4..4.2 : ha celebrate
+        3.4..5.0 : ba nod
+        4.6..6.6 : khoa cheer
+        6.0..7.6 : face mai happy
+        </script>
+      </vz-motion>
+      <pre class="dsl wrap">dur: 8
+width: 560
+label: Five different people stand in a park; they wave, laugh and cheer.
+set park
+actor mai at -210 build=slim hair=long top=pink bottom=denim skin="#f5c9a0"
+actor tuan at -105 build=broad hair=bald top=green bottom=charcoal skin="#8d5524"
+actor ha at 0 hair=bun top=yellow bottom=brown skin="#e0ac69"
+actor ba at 105 hair=grey top=white bottom=navy hat face=left
+actor khoa at 210 build=slim hair=short top=sky bottom=olive skin="#c68642" face=left
+0.4..2.2 : mai wave
+1.2..3.0 : tuan laugh
+2.4..4.2 : ha celebrate
+3.4..5.0 : ba nod
+4.6..6.6 : khoa cheer
+6.0..7.6 : face mai happy</pre>
+    </div>
+    <div class="wide">
+      <vz-motion id="film-sit" play="loop" height="250" caption="A staged sit-down on the sofa rig: turn, lower, settle; then stand and walk off">
+        <script type="text/plain">
+        dur: 8
+        width: 440
+        label: Minh walks to the sofa, sits down, relaxes, then stands up and walks away.
+        set home-living-room
+        actor minh at -180 build=broad hair=short top=teal bottom=charcoal
+        prop sofa kind=everyday:sofa at 40 size=96
+        0.2..2.2 : minh sit -> sofa
+        2.6..3.4 : face minh happy
+        4.8..5.8 : minh stand
+        5.8..7.6 : minh walk -> -170
+        </script>
+      </vz-motion>
+      <pre class="dsl wrap">dur: 8
+width: 440
+label: Minh walks to the sofa, sits down, relaxes, then stands up and walks away.
+set home-living-room
+actor minh at -180 build=broad hair=short top=teal bottom=charcoal
+prop sofa kind=everyday:sofa at 40 size=96
+0.2..2.2 : minh sit -&gt; sofa
+2.6..3.4 : face minh happy
+4.8..5.8 : minh stand
+5.8..7.6 : minh walk -&gt; -170</pre>
+    </div>
+    <div class="wide">
+      <vz-motion id="film-ride" play="loop" height="250" caption="Mount swings a leg over the seat rig; drive moves the bike with the rider pinned to it">
+        <script type="text/plain">
+        dur: 8
+        width: 640
+        label: An walks to his motorbike, gets on and drives down a Saigon street.
+        set saigon-street
+        actor an at -290 top=orange bottom=denim hair=short
+        prop bike kind=everyday:motorbike at -200
+        0.2..1.8 : an mount bike
+        2.0..7.0 : drive bike -> 200 ease=io
+        7.0..7.8 : face an happy
+        </script>
+      </vz-motion>
+      <pre class="dsl wrap">dur: 8
+width: 640
+label: An walks to his motorbike, gets on and drives down a Saigon street.
+set saigon-street
+actor an at -290 top=orange bottom=denim hair=short
+prop bike kind=everyday:motorbike at -200
+0.2..1.8 : an mount bike
+2.0..7.0 : drive bike -&gt; 200 ease=io
+7.0..7.8 : face an happy</pre>
+    </div>
+    <div class="wide">
+      <vz-motion id="film-phone" play="loop" height="250" caption="grab a smartphone, hold it to the ear with phone, talk with lip-sync, change faces">
+        <script type="text/plain">
+        dur: 9
+        width: 420
+        label: Lan picks up her phone, hears surprising news and laughs.
+        set bedroom
+        actor lan at -40 hair=long top=purple bottom=navy skin="#f5c9a0"
+        0.3..1.0 : lan grab item=everyday:smartphone
+        1.0..8.4 : lan phone
+        1.2..2.8 : lan say "Hello? Mom?"
+        2.8..3.8 : lan talk
+        3.8..4.4 : face lan surprised
+        4.4..6.2 : lan say "Really? Tonight?!" (info)
+        6.2..6.8 : face lan laugh
+        7.0..8.4 : face lan happy
+        </script>
+      </vz-motion>
+      <pre class="dsl wrap">dur: 9
+width: 420
+label: Lan picks up her phone, hears surprising news and laughs.
+set bedroom
+actor lan at -40 hair=long top=purple bottom=navy skin="#f5c9a0"
+0.3..1.0 : lan grab item=everyday:smartphone
+1.0..8.4 : lan phone
+1.2..2.8 : lan say "Hello? Mom?"
+2.8..3.8 : lan talk
+3.8..4.4 : face lan surprised
+4.4..6.2 : lan say "Really? Tonight?!" (info)
+6.2..6.8 : face lan laugh
+7.0..8.4 : face lan happy</pre>
+    </div>
+  </div>
+  <p class="note" style="margin-top:14px">f) The same set at three times of day: <code>set street-food-corner time=day|dusk|night</code>. Lamps and screens with <code>light &lt;prop&gt; on</code> glow at dusk and night. Inside one scene, <code>2.0..4.0 : time dusk</code> crossfades.</p>
+  <div class="row3">
+    <div class="wide">
+      <vz-motion id="film-day" play="loop" height="220" caption="Day">
+        <script type="text/plain">
+        dur: 6
+        width: 460
+        label: A street-food corner at day: Lan walks to a stool under a lamp and sits down.
+        set street-food-corner time=day
+        actor lan at -200 hair=bob top=red bottom=navy
+        prop lamp kind=everyday:street-lamp at 10 size=118
+        prop stool kind=everyday:plastic-stool at 120
+        light lamp on
+        0.2..3.0 : lan walk -> 90
+        3.0..4.2 : lan sit -> stool
+        </script>
+      </vz-motion>
+      <pre class="dsl wrap">dur: 6
+width: 460
+label: A street-food corner at day: Lan walks to a stool under a lamp and sits down.
+set street-food-corner time=day
+actor lan at -200 hair=bob top=red bottom=navy
+prop lamp kind=everyday:street-lamp at 10 size=118
+prop stool kind=everyday:plastic-stool at 120
+light lamp on
+0.2..3.0 : lan walk -&gt; 90
+3.0..4.2 : lan sit -&gt; stool</pre>
+    </div>
+    <div class="wide">
+      <vz-motion id="film-dusk" play="loop" height="220" caption="Dusk: warmer light, longer shadows, the lamp glows">
+        <script type="text/plain">
+        dur: 6
+        width: 460
+        label: A street-food corner at dusk: Lan walks to a stool under a lamp and sits down.
+        set street-food-corner time=dusk
+        actor lan at -200 hair=bob top=red bottom=navy
+        prop lamp kind=everyday:street-lamp at 10 size=118
+        prop stool kind=everyday:plastic-stool at 120
+        light lamp on
+        0.2..3.0 : lan walk -> 90
+        3.0..4.2 : lan sit -> stool
+        </script>
+      </vz-motion>
+      <pre class="dsl wrap">dur: 6
+width: 460
+label: A street-food corner at dusk: Lan walks to a stool under a lamp and sits down.
+set street-food-corner time=dusk
+actor lan at -200 hair=bob top=red bottom=navy
+prop lamp kind=everyday:street-lamp at 10 size=118
+prop stool kind=everyday:plastic-stool at 120
+light lamp on
+0.2..3.0 : lan walk -&gt; 90
+3.0..4.2 : lan sit -&gt; stool</pre>
+    </div>
+    <div class="wide">
+      <vz-motion id="film-night" play="loop" height="220" caption="Night: cooler grade, a vignette, a pool of lamp light">
+        <script type="text/plain">
+        dur: 6
+        width: 460
+        label: A street-food corner at night: Lan walks to a stool under a lamp and sits down.
+        set street-food-corner time=night
+        actor lan at -200 hair=bob top=red bottom=navy
+        prop lamp kind=everyday:street-lamp at 10 size=118
+        prop stool kind=everyday:plastic-stool at 120
+        light lamp on
+        0.2..3.0 : lan walk -> 90
+        3.0..4.2 : lan sit -> stool
+        </script>
+      </vz-motion>
+      <pre class="dsl wrap">dur: 6
+width: 460
+label: A street-food corner at night: Lan walks to a stool under a lamp and sits down.
+set street-food-corner time=night
+actor lan at -200 hair=bob top=red bottom=navy
+prop lamp kind=everyday:street-lamp at 10 size=118
+prop stool kind=everyday:plastic-stool at 120
+light lamp on
+0.2..3.0 : lan walk -&gt; 90
+3.0..4.2 : lan sit -&gt; stool</pre>
+    </div>
+  </div>
+
+  <h2>2. Composable props, a registered prop kind, prop state and a hand-off</h2>
   <p class="note"><code>kind=screen|tall</code> with <code>icon=</code> composes a prop without code. <code>kind=printer</code> is not in the kit: this page adds it with <code>VZ.registerMotionProp('printer', fn)</code> and drives it with <code>state prn busy</code>. <code>toss</code> throws a paper plane and <code>place -&gt; buyer</code> hands the receipt to another actor.</p>
   <div class="row">
     <vz-motion id="order" play="loop" height="260" title="registerMotionProp + state" caption="Order flow: toss, hot API, busy printer, receipt hand-off">
       <script type="text/plain">
         dur: 8
+        labels: on
         label: A customer orders in the app, the API heats up, a printer prints the receipt and the cashier hands it over.
         actor buyer at -215 label="Customer" tone=info
         actor staff at 75 label="Cashier" tone=accent
@@ -69,12 +295,13 @@ VZ.registerMotionProp('printer', (g, { R, pal, state, T }) =&gt; {
 });</pre>
   </div>
 
-  <h2>2. Real images, icon fallbacks and a failed image</h2>
+  <h2>3. Real images, icon fallbacks and a failed image</h2>
   <p class="note"><code>kind=image src=</code> draws a picture. A <code>data:</code> SVG never taints the canvas. The CDN logo points at a host that does not exist, so it shows a placeholder with a red mark instead of breaking the scene, and PNG export keeps working. <code>icon="printer"</code> resolves through <code>VZ.assets</code> when present, else the kit icon set.</p>
   <div class="row">
     <vz-motion id="images" play="loop" height="260" title="kind=image + icons" caption="Upload a photo to storage; the broken CDN image degrades to a placeholder">
       <script type="text/plain">
         dur: 7
+        labels: on
         actor dev at -205 label="Dev" tone=accent
         prop pic kind=image src="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%278%27%20fill%3D%27%23bfdbfe%27%2F%3E%3Ccircle%20cx%3D%2746%27%20cy%3D%2718%27%20r%3D%277%27%20fill%3D%27%23fde68a%27%2F%3E%3Cpath%20d%3D%27M0%2052%20L20%2030%20L34%2044%20L44%2036%20L64%2054%20V64%20H0Z%27%20fill%3D%27%232f855a%27%2F%3E%3C%2Fsvg%3E" at -110 label="photo.svg"
         prop s3 kind=cylinder icon="emoji:🪣" at 25 label="Storage" tone=ok
@@ -98,12 +325,13 @@ prop cdn kind=image src="https://cors-blocked.invalid/logo.png" at 210
 4.0..5.4 : dev point -&gt; cdn "broken image: placeholder" (bad)</pre>
   </div>
 
-  <h2>3. Depth lanes, elevation, tweens and the camera</h2>
+  <h2>4. Depth lanes, elevation, tweens and the camera</h2>
   <p class="note"><code>z=1</code> and <code>z=2</code> push objects back: smaller, fainter, drawn first. <code>at x,y</code> raises a prop onto a pedestal; <code>walk -&gt; stage</code> climbs onto a platform. <code>tween</code> slides, rotates, scales and fades props; <code>camera</code> zooms and pans the whole world. Beats that share a time range run in parallel.</p>
   <div class="row">
     <vz-motion id="depth" play="loop" height="300" title="z lanes + camera + tween" caption="Climb, zoom in, slide the crate, fade the satellite, zoom out">
       <script type="text/plain">
         dur: 9
+        labels: on
         width: 540
         actor ops at -230 label="Ops" color="#0f766e" size=1.15
         actor bot at 120 bot label="Bot" tone=warn z=1
@@ -135,12 +363,13 @@ prop sat   kind=box icon="emoji:🛰️" at 190,80 z=2
 5.6..6.6 : camera zoom=1 x=0 y=0 ease=io</pre>
   </div>
 
-  <h2>4. Custom verbs and the new built-in verbs</h2>
+  <h2>5. Custom verbs and the new built-in verbs</h2>
   <p class="note"><code>juggle</code> and <code>nod</code> do not exist in the kit: <code>VZ.registerMotionAction</code> adds them with a pose and a draw hook. The rest are built in: <code>sit</code>, <code>type</code>, <code>stand</code>, <code>think</code>, <code>shrug</code>, <code>wave</code>, <code>celebrate</code>, plus <code>hat</code>, <code>size=</code> and <code>color=</code> on actors.</p>
   <div class="row">
     <vz-motion id="verbs" play="loop" height="260" title="registerMotionAction" caption="Custom juggle and nod verbs next to sit, type, stand, think, shrug and wave">
       <script type="text/plain">
         dur: 9
+        labels: on
         actor ana at -175 label="Ana" tone=accent hat
         actor ben at 20 label="Ben" tone=info
         actor cam at 195 label="Cam" color="#be185d" size=0.85
@@ -170,7 +399,7 @@ VZ.registerMotionAction('nod', {
 4.6..5.4 : ben stand</pre>
   </div>
 
-  <h2>5. Timeline: still frames, scrubbing and seek()</h2>
+  <h2>6. Timeline: still frames, scrubbing and seek()</h2>
   <p class="note"><code>t="3.2"</code> renders one still frame; <code>play="none"</code> stays static on a representative frame. Both keep the scrubber and PNG export. The buttons call <code>el.seek(sec)</code> on the order scene above.</p>
   <div class="row3">
     <vz-motion preset="cache" t="4.9" height="220" caption='preset="cache" t="4.9" (still frame)'></vz-motion>
@@ -183,12 +412,13 @@ VZ.registerMotionAction('nod', {
     <button type="button" class="vz-btn sm" data-play>order.play()</button>
   </div>
 
-  <h2>6. A broken script: warnings instead of silence</h2>
+  <h2>7. A broken script: warnings instead of silence</h2>
   <p class="note">Every line that cannot be used is listed under the stage with its line number and a suggestion, and logged with <code>console.warn</code>. Everything that did parse still renders.</p>
   <div class="row">
     <vz-motion id="broken" play="loop" height="230" title="diagnostics" caption="Typos are reported, not dropped">
       <script type="text/plain">
         dur: 6
+        labels: on
         actor dev at -150 label="Dev"
         prop db kind=db at 150 label="Postgres"
         prop shelf kind=shelff at -20 label="Cache"
@@ -205,7 +435,7 @@ VZ.registerMotionAction('nod', {
     <pre class="dsl" id="broken-log"></pre>
   </div>
 
-  <h2>7. Morning in Hanoi: riding, sitting and aimed gestures</h2>
+  <h2>8. Morning in Hanoi: riding, sitting and aimed gestures</h2>
   <p class="note">Every prop is an object from the built-in <code>everyday</code> pack (<code>kind=pack:everyday/&lt;id&gt;</code> or <code>kind=everyday:&lt;id&gt;</code>). Items people use carry a <code>rig</code> (seat, grip, feet) in the pack, so <code>minh mount bike</code> walks to the motorbike and swings a leg over it, <code>drive bike -&gt; 70</code> moves the bike with its rider pinned to the seat, handlebar and footrest, and <code>dismount -&gt; 170</code> gets off and walks on. <code>lan sit -&gt; stool</code> sits on the stool's seat. <code>eat</code>, <code>grab</code>, <code>point</code> and <code>reach</code> send the hand to the real target (the bowl, the cart, the phone), turn the actor toward it and tilt the head; the pointing text sits next to the phone. Items are real pictures: <code>grab -&gt; cart "banh mi"</code> matches the pack item by its id or tag and keeps the text as a label, <code>item=everyday:banknotes</code> names any asset, <code>place -&gt; table state=on</code> sets it on the table top (a steaming bowl), <code>place -&gt; lan</code> hands it over and <code>eat</code> bites it away; <code>card</code> keeps a text card: <code>vendor grab -&gt; cart "order #7" card</code>. Lan's table is in the back lane (<code>z=1</code>) so the bike passes in front. Browse every object, its states and its rig in the <a href="../portal/assets.html">asset gallery</a>.</p>
   <div class="wide">
     <vz-motion id="hanoi" play="loop" height="330" title="everyday pack + rigs" caption="Morning in Hanoi: real objects change hands - pho, banh mi, coffee, banknotes - and a text card stays a card">
@@ -279,7 +509,7 @@ prop cart kind=everyday:street-food-cart at 262 label="Pho cart"
 13.8..16.0 : lan eat</pre>
   </div>
 
-  <h2>8. Rides: pedalling, passengers, drivers behind glass</h2>
+  <h2>9. Rides: pedalling, passengers, drivers behind glass</h2>
   <p class="note">The bicycle and the cyclo have <code>pedal</code> in their rig, so the feet circle the crank as the distance grows; their wheels spin while they move. The cyclo has a <code>passenger</code> seat in front (<code>chi mount cyclo as passenger</code>) and starts with <code>face=left</code>, so the whole rig is mirrored. Cars and buses have <code>occlude</code>: the body hides the driver below the window, so only the head and shoulders show through the glass. Riders lean back when the vehicle speeds up and forward when it brakes.</p>
   <div class="row">
     <vz-motion id="rides-a" play="loop" height="270" title="pedal + passenger" caption="A bicycle and a cyclo with its passenger, driving past each other">
@@ -322,7 +552,7 @@ prop cart kind=everyday:street-food-cart at 262 label="Pho cart"
 0.2..1.6 : dung mount car                 (the car hides Dung below the window)
 2.0..8.4 : drive car -&gt; 210 ease=io        (tween car x=210 does the same while someone rides it)</pre>
 
-  <h2 id="acting">9. Acting: faces, lip-sync, gaits, two-person moves, effects, light, sets and a film camera</h2>
+  <h2 id="acting">10. Acting: faces, lip-sync, gaits, two-person moves, effects, light, sets and a film camera</h2>
   <p class="note">Every DSL scene now has faces (<code>face lan happy</code>, plus automatic blinks and expressions from verbs), mouths that follow the text of <code>say</code> with Rhubarb's nine shapes while the bubble types it out, gaits (<code>run</code>, <code>sneak</code>, <code>march</code>, <code>walk -&gt; x gait=limp</code>), <code>jump</code>, <code>fall</code>, <code>getup</code>, interactions that line both actors up (<code>handshake</code>, <code>hug</code>, <code>high-five</code>, <code>bow</code>, <code>push</code>, <code>talk</code>), procedural <code>fx</code>, <code>time</code> of day with glowing <code>light</code>s, a background <code>set</code> with parallax, and a camera that follows, shakes and cuts to a close-up. The animation principles (anticipation, follow-through, squash and stretch, arcs, slow in and out, idle fidgets) apply on their own; <code>no-principles</code> turns them off.</p>
   <div class="row">
     <vz-motion id="act-talk" play="loop" height="300" title="faces + lip-sync" caption="A conversation on the sofa: lip-sync, a listener who nods, faces that change">
@@ -418,7 +648,7 @@ light lamp on                               (the item's lit/on state, and a glow
 3.8..4.0 : face ty angry                    (neutral happy sad angry surprised scared thinking tired love laugh cry sleepy confused)
 camera follow ty zoom=1.15   7.0..9.6 : camera closeup lan   camera shake 6   camera letterbox</pre>
 
-  <h2>10. The six presets, unchanged</h2>
+  <h2>11. The six presets, unchanged</h2>
   <div class="row3">
     <vz-motion preset="cache" height="210"></vz-motion>
     <vz-motion preset="queue" height="210"></vz-motion>

@@ -26,6 +26,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- The portal (`index.html` hero and `<vz-motion>` card), `demos/motion-lab.html` (new section 1 "Film style": walk, cast, sit, ride, phone call, day / dusk / night) and the asset pages show the film style; the presets stay one click away.
 - Name tags under actors and props are off by default in film scenes (`labels: on` or `<vz-motion labels>` brings them back); speech bubbles and captions carry who is who.
 - `bin/build-packs.py`: built-in packs use the film house style: fixed `#rrggbb` fills, `<defs>` gradients referenced as `url(#id)`, no `var(--vz-ink)` outlines; set budget 64 KB (soft 48 KB), 220 elements per layer, 1400 KB per pack.
 - `portal/assets.html` gains a Sets source filter and a Motion Studio link.

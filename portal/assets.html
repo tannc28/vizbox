@@ -49,7 +49,7 @@
   .ag-art svg { width: 100%; height: 100%; display: block; overflow: visible; }
   .ag-art.lucide svg { width: 34px; height: 34px; }
   .ag-art .ag-emoji { font-size: 40px; line-height: 1; }
-  /* Background sets are 16:9: wider cells and a wide preview with a stick figure on the ground line for scale. */
+  /* Background sets are 16:9: wider cells and a wide preview with a flat person on the ground line for scale. */
   .ag-grid.sets { grid-template-columns: repeat(auto-fill, minmax(224px, 1fr)); }
   .ag-grid.sets .ag-cell { grid-template-rows: 112px auto; contain-intrinsic-size: 224px 150px; }
   .ag-cell.set .ag-art { width: 100%; height: 112px; border-radius: 6px; overflow: hidden; }
@@ -329,13 +329,18 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // ---------- Detail panel ----------
   const wordId = it => (it.id.split(/[/:]/).pop() || 'x').replace(/[^\w-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24) || 'x';
-  // Scale reference for the wide set preview: a 110-unit stick figure on the ground line (y = 300 of 360).
-  const SET_FIG = '<svg viewBox="0 0 640 360" aria-hidden="true"><g class="ag-ref-fig" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">'
-    + '<circle cx="330" cy="198" r="10"/><path d="M330 208V258M330 258L318 300M330 258L342 300M330 222L314 248M330 222L346 248"/></g></svg>';
+  // Scale reference for the wide set preview: a 110-unit flat person (film style, no outline) on the ground line (y = 300 of 360).
+  const SET_FIG = '<svg viewBox="0 0 640 360" aria-hidden="true"><g class="ag-ref-fig">'
+    + '<ellipse cx="330" cy="300" rx="20" ry="3.5" fill="#000" opacity=".18"/>'
+    + '<path d="M319 252h22l-2 46h-7l-2-36-2 36h-7z" fill="#433B6B"/>'
+    + '<path d="M318 214q12-6 24 0l3 40h-30z" fill="#5092FF"/>'
+    + '<path d="M318 216l-6 30 5 1 7-26zM342 216l6 30-5 1-7-26z" fill="#5092FF"/>'
+    + '<circle cx="330" cy="200" r="11" fill="#F5C9A0"/><path d="M319 199q0-12 11-12t11 12q-5-5-11-5t-11 5z" fill="#2B2130"/></g></svg>';
   function snippets(it, st) {
     if (it.isSet) {
       const stArg = st ? `'${st}'` : 'undefined';
       return [
+        ['vz-motion (DSL lines)', `set ${it.id}${st ? ` time=${st}` : ''}\nactor me at -200\n0.2..4.0 : me walk -> 160`],
         ['JavaScript (three layers for parallax)', `const { far, mid, near, ground } = await VZ.assets.setLayers('${it.ref}', ${stArg});\n// draw far, mid, near back to front, then the characters standing at y = ground (${it.ground || 300})`],
         ['JavaScript (one layer or the whole scene)', `await VZ.assets.toImage('set:${it.id}', { size: 1280, layer: 'far'${st ? `, state: '${st}'` : ''} })\nawait VZ.assets.toImage('set:${it.id}', { size: 1280${st ? `, state: '${st}'` : ''} })`],
       ];
@@ -362,7 +367,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const meta = [
       ['Source', SOURCES.find(s => s.key === it.source)?.label || it.source],
       ['Category', it.category],
-      it.scale ? ['Scale', `${it.scale} (next to a stick figure of 1.0)`] : null,
+      it.scale ? ['Scale', `${it.scale} (next to a vz-motion person of 1.0)`] : null,
       it.anchor ? ['Anchor', it.anchor] : null,
       it.rig ? ['Rig', Object.keys(it.rig).join(', ') + ' (ride, sit, reach)'] : null,
       it.isSet ? ['Canvas', `640 x 360, ground line y = ${it.ground || 300}, layers far / mid / near`] : null,

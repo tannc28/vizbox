@@ -23,7 +23,7 @@
 </head>
 <body>
   <h1>VZ.assets</h1>
-  <p class="lead">Each cell below is one reference string resolved by <code>VZ.assets.resolve(ref)</code>. The last cell is drawn on a canvas through <code>VZ.assets.toImage(ref)</code>.</p>
+  <p class="lead">Each cell below is one reference string resolved by <code>VZ.assets.resolve(ref)</code>. The built-in <code>everyday</code> pack (127 objects) and the 19 painted <code>set</code>s are drawn in the flat film style of <code>vz-motion</code>: Fluent Emoji Flat colours, no outlines. Browse them all in the <a href="../portal/assets.html">asset gallery</a>. The last cell is drawn on a canvas through <code>VZ.assets.toImage(ref)</code>.</p>
 
   <div class="grid" id="grid"></div>
 
@@ -52,6 +52,10 @@
       ['svg:<rect x="3" y="3" width="18" height="18" rx="4" fill="currentColor"/>', 'Inline SVG markup'],
       ['data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 12h18M12 3v18" stroke="#0f766e" stroke-width="3"/></svg>'), 'data: image URL'],
       ['#inline-badge', 'Element in the page'],
+      ['everyday:motorbike', 'Everyday pack (film style)'],
+      ['everyday:sofa', 'Everyday pack: a seat with a rig'],
+      ['pack:everyday/street-food-cart', 'Everyday pack, full ref'],
+      ['set:hanoi-old-quarter-street', 'Painted background set'],
     ];
 
     for (const [ref, title] of refs) {

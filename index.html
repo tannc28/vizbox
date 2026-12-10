@@ -375,7 +375,9 @@
             <a class="tb-slink" href="demos/incident-postmortem.html"><b>Incident Postmortem</b><span class="tb-tag hi">compact</span></a>
             <a class="tb-slink" href="demos/product-launch.html"><b>CloudEdge Launch</b><span class="tb-tag hi">bento</span></a>
             <a class="tb-slink" href="demos/motion-lab.html"><b>Motion Lab</b><span class="tb-tag hi">vz-motion</span></a>
+            <a class="tb-slink" href="demos/motion-lab.html#film"><b>Motion Lab: Film Style</b><span class="tb-tag hi">cast, sets, rides</span></a>
             <a class="tb-slink" href="demos/motion-lab.html#acting"><b>Motion Lab: Acting</b><span class="tb-tag hi">faces, gaits, fx</span></a>
+            <a class="tb-slink" href="demos/art-direction.html"><b>Art Direction</b><span class="tb-tag hi">film vs classic</span></a>
             <a class="tb-slink" href="demos/iso-lab.html"><b>Iso Lab</b><span class="tb-tag hi">vz-iso</span></a>
             <a class="tb-slink" href="demos/assets-demo.html"><b>Assets Demo</b><span class="tb-tag hi">VZ.assets</span></a>
           </div>
@@ -432,7 +434,7 @@
           <span class="hero-kicker">66 On-Demand &lt;vz-*&gt; Tools · Zero Build · 0% CSS Lock-In</span>
           <h1>Visual superpowers for web pages &amp; fast AI artifacts.</h1>
           <p class="hero-sub">
-            Stop letting AI burn 4,000 tokens hand-coding brittle SVGs. Drop <strong>one <code>&lt;script&gt;</code> tag</strong> into any custom HTML page, React/Astro/Tailwind site, or AI artifact to render on-demand <strong>Three.js 3D</strong>, living stick-figure motion explainers, 2.5D isometric cloud diagrams, animated code evolution, interactive state machines, Sankey/Git/RFC packet visuals, and zero-JS simulators.
+            Stop letting AI burn 4,000 tokens hand-coding brittle SVGs. Drop <strong>one <code>&lt;script&gt;</code> tag</strong> into any custom HTML page, React/Astro/Tailwind site, or AI artifact to render on-demand <strong>Three.js 3D</strong>, living film-style motion explainers (Fluent characters on painted sets), 2.5D isometric cloud diagrams, animated code evolution, interactive state machines, Sankey/Git/RFC packet visuals, and zero-JS simulators.
           </p>
         </div>
 
@@ -465,7 +467,7 @@
         <div class="stage-bar">
           <div class="stage-tabs" id="hero-tabs" role="tablist" aria-label="Interactive hero demo">
             <button type="button" class="on" data-h="3d">3D Stack</button>
-            <button type="button" data-h="motion">Motion IK</button>
+            <button type="button" data-h="motion">Motion Film</button>
             <button type="button" data-h="iso">Iso 2.5D</button>
             <button type="button" data-h="flow">RAG Flow</button>
             <button type="button" data-h="sim">Zero-JS Sim</button>
@@ -488,7 +490,27 @@
           </div>
 
           <div id="hero-pane-motion" hidden>
-            <vz-motion preset="cache" play="loop" height="248"></vz-motion>
+            <vz-motion play="loop" height="248">
+              <script type="text/plain">
+                dur: 11
+                width: 560
+                label: Minh rides to meet Lan on a Hanoi street; she is on the phone; they wave and hug.
+                set hanoi-old-quarter-street
+                actor minh at -250 top=orange bottom=denim hair=short
+                actor lan at 175 face=left hair=bob top=red bottom=navy skin="#f5c9a0"
+                prop bike kind=everyday:motorbike at -190
+                0.2..1.6 : minh mount bike
+                0.3..0.9 : lan grab item=everyday:smartphone
+                0.9..4.0 : lan phone
+                1.2..3.0 : lan say "Almost here?"
+                1.8..4.8 : drive bike -> 20 ease=io
+                5.0..6.0 : minh dismount -> 80
+                6.0..7.4 : minh wave lan
+                6.0..6.6 : face lan happy
+                7.6..9.6 : minh hug lan
+                9.6..10.6 : face minh laugh
+              </script>
+            </vz-motion>
           </div>
 
           <div id="hero-pane-iso" hidden>
@@ -639,11 +661,12 @@ api -&gt; db : "2. Commit TX" (ok)
       </article>
 
       <!-- 2b. Living Stick-Figure Motion Explainer (Switchable Presets!) -->
-      <article class="tb-card span-6" id="demo-vz-motion" data-tool-count="1" data-cat="illustrate" data-tags="vz-motion stick figure animation canvas ik explainer cache queue ci binary">
+      <article class="tb-card span-6" id="demo-vz-motion" data-tool-count="1" data-cat="illustrate" data-tags="vz-motion film style fluent emoji characters animation canvas ik explainer sets everyday pack hanoi motorbike phone lip-sync stick figure presets cache queue ci binary">
         <div class="tb-ch">
-          <h3>Living Motion Stage (IK Canvas)</h3><code>&lt;vz-motion&gt;</code>
+          <h3>Living Motion Stage (Film Style)</h3><code>&lt;vz-motion&gt;</code>
           <div class="tb-seg" id="motion-seg">
-            <button type="button" class="on" data-mo="cache">Cache</button>
+            <button type="button" class="on" data-mo="film">Film</button>
+            <button type="button" data-mo="cache">Cache</button>
             <button type="button" data-mo="queue">Queue</button>
             <button type="button" data-mo="binary-search">Search</button>
             <button type="button" data-mo="ci-pipeline">CI</button>
@@ -655,10 +678,50 @@ api -&gt; db : "2. Commit TX" (ok)
         </div>
         <div class="tb-cb">
           <div data-pane="live" id="motion-host">
-            <vz-motion preset="cache" play="loop" height="232" caption="60fps 2-bone IK animation · adapts to all 6 themes"></vz-motion>
+            <vz-motion play="loop" height="300" caption="Film style: Fluent Emoji people, a painted Hanoi set, a ride, a phone call and a hug">
+              <script type="text/plain">
+                dur: 11
+                width: 560
+                label: Minh rides to meet Lan on a Hanoi street; she is on the phone; they wave and hug.
+                set hanoi-old-quarter-street
+                actor minh at -250 top=orange bottom=denim hair=short
+                actor lan at 175 face=left hair=bob top=red bottom=navy skin="#f5c9a0"
+                prop bike kind=everyday:motorbike at -190
+                0.2..1.6 : minh mount bike
+                0.3..0.9 : lan grab item=everyday:smartphone
+                0.9..4.0 : lan phone
+                1.2..3.0 : lan say "Almost here?"
+                1.8..4.8 : drive bike -> 20 ease=io
+                5.0..6.0 : minh dismount -> 80
+                6.0..7.4 : minh wave lan
+                6.0..6.6 : face lan happy
+                7.6..9.6 : minh hug lan
+                9.6..10.6 : face minh laugh
+              </script>
+            </vz-motion>
           </div>
-          <pre class="tb-code" data-pane="code" id="motion-code">&lt;vz-motion preset="cache" play="loop" height="232"&gt;&lt;/vz-motion&gt;
-&lt;!-- Or write a 10-line custom choreography DSL inside &lt;script type="text/plain"&gt; --&gt;</pre>
+          <pre class="tb-code" data-pane="code" id="motion-code">&lt;vz-motion play="loop" height="300"&gt;
+  &lt;script type="text/plain"&gt;
+    dur: 11
+    width: 560
+    label: Minh rides to meet Lan on a Hanoi street; she is on the phone; they wave and hug.
+    set hanoi-old-quarter-street
+    actor minh at -250 top=orange bottom=denim hair=short
+    actor lan at 175 face=left hair=bob top=red bottom=navy skin="#f5c9a0"
+    prop bike kind=everyday:motorbike at -190
+    0.2..1.6 : minh mount bike
+    0.3..0.9 : lan grab item=everyday:smartphone
+    0.9..4.0 : lan phone
+    1.2..3.0 : lan say "Almost here?"
+    1.8..4.8 : drive bike -&gt; 20 ease=io
+    5.0..6.0 : minh dismount -&gt; 80
+    6.0..7.4 : minh wave lan
+    6.0..6.6 : face lan happy
+    7.6..9.6 : minh hug lan
+    9.6..10.6 : face minh laugh
+  &lt;/script&gt;
+&lt;/vz-motion&gt;
+&lt;!-- Default film style. Presets still exist: &lt;vz-motion preset="cache|queue|binary-search|ci-pipeline|auth-cookie|retry-storm"&gt; --&gt;</pre>
         </div>
       </article>
 
@@ -2616,6 +2679,25 @@ const CONNECT = {
   },
 };
 
+const MOTION_FILM_CAPTION = 'Film style: Fluent Emoji people, a painted Hanoi set, a ride, a phone call and a hug';
+const MOTION_FILM_DSL = `dur: 11
+width: 560
+label: Minh rides to meet Lan on a Hanoi street; she is on the phone; they wave and hug.
+set hanoi-old-quarter-street
+actor minh at -250 top=orange bottom=denim hair=short
+actor lan at 175 face=left hair=bob top=red bottom=navy skin="#f5c9a0"
+prop bike kind=everyday:motorbike at -190
+0.2..1.6 : minh mount bike
+0.3..0.9 : lan grab item=everyday:smartphone
+0.9..4.0 : lan phone
+1.2..3.0 : lan say "Almost here?"
+1.8..4.8 : drive bike -> 20 ease=io
+5.0..6.0 : minh dismount -> 80
+6.0..7.4 : minh wave lan
+6.0..6.6 : face lan happy
+7.6..9.6 : minh hug lan
+9.6..10.6 : face minh laugh`;
+
 const HERO_SNIPPETS = {
   '3d': {
     tok: '6 lines · ~68 tokens',
@@ -2623,9 +2705,9 @@ const HERO_SNIPPETS = {
     dsl: `layer Client (info)    : Web Artifact, CLI\nlayer Agent  (accent)  : Router, LLM Engine, Tools\nlayer Memory (ok)      : Vector DB, Postgres\nlink Web Artifact -> Router (info)\nlink LLM Engine -> Vector DB (ok)`,
   },
   motion: {
-    tok: '1 tag · 60fps IK Canvas',
+    tok: '17 lines · film style',
     studio: 'motion',
-    dsl: `<vz-motion preset="cache" play="loop" height="248"></vz-motion>\n<!-- Presets: cache | queue | binary-search | ci-pipeline | retry-storm -->\n<!-- Or write a 10-line choreography DSL / VZ.registerMotion() -->`,
+    dsl: MOTION_FILM_DSL,
   },
   iso: {
     tok: '13 lines · ~135 tokens',
@@ -2697,7 +2779,7 @@ const DEMO_ID = {
 
 const TOOLS = [
   ['<vz-illust>', 'illustrate', 'name="doodle:*|human:*|spot:*|flowbite:*|gitlab:*|peep:*|vjy:*|carbon:*" | src="…svg"', '58 offline CC0/MIT SVGs + 2,200+ on-demand CDN scenes across 8 permissive packs + custom SVG URLs & VZ.registerIllustPack()', '<vz-illust name="vjy:coding" height="200" caption="illlustrations.co (MIT)"></vz-illust>'],
-  ['<vz-motion>', 'illustrate', '```motion [preset] | play="view|loop|click"', '60fps living hand-drawn 2-bone IK Canvas explainer stage (6 presets + choreography DSL + VZ.registerMotion)', '<vz-motion preset="cache" play="loop" height="230"></vz-motion>'],
+  ['<vz-motion>', 'illustrate', '```motion [preset] | play="view|loop|click"', '60fps 2D film stage: Fluent Emoji people with faces and lip-sync on an IK skeleton, 19 painted sets, 127 everyday objects with rigs (choreography DSL + 6 stick-figure presets + VZ.registerMotion)', '<vz-motion preset="cache" play="loop" height="230"></vz-motion>'],
   ['<vz-iso>', 'illustrate', '```iso | node [crowd|cluster|gateway|server|db|cache] + load= + kpi + note + step', 'Pure-SVG tactile 2.5D isometric blocks with animated packets, load bars, KPIs, notes & multi-step interactive walkthroughs', '<vz-iso title="Microservices Mesh" exportable>\n  <script type="text/plain">\ngroup mesh "Services" 2,0..4,2 tone=accent\nnode users [crowd]   "Shoppers" at 0,1 tone=info\nnode gw    [gateway] "API Gate" at 2,1 tone=accent badge="99.9% SLA"\nnode db    [db]      "Postgres" at 4,1 tone=ok load=42%\nusers -> gw : "HTTPS" (request)\ngw    -> db : "write TX" (write)\n  <\/script>\n</vz-iso>'],
   ['<vz-scene>', 'illustrate', '```scene clean|sketch strip', 'Editorial vector characters (hair, glasses, tailored outfits), 16 poses, comic strips & ROI stages', '<vz-scene style="clean" layout="strip" cols="2">\n  <vz-panel title="Before"><vz-actor hair="short" pose="tired" at="50,70" say="Stuck..."></vz-actor></vz-panel>\n  <vz-panel title="After"><vz-actor hair="bob" pose="celebrate" at="50,70" tone="ok" say="Shipped!"></vz-actor></vz-panel>\n</vz-scene>'],
   ['<vz-diagram>', 'illustrate', '```diagram cycle|iceberg|scale|venn', '7 conceptual diagrams (cycle, iceberg, quadrant, pyramid, funnel, venn, scale)', '<vz-diagram type="cycle" style="clean" title="Loop">\n  <script type="text/plain">\n1. Plan | Define scope\n2. Build | Ship small\n3. Measure | Watch traces\n  <\/script>\n</vz-diagram>'],
@@ -2881,8 +2963,13 @@ const bootPortal = () => {
     const preset = b.dataset.mo;
     document.querySelectorAll('#motion-seg button').forEach(x => x.classList.toggle('on', x === b));
     const host = document.getElementById('motion-host');
-    host.innerHTML = `<vz-motion preset="${VZ.esc(preset)}" play="loop" height="232" caption="60fps 2-bone IK animation · adapts to all 6 themes"></vz-motion>`;
-    document.getElementById('motion-code').textContent = `<vz-motion preset="${preset}" play="loop" height="232"></vz-motion>\n<!-- Or write a 10-line custom choreography DSL inside <script type="text/plain"> -->`;
+    if (preset === 'film') {
+      host.innerHTML = `<vz-motion play="loop" height="300" caption="${VZ.esc(MOTION_FILM_CAPTION)}"><script type="text/plain">${MOTION_FILM_DSL}<\/script></vz-motion>`;
+      document.getElementById('motion-code').textContent = `<vz-motion play="loop" height="300">\n  <script type="text/plain">\n${MOTION_FILM_DSL.replace(/^/gm, '    ')}\n  <\/script>\n</vz-motion>\n<!-- Default film style. Presets still exist: <vz-motion preset="cache|queue|binary-search|ci-pipeline|auth-cookie|retry-storm"> -->`;
+    } else {
+      host.innerHTML = `<vz-motion preset="${VZ.esc(preset)}" play="loop" height="300" caption="Preset: classic stick figures, 60fps 2-bone IK · adapts to all 6 themes"></vz-motion>`;
+      document.getElementById('motion-code').textContent = `<vz-motion preset="${preset}" play="loop" height="300"></vz-motion>\n<!-- The six presets keep the classic stick look; a DSL scene inside <script type="text/plain"> gets the film style -->`;
+    }
     VZ.scan(host);
   });
 
