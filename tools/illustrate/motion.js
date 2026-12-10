@@ -567,8 +567,11 @@
     g.stroke();
   }
 
+  // FILM: true while a film-style DSL scene draws; engine shapes (bubbles, cards, pedestals) then lose their ink outline
+  let FILM = false;
   function inkFill(g, fill, lw, col) {
     if (fill) { g.fillStyle = fill; g.fill(); }
+    if (FILM) return;
     g.lineWidth = lw ?? 1.5;
     g.strokeStyle = col || C.ink;
     g.lineJoin = 'round';
@@ -1810,6 +1813,11 @@
   }
 
   function pedestal(g, pal, w, y) {
+    if (FILM) {
+      g.fillStyle = '#A56953'; rr(g, -w / 2 + 5, -y + 4, 5, y - 4, 2); g.fill(); rr(g, w / 2 - 10, -y + 4, 5, y - 4, 2); g.fill();
+      g.fillStyle = '#C68457'; rr(g, -w / 2, -y, w, 7, 3); g.fill();
+      return;
+    }
     rr(g, -w / 2, -y, w, 7, 2.5);
     inkFill(g, pal.wood, 1.5);
     ln(g, -w / 2 + 7, -y + 7, -w / 2 + 9, 0, 1.8);
@@ -5059,6 +5067,7 @@
         return { time, sets: layers, vignette: spec.vignette || 0 };
       },
       setIds: [...new Set(setBeats.map(b => b.args.id))],
+      film: film.look !== 'stick',
       cues,
       principles: cfg0.prin,
       // Glow around lit props (lamps, lanterns, screens, fire) for dusk and night; call in world coordinates after tinting
@@ -5109,6 +5118,13 @@
         const showLabels = S.labels ?? film.labels;
         if (typeof S.exaggerate === 'number') cfg.ex = clamp(S.exaggerate, 0, 2);
         const tod = on && (timeBeats.length || spec.time !== 'day') ? this.envAt(T).time : null;
+        FILM = film.look !== 'stick';
+        if (FILM) {
+          // light for contact shadows: the sun travels lower at dusk; the night is dark
+          const td = tod || { day: 1, dusk: 0, night: 0 };
+          FILM_LIGHT.dir = [0.55 + td.dusk * 0.35, 0.83 - td.dusk * 0.35];
+          FILM_LIGHT.dark = !!pal.dark || td.night > 0.5;
+        }
         const shadowLen = tod && tod.dusk > 0.02 ? 1 + tod.dusk * 1.7 : 0;
         const items = [];
         for (const p of props) { const geo = propGeom(p, T); items.push({ z: geo.z, order: 0, p, geo }); }
@@ -5230,7 +5246,12 @@
                   inkFill(g, pal.wood, 1.3);
                 }
               }
-              if (st.seated) {
+              if (st.seated && FILM) {
+                // a red plastic stool (the film look draws it flat, like the everyday pack)
+                const sxp = st.x - st.sx * 6 * size, sy = -st.y - 31 * size;
+                g.fillStyle = '#CA0B4A'; g.beginPath(); g.moveTo(sxp - 11, sy + 4); g.lineTo(sxp + 11, sy + 4); g.lineTo(sxp + 14, -st.y); g.lineTo(sxp + 9, -st.y); g.lineTo(sxp, sy + 12); g.lineTo(sxp - 9, -st.y); g.lineTo(sxp - 14, -st.y); g.closePath(); g.fill();
+                g.fillStyle = '#F92F60'; rr(g, sxp - 14, sy - 1, 28, 6, 3); g.fill();
+              } else if (st.seated) {
                 const sxp = st.x - st.sx * 6 * size, sy = -st.y - 31 * size;
                 ln(g, sxp - 8, sy + 4, sxp - 10, -st.y, 1.8);
                 ln(g, sxp + 8, sy + 4, sxp + 10, -st.y, 1.8);
@@ -5682,10 +5703,27 @@
         c.restore();
       };
       let layerCanvas = null;
+      // Depth of field for film scenes: the far set layer is drawn from a softly blurred copy (made once per image)
+      const softCache = new WeakMap();
+      const soft = img => {
+        if (!img || typeof document === 'undefined') return img;
+        if (softCache.has(img)) return softCache.get(img);
+        let out = img;
+        try {
+          const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+          const cv = document.createElement('canvas');
+          cv.width = w; cv.height = h;
+          const cx = cv.getContext('2d');
+          if (w && h && cx && 'filter' in cx) { cx.filter = `blur(${Math.max(1, w / 640).toFixed(1)}px)`; cx.drawImage(img, 0, 0, w, h); out = cv; }
+        } catch { out = img; }
+        softCache.set(img, out);
+        return out;
+      };
 
       // Draw the scene at state S into ctx (cw x ch css px at dpr). Used by the element's canvas and by renderTo().
       const paint = (ctx, cw, ch, dpr, S, clear, base) => {
         Object.assign(C, pal);
+        FILM = !!def.film;
         const setBase = c => { if (base) { c.setTransform(base); c.scale(dpr, dpr); } else c.setTransform(dpr, 0, 0, dpr, 0, 0); };
         setBase(ctx);
         if (clear) ctx.clearRect(0, 0, cw, ch);
@@ -5715,7 +5753,7 @@
             for (const q of ok) {
               acc += q.e.w;
               const a = acc > 0 ? q.e.w / acc : 1; // sequential "over": the sum of weighted layers
-              drawSetLayer(ctx, q.r.far, V, 0.2, q.r.ground, a);
+              drawSetLayer(ctx, def.film ? soft(q.r.far) : q.r.far, V, 0.2, q.r.ground, a);
               drawSetLayer(ctx, q.r.mid, V, 0.55, q.r.ground, a);
               nearLayers.push([q.r.near, q.r.ground, a]);
             }
@@ -5741,7 +5779,13 @@
           g.setTransform(dpr, 0, 0, dpr, 0, 0);
           g.clearRect(0, 0, cw, ch);
         }
-        if (!noFloor && !setOk && groundY < ch) {
+        if (!noFloor && !setOk && groundY < ch && def.film) {
+          // film floor: a flat band, a slightly darker strip at the ground line, no ink line
+          g.fillStyle = pal.floor;
+          g.fillRect(0, groundY, cw, ch - groundY);
+          g.fillStyle = pal.dark ? 'rgba(0,0,0,0.18)' : 'rgba(60,40,80,0.07)';
+          g.fillRect(0, groundY, cw, Math.min(ch - groundY, 4 * Math.max(0.75, Sscale)));
+        } else if (!noFloor && !setOk && groundY < ch) {
           g.fillStyle = pal.floor;
           g.fillRect(0, groundY, cw, ch - groundY);
           // Hand-wobbled ground line (stick-scene signature)
@@ -5807,6 +5851,17 @@
         if (film && typeof def.drawScreenFx === 'function') def.drawScreenFx(ctx, S, { cw, ch, gy: groundY });
         if (overlay && overlay.length) { ctx.save(); world(ctx); for (const f of overlay) f(ctx); ctx.restore(); }
         if (shake) ctx.restore();
+        // colour grading for film scenes: a soft light wash from the sky by time of day (warm morning, orange dusk, blue night)
+        if (def.film && typeof ctx.createLinearGradient === 'function') {
+          const td = tw || { day: 1, dusk: 0, night: 0 };
+          const mixA = (d, k, n) => (d * td.day + k * td.dusk + n * td.night).toFixed(3);
+          const gr = ctx.createLinearGradient(0, 0, 0, ch);
+          if (gr) {
+          gr.addColorStop(0, `rgba(${Math.round(255 * (td.day + td.dusk) + 60 * td.night)},${Math.round(232 * td.day + 150 * td.dusk + 80 * td.night)},${Math.round(196 * td.day + 100 * td.dusk + 170 * td.night)},${mixA(0.1, 0.2, 0.18)})`);
+          gr.addColorStop(1, `rgba(${Math.round(120 * td.dusk + 10 * td.night)},${Math.round(60 * td.dusk + 15 * td.night)},${Math.round(140 * td.dusk + 45 * td.night)},${mixA(0, 0.1, 0.14)})`);
+          ctx.save(); ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = gr; ctx.fillRect(0, 0, cw, ch); ctx.restore();
+          }
+        }
         // vignette, then letterbox bars
         const vig = Math.max(vigAttr ?? 0, env ? env.vignette : 0, tw ? tw.night * 0.35 : 0);
         if (vig > 0.01) {
@@ -5820,6 +5875,7 @@
           ctx.fillStyle = '#000';
           ctx.fillRect(0, 0, cw, bh); ctx.fillRect(0, ch - bh, cw, bh);
         }
+        FILM = false;
       };
 
       const frameState = () => {
