@@ -1035,7 +1035,7 @@ test('lip-sync: Vietnamese folding, the Rhubarb viseme set and timing across the
 
 test('gaits keep the planted foot still (no sliding) and change the body', () => {
   const { VZ } = loadMotion();
-  for (const gait of ['run', 'sneak', 'tiptoe', 'tired', 'limp', 'march', 'hop', 'skip']) {
+  for (const gait of ['walk', 'run', 'sneak', 'tiptoe', 'tired', 'limp', 'march', 'hop', 'skip']) {
     const sc = VZ.compileMotionDSL(`dur: 6\nactor a at -200\n0..5 : a walk -> 200 gait=${gait} ease=lin`);
     const ys = [];
     for (let T = 0.6; T < 4.4; T += 0.01) { const a = sc.stateAt(T).actors.a; ys.push(a.footF[1], a.footB[1]); }
@@ -1197,7 +1197,7 @@ actor r at -100 bot
   const pal = R.readPalette(null);
   const g1 = fakeCtx(); sc.draw(g1, S(1, { C: pal }), R);
   assert.ok(g1.calls.ellipse > 4);
-  const plain = VZ.compileMotionDSL('face: none\nactor a at 0');
+  const plain = VZ.compileMotionDSL('face: none\nlook: stick\nactor a at 0');
   const g2 = fakeCtx(); plain.draw(g2, S(1, { C: pal }), R);
   assert.ok(!g2.calls.ellipse || g2.calls.ellipse <= 1, 'no face, only the shadow');
 });
@@ -1297,7 +1297,7 @@ test('sitters draw in front of the seat; vehicle riders keep the far leg behind'
   const pal = VZ.motionRig.readPalette(null);
   VZ.registerMotionProp('bench', g => { g.rect(1234, 0, 1, 1); return { top: 30 }; }, { rig: { seat: [0, -30] } });
   VZ.registerMotionProp('cart', g => { g.rect(1234, 0, 1, 1); return { top: 30 }; }, { rig: { seat: [0, -30], grip: [16, -46], feet: [8, -10], wheels: [[0, -6, 6]] } });
-  const strokesBefore = src => {
+  const strokesBefore = (src, op = 'stroke') => {
     const sc = VZ.compileMotionDSL(src);
     const log = [];
     const g = new Proxy({ font: '', fillStyle: '', strokeStyle: '', lineWidth: 1, globalAlpha: 1 }, {
@@ -1305,10 +1305,13 @@ test('sitters draw in front of the seat; vehicle riders keep the far leg behind'
       set(t, k, v) { t[k] = v; return true; },
     });
     sc.draw(g, S(3, { C: pal }), VZ.motionRig);
-    return log.slice(0, log.indexOf('PROP')).filter(k => k === 'stroke').length;
+    return log.slice(0, log.indexOf('PROP')).filter(k => k === op).length;
   };
-  assert.equal(strokesBefore('dur: 4\nface: none\nactor a at -80\nprop s kind=bench at 0\n0..2 : a sit -> s'), 0, 'a sitter is drawn whole, after the seat');
-  assert.ok(strokesBefore('dur: 4\nface: none\nactor a at -80\nprop c kind=cart at 0\n0..2 : a mount c') >= 2, 'a rider keeps the far arm and leg behind the vehicle');
+  assert.equal(strokesBefore('dur: 4\nface: none\nlook: stick\nactor a at -80\nprop s kind=bench at 0\n0..2 : a sit -> s'), 0, 'a sitter is drawn whole, after the seat');
+  assert.ok(strokesBefore('dur: 4\nface: none\nlook: stick\nactor a at -80\nprop c kind=cart at 0\n0..2 : a mount c') >= 2, 'a rider keeps the far arm and leg behind the vehicle');
+  // the flat film look fills instead of stroking: the same split, counted in fills
+  assert.equal(strokesBefore('dur: 4\nactor a at -80\nprop s kind=bench at 0\n0..2 : a sit -> s', 'fill'), 0, 'flat: a sitter is drawn whole, after the seat');
+  assert.ok(strokesBefore('dur: 4\nactor a at -80\nprop c kind=cart at 0\n0..2 : a mount c', 'fill') >= 2, 'flat: a rider keeps the far arm and leg behind the vehicle');
 });
 
 // A tiny DOM stand-in, enough to build <vz-motion> in node and call its element API
@@ -1349,7 +1352,7 @@ test('element API: renderTo draws any size without touching its canvas; seek liv
   const w0 = canvas.width, calls0 = JSON.stringify(canvas.ctx.calls);
   const off = fakeCtx();
   el.renderTo(off, 320, 180, 1.5);
-  assert.ok(off.calls.stroke > 5, 'the frame is drawn into the given context');
+  assert.ok(off.calls.fill > 5, 'the frame is drawn into the given context');
   assert.ok(off.calls.clip >= 1, 'clipped to w x h');
   assert.equal(canvas.width, w0, 'own canvas not resized');
   assert.equal(JSON.stringify(canvas.ctx.calls), calls0, 'own canvas not drawn');
@@ -1365,4 +1368,19 @@ test('element API: renderTo draws any size without touching its canvas; seek liv
   assert.ok(Math.abs(el.idleClock - i0 - 0.05) < 1e-9, 'a plain seek does not');
   same(el.cues.map(c => [c.kind, c.start, c.text || c.src]), [['sfx', 1, 'pop'], ['say', 0, 'Xin ch\u00e0o']].sort((a, b) => a[1] - b[1]));
   assert.equal(el.stateAt(1).actors.a.bubble, 'Xin ch\u00e0o');
+});
+
+test('the film look people are verbatim Fluent Emoji paths from the pinned vendor files', () => {
+  const code = fs.readFileSync(path.join(KIT, 'tools/illustrate/motion.js'), 'utf8');
+  const m = /const FLUENT_PEOPLE = (\{.*\});/.exec(code);
+  assert.ok(m, 'FLUENT_PEOPLE data block');
+  const data = JSON.parse(m[1]);
+  const dir = path.join(KIT, 'vendor/fluent-emoji/1ffb34c752ec/people');
+  const svg = n => fs.readFileSync(path.join(dir, `${n}_walking_facing_right_flat_medium.svg`), 'utf8');
+  for (const n of ['man', 'woman', 'person']) for (const k of ['face', 'hair']) assert.ok(svg(n).includes(`d="${data[n][k]}"`), `${n} ${k}`);
+  for (const [k, d] of Object.entries(data.body)) assert.ok(svg('man').includes(`d="${d}"`), `body ${k}`);
+  const manifest = JSON.parse(fs.readFileSync(path.join(KIT, 'vendor/manifest.json'), 'utf8'));
+  const lib = manifest.libs.find(l => l.name === 'fluent-emoji');
+  assert.equal(lib.license, 'MIT');
+  assert.ok(lib.files.every(f => /^[0-9a-f]{64}$/.test(f.sha256)), 'every vendored file is pinned');
 });

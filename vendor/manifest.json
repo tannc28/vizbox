@@ -676,6 +676,34 @@
           "sha256": "18aabf190848725e2576eefb5c29ba06aac1029d02132252a7f312eac2e50cf3"
         }
       ]
+    },
+    {
+      "name": "fluent-emoji",
+      "version": "1ffb34c752ec",
+      "license": "MIT",
+      "purpose": "Fluent Emoji Flat people (Microsoft): the source drawings of the vz-motion film look (heads, hair, limbs, shirt, shoes), skinned to the IK skeleton",
+      "files": [
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/LICENSE",
+          "to": "LICENSE",
+          "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Man%20walking%20facing%20right/Medium/Flat/man_walking_facing_right_flat_medium.svg",
+          "to": "people/man_walking_facing_right_flat_medium.svg",
+          "sha256": "29cabfbf85ce7d46dbe69a2a049a112e3be463aa92954586e410c16a866fd330"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Woman%20walking%20facing%20right/Medium/Flat/woman_walking_facing_right_flat_medium.svg",
+          "to": "people/woman_walking_facing_right_flat_medium.svg",
+          "sha256": "e982a09a2ecb1aa19c59a61ac8d79e30468dd2f8c190dbd3cee96e1052f7a461"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Person%20walking%20facing%20right/Medium/Flat/person_walking_facing_right_flat_medium.svg",
+          "to": "people/person_walking_facing_right_flat_medium.svg",
+          "sha256": "8f198a3a101e5630144ab97c82cce171a7b93c9c48769214b844bedc24c27ff8"
+        }
+      ]
     }
   ]
 }

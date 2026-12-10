@@ -174,6 +174,10 @@
        draw with the floor at y=0 and the prop centred on x=0; return { top } (height) for bubbles and overlays.
        rig = { seat: [x, y], grip, feet, passenger, touch, pedal, occlude, wheels: [[x, y, r]] } in those same drawing
        coordinates (up is negative y) makes the kind rideable / sittable.
+     VZ.registerMotionLook(name, (g, part, J, opt) => { ... })                  a body style for actors (opt-in: actor look=name)
+       called once per part, back to front: 'armB', 'legB' (far side), 'torso', 'legF', 'head', 'armF'; J = joints in
+       local figure coordinates (facing +x: hip, chest, sh, kF, kB, fF, fB, eF, eB, handF, handB, hc, hd), opt = fig
+       options (face, hat, ink, look: { name, actor }). The engine keeps poses, layers and held items; no look = sticks.
      VZ.registerMotionAction(name, { pose?, draw?(g, ctx, k), bubble? })        new verb for actors
        pose = a partial pose object (mixed in and out over the beat) or (k, ctx) => pose; draw runs after the figure
        with ctx = { R, pal, T, t, k, arc, text, tone, args, target, actor: { id, x, y, sx, size }, J (joints) }.
@@ -860,7 +864,8 @@
     const kx = sq ? 1 + sq * 0.55 : 1, ky = sq ? 1 - sq : 1;
     const W = sq ? q => [x + q[0] * s * sx * kx, y + q[1] * s * ky] : q => [x + q[0] * s * sx, y + q[1] * s];
 
-    if (opt.shadow !== false) {
+    const look = opt.look && LOOKS.get(opt.look.name);
+    if (opt.shadow !== false && !look) {
       const fy = opt.floor ?? y;
       const mx = (p.fF[0] + p.fB[0]) / 2, low = Math.min(-p.fF[1], -p.fB[1]);
       const k = clamp(1 - (low - 2.5) / 40, 0.2, 1);
@@ -892,10 +897,37 @@
     const handB = reach(sh, relax(sh, p.hB, p.hang), UARM + FARM);
     const eF = elbow(sh, handF, UARM, FARM, p.ef);
     const eB = elbow(sh, handB, UARM, FARM, p.eb);
-    const J = { sh, handF, handB, eF, eB, kF, kB, hc, hip: p.hip, chest: p.chest, fF: p.fF, fB: p.fB, hd: [hd[0] / hl, hd[1] / hl], s, sx, x, y, W };
+    const J = { sh, handF, handB, eF, eB, kF, kB, hc, hip: p.hip, chest: p.chest, fF: p.fF, fB: p.fB, hd: [hd[0] / hl, hd[1] / hl], s, sx, x, y, W, aF: p.aF || 0, aB: p.aB || 0, tw: p.tw || 0 };
+    const worldJoints = () => {
+      J.w = { handF: W(handF), handB: W(handB), head: W(hc), sh: W(sh), hip: W(p.hip), chest: W(p.chest), fF: W(p.fF), fB: W(p.fB), eF: W(eF), eB: W(eB) };
+      J.ink = ink;
+      J.mouth = W([hc[0] - (hd[1] / hl) * 6 - (hd[0] / hl) * 3, hc[1] + (hd[0] / hl) * 6 - (hd[1] / hl) * 3]);
+      return J;
+    };
 
     // opt.layer: 'far' draws only the far arm and leg (behind a vehicle), 'near' everything else; default both
     const layer = opt.layer || '';
+    if (look) {
+      // a registered look (VZ.registerMotionLook) draws the body parts in the same back-to-front order
+      const part = name => { try { look(g, name, J, opt); } catch (err) { console.warn('[vz-motion] look draw threw', err); } };
+      if (opt.shadow !== false && look === filmLook) {
+        worldJoints();
+        g.save(); g.scale(1 / (s * sx * kx), 1 / (s * ky)); g.translate(-x, -y);
+        filmShadow(g, J, x, opt.floor ?? y, opt);
+        g.restore();
+      }
+      if (opt.behind) opt.behind(g, J);
+      if (layer !== 'near') part('armB');
+      if (opt.mid) opt.mid(g, J);
+      if (layer !== 'near') part('legB');
+      if (layer === 'far') { g.restore(); return J; }
+      part('torso'); part('legF'); part('head');
+      if (opt.held) opt.held(g, J);
+      part('armF');
+      if (opt.front) opt.front(g, J);
+      g.restore();
+      return worldJoints();
+    }
     if (opt.behind) opt.behind(g, J);
     if (layer !== 'near') strokePath(g, [sh, eB, handB], ARM, far);
     if (opt.mid) opt.mid(g, J);
@@ -927,10 +959,7 @@
     strokePath(g, [sh, eF, handF], ARM, ink);
     if (opt.front) opt.front(g, J);
     g.restore();
-
-    J.w = { handF: W(handF), handB: W(handB), head: W(hc), sh: W(sh), hip: W(p.hip), chest: W(p.chest), fF: W(p.fF), fB: W(p.fB), eF: W(eF), eB: W(eB) };
-    J.ink = ink;
-    J.mouth = W([hc[0] - (hd[1] / hl) * 6 - (hd[0] / hl) * 3, hc[1] + (hd[0] / hl) * 6 - (hd[1] / hl) * 3]);
+    worldJoints();
 
     // Optional clean label on row 2 below floor (never overlaps stationary prop labels on row 1)
     if (opt.label) {
@@ -974,6 +1003,335 @@
     g.restore();
   }
   function held(g, J, fn) { inWorld(g, J, () => fn(J.W(J.handF), J.W(J.handB))); }
+
+  // ---------- Film look: the flat house style for DSL scenes (no outlines, one-tone shading, Fluent Emoji colours) ----------
+  // Every DSL scene draws its actors with this look unless it says "look: stick" or "principles: off" (the classic engine).
+  // Flat fills only, no outlines; the far arm and leg take one darker shade. The people are Fluent Emoji Flat drawings
+  // bent by the skeleton (below), so they belong to the same family as the Fluent-based objects.
+  const hexRgb = h => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+  const rgbHex = c => '#' + c.map(v => Math.round(clamp(v, 0, 255)).toString(16).padStart(2, '0')).join('');
+  const mixHex = (a, b, k) => { const A = hexRgb(a), B = hexRgb(b); return rgbHex(A.map((v, i) => v + (B[i] - v) * k)); };
+  const SHADE_TO = '#1b1530';
+  const shadeHex = (h, k = 0.22) => mixHex(h, SHADE_TO, k);
+  const lumHex = h => { const [r, g, b] = hexRgb(h); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const isHex6 = v => /^#[0-9a-f]{6}$/i.test(String(v || ''));
+  // Fluent Emoji's five skin tones (base, shade), read from the Flat "Waving hand" SVGs (MIT, Microsoft)
+  const FILM_SKINS = [['#FFD7C2', '#F1B99B'], ['#EEBFAA', '#D6A089'], ['#C68D7B', '#A9715F'], ['#966661', '#764C49'], ['#573739', '#341A1C']];
+  const skinOf = hex => {
+    if (!isHex6(hex)) return null;
+    let best = FILM_SKINS[1], d = 1e9;
+    for (const s of FILM_SKINS) { const e = Math.abs(lumHex(s[0]) - lumHex(hex) - 8); if (e < d) { d = e; best = s; } }
+    return best;
+  };
+  const FILM_INK = '#402A32'; // Fluent face ink
+  // Named outfit colours (Fluent Flat hues): top= / bottom= accept these words or #hex
+  const FILM_COLORS = {
+    blue: '#5092FF', sky: '#00A6ED', green: '#00D26A', teal: '#00C2B2', yellow: '#FFB02E', orange: '#FF822D', red: '#F92F60',
+    pink: '#FF6DC6', purple: '#8D65C5', navy: '#433B6B', grey: '#9B9B9B', gray: '#9B9B9B', charcoal: '#636363', white: '#F3EEF8',
+    brown: '#8C5543', tan: '#D3883E', black: '#3B3340', olive: '#7D8F3C', denim: '#3F5FFF',
+  };
+  const TONE_TOP = { info: '#00A6ED', ok: '#00D26A', warn: '#FFB02E', bad: '#F92F60', idea: '#8D65C5', muted: '#9B9B9B' };
+  const TOPS = ['#5092FF', '#FFB02E', '#00D26A', '#F92F60', '#00A6ED', '#8D65C5', '#FF822D', '#00C2B2'];
+  const BOTTOMS = ['#9B9B9B', '#433B6B', '#9B9B9B', '#5092FF', '#8C5543', '#636363'];
+  const HAIRS = ['short', 'bob', 'long', 'bun', 'short', 'long'];
+  const HAIR_COLS = ['#2B2130', '#3A2630', '#4A2E2A', '#2B2130', '#5B3A29'];
+  const FILM_BUILDS = { slim: { sh: 9, hip: 8.4, limb: 1 }, average: { sh: 10.6, hip: 9.4, limb: 1.1 }, broad: { sh: 12.2, hip: 11, limb: 1.22 } };
+  const FILM_HAIR = ['short', 'bob', 'long', 'bun', 'bald', 'grey'];
+  const strHash = s => { let h = 2166136261; for (const ch of String(s)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+  const pickColor = (v, fb) => (isHex6(v) ? v : FILM_COLORS[String(v || '').toLowerCase()] || fb);
+  // The cast: what one actor wears, from its attributes (build, hair, top, bottom, skin, tone, color, size) or a stable
+  // pick from its id, so a scene without any styling still shows different people
+  const castCache = new Map();
+  function castOf(a) {
+    const key = [a.id, a.tone, a.color, a.skin, a.size, a.build, a.hair, a.top, a.bottom, a.bot, a.hat].join('|');
+    if (castCache.has(key)) return castCache.get(key);
+    const h = strHash(a.id || 'actor');
+    const pick = (list, k) => list[(h >>> k) % list.length];
+    const top = pickColor(a.top, null) || (isHex6(a.color) ? a.color : TONE_TOP[a.tone] || pick(TOPS, 0));
+    let hair = FILM_HAIR.includes(a.hair) ? a.hair : pick(HAIRS, 5);
+    const hairCol = hair === 'grey' ? '#9B9B9B' : pick(HAIR_COLS, 9);
+    if (hair === 'grey') hair = 'short';
+    const build = FILM_BUILDS[a.build] ? a.build : (a.size || 1) >= 1.15 ? 'broad' : pick(['slim', 'average', 'average'], 13);
+    const skin = skinOf(a.skin) || FILM_SKINS[[0, 1, 1, 2][(h >>> 17) % 4]];
+    let bottom = pickColor(a.bottom, null) || pick(BOTTOMS, 3);
+    if (Math.abs(lumHex(bottom) - lumHex(top)) < 18) bottom = shadeHex(top, 0.55);
+    const head = hair === 'long' || hair === 'bob' ? 'woman' : hair === 'bun' ? 'person' : hair === 'short' || hair === 'bald' ? 'man' : 'man';
+    const c = { top, bottom, shoes: '#533566', hair, hairCol, head, build, skin, sleeves: (h >>> 21) % 3 ? 'short' : 'long', bot: !!a.bot };
+    if (a.bot) Object.assign(c, { top: '#C9D2DE', bottom: '#9B9B9B', shoes: '#636363', sleeves: 'long', skin: ['#C9D2DE', '#A7B3C2'] });
+    castCache.set(key, c);
+    return c;
+  }
+
+  // Scene light for rim light and contact shadows, set per frame by the DSL draw: dir = where the light travels
+  const FILM_LIGHT = { dir: [0.55, 0.83], dark: false };
+
+  // Conical hat (non la) in the head frame
+  function nonLa(g, R) {
+    g.save(); g.translate(0, -R * 0.55);
+    g.beginPath(); g.moveTo(-R * 1.75, 2); g.lineTo(0, -R * 1.05); g.lineTo(R * 1.75, 2); g.quadraticCurveTo(0, 5.5, -R * 1.75, 2); g.fillStyle = '#F3AD61'; g.fill();
+    g.beginPath(); g.moveTo(-R * 1.75, 2); g.quadraticCurveTo(0, 5.5, R * 1.75, 2); g.quadraticCurveTo(0, 2.2, -R * 1.75, 2); g.fillStyle = '#D3883E'; g.fill();
+    g.beginPath(); g.moveTo(-R * 0.55, -R * 0.72); g.lineTo(0, -R * 1.05); g.lineTo(R * 0.55, -R * 0.72); g.closePath(); g.fillStyle = '#F9C23C'; g.fill();
+    g.restore();
+  }
+
+  // ---- The people: Microsoft Fluent Emoji Flat "walking, facing right" drawings (MIT), skinned to the skeleton ----
+  // FLUENT_PEOPLE holds path data copied verbatim from vendor/fluent-emoji/1ffb34c752ec/people/*.svg (Copyright (c)
+  // Microsoft Corporation, MIT; see THIRD_PARTY_LICENSES.md): three heads (face, hair) and one body (legs, arms,
+  // sleeves, shirt, neck, shoe). The body is bent by linear blend skinning, as Spine or Live2D meshes are: every point
+  // of a drawn path is bound to the bones near it (weights fall off with distance), and each frame the points follow
+  // those bones, so a character moves as one smooth drawing instead of joined pieces.
+  const FLUENT_PEOPLE = {"man":{"face":"M17.2298 3.16003L18.3398 3.14003C19.2898 3.12003 20.0698 3.88003 20.0898 4.82003V5.30003C20.0898 5.45003 20.1298 5.60003 20.2098 5.73003C20.4498 6.11003 20.5598 6.15003 20.5698 6.34003C20.5898 6.64003 20.3098 6.72003 20.1798 6.74003C20.1398 6.75003 20.1098 6.78003 20.1098 6.82003C20.0998 7.88003 19.9198 8.64003 18.6498 8.66003C17.8798 8.67003 16.6498 8.31003 16.2798 7.40003L15.9298 6.18003L15.5298 4.90003C15.5298 3.96003 16.2898 3.18003 17.2298 3.16003Z","hair":"M15.8299 2.43995C15.1299 2.60995 14.7699 3.24995 14.7699 3.91995C14.7699 3.91995 14.7699 4.45995 14.8599 4.91995C14.9099 5.17995 14.9699 5.44995 15.0299 5.66995C15.0899 5.91995 15.2299 6.25995 15.3799 6.46995C15.5199 6.65995 15.8199 6.83995 16.0999 6.86995C16.3459 6.8954 16.7503 6.72652 16.855 6.41828C16.6915 6.30214 16.5834 6.11659 16.5699 5.89495C16.5457 5.58795 16.7303 5.3136 17.0025 5.20369C17.0461 5.17851 17.096 5.16278 17.1499 5.15995L17.2599 5.14995C17.4799 5.12995 17.6399 4.94995 17.6199 4.72995C17.5999 4.45995 17.7999 4.22995 18.0699 4.22995L19.9099 4.10995C19.9199 4.09995 19.9399 4.09995 19.9499 4.09995C20.3399 4.02995 20.6399 3.67995 20.6299 3.27995C20.6199 2.80995 20.2299 2.44995 19.7699 2.47995C19.6299 2.48995 19.4999 2.41995 19.4199 2.31995C19.2499 2.10995 18.9899 1.97995 18.6999 1.99995C18.5799 2.00995 18.4699 2.03995 18.3699 2.08995C18.0999 2.21995 17.7899 2.23995 17.5099 2.13995C17.3999 2.10995 17.2899 2.08995 17.1699 2.09995C17.0199 2.10995 16.8799 2.14995 16.7599 2.22995C16.5899 2.32995 16.3899 2.38995 16.1899 2.38995C16.0699 2.38995 15.9599 2.40995 15.8299 2.43995Z"},"woman":{"face":"M17.1399 3.18002L18.2499 3.17002C19.1899 3.16002 19.9599 3.92002 19.9699 4.86002V5.33002C19.9699 5.48002 20.0099 5.63002 20.0899 5.76002C20.3199 6.14002 20.4299 6.18002 20.4399 6.37002C20.4599 6.67002 20.1799 6.75002 20.0499 6.76002C20.0099 6.77002 19.9799 6.80002 19.9799 6.84002C19.9599 7.89002 19.7699 8.65002 18.5099 8.66002C17.7399 8.67002 16.5199 8.29002 16.1699 7.39002L15.8399 6.17002L15.4599 4.89002C15.4499 3.95002 16.2099 3.18002 17.1399 3.18002Z","hair":"M18.87 2.04005C19.44 1.83005 20.04 2.38005 20.2 2.96005C20.32 3.37005 20.19 3.80005 19.89 4.07005C19.8 4.16005 19.68 4.23005 19.53 4.30005C19.41 4.35005 19.28 4.39005 19.14 4.40005C18.87 4.44005 18.6 4.39005 18.37 4.29005C18.22 4.22005 18.07 4.20005 17.92 4.23005H17.91C17.73 4.26005 17.56 4.36005 17.44 4.51005C17.3398 4.63887 17.2755 4.78818 17.247 4.95064C16.8709 4.96575 16.5764 5.2699 16.5764 5.65005C16.5764 6.0317 16.8732 6.33674 17.2514 6.34963L17.26 6.83005C17.28 7.70005 16.75 8.49005 15.91 8.76005C15.87 8.77005 15.84 8.78005 15.8 8.80005C15.78 8.80505 15.7575 8.81005 15.735 8.81505C15.7125 8.82005 15.69 8.82505 15.67 8.83005C14.9 9.00005 14.06 8.54005 13.88 7.63005C13.8 7.21005 13.91 6.78005 14.19 6.45005C14.24 6.39005 14.3 6.33005 14.35 6.28005C14.59 6.07005 14.69 5.75005 14.61 5.43005C14.52 5.06005 14.46 4.58005 14.47 3.93005C14.49 2.07005 16.19 1.88005 17.34 2.21005C17.9624 2.38788 18.1601 2.31089 18.5511 2.15865C18.6438 2.12255 18.7473 2.08222 18.87 2.04005Z"},"person":{"face":"M18.4399 8.52998C17.6599 8.52998 16.4299 8.13998 16.0799 7.21998L15.7499 5.98998L15.3799 4.69998C15.3799 3.74998 16.1499 2.97998 17.0999 2.97998H18.2199C19.1699 2.97998 19.9399 3.74998 19.9399 4.69998V5.39006C20.0859 5.67263 20.1965 5.82433 20.2725 5.92874C20.3579 6.046 20.3999 6.10361 20.3999 6.21998C20.3999 6.43998 20.1599 6.61998 19.9399 6.61998L19.9366 6.61997C19.9143 7.72914 19.7437 8.52998 18.4399 8.52998Z","hair":"M16.9117 4.91231C16.9265 4.76282 17.0652 4.06005 18.3699 4.06005C19.5999 4.06005 19.9399 3.64005 19.9399 2.92005C19.9399 2.19005 19.3499 2.01005 19.0299 2.01005C18.6109 2.01005 18.3841 2.07163 18.1947 2.12305C17.9457 2.19066 17.7614 2.2407 17.2899 2.11005C16.1499 1.80005 14.4699 2.00005 14.4699 3.84005C14.4699 6.37005 15.3799 6.38005 15.3799 6.38005C14.6599 6.38005 14.7399 7.31005 15.2799 7.31005C15.3271 7.31005 15.3818 7.31434 15.441 7.31898C15.7958 7.3468 16.3099 7.38711 16.3099 6.59005C16.3099 6.36035 16.3197 6.1624 16.3368 5.99184C16.267 5.88284 16.2268 5.75269 16.2268 5.61215C16.2268 5.22718 16.5288 4.92017 16.9117 4.91231Z"},"body":{"legFar":"M17.5801 12.88L16.6301 12.95C15.1101 13 14.1001 13.81 13.8801 15.27L12.6201 20.57C12.6001 20.67 12.5501 20.76 12.4901 20.84L8.46008 26.29L9.83008 27.16L13.9601 23.09C14.6801 22.4 15.2901 21.83 15.5401 21.28L16.7201 16.99L17.5801 12.88Z","legNear":"M18.4 16.2L19.67 20.1C19.9 20.75 20.03 21.46 20.14 22.45L20.7 27.6399L19.41 28.7999L17.38 21.9899L14.21 18.3899C13.69 17.7899 13.5 16.99 13.64 16.21L15.9725 15.7175L18.4 16.21V16.2Z","shoe":"M19.8101 29.9699L19.3801 28.7099L20.6901 27.5599L23.7401 28.2099C24.0801 28.2999 24.0901 28.7699 23.7601 28.8799L20.1201 30.1199C19.9901 30.1699 19.8501 30.0999 19.8101 29.9699Z","armNear":"M11.7575 16.6535C11.7883 16.561 11.8156 16.4663 11.8416 16.3766C11.8651 16.2952 11.8874 16.2179 11.91 16.15C13.1754 12.4777 15.7803 10.9143 16.0478 10.7537C16.0615 10.7455 16.07 10.74 16.07 10.74C16.53 10.49 16.71 9.93 16.47 9.47C16.23 9.01 15.66 8.83 15.21 9.07C15.07 9.14 11.72 10.93 10.14 15.53C10.1208 15.5853 10.101 15.6396 10.0816 15.6927C10.0379 15.8125 9.99647 15.9259 9.96997 16.0303L9.67008 16.78C9.66792 16.786 9.66569 16.7921 9.66341 16.7983C9.58156 17.0232 9.43117 17.4362 9.47009 17.66C9.52009 17.93 9.97009 18.23 10.3501 18.35C10.3501 18.35 10.8301 18.5 11.2401 18.4C11.5501 18.33 11.5001 17.97 11.5001 17.97C11.5001 17.97 11.6101 17.88 11.8901 17.68C12.2535 17.4157 11.8937 16.8443 11.7575 16.6535Z","armFar":"M16.958 10.9365C16.9058 10.4271 17.2762 9.96988 17.7856 9.91768C18.2931 9.86566 18.747 10.2335 18.8018 10.7401L18.8034 10.752C18.8053 10.7658 18.8089 10.7909 18.815 10.8265C18.8273 10.8976 18.8493 11.0102 18.8865 11.1572C18.961 11.4514 19.096 11.8814 19.3341 12.3918C19.7915 13.3724 20.6335 14.6581 22.1789 15.8537C22.3854 15.8006 23.0715 15.6608 23.1901 16.11C23.2801 16.44 23.3201 16.57 23.3201 16.57C23.3201 16.57 23.6701 16.65 23.6201 16.97C23.5601 17.38 23.2501 17.77 23.2501 17.77C23.0001 18.08 22.5601 18.38 22.3001 18.33C22.0979 18.286 21.8184 18.0489 21.6315 17.8903C21.6059 17.8685 21.5818 17.8481 21.5601 17.83L20.9898 17.278C19.2179 15.8923 18.2151 14.3793 17.6536 13.1757C17.3605 12.5473 17.1885 12.0055 17.089 11.6125C17.0392 11.4159 17.0074 11.2561 16.9875 11.1407C16.9776 11.083 16.9707 11.0363 16.966 11.0017C16.9636 10.9843 16.9618 10.97 16.9605 10.9588L16.9588 10.9443L16.9582 10.9388L16.958 10.9365Z","neck":"M16.1101 6.78003L15.7901 8.75003L17.8101 9.10003L18.1201 7.09003L16.1101 6.78003Z","sleeveFar":"M17.75 13.63C17.14 12.47 16.84 11.42 16.7 10.66C16.58 10.03 17.06 9.44003 17.7 9.41003H17.74C18.22 9.41003 18.48 9.65003 18.57 10.13C18.62 10.41 18.85 10.89 18.98 11.29C19.13 11.76 19.33 12.22 19.57 12.67C19.61 12.75 19.58 12.84 19.5 12.88L17.96 13.69C17.88 13.74 17.79 13.71 17.75 13.63Z","shirt":"M16.68 8.63002C17.86 8.92002 18.57 9.33002 18.88 11.02C19.25 13.04 18.41 16.21 18.41 16.21H13.64L14.24 10.57C14.37 9.37002 15.37 8.31002 16.68 8.63002Z","sleeveNear":"M12.65 11.09C13.55 10.1 14.44 9.46 15.12 9.06C15.68 8.72 16.41 8.97 16.66 9.57L16.68 9.61C16.83 10.08 16.64 10.59 16.21 10.84C15.95 10.99 15.64 11.19 15.31 11.46C14.91 11.77 14.54 12.12 14.2 12.5C14.14 12.57 14.04 12.57 13.97 12.51L12.66 11.32C12.59 11.26 12.59 11.16 12.65 11.09Z"}};
+  const FK = 4.55; // skeleton units per Fluent unit (the Fluent figure is 28 units tall, the skeleton about 128)
+  // Rest joints measured on "Man walking facing right" (Fluent units, 32 x 32 box)
+  const FREST = {
+    hip: [16.0, 15.9], chest: [16.7, 9.6], head: [18.05, 5.9],
+    legFar: [[16.3, 14.6], [13.4, 20.9], [9.3, 26.6]], legNear: [[16.1, 16.2], [18.7, 21.6], [20.0, 28.0]],
+    armNear: [[15.9, 9.9], [13.0, 12.6], [10.4, 17.8]], armFar: [[17.8, 10.3], [18.9, 13.2], [22.7, 17.1]],
+  };
+  // absolute M L H V C Z (all Fluent uses) -> [[op, x, y, ...]]
+  function parsePath(d) {
+    const out = [];
+    let cx = 0, cy = 0, m;
+    const re = /([MLHVCZ])([^MLHVCZ]*)/g;
+    while ((m = re.exec(d))) {
+      const op = m[1], n = (m[2].match(/-?\d*\.?\d+(?:e-?\d+)?/gi) || []).map(Number);
+      if (op === 'Z') { out.push(['Z']); continue; }
+      const step = { M: 2, L: 2, H: 1, V: 1, C: 6 }[op];
+      for (let i = 0; i < n.length; i += step) {
+        const o = op === 'M' && i ? 'L' : op;
+        if (o === 'H') { cx = n[i]; out.push(['L', cx, cy]); continue; }
+        if (o === 'V') { cy = n[i]; out.push(['L', cx, cy]); continue; }
+        const sg = [o, ...n.slice(i, i + step)];
+        cx = sg[sg.length - 2]; cy = sg[sg.length - 1];
+        out.push(sg);
+      }
+    }
+    return out;
+  }
+  const segDist = (p, a, b) => {
+    const dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy || 1;
+    const t = clamp(((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L, 0, 1);
+    return Math.hypot(p[0] - a[0] - dx * t, p[1] - a[1] - dy * t);
+  };
+  const SKINNED = new Map();
+  function bindPath(key, d, bones) {
+    if (SKINNED.has(key)) return SKINNED.get(key);
+    const ops = parsePath(d).map(op => {
+      if (op[0] === 'Z') return op;
+      const pts = [];
+      for (let i = 1; i < op.length; i += 2) {
+        const p = [op[i], op[i + 1]];
+        let w = bones.map(([a, b]) => 1 / Math.pow(segDist(p, a, b) + 0.35, 4));
+        const sum = w.reduce((x, y) => x + y, 0);
+        w = w.map(x => x / sum);
+        pts.push({ p, w });
+      }
+      return [op[0], pts];
+    });
+    const rec = { ops, bones };
+    SKINNED.set(key, rec);
+    return rec;
+  }
+  // one bone's rest -> pose map: along the bone it stretches to the new length; across it keeps the drawn width
+  // (times wk, for builds)
+  function boneMap(r, q, wk = 1) {
+    const [a0, b0] = r, [a1, b1] = q;
+    const l0 = Math.hypot(b0[0] - a0[0], b0[1] - a0[1]) || 1, l1 = Math.hypot(b1[0] - a1[0], b1[1] - a1[1]) || 1;
+    const d0 = [(b0[0] - a0[0]) / l0, (b0[1] - a0[1]) / l0], d1 = [(b1[0] - a1[0]) / l1, (b1[1] - a1[1]) / l1];
+    const k = l1 / l0;
+    return p => {
+      const x = p[0] - a0[0], y = p[1] - a0[1];
+      const u = (x * d0[0] + y * d0[1]) * k, v = (-x * d0[1] + y * d0[0]) * wk;
+      return [a1[0] + d1[0] * u - d1[1] * v, a1[1] + d1[1] * u + d1[0] * v];
+    };
+  }
+  function tracePath(g, ops, tp) {
+    g.beginPath();
+    for (const op of ops) {
+      if (op[0] === 'Z') { g.closePath(); continue; }
+      const q = tp ? op[1].map(tp) : null;
+      if (op[0] === 'M') g.moveTo(...(q ? q[0] : op[1][0].p));
+      else if (op[0] === 'L') g.lineTo(...(q ? q[0] : op[1][0].p));
+      else if (q) g.bezierCurveTo(q[0][0], q[0][1], q[1][0], q[1][1], q[2][0], q[2][1]);
+      else g.bezierCurveTo(op[1][0].p[0], op[1][0].p[1], op[1][1].p[0], op[1][1].p[1], op[1][2].p[0], op[1][2].p[1]);
+    }
+  }
+  function skinFill(g, rec, pose, col, wk) {
+    const maps = rec.bones.map((r, i) => boneMap(r, pose[i], wk));
+    tracePath(g, rec.ops, ({ p, w }) => {
+      let x = 0, y = 0;
+      for (let i = 0; i < maps.length; i++) { if (w[i] < 1e-4) continue; const q = maps[i](p); x += q[0] * w[i]; y += q[1] * w[i]; }
+      return [x, y];
+    });
+    g.fillStyle = col;
+    g.fill();
+  }
+  const fChain = c => [[c[0], c[1]], [c[1], c[2]]];
+  // A joint bent only a little reads as a kink: ease it toward the straight line (a standing leg, a hanging arm)
+  function soften(a, j, b, deg) {
+    const v1 = [j[0] - a[0], j[1] - a[1]], v2 = [b[0] - j[0], b[1] - j[1]];
+    const ang = Math.abs(Math.atan2(v1[0] * v2[1] - v1[1] * v2[0], v1[0] * v2[0] + v1[1] * v2[1]));
+    const k = E.sm(clamp(1 - ang / ((deg * Math.PI) / 180), 0, 1));
+    if (k <= 0) return j;
+    const d = [b[0] - a[0], b[1] - a[1]], L = d[0] * d[0] + d[1] * d[1] || 1;
+    const t = ((j[0] - a[0]) * d[0] + (j[1] - a[1]) * d[1]) / L;
+    return L2(j, [a[0] + d[0] * t, a[1] + d[1] * t], k);
+  }
+
+  // The face in Fluent's manner, in Fluent units around the drawn head: an eye with white, iris, pupil and a glint,
+  // a brow, a crimson mouth. It reads the engine's expression parameters and Rhubarb visemes.
+  function filmFace(g, f, brow) {
+    const q = (f && f.p) || FACE0;
+    const open = Math.max(0, (q.eo ?? 1) * (1 - ((f && f.blink) || 0)));
+    const lk = (f && f.look) || [0, 0];
+    const ex = 19.26, ey = 5.5 + (lk[1] || 0) * 0.05;
+    g.lineCap = 'round';
+    if (q.eye === 'happy') { g.beginPath(); g.arc(ex, ey + 0.22, 0.42, Math.PI * 1.1, Math.PI * 1.9); g.lineWidth = 0.2; g.strokeStyle = '#3B2524'; g.stroke(); }
+    else if (q.eye === 'closed' || q.eye === 'squeeze' || open < 0.15) { g.beginPath(); g.arc(ex, ey - 0.15, 0.4, Math.PI * 0.15, Math.PI * 0.85); g.lineWidth = 0.18; g.strokeStyle = '#3B2524'; g.stroke(); }
+    else if (q.eye === 'heart') { g.save(); g.translate(ex, ey); g.scale(0.5, 0.5); g.beginPath(); g.arc(-0.45, -0.25, 0.5, 0, TAU); g.arc(0.45, -0.25, 0.5, 0, TAU); g.moveTo(-0.95, 0); g.lineTo(0, 1.05); g.lineTo(0.95, 0); g.fillStyle = '#F8312F'; g.fill(); g.restore(); }
+    else {
+      const big = q.eye === 'ring' ? 1.25 : 1, sy = Math.min(1.25, open) * big;
+      g.save(); g.translate(ex, ey); g.scale(big, sy);
+      g.beginPath(); g.ellipse(0, 0, 0.53, 0.33, 0, 0, TAU); g.fillStyle = '#FFFFFF'; g.fill();
+      const ix = 0.2 + (lk[0] || 0) * 0.08;
+      g.beginPath(); g.ellipse(ix, 0.04, 0.32 / big, 0.3, 0, 0, TAU); g.fillStyle = '#7D4533'; g.fill();
+      g.beginPath(); g.arc(ix + 0.05, 0.1, 0.18 / big, 0, TAU); g.fillStyle = '#000000'; g.fill();
+      g.beginPath(); g.arc(ix + 0.13, -0.04, 0.07, 0, TAU); g.fillStyle = '#FFFFFF'; g.fill();
+      g.restore();
+    }
+    if (!(f && f.noBrows)) {
+      const by = 4.82 - (q.by || 0) * 0.18;
+      g.beginPath(); g.moveTo(18.68, by + (q.bt || 0) * 0.06 + (q.ba || 0) * 0.08); g.quadraticCurveTo(19.15, by - 0.2, 19.7, by - (q.bt || 0) * 0.16);
+      g.lineWidth = 0.26; g.strokeStyle = brow; g.stroke();
+    }
+    const vis = f && f.vis, cv = q.mc ?? 0.3, mo = q.mo || 0, mx = 19.38, my = 7.05;
+    const blob = (rx, ry, teeth, tongue) => {
+      g.beginPath(); g.ellipse(mx, my + 0.05, rx, ry, 0, 0, TAU); g.fillStyle = '#990838'; g.fill();
+      if (teeth) { g.fillStyle = '#FFFFFF'; g.fillRect(mx - rx * 0.7, my - ry * 0.6, rx * 1.4, ry * 0.45); }
+      if (tongue) { g.beginPath(); g.ellipse(mx, my + ry * 0.45, rx * 0.5, ry * 0.35, 0, 0, TAU); g.fillStyle = '#F8687F'; g.fill(); }
+    };
+    if (vis && vis !== 'X' && vis !== 'A') {
+      const V = { B: [0.42, 0.2, 1], C: [0.36, 0.34, 0, 1], D: [0.45, 0.46, 1, 1], E: [0.28, 0.36], F: [0.18, 0.2], G: [0.36, 0.2, 1], H: [0.36, 0.3, 0, 1] }[vis] || [0.3, 0.25];
+      blob(...V);
+    } else if (mo > 0.12) {
+      g.beginPath(); g.moveTo(mx - 0.45, my - cv * 0.15); g.quadraticCurveTo(mx, my + mo * 0.9 + cv * 0.3, mx + 0.42, my - cv * 0.2); g.closePath(); g.fillStyle = '#990838'; g.fill();
+    } else {
+      g.beginPath(); g.moveTo(mx - 0.43, my - 0.05 - cv * 0.12);
+      if ((q.wav || 0) > 0.3) { g.quadraticCurveTo(mx - 0.2, my - 0.25, mx, my); g.quadraticCurveTo(mx + 0.2, my + 0.2, mx + 0.4, my - 0.05); }
+      else g.quadraticCurveTo(mx - 0.05, my + cv * 0.42, mx + 0.4, my - cv * 0.22);
+      g.lineWidth = 0.22; g.strokeStyle = '#990838'; g.stroke();
+    }
+    if ((q.tear || 0) > 0.05) {
+      g.save(); g.globalAlpha *= clamp(q.tear, 0, 1);
+      const ph = ((((f && f.T) || 0) * 1.3) % 1 + 1) % 1;
+      g.beginPath(); g.ellipse(ex - 0.1, ey + 0.7 + ph * 1.6, 0.18, 0.26, 0, 0, TAU); g.fillStyle = '#7FC4F5'; g.fill();
+      g.restore();
+    }
+  }
+
+  // The look itself: called once per part, back to front ('armB', 'legB', 'torso', 'legF', 'head', 'armF'), in the
+  // figure's local frame (facing +x, y down). Layering follows Fluent's drawing: far arm and leg, then near leg, neck
+  // and shirt, the head, and the near arm with its sleeve on top.
+  function filmLook(g, part, J, opt) {
+    const a = (opt.look && opt.look.actor) || {};
+    const c = (opt.look && opt.look.cast) || castOf(a);
+    const B = FLUENT_PEOPLE.body;
+    const bw = (FILM_BUILDS[c.build] || FILM_BUILDS.average).sh / FILM_BUILDS.average.sh;
+    const sk = opt.face && opt.face.skin && !a.skin ? skinOf(opt.face.skin) || c.skin : c.skin;
+    const f = p => [p[0] / FK, p[1] / FK];
+    const vx = J.chest[0] - J.hip[0], vy = J.chest[1] - J.hip[1], Lv = Math.hypot(vx, vy) || 1;
+    const u = [vx / Lv, vy / Lv];
+    if (part !== 'head') {
+      g.save(); g.scale(FK, FK);
+      const legPose = near => { const ft = near ? J.fF : J.fB; return fChain([f(J.hip), f(soften(J.hip, near ? J.kF : J.kB, ft, 20)), f(ft)]); };
+      const shoe = near => {
+        const ft = f(near ? J.fF : J.fB);
+        g.save(); g.translate(ft[0], ft[1] + 0.55); g.rotate((near ? J.aF : J.aB) || 0); g.translate(-20.25, -29.05);
+        tracePath(g, bindPath('shoe', B.shoe, [[[0, 0], [1, 0]]]).ops, null);
+        g.fillStyle = near ? c.shoes : shadeHex(c.shoes, 0.25); g.fill(); g.restore();
+      };
+      const armPose = near => {
+        const tw = (J.tw || 0) * (near ? 1 : -1);
+        const sh = [J.sh[0] + tw, J.sh[1] + 2.5], hand = near ? J.handF : J.handB;
+        return fChain([f(sh), f(soften(sh, near ? J.eF : J.eB, hand, 35)), f(hand)]);
+      };
+      if (part === 'legB') {
+        skinFill(g, bindPath('legFar', B.legFar, fChain(FREST.legFar)), legPose(false), shadeHex(c.bottom, 0.3), Math.sqrt(bw));
+        shoe(false);
+      } else if (part === 'armB') {
+        const P = armPose(false);
+        skinFill(g, bindPath('armFar', B.armFar, fChain(FREST.armFar)), P, sk[1], Math.sqrt(bw));
+        skinFill(g, bindPath('sleeveFar', B.sleeveFar, [fChain(FREST.armFar)[0]]), [P[0]], c.sleeves === 'long' ? shadeHex(c.top, 0.12) : shadeHex(c.top, 0.12), bw);
+        if (c.sleeves === 'long') skinFill(g, bindPath('foreFar', B.armFar, fChain(FREST.armFar)), P, shadeHex(c.top, 0.12), Math.sqrt(bw) * 1.08);
+      } else if (part === 'torso') {
+        skinFill(g, bindPath('legNear', B.legNear, fChain(FREST.legNear)), legPose(true), c.bottom, Math.sqrt(bw));
+        shoe(true);
+        const top = [J.chest[0] + u[0] * 2, J.chest[1] + u[1] * 2];
+        skinFill(g, bindPath('neck', B.neck, [[FREST.chest, FREST.head]]), [[f(top), f(J.hc)]], sk[1]);
+        skinFill(g, bindPath('shirt', B.shirt, [[FREST.hip, FREST.chest]]), [[f(J.hip), f(J.chest)]], c.top, bw);
+        if (c.bot) { const ch = f(L2(J.hip, J.chest, 0.6)); g.beginPath(); g.arc(ch[0] + 0.6, ch[1], 0.6, 0, TAU); g.fillStyle = opt.bot && opt.bot.glow > 0.5 ? '#00D26A' : '#636363'; g.fill(); }
+      } else if (part === 'armF') {
+        const P = armPose(true);
+        const near = mixHex(c.top, '#ffffff', 0.24);
+        if (c.sleeves === 'long') skinFill(g, bindPath('armNear', B.armNear, fChain(FREST.armNear)), P, near, Math.sqrt(bw) * 1.08);
+        else skinFill(g, bindPath('armNear', B.armNear, fChain(FREST.armNear)), P, sk[0], Math.sqrt(bw));
+        if (c.sleeves === 'long') { const hd = f(J.handF); g.beginPath(); g.arc(hd[0], hd[1], 0.85, 0, TAU); g.fillStyle = sk[0]; g.fill(); }
+        skinFill(g, bindPath('sleeveNear', B.sleeveNear, [fChain(FREST.armNear)[0]]), [P[0]], near, bw);
+      }
+      g.restore();
+      return;
+    }
+    // the head: Fluent's drawn face and hair (or a robot head), rotated with the head direction
+    g.save();
+    g.translate(J.hc[0], J.hc[1]);
+    g.rotate(Math.atan2(J.hd[1], J.hd[0]) + Math.PI / 2);
+    if (c.bot) {
+      const R = 11.8;
+      rr(g, -R, -R * 0.95, R * 2, R * 1.9, 5); g.fillStyle = '#C9D2DE'; g.fill();
+      rr(g, -R * 0.55, -R * 0.55, R * 1.45, R * 1.05, 3); g.fillStyle = '#433B6B'; g.fill();
+      const on = opt.bot && opt.bot.blink ? 0.4 : 1;
+      g.fillStyle = '#00D26A';
+      g.beginPath(); g.ellipse(1.5, -1.5, 1.4, 1.8 * on, 0, 0, TAU); g.ellipse(6.6, -1.5, 1.4, 1.8 * on, 0, 0, TAU); g.fill();
+      g.beginPath(); g.moveTo(0, -R * 0.95); g.lineTo(-1, -R - 4); g.lineWidth = 1.6; g.strokeStyle = '#9B9B9B'; g.stroke();
+      g.beginPath(); g.arc(-1, -R - 5, 2, 0, TAU); g.fillStyle = '#F92F60'; g.fill();
+      g.restore();
+      return;
+    }
+    const H = FLUENT_PEOPLE[c.head] || FLUENT_PEOPLE.man;
+    g.save();
+    g.scale(FK, FK);
+    g.translate(-FREST.head[0], -FREST.head[1]);
+    if (c.hair === 'bun') { g.beginPath(); g.arc(15.6, 2.9, 1.15, 0, TAU); g.fillStyle = c.hairCol; g.fill(); }
+    tracePath(g, bindPath('face-' + c.head, H.face, [[[0, 0], [1, 0]]]).ops, null);
+    g.fillStyle = sk[0]; g.fill();
+    if (c.hair !== 'bald') { tracePath(g, bindPath('hair-' + c.head, H.hair, [[[0, 0], [1, 0]]]).ops, null); g.fillStyle = c.hairCol; g.fill(); }
+    if (opt.face) filmFace(g, opt.face, c.hair === 'bald' ? '#593B39' : mixHex(c.hairCol, '#000000', 0.25));
+    g.restore();
+    if (a.hat && !opt.hatInHand) nonLa(g, 11.8 + (opt.hatLift || 0));
+    g.restore();
+  }
+
+  // Soft contact shadows for the film look: one under the body, a darker one under each foot that fades as it lifts
+  function filmShadow(g, J, x, fy, opt) {
+    const s = J.s, alpha = opt.alpha ?? 1;
+    const dark = FILM_LIGHT.dark;
+    const k0 = dark ? 0.26 : 0.1;
+    const lean = -FILM_LIGHT.dir[0] * 4 * s * (opt.shadowLen || 1);
+    const mx = (J.w.fF[0] + J.w.fB[0]) / 2;
+    const lowH = Math.min(fy - J.w.fF[1], fy - J.w.fB[1]);
+    const kb = clamp(1 - lowH / (60 * s), 0.15, 1);
+    g.save();
+    g.fillStyle = `rgba(20,16,40,${(k0 * kb * alpha).toFixed(3)})`;
+    g.beginPath(); g.ellipse(mx + lean, fy + 1, (13 + Math.abs(J.w.fF[0] - J.w.fB[0]) * 0.35) * s * (opt.shadowLen || 1), 3 * s, 0, 0, TAU); g.fill();
+    for (const f of [J.w.fF, J.w.fB]) {
+      const hgt = Math.max(0, fy - f[1]);
+      const k = clamp(1 - hgt / (16 * s), 0, 1);
+      if (k <= 0.02) continue;
+      g.fillStyle = `rgba(20,16,40,${((dark ? 0.3 : 0.16) * k * alpha).toFixed(3)})`;
+      g.beginPath(); g.ellipse(f[0] + 2.5 * s * J.sx, fy + 0.6, 6.5 * s * (0.7 + 0.3 * k), 1.7 * s, 0, 0, TAU); g.fill();
+    }
+    g.restore();
+  }
 
   // ---------- stick-scene Kit Helpers (bubble, pill, tickBadge, plane, win, term, pole, props) ----------
   let settle = 1;
@@ -1119,6 +1477,7 @@
   const LEGACY_TOP = { db: 96, shelf: 74, server: 88, queue: 59, gate: 98, door: 98, lever: 64, desk: 67 };
   const NATIVE_STATE = { shelf: ['filled', 'item'], queue: ['count'], server: ['hot'], gate: ['open'], door: ['open'], lever: ['pull'], db: ['active'] };
   const PROP_KINDS = new Map();
+  const LOOKS = new Map([['flat', filmLook]]); // body styles: 'flat' (the film look) + VZ.registerMotionLook(name, fn)
   const PROP_RIGS = new Map(); // kind -> rig in the prop's own drawing coordinates (registerMotionProp(kind, fn, { rig }))
   const LIVE = new Set();
   const invalidateLive = () => { for (const el of LIVE) if (el._invalidate) el._invalidate(); };
@@ -2143,6 +2502,70 @@
     return r;
   }
 
+  // Film walk (DSL scenes in the film style): the classic cycle of contact, down, passing and up for every step. The
+  // planted foot still moves back at exactly the body speed (no sliding); the heel peels off before the swing and the
+  // foot lands toe-up; the body sinks after each contact and rises on the push-off; the shoulders counter-rotate
+  // against the hips (p.tw); arms swing from the shoulder on an arc, further forward than back.
+  const FILM_STEP = 1.4;
+  const STEP_Y = [[0, 0], [0.16, 1], [0.5, -0.3], [0.78, -1], [1, 0]]; // per step: + = lower (contact, down, passing, up)
+  function cycKeys(keys, f) {
+    for (let i = 0; i < keys.length - 1; i++) { const a = keys[i], b = keys[i + 1]; if (f <= b[0]) return lerp(a[1], b[1], E.sm((f - a[0]) / (b[0] - a[0]))); }
+    return keys[keys.length - 1][1];
+  }
+  function filmFoot(ph, S, lift) {
+    const f = ((ph % 1) + 1) % 1;
+    if (f < 0.5) {
+      const peel = E.sm(seg(f, 0.34, 0.5)), land = 1 - E.sm(seg(f, 0, 0.12));
+      const ang = peel * 0.6 - land * 0.3; // > 0 heel up (toe down), < 0 toe up
+      return [lerp(S / 2, -S / 2, f / 0.5) + peel * 2, -Math.max(0, Math.sin(ang)) * 6.5, ang];
+    }
+    const k = (f - 0.5) / 0.5, k2 = k * k, k3 = k2 * k;
+    // Hermite with both end tangents at the stance speed: the foot leaves and lands moving like a planted foot
+    const x = (2 * k3 - 3 * k2 + 1) * (-S / 2 + 2) + (-2 * k3 + 3 * k2) * (S / 2) - S * (2 * k3 - 3 * k2 + k);
+    const up = Math.sin(Math.PI * Math.pow(k, 0.8));
+    const y = -Math.max(up * up * lift, 3.6 * (1 - E.sm(seg(k, 0, 0.3))));
+    const ang = k < 0.5 ? lerp(0.6, 0, E.sm(k / 0.5)) : lerp(0, -0.3, E.sm((k - 0.5) / 0.5));
+    return [x, y, ang];
+  }
+  function filmWalk(p, ws, sx, arms = true) {
+    const amp = ws.amp;
+    if (!ws || amp <= 0.005) return p;
+    // longer steps at a slower cadence than the stick walk (same distance per cycle, so the planted foot stays put)
+    const ph = (ws.dir * sx < 0 ? -ws.ph : ws.ph) / FILM_STEP;
+    const st = ws.stride || 1;
+    const S = STRIDE * st * FILM_STEP;
+    const r = Object.assign({}, p);
+    const hx = p.hip[0];
+    const a = filmFoot(ph, S, 8 + 2 * (st - 1)), b = filmFoot(ph + 0.5, S, 8 + 2 * (st - 1));
+    r.fF = L2(p.fF, [hx + 3 + a[0], -2.5 + a[1]], amp);
+    r.fB = L2(p.fB, [hx - 2 + b[0], -2.5 + b[1]], amp);
+    r.aF = a[2] * amp; r.aB = b[2] * amp;
+    r.kF = [hx + 24, -32];
+    r.kB = [hx + 22, -32];
+    const s2 = (((ph * 2) % 1) + 1) % 1;
+    const y = cycKeys(STEP_Y, s2);
+    const bob = y * (1.9 + 0.8 * (st - 1)) * amp;
+    const lean = (2.2 + 1.2 * (st - 1)) * amp + Math.max(0, y) * 0.8 * amp;
+    r.hip = [p.hip[0], p.hip[1] + bob + 1 * amp];
+    r.chest = [p.chest[0] + lean, p.chest[1] + bob * 0.92 + 1 * amp];
+    r.head = [p.head[0] + lean * 1.35, p.head[1] + bob * 0.85 + 1 * amp];
+    const c = Math.cos(ph * TAU);
+    r.tw = -c * 2.4 * amp;
+    if (arms) {
+      const sw = -c * 0.42 * Math.min(1.5, st);
+      const th = (sw > 0 ? sw * 1.2 : sw * 0.8) * amp;
+      const thB = (-sw > 0 ? -sw * 1.2 : -sw * 0.8) * amp;
+      const sh = [r.chest[0], r.chest[1] + 1];
+      r.hF = [sh[0] + 3 + Math.sin(th) * 39, sh[1] + Math.cos(th) * 39];
+      r.hB = [sh[0] + 1 + Math.sin(thB) * 39, sh[1] + Math.cos(thB) * 39];
+      r.hang = 0;
+    } else {
+      r.hF = [p.hF[0] + lean, p.hF[1] + bob];
+      r.hB = [p.hB[0] + lean, p.hB[1] + bob];
+    }
+    return r;
+  }
+
   // Two-person interactions: the partner reacts symmetrically. gap = distance between the two actors' x while they
   // act (scaled by their sizes); both step toward the midpoint first, then face each other.
   const INTERACT = {
@@ -2708,12 +3131,12 @@
   const EASES = { soft: E.soft, io: E.io, back: E.back, lin: E.lin, linear: E.lin, in: E.in, out: E.out, out3: E.out3, sm: E.sm };
   const TWEEN_KEYS = ['x', 'y', 'scale', 'opacity', 'rot', 'z'];
   const CAMERA_KEYS = ['zoom', 'x', 'y'];
-  const ACTOR_ATTRS = ['label', 'tone', 'color', 'size', 'z', 'face', 'y', 'skin'];
+  const ACTOR_ATTRS = ['label', 'tone', 'color', 'size', 'z', 'face', 'y', 'skin', 'look', 'build', 'hair', 'top', 'bottom'];
   const ACTOR_FLAGS = ['bot', 'hat'];
   const PROP_ATTRS = ['kind', 'label', 'tone', 'icon', 'src', 'color', 'w', 'h', 'z', 'y', 'face'];
   const STATE_KEYS = ['hot', 'busy', 'open', 'lit', 'count', 'filled', 'item', 'itemstate', 'card', 'off', 'active', 'pull', 'keep'];
   const NAME_KEYS = ['state', 'itemstate', 'gait', 'with', 'lipsync'];
-  const KEYWORDS = ['dur', 'width', 'label', 'actor', 'prop', 'face', 'exaggerate', 'principles', 'time', 'vignette', 'typewriter', 'set', 'fx', 'light', 'sfx', 'camera'];
+  const KEYWORDS = ['dur', 'width', 'label', 'actor', 'prop', 'face', 'exaggerate', 'principles', 'time', 'vignette', 'typewriter', 'look', 'labels', 'set', 'fx', 'light', 'sfx', 'camera'];
   const NUM_RE = '-?(?:\\d+(?:\\.\\d+)?|\\.\\d+)';
   const COORD = new RegExp(`^(${NUM_RE})(?:,(${NUM_RE}))?$`);
   const TIME = /^(\d+(?:\.\d+)?|\.\d+)\s*\.\.\s*(\d+(?:\.\d+)?|\.\d+)\s*:\s*(.*)$/;
@@ -2791,6 +3214,7 @@
   function parseMotionDSL(raw) {
     const out = { dur: 6, width: 460, label: '', actors: [], props: [], beats: [], warnings: [],
       face: 'simple', exaggerate: 1, principles: true, time: 'day', vignette: 0, typewriter: true };
+    // look: and labels: are only set when a scene says so (the defaults follow principles: see compileDSLScene)
     const warn = (line, text, reason, hint) => out.warnings.push(makeWarning(line, text, reason, hint));
     const pending = [], loose = [];
     const declared = new Map();
@@ -2839,9 +3263,11 @@
       if ((m = line.match(/^label\s*:\s*(.+)$/i))) { out.label = m[1].replace(/^["']|["']$/g, '').trim(); return; }
       // Film headers: face: simple|none, exaggerate: 0..2, principles: on|off, time: day|dusk|night, vignette: 0..1,
       // typewriter: on|off
-      if ((m = line.match(/^(face|exaggerate|principles|time|vignette|typewriter)\s*:\s*(.*)$/i))) {
+      if ((m = line.match(/^(face|exaggerate|principles|time|vignette|typewriter|look|labels)\s*:\s*(.*)$/i))) {
         const key = m[1].toLowerCase(), v = m[2].trim().toLowerCase();
-        if (key === 'face') { if (v === 'none' || v === 'simple') out.face = v; else warn(n, line, 'face needs simple or none', suggest(v, ['simple', 'none'])); }
+        if (key === 'look') { if (/^[a-z][\w-]*$/.test(v)) out.look = v; else warn(n, line, 'look needs flat, stick or a registered look name'); }
+        else if (key === 'labels') { if (/^(on|yes|true)$/.test(v)) out.labels = true; else if (/^(off|no|false)$/.test(v)) out.labels = false; else warn(n, line, 'labels needs on or off'); }
+        else if (key === 'face') { if (v === 'none' || v === 'simple') out.face = v; else warn(n, line, 'face needs simple or none', suggest(v, ['simple', 'none'])); }
         else if (key === 'time') { if (TIMES.includes(v)) out.time = v; else warn(n, line, `time needs ${TIMES.join('|')}`, suggest(v, TIMES)); }
         else if (key === 'principles' || key === 'typewriter') {
           if (/^(on|yes|true)$/.test(v)) out[key] = true; else if (/^(off|no|false)$/.test(v)) out[key] = false; else warn(n, line, `${key} needs on or off`);
@@ -2882,6 +3308,14 @@
               if (fv === 'none' || fv === 'simple') a.faceStyle = fv;
               else a.face = /^(left|-1|l)$/i.test(fv) ? -1 : 1;
             } else if (tk.k === 'skin') a.skin = String(tk.v);
+            else if (tk.k === 'look') a.look = String(tk.v).toLowerCase();
+            else if (tk.k === 'build' || tk.k === 'hair') {
+              const vv = String(tk.v).toLowerCase(), list = tk.k === 'build' ? Object.keys(FILM_BUILDS) : FILM_HAIR;
+              if (list.includes(vv)) a[tk.k] = vv; else warn(n, line, `${tk.k} needs ${list.join('|')}`, suggest(vv, list));
+            } else if (tk.k === 'top' || tk.k === 'bottom') {
+              const vv = String(tk.v).toLowerCase();
+              if (isHex6(vv) || FILM_COLORS[vv]) a[tk.k] = vv; else warn(n, line, `${tk.k} needs a colour name (${Object.keys(FILM_COLORS).join(', ')}) or #rrggbb`, suggest(vv, Object.keys(FILM_COLORS)));
+            }
             else warn(n, line, `unknown actor attribute "${tk.k}"`, suggest(tk.k, ACTOR_ATTRS));
             continue;
           }
@@ -3252,8 +3686,58 @@
     const props = spec.props || [], actors = spec.actors || [];
     // Film settings: faces, the animation principles, exaggeration and the typewriter (the element can override per frame)
     const cfg = { faceOn: spec.face !== 'none', prin: spec.principles !== false, ex: spec.exaggerate ?? 1, tw: spec.typewriter !== false };
+    // The film style (flat look, no name tags, smoothed motion) is the default; principles: off is the classic engine
+    // (stick figures with name tags), and look: / labels: override either way
+    const film = { look: spec.look || (spec.principles === false ? 'stick' : 'flat'), labels: spec.labels ?? spec.principles === false };
+    film.smooth = film.look !== 'stick' && spec.principles !== false;
     const cfg0 = Object.assign({}, cfg);
     const faceOn = a => !a.bot && (a.faceStyle ? a.faceStyle === 'simple' : cfg.faceOn);
+    // Overlapping action and follow-through for the film style: critically damped springs, as a pure function of time.
+    // A critically damped spring driven by x(t) outputs x convolved with h(tau) = w^2 tau e^(-w tau); sampling the actor's
+    // own pose at past times gives exactly that for live play, seeking and video export alike. The hips and feet lead,
+    // the chest, head and hands settle after (each its own stiffness), and a change of speed swings the upper body on.
+    const LAG_N = 12, LAG_DT = 0.034;
+    const lagW = om => { const w = []; let sum = 0; for (let i = 0; i <= LAG_N; i++) { const tt = i * LAG_DT, v = om * om * tt * Math.exp(-om * tt); w.push(v); sum += v; } return w.map(v => v / sum); };
+    const LAG = { chest: lagW(30), head: lagW(17), hand: lagW(12) };
+    const springPose = (a, T, st, env) => {
+      const P0 = st.pose;
+      if (!film.smooth || !cfg.prin || T <= 0 || !P0) return P0;
+      const smp = [{ pose: P0, x: st.x, y: st.y, sx: st.sx }];
+      for (let i = 1; i <= LAG_N; i++) {
+        const Ti = T - i * LAG_DT;
+        smp.push(Ti <= 0 ? smp[i - 1] : evalActor(a, Ti, false, 0, env));
+      }
+      const rel = (q, k, i) => { const sp = smp[i]; const pp = sp.sx === st.sx && sp.pose ? sp.pose : P0; return [pp[k][0] - pp.hip[0], pp[k][1] - pp.hip[1]]; };
+      const lagged = (k, w) => { let x = 0, y = 0; for (let i = 0; i <= LAG_N; i++) { const r = rel(null, k, i); x += r[0] * w[i]; y += r[1] * w[i]; } return [P0.hip[0] + x, P0.hip[1] + y]; };
+      const out = Object.assign({}, P0, { chest: lagged('chest', LAG.chest), head: lagged('head', LAG.head) });
+      if (!st.ride) { out.hF = lagged('hF', LAG.hand); out.hB = lagged('hB', LAG.hand); }
+      if (!st.ride) {
+        // inertia: the upper body keeps going when the hips change speed (leans back setting off, sways on at a stop)
+        let vl = 0, vyl = 0, ws = 0;
+        const v = i => (smp[i - 1].x - smp[i].x) / LAG_DT, vy = i => (smp[i - 1].y - smp[i].y) / LAG_DT;
+        for (let i = 1; i <= LAG_N; i++) { vl += v(i) * LAG.head[i]; vyl += vy(i) * LAG.head[i]; ws += LAG.head[i]; }
+        const s0 = FS * sizeOf(a);
+        const dx = clamp(((vl / ws - v(1)) * 0.05) / s0, -7, 7) * st.sx, dy = clamp(((vyl / ws - vy(1)) * 0.04) / s0, -6, 6);
+        const add = (k, m) => { out[k] = [out[k][0] + dx * m, out[k][1] - dy * m]; };
+        add('chest', 0.45); add('head', 1); add('hF', 0.7); add('hB', 0.7);
+      }
+      // film idle: hands near the classic rest spot hang straight down from the shoulder instead of resting on the hip
+      if (!st.ride && !st.seated) {
+        for (const [k, dx] of [['hF', 4], ['hB', -1]]) {
+          const rest = [out.hip[0] + REST[k][0] - REST.hip[0], out.hip[1] + REST[k][1] - REST.hip[1]];
+          const w = E.sm(clamp(1 - Math.hypot(out[k][0] - rest[0], out[k][1] - rest[1]) / 14, 0, 1));
+          if (w > 0) out[k] = L2(out[k], [out.chest[0] + dx, out.chest[1] + 41.5], w);
+        }
+      }
+      return out;
+    };
+    // The body style of an actor: its look= or the scene's (flat by default); 'stick' and unknown names draw sticks
+    const lookOf = a => {
+      const name = a.look || film.look;
+      if (name === 'stick' || !LOOKS.has(name)) return null;
+      const actor = { id: a.id, label: a.label, tone: a.tone, color: a.color, skin: a.skin, hat: !!a.hat, size: a.size || 1, bot: !!a.bot, build: a.build, hair: a.hair, top: a.top, bottom: a.bottom };
+      return { name, actor, cast: name === 'flat' ? castOf(actor) : undefined };
+    };
     const pairEvents = [], carryEvents = [], pairOf = new Map();
     const propById = new Map(props.map(p => [p.id, p]));
     const actorById = new Map(actors.map(a => [a.id, a]));
@@ -3574,6 +4058,42 @@
       r.hip = [r.hip[0], r.hip[1] - hop];
       r.chest = [r.chest[0], r.chest[1] - hop];
       r.head = [r.head[0], r.head[1] - hop];
+      return r;
+    }
+
+    // Film style get on / sit down (k 0 -> 1; getting off and standing up play it backwards). Sitting: the knees bend
+    // with the feet still planted, the hips travel back and down on an arc while the chest leans forward to balance,
+    // then the body settles upright and the feet move to the rig. Mounting: the hands go to the grip first, one foot stays
+    // planted while the other leg swings high over the seat, the hips cross with a small lift, then settle.
+    function filmSwing(stand, ride, k, sit) {
+      const rot = (v, a) => [v[0] * Math.cos(a) - v[1] * Math.sin(a), v[0] * Math.sin(a) + v[1] * Math.cos(a)];
+      const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+      const r = Object.assign({}, mix(stand, ride, k));
+      const kh = E.io(seg(k, sit ? 0.08 : 0.15, sit ? 0.92 : 0.85));
+      const lean = Math.sin(Math.PI * kh) * (sit ? 0.42 : 0.32);
+      const hop = sit ? 0 : Math.sin(Math.PI * kh) * 6;
+      r.hip = [lerp(stand.hip[0], ride.hip[0], sit ? E.out(kh) : kh), lerp(stand.hip[1], ride.hip[1], sit ? E.in(kh) : kh) - hop];
+      const tv = rot(L2(sub(stand.chest, stand.hip), sub(ride.chest, ride.hip), kh), lean);
+      const hv = rot(L2(sub(stand.head, stand.chest), sub(ride.head, ride.chest), kh), lean * 1.15);
+      r.chest = [r.hip[0] + tv[0], r.hip[1] + tv[1]];
+      r.head = [r.chest[0] + hv[0], r.chest[1] + hv[1]];
+      const kHands = E.sm(seg(k, 0, sit ? 0.9 : 0.5));
+      r.hF = L2(stand.hF, ride.hF, kHands);
+      r.hB = L2(stand.hB, ride.hB, kHands);
+      if (sit) {
+        const kf = E.sm(seg(k, 0.5, 1));
+        r.fF = L2(stand.fF, ride.fF, kf); r.fB = L2(stand.fB, ride.fB, kf);
+        // the hands rest on the thighs while the body goes down
+        const lap = [r.hip[0] + 14, r.hip[1] - 2], w = Math.sin(Math.PI * k) * 0.6;
+        r.hF = L2(r.hF, lap, w); r.hB = L2(r.hB, [lap[0] - 3, lap[1] + 1], w);
+      } else {
+        const ks = E.io(seg(k, 0.1, 0.8)), lift = Math.sin(Math.PI * ks);
+        r.fF = L2(stand.fF, ride.fF, ks); r.fF = [r.fF[0] - lift * 4, r.fF[1] - lift * 40];
+        r.fB = L2(stand.fB, ride.fB, E.sm(seg(k, 0.62, 1)));
+        r.kF = [r.hip[0] + 26, (r.hip[1] + r.fF[1]) / 2 - 10 - lift * 8];
+      }
+      r.kB = L2(stand.kB, ride.kB, kh);
+      if (sit) r.kF = L2(stand.kF, ride.kF, kh);
       return r;
     }
 
@@ -4169,13 +4689,13 @@
       }
       if (!poseSet && seated) pose = SIT;
       if (!poseSet && rest) pose = REST_POSE[rest];
-      if (ws) pose = ws.gait && GAITS[ws.gait] ? gaitLegs(pose, ws, sx, !carry && !aim) : applyWalk(pose, ws, sx, !carry && !aim);
+      if (ws) pose = ws.gait && GAITS[ws.gait] ? gaitLegs(pose, ws, sx, !carry && !aim) : film.smooth ? filmWalk(pose, ws, sx, !carry && !aim) : applyWalk(pose, ws, sx, !carry && !aim);
       let ride = null;
       if (mnt || trans) {
         const m = mnt || trans.m;
         const R = ridePose(m, T, size, depth);
         let rp = R.pose;
-        if (trans) rp = swing(standLocal(x, trans.y0, R.F.f, carry ? CARRY : REST, R.F.s, R.toL), rp, trans.k, m.sit);
+        if (trans) rp = (film.smooth ? filmSwing : swing)(standLocal(x, trans.y0, R.F.f, carry ? CARRY : REST, R.F.s, R.toL), rp, trans.k, m.sit);
         pose = rp;
         x = R.F.ox; y = -R.F.oy; sx = R.F.f; z = R.F.geo.z;
         ride = { p: m.p, m, F: R.F, k: trans ? trans.k : 1 };
@@ -4586,6 +5106,7 @@
         const env = { pal, t, noType: S.typewriter === false };
         Object.assign(cfg, cfg0);
         if (S.principles === false) cfg.prin = false;
+        const showLabels = S.labels ?? film.labels;
         if (typeof S.exaggerate === 'number') cfg.ex = clamp(S.exaggerate, 0, 2);
         const tod = on && (timeBeats.length || spec.time !== 'day') ? this.envAt(T).time : null;
         const shadowLen = tod && tod.dusk > 0.02 ? 1 + tod.dusk * 1.7 : 0;
@@ -4596,6 +5117,7 @@
           const st = on ? evalActor(a, T, false, 0, env)
             : { x: a.x, y: a.y || 0, z: a.z || 0, sx: a.face || 1, pose: mix(REST, CHIN, pulse(t, 5.6, 1.8, 1.8)), carry: '', scale: 1, opacity: 1, seated: false, waveK: 0, fx: [], draws: [], bub: null, ride: null,
               face: faceOn(a) ? { p: faceParams('thinking', pulse(t, 5.6, 1.8, 1.8) * 0.6), look: [0.3, 0.05], blink: blinkAt(t, actors.indexOf(a) * 13.7 + 1), vis: '' } : null, emotes: [] };
+          if (on && film.smooth) st.pose = springPose(a, T, st, env);
           const it = { z: st.z, order: 1, a, st };
           if (st.ride) { if (!riders.has(st.ride.p.id)) riders.set(st.ride.p.id, []); riders.get(st.ride.p.id).push(it); }
           items.push(it);
@@ -4618,6 +5140,7 @@
             s: FS * (a.size || 1), sx: st.sx, wave: st.waveK || wk, wt: st.waveK ? S.T : wt, hat: a.hat, label: '',
             labelColor: a.color || fg, ink: a.color || undefined, far: a.color ? mixColor(a.color, pal.paper, 0.5, pal.far) : undefined,
             bot: a.bot ? { col: a.color || fg, dark: pal.ink, glow: on ? 0.85 : 0.3, blink: pulse(t, 4.3, 1.2, 0.14) > 0.5, happy: !!(st.face && st.face.p.mc > 0.6) } : null,
+            look: lookOf(a),
             held: carry ? (gg, JJ) => held(gg, JJ, hF => drawHeldItem(gg, pal, hF, st.ci, carry, st.sx, a.size || 1, st.eatK)) : null,
           }, faceOn(a) && st.face ? { face: st.face } : null, st.sq ? { sq: st.sq } : null, shadowLen ? { shadowLen, shadowDir: 1 } : null, extra || {});
         };
@@ -4668,7 +5191,7 @@
               g.restore();
               if (on) spinWheels(g, p, geo, pal, T);
               for (const r of rs) drawRider(r, 'near');
-              if (p.label) {
+              if (p.label && showLabels) {
                 g.font = `600 10px ${pal.sans}`;
                 g.fillStyle = pal.muted;
                 g.textAlign = 'center';
@@ -4736,7 +5259,7 @@
         const tags = [];
         g.font = `700 10px ${pal.sans}`;
         for (const it of items) {
-          if (!it.a || !it.a.label) continue;
+          if (!it.a || !it.a.label || !showLabels) continue;
           const txt = fitText(g, it.a.label, 120);
           const w = g.measureText(txt).width + 10;
           tags.push({ x: it.st.x, w, txt, col: it.a.color || toneColors(pal, it.a.tone)[1], alpha: depthOf(it.z).a * (it.st.opacity ?? 1) });
@@ -4814,6 +5337,13 @@
     refreshLive();
     return VZ;
   };
+  VZ.registerMotionLook = (name, fn) => {
+    const key = String(name || '').toLowerCase().trim();
+    if (!/^[a-z][\w-]*$/.test(key) || typeof fn !== 'function') { console.warn('[vz-motion] registerMotionLook(name, fn) needs a word name and a draw function'); return VZ; }
+    LOOKS.set(key, fn);
+    refreshLive();
+    return VZ;
+  };
   VZ.registerMotionAction = (name, def) => {
     const key = String(name || '').toLowerCase().trim();
     if (!/^[a-z][\w-]*$/.test(key)) { console.warn('[vz-motion] registerMotionAction(name, def) needs a word name'); return VZ; }
@@ -4824,7 +5354,7 @@
     refreshLive();
     return VZ;
   };
-  ['registerMotion', 'registerMotionProp', 'registerMotionAction'].forEach(n => {
+  ['registerMotion', 'registerMotionProp', 'registerMotionAction', 'registerMotionLook'].forEach(n => {
     const q = VZ.__pending && VZ.__pending[n];
     if (q) q.splice(0).forEach(a => VZ[n](...a));
   });
@@ -4848,7 +5378,7 @@
   VZ.motionVocabulary = () => ({
     verbs: BUILTIN_VERBS.concat([...ACTIONS.keys()].filter(k => !BUILTIN_VERBS.includes(k))),
     directives: ['camera', 'face', 'state', 'tween', 'drive', 'mount', 'dismount', 'ride'].concat(DIRECTIVES),
-    headers: ['dur', 'width', 'label', 'face', 'exaggerate', 'principles', 'time', 'vignette', 'typewriter'],
+    headers: ['dur', 'width', 'label', 'face', 'exaggerate', 'principles', 'time', 'vignette', 'typewriter', 'look', 'labels'],
     expressions: EXPRESSION_NAMES.slice(),
     gaits: GAIT_NAMES.slice(),
     gaitVerbs: GAIT_VERBS.slice(),
@@ -5104,6 +5634,7 @@
 
       // Film features: <vz-motion no-principles exaggerate="1.5" vignette="0.4" no-typewriter>
       const noPrinciples = this.hasAttribute('no-principles');
+      const labelsAttr = this.hasAttribute('labels'); // <vz-motion labels>: name tags under actors and props (off by default)
       const exAttr = parseFloat(this.getAttribute('exaggerate'));
       const vigAttr = this.hasAttribute('vignette') ? (this.getAttribute('vignette') === '' ? 0.45 : clamp(parseFloat(this.getAttribute('vignette')) || 0, 0, 1)) : null;
       const noTypewriter = this.hasAttribute('no-typewriter');
@@ -5242,7 +5773,7 @@
         g.save();
         world(g);
         const overlay = g !== ctx ? [] : null;
-        const Sx = film ? Object.assign({}, S, { principles: noPrinciples ? false : undefined, exaggerate: Number.isFinite(exAttr) ? exAttr : undefined, typewriter: noTypewriter ? false : undefined, shade: tw, overlay }) : S;
+        const Sx = film ? Object.assign({}, S, { principles: noPrinciples ? false : undefined, exaggerate: Number.isFinite(exAttr) ? exAttr : undefined, typewriter: noTypewriter ? false : undefined, labels: labelsAttr ? true : undefined, shade: tw, overlay }) : S;
         try {
           def.draw(g, Sx, VZ.motionRig);
         } catch (err) {
