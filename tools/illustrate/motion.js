@@ -97,6 +97,14 @@
      camera zoom=1.5 x=.. y=.. [ease=...]   pan and zoom the whole world: (x, y) is the world point kept at the
                            floor centre, so y > 0 follows something elevated (holds after the range)
    Depth: z=0 is the front lane; z=1 and z=2 sit further back, drawn first, smaller and faded.
+   Film style (the default for DSL scenes): characters are Microsoft Fluent Emoji Flat people (MIT) bent to the skeleton
+     by linear blend skinning, flat fills with no outlines, soft contact shadows, a walk cycle with contact / down /
+     passing / up and a heel-to-toe roll, critically damped follow-through (a pure function of time), depth of field on
+     the far set layer and a colour grade by time of day. Name tags are off (labels: on, or <vz-motion labels>, shows them).
+     Headers: look: flat|stick (stick = the classic stick figures) | labels: on|off. principles: off restores the classic
+     engine (stick figures, name tags, the stick walk). Actor attributes for the cast: build=slim|average|broad
+     hair=short|bob|long|bun|bald|grey top=<colour name or #hex> bottom=<colour name or #hex> skin="#hex" (snapped to the
+     five Fluent tones) hat (a conical hat). Unstyled actors get a stable outfit from their id and tone.
    Acting (a 2D animated film). Every DSL scene gets faces and the animation principles; presets do not change.
      Film headers: face: simple|none (default simple) | exaggerate: 0..2 (default 1) | principles: on|off |
        time: day|dusk|night | vignette: 0..1 | typewriter: on|off. Element attributes: no-principles, exaggerate="1.5",
@@ -177,7 +185,8 @@
      VZ.registerMotionLook(name, (g, part, J, opt) => { ... })                  a body style for actors (opt-in: actor look=name)
        called once per part, back to front: 'armB', 'legB' (far side), 'torso', 'legF', 'head', 'armF'; J = joints in
        local figure coordinates (facing +x: hip, chest, sh, kF, kB, fF, fB, eF, eB, handF, handB, hc, hd), opt = fig
-       options (face, hat, ink, look: { name, actor }). The engine keeps poses, layers and held items; no look = sticks.
+       options (face, hat, ink, look: { name, actor, cast }). The engine keeps poses, layers and held items. 'flat' is the
+       built-in film look; actor look=stick (or the header look: stick) draws the classic stick figure.
      VZ.registerMotionAction(name, { pose?, draw?(g, ctx, k), bubble? })        new verb for actors
        pose = a partial pose object (mixed in and out over the beat) or (k, ctx) => pose; draw runs after the figure
        with ctx = { R, pal, T, t, k, arc, text, tone, args, target, actor: { id, x, y, sx, size }, J (joints) }.

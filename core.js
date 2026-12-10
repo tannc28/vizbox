@@ -1029,12 +1029,12 @@
   assetStub.stub = true;
 
   // ---------- Engine registration queue ----------
-  // VZ.registerMotion / registerMotionProp / registerMotionAction / registerIsoKind / registerIsoIcon can be called at
+  // VZ.registerMotion / registerMotionProp / registerMotionAction / registerMotionLook / registerIsoKind / registerIsoIcon can be called at
   // page start, before vz-motion / vz-iso load. Calls wait in VZ.__pending[name]; each engine replays them right after
   // it assigns the real function (which overwrites the stub below).
   const pendingReg = {};
   const regStub = {};
-  ['registerMotion', 'registerMotionProp', 'registerMotionAction', 'registerIsoKind', 'registerIsoIcon'].forEach(name => {
+  ['registerMotion', 'registerMotionProp', 'registerMotionAction', 'registerMotionLook', 'registerIsoKind', 'registerIsoIcon'].forEach(name => {
     regStub[name] = (...args) => { (pendingReg[name] || (pendingReg[name] = [])).push(args); return VZ; };
   });
 

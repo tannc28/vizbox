@@ -459,6 +459,8 @@ export interface VZRuntime {
   __pending?: Record<string, unknown[][]>;
   registerMotion(name: string, def: { dur?: number; width?: number; label?: string; draw: (ctx: CanvasRenderingContext2D, state: Record<string, unknown>, rig: Record<string, unknown>) => void; camera?: (state: Record<string, unknown>) => unknown }): VZRuntime;
   registerMotionProp(kind: string, draw: (g: CanvasRenderingContext2D, ctx: VZMotionPropContext) => { top?: number } | void, opts?: { rig?: VZMotionRig }): VZRuntime;
+  /** A body style for <vz-motion> actors: draw(g, part, J, opt) once per part ('armB' | 'legB' | 'torso' | 'legF' | 'head' | 'armF'); actor look=<name> or the header look: <name>. 'flat' is built in. */
+  registerMotionLook(name: string, draw: (g: CanvasRenderingContext2D, part: 'armB' | 'legB' | 'torso' | 'legF' | 'head' | 'armF', joints: Record<string, unknown>, opt: Record<string, unknown>) => void): VZRuntime;
   registerMotionAction(name: string, def: VZMotionActionDef | ((g: CanvasRenderingContext2D, ctx: Record<string, unknown>, k: number) => void)): VZRuntime;
   parseMotionDSL?(text: string): VZMotionScene;
   /** Async checks of asset props (kind=pack:everyday/<id>): missing refs and state names the item does not define. */
