@@ -354,6 +354,8 @@ Beats: <start>..<end> : <who> <verb> [-> target] [key=value ...] ["text"] [(tone
   point -> target ["text"]   aim the arm and an arrow at the target; the text sits next to the target
   reach -> target       hold a hand on the target;  eat [-> target]  spoonfuls between the target and the mouth
   type [-> target] | say "..." | think | shrug | celebrate | cheer | wave | sit [-> prop] | stand
+  phone                 hold the carried item (grab everyday:smartphone first) to the ear for the beat: a phone call;
+                        pair it with talk for the speaking lines
   Aimed gestures (point, reach, grab, place, toss, type, eat) send the hand through the arm IK to the target's real
   point and height: a prop's rig "touch" point, else its centre (point, toss) or the near side of its top (the
   others; a prop taller than the actor is touched on its near face at chest height); an actor's chest (point) or

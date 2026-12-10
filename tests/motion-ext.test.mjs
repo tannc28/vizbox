@@ -1384,3 +1384,13 @@ test('the film look people are verbatim Fluent Emoji paths from the pinned vendo
   assert.equal(lib.license, 'MIT');
   assert.ok(lib.files.every(f => /^[0-9a-f]{64}$/.test(f.sha256)), 'every vendored file is pinned');
 });
+
+test('phone holds the carried item at the back of the head and draws it hand-sized in the film look', () => {
+  const { VZ } = loadMotion();
+  const src = 'dur: 4\nactor a at 0\n0..0.01 : a grab item=everyday:smartphone\n0.01..4 : a phone\n0.5..3.5 : a talk';
+  assert.equal(VZ.parseMotionDSL(src).warnings.length, 0, JSON.stringify(VZ.parseMotionDSL(src).warnings));
+  const sc = VZ.compileMotionDSL(src);
+  const st = sc.stateAt(2).actors.a;
+  assert.ok(st.hand[1] > 85, `the hand is up at the head (${st.hand[1]})`);
+  assert.ok(st.hand[0] < st.head[0], 'the hand is behind the face (facing right)');
+});

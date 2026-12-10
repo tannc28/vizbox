@@ -51,6 +51,8 @@
      point -> target ["text"]   aim the arm and an arrow at the target; the text sits next to the target
      reach -> target       hold a hand on the target;  eat [-> target]  spoonfuls between the target and the mouth
      type [-> target] | say "..." | think | shrug | celebrate | cheer | wave | sit [-> prop] | stand
+     phone                 hold the carried item (grab everyday:smartphone first) to the ear for the beat: a phone call;
+                           pair it with talk for the speaking lines
      Aimed gestures (point, reach, grab, place, toss, type, eat) send the hand through the arm IK to the target's real
      point and height: a prop's rig "touch" point, else its centre (point, toss) or the near side of its top (the
      others; a prop taller than the actor is touched on its near face at chest height); an actor's chest (point) or
@@ -905,7 +907,9 @@
     const hd = [p.head[0] - p.chest[0], p.head[1] - p.chest[1]];
     const hl = Math.hypot(hd[0], hd[1]) || 1;
     const hc = [p.chest[0] + (hd[0] / hl) * 20.5, p.chest[1] + (hd[1] / hl) * 20.5];
-    const handF = clearHead(sh, reach(sh, p.hF, UARM + FARM), hc);
+    // a film hand aimed at the back of the head (a phone at the ear) is not pushed around the face
+    const atEar = FILM && p.hF[0] < hc[0] && Math.hypot(p.hF[0] - hc[0], p.hF[1] - hc[1]) < HEAD_R + 12;
+    const handF = atEar ? reach(sh, p.hF, UARM + FARM) : clearHead(sh, reach(sh, p.hF, UARM + FARM), hc);
     const handB = reach(sh, relax(sh, p.hB, p.hang), UARM + FARM);
     const eF = elbow(sh, handF, UARM, FARM, p.ef);
     const eB = elbow(sh, handB, UARM, FARM, p.eb);
@@ -1755,12 +1759,13 @@
     g.restore();
   }
   // In the hand: bottom centre (or the rig touch point) on the hand, facing the way the actor faces
-  function drawHeldItem(g, pal, hF, it, carry, sx, size, eat) {
+  function drawHeldItem(g, pal, hF, it, carry, sx, size, eat, cap) {
     if (it && it.ref) {
       const meta = assetMeta(it.ref);
       const touch = meta.rig && meta.rig.touch ? meta.rig.touch : null;
       const food = eat > 0 && isFood(it.ref);
-      if (drawAssetItem(g, pal, it.ref, it.state, hF[0], hF[1] + (touch ? 0 : 3), heldSide(meta.scale, size), { at: touch || undefined, flip: sx, scale: food ? 1 - 0.6 * eat : 1, bite: food ? eat : 0 })) {
+      const side = cap ? Math.min(cap, heldSide(meta.scale, size)) : heldSide(meta.scale, size);
+      if (drawAssetItem(g, pal, it.ref, it.state, hF[0], hF[1] + (touch ? 0 : 3), side, { at: touch || undefined, flip: sx, scale: food ? 1 - 0.6 * eat : 1, bite: food ? eat : 0 })) {
         if (it.label) drawItemLabel(g, pal, it.label, hF[0], hF[1] + 11);
         return;
       }
@@ -3126,6 +3131,9 @@
 
   // ---------- Declarative Choreography DSL: tokenizer, parser and line-numbered warnings ----------
   const ACTIONS = new Map(); // custom verbs from VZ.registerMotionAction: name -> { pose?, draw?, bubble? }
+  // phone: hold the carried item (a phone) to the ear for the beat, easing in and out at its ends
+  const PHONE = { hF: [-9, -104], ef: 1, head: [2, -116] };
+  ACTIONS.set('phone', { bubble: false, pose: k => mix(REST, P(PHONE), E.sm(clamp(Math.min(k, 1 - k) * 8, 0, 1))) });
   const MOVE_VERBS = ['run', 'sneak', 'tiptoe', 'limp', 'march', 'hop', 'skip', 'trudge', 'jump', 'climb', 'fall', 'getup', 'kneel', 'lie', 'sit-floor'];
   const ACT_VERBS = ['handshake', 'hug', 'high-five', 'bow', 'push', 'pull', 'give', 'take', 'carry', 'dance', 'talk', 'nod', 'listen', 'cry', 'laugh'];
   const BUILTIN_VERBS = ['walk', 'grab', 'place', 'toss', 'point', 'reach', 'eat', 'type', 'say', 'think', 'shrug', 'celebrate', 'cheer', 'wave', 'sit', 'stand', 'tween', 'mount', 'ride', 'dismount', 'drive'].concat(MOVE_VERBS, ACT_VERBS);
@@ -5166,7 +5174,8 @@
             labelColor: a.color || fg, ink: a.color || undefined, far: a.color ? mixColor(a.color, pal.paper, 0.5, pal.far) : undefined,
             bot: a.bot ? { col: a.color || fg, dark: pal.ink, glow: on ? 0.85 : 0.3, blink: pulse(t, 4.3, 1.2, 0.14) > 0.5, happy: !!(st.face && st.face.p.mc > 0.6) } : null,
             look: lookOf(a),
-            held: carry ? (gg, JJ) => held(gg, JJ, hF => drawHeldItem(gg, pal, hF, st.ci, carry, st.sx, a.size || 1, st.eatK)) : null,
+            // in the film look, something held up by the head (a phone at the ear) is drawn at hand size
+            held: carry ? (gg, JJ) => held(gg, JJ, hF => drawHeldItem(gg, pal, hF, st.ci, carry, st.sx, a.size || 1, st.eatK, FILM && JJ.W(JJ.handF)[1] < JJ.W(JJ.chest)[1] ? 15 * (a.size || 1) : 0)) : null,
           }, faceOn(a) && st.face ? { face: st.face } : null, st.sq ? { sq: st.sq } : null, shadowLen ? { shadowLen, shadowDir: 1 } : null, extra || {});
         };
         // A rider in the vehicle's lane frame: 'far' limbs go behind the vehicle, the rest in front (cut at the window)
@@ -5687,13 +5696,18 @@
           }
           if (!raf) renderFrame();
         };
-        const assets = window.VZ && window.VZ.assets;
-        if (!assets || typeof assets.setLayers !== 'function') { fail('backgrounds need the sets pack (VZ.assets.setLayers is not available)'); return rec; }
-        Promise.resolve().then(() => assets.setLayers(`set:${id}`, state === 'day' ? '' : state, { color: pal.ink, size: 1280 })).then(L => {
+        // the assets lib may still be loading (a stage inside <vz-film> can start first): load it, then ask for the set
+        const ready = () => (window.VZ && window.VZ.assets && typeof window.VZ.assets.setLayers === 'function' ? window.VZ.assets : null);
+        const getAssets = () => ready() ? Promise.resolve(ready())
+          : window.VZ && typeof window.VZ.lib === 'function' ? Promise.resolve(window.VZ.lib('assets')).catch(() => null).then(ready) : Promise.resolve(null);
+        getAssets().then(assets => {
+          if (!assets) throw new Error('backgrounds need the sets pack (VZ.assets.setLayers is not available)');
+          return assets.setLayers(`set:${id}`, state === 'day' ? '' : state, { color: pal.ink, size: 1280 });
+        }).then(L => {
           if (!L || !(L.far || L.mid || L.near)) return fail(`set "${id}" not found in the sets pack`);
           Object.assign(rec, { status: 'ok', far: L.far, mid: L.mid, near: L.near, ground: Number(L.ground) || 300 });
           if (!raf) renderFrame();
-        }, err => fail(`set "${id}" failed to load (${err && err.message ? err.message : 'error'})`));
+        }, err => fail(err && /not available/.test(err.message) ? err.message : `set "${id}" failed to load (${err && err.message ? err.message : 'error'})`));
         return rec;
       };
       // One set layer, cover-fitted so its ground (y = ground in a 640 x 360 box) sits on the floor line, with parallax
