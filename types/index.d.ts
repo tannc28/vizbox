@@ -142,6 +142,12 @@ export type VZDiagramRenderer = (
 // ---------- Shared asset registry (tools/illustrate/assets.js) ----------
 export type VZAssetLicense = 'CC0-1.0' | 'MIT' | 'Apache-2.0' | 'CC-BY-4.0' | 'OFL-1.1' | 'ISC' | 'BSD-2-Clause' | 'BSD-3-Clause';
 
+/** The layers of a background set (assets/packs/SETS-STYLE.md): three 640x360 <svg> strings, back to front. */
+export interface VZSetLayers { far: string; mid: string; near: string }
+
+/** What a set asset adds: its layers, the dusk / night versions (each with all three layers) and the ground line y. */
+export interface VZSetData { layers: VZSetLayers; states: Record<string, VZSetLayers> }
+
 /** A resolved asset. svg is always a full sanitized <svg> string. */
 export interface VZAsset {
   ref: string;
@@ -160,6 +166,10 @@ export interface VZAsset {
   scale?: number;
   /** Where a person sits, holds, rests the feet or touches it (pack items people use). */
   rig?: VZMotionRig;
+  /** pack:sets/<id> and set:<id>: the layers per state. svg is the three layers stacked, states the stacked dusk / night. */
+  set?: VZSetData;
+  /** Sets: the y (of 360) where characters stand, 300. */
+  ground?: number;
 }
 
 export interface VZAssetItem {
@@ -173,6 +183,9 @@ export interface VZAssetItem {
   /** State names the item defines (e.g. ["on", "open"]). */
   states?: string[];
   rig?: VZMotionRig;
+  /** "set" for a background set (pack:sets/<id>). */
+  kind?: 'set';
+  ground?: number;
   /** Pack name for pack:<name>/<id> items. */
   source?: string;
 }
@@ -223,15 +236,18 @@ export interface VZAssets {
   register(prefix: string, resolver: (id: string) => Promise<VZAsset | null> | VZAsset | null, opts?: { label?: string; license?: string; list?: () => VZAssetItem[] | Promise<VZAssetItem[]> }): VZAssets | Promise<VZAssets>;
   resolve(ref: string): Promise<VZAsset | null>;
   list(prefix?: string): Promise<VZAssetItem[]>;
-  toImage(ref: string, opts?: { color?: string; size?: number; state?: string }): Promise<HTMLImageElement | null>;
+  /** For a set, layer picks one of its layers and state "dusk" | "night"; size defaults to 640 wide. */
+  toImage(ref: string, opts?: { color?: string; size?: number; state?: string; layer?: 'far' | 'mid' | 'near' }): Promise<HTMLImageElement | null>;
+  /** The three layer images of a set (back to front) and its ground line; null when ref is not a set. */
+  setLayers(ref: string, state?: string, opts?: { color?: string; size?: number }): Promise<{ far: HTMLImageElement | null; mid: HTMLImageElement | null; near: HTMLImageElement | null; ground: number } | null>;
   parse(ref: string): VZAssetParse | null;
   sanitize(svg: string): string;
   prefixes(): string[];
   packs(): VZAssetPackSummary[];
-  /** Names of the packs that ship with the kit and load on first use (["everyday"]). */
+  /** Names of the packs that ship with the kit and load on first use (["everyday", "sets"]). */
   builtinPacks?(): string[];
   loadBuiltin?(name: string): Promise<{ name: string; license: string; count: number } | null>;
-  /** everyday:tv -> pack:everyday/tv; other refs are returned trimmed. */
+  /** everyday:tv -> pack:everyday/tv, set:park -> pack:sets/park; other refs are returned trimmed. */
   canonical?(ref: string): string;
   licenses: VZAssetLicense[];
   clearCache(): void;
@@ -298,6 +314,13 @@ export interface VZMotionActorState {
   head: [number, number];
   /** Where the current aimed gesture sends the hand, or null. */
   aim: [number, number] | null;
+  footF?: [number, number];
+  footB?: [number, number];
+  /** a floor pose that holds: lie, lieF, kneel, sitfloor ('' standing) */
+  pose?: string;
+  walking?: boolean;
+  squash?: number;
+  face?: { expr: VZMotionExpression; viseme: VZMotionViseme; blink: number; look: [number, number]; eye: string; smile: number } | null;
 }
 
 export interface VZMotionActionDef {
@@ -327,15 +350,26 @@ export interface VZMotionStateAt {
   props: Record<string, { x: number; y: number; z: number; scale: number; opacity: number; rot: number; face: number; odo: number; state: Record<string, unknown> }>;
   actors: Record<string, VZMotionActorState>;
   camera: { zoom: number; x: number; y: number };
+  time?: Record<VZMotionTime, number>;
+  set?: string;
+  fx?: Array<{ kind: VZMotionFx; k: number; on?: string; at?: [number, number] }>;
+  cues?: VZMotionCue[];
+  subtitle?: string;
 }
 
 export interface VZMotionElement extends HTMLElement {
   readonly duration: number;
   readonly currentTime: number;
-  seek(sec: number): this;
+  /** live: the idle clock (breathing, blinks) keeps running with real time while a film drives the scene time */
+  seek(sec: number, opts?: { live?: boolean }): this;
   play(): this;
   pause(): this;
   replay(): this;
+  /** Draw the frame at sec into any 2D context, (0, 0, w, h) in its current transform; the element's canvas is untouched. */
+  renderTo(ctx: CanvasRenderingContext2D, w: number, h: number, sec: number): void;
+  stateAt(sec: number): VZMotionStateAt | null;
+  readonly cues: VZMotionCue[];
+  readonly idleClock: number;
 }
 
 export interface VZIsoKindContext {
@@ -431,6 +465,8 @@ export interface VZRuntime {
   checkMotionAssets?(textOrSpec: string | VZMotionScene): Promise<Array<{ line: number; text: string; reason: string; hint: string; message: string }>>;
   compileMotionDSL?(text: string): { dur: number; width: number; stateAt(sec: number): VZMotionStateAt; [key: string]: unknown };
   motionRig?: Record<string, unknown>;
+  /** Items drawn as pictures: ready() loads the everyday pack index, match(text) -> asset ref or '', norm(text), side(scale, actorSize) -> px (clamped MIN..MAX). */
+  motionItems?: { ready(): Promise<boolean>; match(text: string): string; norm(text: string): string; side(scale: number, actorSize?: number): number; MIN: number; MAX: number };
   registerIsoIcon(name: string, svgInnerOrFn: string | ((ctx: Record<string, unknown>) => SVGElement | string | void)): VZRuntime;
   registerIsoKind(name: string, renderFn: (g: SVGGElement, ctx: VZIsoKindContext) => void): VZRuntime;
   parseIsoDSL?(src: string): { steps: unknown[]; warnings: VZIsoWarning[]; [key: string]: unknown };
@@ -1111,7 +1147,7 @@ export interface VZIntrinsicElements {
   'vz-command': VZCommandAttributes;
 
   // Illustrate & 3D
-  'vz-motion': VZBaseAttributes & { preset?: 'cache' | 'queue' | 'binary-search' | 'ci-pipeline' | 'auth-cookie' | 'retry-storm' | (string & {}); play?: 'view' | 'click' | 'hover' | 'loop' | 'idle' | 'none'; t?: number | string; height?: number | string; width?: number | string; caption?: string; label?: string; title?: string; 'no-floor'?: boolean | string; 'no-frame'?: boolean | string };
+  'vz-motion': VZBaseAttributes & { preset?: 'cache' | 'queue' | 'binary-search' | 'ci-pipeline' | 'auth-cookie' | 'retry-storm' | (string & {}); play?: 'view' | 'click' | 'hover' | 'loop' | 'idle' | 'none'; t?: number | string; height?: number | string; width?: number | string; caption?: string; label?: string; title?: string; 'no-floor'?: boolean | string; 'no-frame'?: boolean | string; 'no-principles'?: boolean | string; exaggerate?: number | string; vignette?: boolean | number | string; 'no-typewriter'?: boolean | string };
   'vz-iso': VZBaseAttributes & { title?: string; caption?: string; exportable?: boolean | string; 'no-tools'?: boolean | string; step?: number | string; 'hash-steps'?: boolean | string; tokens?: boolean | string };
   'vz-mindmap': VZBaseAttributes & { layout?: 'both' | 'right'; title?: string; caption?: string; exportable?: boolean | string };
   'vz-3d': VZBaseAttributes & { type?: 'layers' | 'surface' | 'globe' | 'model'; height?: number | string; title?: string; caption?: string; src?: string; rotate?: boolean | string; vector?: boolean | string; renderer?: 'webgl' | 'svg' };
@@ -1251,4 +1287,131 @@ declare global {
   namespace JSX {
     interface IntrinsicElements extends VZIntrinsicElements {}
   }
+}
+
+// ---------- vz-film ----------
+export type VZFilmTransition = 'cut' | 'fade' | 'dip-black' | 'dip-white' | 'wipe-left' | 'wipe-right' | 'iris' | 'slide-left' | 'zoom';
+
+export interface VZFilmCue { start: number; end: number; who: string; text: string; shot?: number }
+export interface VZFilmSound { at: number; src: string; volume: number; shot?: number }
+
+export interface VZFilmItem {
+  kind: 'shot' | 'card';
+  index: number;
+  title: string;
+  dur: number;
+  transition: VZFilmTransition;
+  /** Effective transition-in duration (0 for a cut). */
+  tIn: number;
+  /** Film time where the item starts (overlapping the previous item by tIn) and ends. */
+  start: number;
+  end: number;
+  cues: VZFilmCue[];
+  sounds: VZFilmSound[];
+  [key: string]: unknown;
+}
+
+export interface VZFilmTimeline { items: VZFilmItem[]; duration: number; cues: VZFilmCue[]; sounds: VZFilmSound[] }
+
+export interface VZFilmLocation {
+  t: number;
+  /** Current shot for the UI (the outgoing one until the transition midpoint). */
+  index: number;
+  inIndex: number;
+  local: number;
+  /** Transition progress 0..1 (1 when no transition is running). */
+  p: number;
+  type: VZFilmTransition;
+  out: { index: number; local: number } | null;
+}
+
+export interface VZFilmExportOptions { burnSubs?: boolean; fps?: number; onProgress?: (fraction: number) => void }
+
+export interface VZFilmElement extends HTMLElement {
+  play(): void;
+  pause(): void;
+  seek(sec: number): void;
+  next(): void;
+  prev(): void;
+  readonly duration: number;
+  readonly currentTime: number;
+  readonly shotIndex: number;
+  readonly timeline: VZFilmTimeline | null;
+  /** Deterministic frame-by-frame WebM export (null when cancelled). */
+  exportVideo(opts?: VZFilmExportOptions): Promise<Blob | null>;
+  /** PNG frames in a store-only ZIP (null when cancelled). */
+  exportFrames(opts?: VZFilmExportOptions): Promise<Blob | null>;
+}
+
+export interface VZFilmClock {
+  readonly time: number;
+  readonly playing: boolean;
+  readonly rate: number;
+  readonly duration: number;
+  readonly mode: 'internal' | 'audio';
+  setDuration(sec: number): void;
+  play(): void;
+  pause(): void;
+  seek(sec: number): void;
+  setRate(rate: number): void;
+  tick(): { t: number; ended: boolean };
+}
+
+export interface VZFilmAPI {
+  parseFilmDSL(text: string): { title: string; aspect: string; audio: string; audioOffset: number; transition: VZFilmTransition; tdur: number; items: Record<string, unknown>[]; warnings: { line: number; message: string }[] };
+  buildTimeline(items: Record<string, unknown>[], opts?: { transition?: VZFilmTransition; tdur?: number }): VZFilmTimeline;
+  locate(timeline: VZFilmTimeline, t: number): VZFilmLocation | null;
+  transitionFx(type: VZFilmTransition, p: number): { out: Record<string, unknown>; in: Record<string, unknown>; overlay: { color: 'black' | 'white'; alpha: number } | null };
+  subsAt(timeline: VZFilmTimeline, t: number): VZFilmCue[];
+  sfxBetween(timeline: VZFilmTimeline, from: number, to: number): VZFilmSound[];
+  parseVTT(text: string): VZFilmCue[];
+  createClock(opts?: { duration?: number; audio?: HTMLMediaElement | null; offset?: number; now?: () => number }): VZFilmClock;
+  crc32(bytes: Uint8Array): number;
+  zipStore(files: { name: string; data: Uint8Array }[]): Uint8Array[];
+  TRANSITIONS: VZFilmTransition[];
+  ASPECTS: Record<'16:9' | '4:3' | '1:1' | '9:16', number>;
+}
+
+export interface VZIntrinsicElements {
+  'vz-film': VZBaseAttributes & { title?: string; aspect?: '16:9' | '4:3' | '1:1' | '9:16'; autoplay?: boolean | string; loop?: boolean | string; audio?: string; 'audio-offset'?: number | string; transition?: VZFilmTransition; 'transition-dur'?: number | string; label?: string };
+  'vz-shot': VZBaseAttributes & { dur?: number | string; transition?: VZFilmTransition; 'transition-dur'?: number | string; title?: string; sky?: 'day' | 'dusk' | 'plain'; push?: number | string; still?: number | string };
+  'vz-sub': VZBaseAttributes & { at: string; who?: string };
+  'vz-sfx': VZBaseAttributes & { at: number | string; src: string; volume?: number | string };
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'vz-film': VZFilmElement;
+  }
+}
+
+export interface VZRuntime {
+  /** Pure film helpers (present once tools/illustrate/film.js has loaded). */
+  film?: VZFilmAPI;
+  parseFilmDSL?: VZFilmAPI['parseFilmDSL'];
+}
+
+// ---------- vz-motion acting upgrade ----------
+export type VZMotionExpression = 'neutral' | 'happy' | 'sad' | 'angry' | 'surprised' | 'scared' | 'thinking' | 'tired' | 'love' | 'laugh' | 'cry' | 'sleepy' | 'confused';
+export type VZMotionViseme = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H' | 'X';
+export type VZMotionGait = 'walk' | 'run' | 'sneak' | 'tiptoe' | 'tired' | 'limp' | 'march' | 'hop' | 'skip';
+export type VZMotionFx = 'rain' | 'snow' | 'wind' | 'fog' | 'smoke' | 'steam' | 'sparkle' | 'confetti' | 'dust' | 'fire' | 'bubbles' | 'hearts' | 'zzz' | 'sweat' | 'anger-vein' | 'question' | 'exclamation';
+export type VZMotionTime = 'day' | 'dusk' | 'night';
+
+/** A subtitle (from say / talk) or a sound cue (from sfx), in scene seconds. */
+export type VZMotionCue =
+  | { kind: 'say'; start: number; end: number; who: string; actor: string; text: string }
+  | { kind: 'sfx'; at: number; start: number; end: number; src: string; volume: number };
+
+export interface VZMotionVocabulary {
+  verbs: string[]; directives: string[]; headers: string[]; expressions: VZMotionExpression[]; gaits: VZMotionGait[];
+  gaitVerbs: string[]; interactions: string[]; fx: VZMotionFx[]; emotes: VZMotionFx[]; times: VZMotionTime[];
+  camera: string[]; visemes: VZMotionViseme[]; aliases: Record<string, string>;
+}
+
+export interface VZRuntime {
+  /** The DSL vocabulary for editors (present once tools/illustrate/motion.js has loaded). */
+  motionVocabulary?(): VZMotionVocabulary;
+  /** Lip-sync helpers: fold Vietnamese diacritics, text -> viseme track, viseme at progress k (0..1). */
+  motionLipSync?: { VISEMES: VZMotionViseme[]; fold(text: string): string; of(ch: string): VZMotionViseme; track(text: string): Array<{ v: VZMotionViseme; w: number }>; at(track: Array<{ v: VZMotionViseme; w: number }>, k: number): VZMotionViseme };
 }

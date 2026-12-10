@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>vizbox: asset gallery (everyday objects, stamps, illustrations, Lucide icons)</title>
-<meta name="description" content="Search every object and icon VZ.assets can resolve: the built-in everyday pack, scene stamps, illustrations and all Lucide icons. Click to copy the ref; get ready-to-paste vz-motion, vz-iso and vz-scene snippets.">
+<title>vizbox: asset gallery (everyday objects, background sets, stamps, illustrations, Lucide icons)</title>
+<meta name="description" content="Search every object and icon VZ.assets can resolve: the built-in everyday pack, background sets (day, dusk, night), scene stamps, illustrations and all Lucide icons. Click to copy the ref; get ready-to-paste vz-motion, vz-iso and vz-scene snippets.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%231d4ed8'/%3E%3Ctext x='12' y='16.5' text-anchor='middle' font-family='ui-monospace,monospace' font-size='12' font-weight='700' fill='%23ffffff'%3Evz%3C/text%3E%3C/svg%3E">
 <script src="../core.js" defer></script>
 <style>
@@ -49,6 +49,14 @@
   .ag-art svg { width: 100%; height: 100%; display: block; overflow: visible; }
   .ag-art.lucide svg { width: 34px; height: 34px; }
   .ag-art .ag-emoji { font-size: 40px; line-height: 1; }
+  /* Background sets are 16:9: wider cells and a wide preview with a stick figure on the ground line for scale. */
+  .ag-grid.sets { grid-template-columns: repeat(auto-fill, minmax(224px, 1fr)); }
+  .ag-grid.sets .ag-cell { grid-template-rows: 112px auto; contain-intrinsic-size: 224px 150px; }
+  .ag-cell.set .ag-art { width: 100%; height: 112px; border-radius: 6px; overflow: hidden; }
+  .ag-cell.set .ag-art svg { overflow: hidden; }
+  .ag-prev.set { position: relative; display: block; height: auto; aspect-ratio: 16 / 9; overflow: hidden; background-image: none; }
+  .ag-prev.set > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .ag-prev.set .ag-ref-fig { color: var(--vz-ink); }
   .ag-name { width: 100%; font-size: 11.5px; line-height: 1.25; color: var(--vz-ink2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ag-badge { position: absolute; top: 5px; right: 6px; font-size: 10px; padding: 0 5px; border-radius: 999px; background: var(--vz-accent-soft, #edf2ff); color: var(--vz-accent); font-weight: 650; }
   .ag-empty { padding: 40px 0; color: var(--vz-muted); }
@@ -87,7 +95,7 @@
 </head>
 <body>
 <header class="ag-top">
-  <div class="ag-brand"><a href="../index.html">vizbox</a><h1>Asset gallery</h1><small>VZ.assets</small></div>
+  <div class="ag-brand"><a href="../index.html">vizbox</a><h1>Asset gallery</h1><small>VZ.assets</small><a href="motion-studio.html" style="font-weight:500;color:var(--vz-accent)">Motion Studio</a></div>
   <label class="ag-search">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <input id="q" type="search" placeholder="Search objects and icons: rice cooker, motorbike, pho, printer, tet..." aria-label="Search assets" autocomplete="off" spellcheck="false">
@@ -129,13 +137,15 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (typeof ResizeObserver === 'function') new ResizeObserver(syncTop).observe(topBar);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const SOURCES = [
-    { key: 'everyday', label: 'Everyday objects', prefix: 'pack:' },
+    { key: 'everyday', label: 'Everyday objects', prefix: 'pack:everyday' },
+    { key: 'sets', label: 'Sets (backgrounds)', prefix: 'pack:sets' },
     { key: 'stamp', label: 'Scene stamps', prefix: 'stamp:' },
     { key: 'illust', label: 'Illustrations', prefix: 'illust:' },
     { key: 'lucide', label: 'Lucide icons', prefix: 'lucide:' },
   ];
   const ORDER = Object.fromEntries(SOURCES.map((s, i) => [s.key, i]));
-  const state = { q: '', source: 'all', cat: 'all', alt: false, onlyStates: false, sel: null, selState: '' };
+  const state = { q: '', source: 'all', cat: 'all', alt: false, onlyStates: false, sel: null, selState: '', selLayer: '', fig: true };
+  const srcByKey = k => SOURCES.find(s => s.key === k);
   let items = [];
 
   // ---------- Theme ----------
@@ -157,13 +167,13 @@ document.addEventListener('DOMContentLoaded', async () => {
   // ---------- Load every source ----------
   await VZ.lib('assets');
   const A = VZ.assets;
-  const idOf = (source, ref) => source === 'everyday' ? ref.slice(ref.indexOf('/') + 1) : ref.slice(ref.indexOf(':') + 1);
+  const idOf = (source, ref) => source === 'everyday' || source === 'sets' ? ref.slice(ref.indexOf('/') + 1) : ref.slice(ref.indexOf(':') + 1);
   const add = (source, rows) => {
     for (const r of rows) {
-      if (source === 'everyday' && !r.ref.startsWith('pack:')) continue;
-      const pack = source === 'everyday' ? (/^pack:([^/]+)\//.exec(r.ref) || [])[1] : '';
+      if ((source === 'everyday' || source === 'sets') && !r.ref.startsWith('pack:')) continue;
+      const pack = source === 'everyday' || source === 'sets' ? (/^pack:([^/]+)\//.exec(r.ref) || [])[1] : '';
       items.push({
-        ref: r.ref, source: source === 'everyday' && pack !== 'everyday' ? 'everyday' : source, id: idOf(source, r.ref),
+        ref: r.ref, source: source === 'everyday' && pack !== 'everyday' ? 'everyday' : source, id: idOf(source, r.ref), isSet: r.kind === 'set', ground: r.ground,
         label: r.label || idOf(source, r.ref), category: r.category || source, license: r.license || '',
         tags: (r.tags || []).map(t => String(t).toLowerCase()), states: r.states || [], scale: r.scale, anchor: r.anchor, rig: r.rig || null, pack, markup: {},
       });
@@ -227,7 +237,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       ...SOURCES.filter(s => counts[s.key]).map(s => chip(s.label, counts[s.key], state.source === s.key, () => { state.source = s.key; state.cat = 'all'; buildChips(); render(); })),
     );
     const cats = {};
-    for (const it of items) if (state.source === 'all' ? it.source === 'everyday' : it.source === state.source) cats[it.category] = (cats[it.category] || 0) + 1;
+    for (const it of items) if (state.source === 'all' ? it.source === 'everyday' || it.source === 'sets' : it.source === state.source) cats[it.category] = (cats[it.category] || 0) + 1;
     const names = Object.keys(cats).sort();
     $('cats').replaceChildren(...(names.length > 1 && names.length < 40
       ? [chip('Any category', Object.values(cats).reduce((a, b) => a + b, 0), state.cat === 'all', () => { state.cat = 'all'; buildChips(); render(); }),
@@ -241,12 +251,13 @@ document.addEventListener('DOMContentLoaded', async () => {
   }, { rootMargin: '400px 0px' });
   const byRef = new Map();
   const shownState = it => (state.alt && it.states.length ? it.states[0] : '');
-  async function artFor(it, st) {
-    const key = st || '';
+  async function artFor(it, st, layer = '') {
+    const key = `${st || ''}|${layer}`;
     if (it.markup[key] != null) return it.markup[key];
     const a = await A.resolve(it.ref);
     let html = '';
-    if (a && a.kind === 'svg') html = (st && a.states && a.states[st]) || a.svg;
+    if (a && a.kind === 'svg' && layer && a.set) html = ((st && a.set.states[st]) || a.set.layers)[layer] || a.svg;
+    else if (a && a.kind === 'svg') html = (st && a.states && a.states[st]) || a.svg;
     else if (a && a.kind === 'emoji') html = `<span class="ag-emoji">${esc(a.emoji)}</span>`;
     else if (a && a.kind === 'url') html = `<img src="${esc(a.url)}" alt="" width="64" height="64" loading="lazy">`;
     if (a) { it.states = a.states ? Object.keys(a.states) : it.states; }
@@ -265,7 +276,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
   function cellFor(it) {
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'ag-cell'; b.dataset.ref = it.ref;
+    b.type = 'button'; b.className = `ag-cell${it.isSet ? ' set' : ''}`; b.dataset.ref = it.ref;
     b.setAttribute('aria-selected', String(state.sel === it));
     b.title = `${it.label} (${it.ref})`;
     b.innerHTML = `<span class="ag-art${it.source === 'lucide' ? ' lucide' : ''}" aria-hidden="true"></span><span class="ag-name">${esc(it.label)}</span>`
@@ -288,7 +299,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const jobs = [];
     for (const [title, rows] of groups) {
       const h = document.createElement('h2'); h.className = 'ag-group-h'; h.textContent = `${title} (${rows.length})`;
-      const grid = document.createElement('div'); grid.className = 'ag-grid';
+      const grid = document.createElement('div'); grid.className = `ag-grid${rows[0] && rows[0].isSet ? ' sets' : ''}`;
       wrap.append(h, grid);
       for (let i = 0; i < rows.length; i += 300) jobs.push([grid, rows.slice(i, i + 300)]);
     }
@@ -311,14 +322,24 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!it) return;
     document.querySelectorAll('.ag-cell[aria-selected="true"]').forEach(c => c.setAttribute('aria-selected', 'false'));
     cell.setAttribute('aria-selected', 'true');
-    state.sel = it; state.selState = shownState(it);
+    state.sel = it; state.selState = shownState(it); state.selLayer = '';
     VZ.copy(it.ref).then(() => VZ.toast(`Copied ${it.ref}`));
     showDetail(it);
   });
 
   // ---------- Detail panel ----------
   const wordId = it => (it.id.split(/[/:]/).pop() || 'x').replace(/[^\w-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24) || 'x';
+  // Scale reference for the wide set preview: a 110-unit stick figure on the ground line (y = 300 of 360).
+  const SET_FIG = '<svg viewBox="0 0 640 360" aria-hidden="true"><g class="ag-ref-fig" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">'
+    + '<circle cx="330" cy="198" r="10"/><path d="M330 208V258M330 258L318 300M330 258L342 300M330 222L314 248M330 222L346 248"/></g></svg>';
   function snippets(it, st) {
+    if (it.isSet) {
+      const stArg = st ? `'${st}'` : 'undefined';
+      return [
+        ['JavaScript (three layers for parallax)', `const { far, mid, near, ground } = await VZ.assets.setLayers('${it.ref}', ${stArg});\n// draw far, mid, near back to front, then the characters standing at y = ground (${it.ground || 300})`],
+        ['JavaScript (one layer or the whole scene)', `await VZ.assets.toImage('set:${it.id}', { size: 1280, layer: 'far'${st ? `, state: '${st}'` : ''} })\nawait VZ.assets.toImage('set:${it.id}', { size: 1280${st ? `, state: '${st}'` : ''} })`],
+      ];
+    }
     const id = wordId(it);
     const label = it.label.replace(/"/g, "'");
     const lucide = it.source === 'lucide';
@@ -335,7 +356,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   async function showDetail(it) {
     const side = $('side');
     const st = state.selState && it.states.includes(state.selState) ? state.selState : '';
-    const art = await artFor(it, st);
+    const layer = it.isSet ? state.selLayer : '';
+    const art = await artFor(it, st, layer);
     if (state.sel !== it) return;
     const meta = [
       ['Source', SOURCES.find(s => s.key === it.source)?.label || it.source],
@@ -343,24 +365,35 @@ document.addEventListener('DOMContentLoaded', async () => {
       it.scale ? ['Scale', `${it.scale} (next to a stick figure of 1.0)`] : null,
       it.anchor ? ['Anchor', it.anchor] : null,
       it.rig ? ['Rig', Object.keys(it.rig).join(', ') + ' (ride, sit, reach)'] : null,
+      it.isSet ? ['Canvas', `640 x 360, ground line y = ${it.ground || 300}, layers far / mid / near`] : null,
       ['License', it.license || 'see THIRD_PARTY_LICENSES.md'],
     ].filter(Boolean);
     side.innerHTML = `
-      <div class="ag-prev${it.source === 'lucide' ? ' lucide' : ''}">${art}</div>
+      <div class="ag-prev${it.source === 'lucide' ? ' lucide' : ''}${it.isSet ? ' set' : ''}">${art}${it.isSet && state.fig ? SET_FIG : ''}</div>
       <h2>${esc(it.label)}</h2>
       <div class="ag-ref"><code title="${esc(it.ref)}">${esc(it.ref)}</code><button type="button" class="ag-btn" data-copy="${esc(it.ref)}">Copy ref</button></div>
       ${it.source === 'everyday' && it.pack === 'everyday' ? `<p class="ag-hint">Short alias: <code>everyday:${esc(it.id)}</code></p>` : ''}
-      ${it.states.length ? `<div class="ag-states" role="group" aria-label="State"></div>` : ''}
+      ${it.isSet ? `<p class="ag-hint">Short alias: <code>set:${esc(it.id)}</code></p>` : ''}
+      ${it.states.length ? `<div class="ag-states" role="group" aria-label="${it.isSet ? 'Time of day' : 'State'}"></div>` : ''}
+      ${it.isSet ? `<div class="ag-states" id="layers" role="group" aria-label="Layer"></div>` : ''}
       <dl class="ag-meta">${meta.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
       ${it.tags.length ? `<div class="ag-tags">${it.tags.map(t => `<button type="button" data-tag="${esc(t)}">${esc(t)}</button>`).join('')}</div>` : ''}
       ${snippets(it, st).map(([h, code]) => `<div class="ag-snip"><div class="ag-snip-h">${esc(h)}<button type="button" class="ag-btn" data-copy="${esc(code)}">Copy</button></div><pre>${esc(code)}</pre></div>`).join('')}
-      <p class="ag-hint" style="margin-top:14px">Build your own pack: <a href="https://github.com/tannc28/vizbox/blob/main/assets/packs/STYLE.md">assets/packs/STYLE.md</a> and <code>VZ.loadPack()</code>.</p>`;
+      <p class="ag-hint" style="margin-top:14px">Build your own pack: <a href="https://github.com/tannc28/vizbox/blob/main/assets/packs/${it.isSet ? 'SETS-STYLE' : 'STYLE'}.md">assets/packs/${it.isSet ? 'SETS-STYLE' : 'STYLE'}.md</a> and <code>VZ.loadPack()</code>.</p>`;
     const sg = side.querySelector('.ag-states');
     if (sg) {
       for (const name of ['', ...it.states]) {
-        sg.append(chip(name || 'default', '', name === st, () => { state.selState = name; showDetail(it); }));
+        sg.append(chip(name || (it.isSet ? 'day' : 'default'), '', name === st, () => { state.selState = name; showDetail(it); }));
       }
       sg.querySelectorAll('.ag-chip span').forEach(s => s.remove());
+    }
+    const lg = side.querySelector('#layers');
+    if (lg) {
+      for (const [name, label] of [['', 'all layers'], ['far', 'far'], ['mid', 'mid'], ['near', 'near']]) {
+        lg.append(chip(label, '', name === state.selLayer, () => { state.selLayer = name; showDetail(it); }));
+      }
+      lg.append(chip('figure', '', state.fig, () => { state.fig = !state.fig; showDetail(it); }));
+      lg.querySelectorAll('.ag-chip span').forEach(s => s.remove());
     }
   }
   $('side').addEventListener('click', e => {
@@ -388,15 +421,16 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (themeHash) VZ.setTheme(themeHash[1], { persist: false, silent: true });
 
   // ---------- Go ----------
-  await loadSource(SOURCES[0]);
-  await loadSource(SOURCES[1]);
+  await loadSource(srcByKey('everyday'));
+  await loadSource(srcByKey('sets'));
+  await loadSource(srcByKey('stamp'));
   buildChips(); render();
   // Show the detail panel for the first match right away, so the snippets are visible before any click.
   const first = filtered()[0];
   if (first && !state.sel) { state.sel = first; state.selState = first.states[0] || ''; showDetail(first); }
   // Heavier sources arrive after the first paint.
-  await loadSource(SOURCES[3]);
-  await loadSource(SOURCES[2]);
+  await loadSource(srcByKey('lucide'));
+  await loadSource(srcByKey('illust'));
   buildChips(); render();
 
 });

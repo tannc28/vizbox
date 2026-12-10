@@ -233,6 +233,9 @@
       const body = text.trim() ? `<script type="text/plain">${scriptText(text)}</script>` : '';
       return `<vz-motion${preset ? ` preset="${VZ.esc(preset.toLowerCase())}"` : ''}${play ? ` play="${VZ.esc(play.toLowerCase())}"` : ''}${attrs}>${body}</vz-motion>`;
     }
+    if (kind === 'film') {
+      return `<vz-film${attrs}><script type="text/plain">${scriptText(text)}</script></vz-film>`;
+    }
     if (kind === 'iso' || kind === 'isometric') {
       return `<vz-iso${attrs}><script type="text/plain">${scriptText(text)}</script></vz-iso>`;
     }

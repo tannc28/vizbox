@@ -43,10 +43,11 @@
      target = prop id | actor id | x | x,y. Beats whose time ranges overlap run in parallel, so grouping is just
      giving several beats the same range.
      walk -> target        walk there (x,y or a platform prop climbs to that elevation)
-     grab [-> target] ["item"]  reach and pick up an item card (it grows with its text)
-     place [-> target]     put the carried item into that prop (filled state) or hand it to that actor (who reaches
+     grab [-> target] ["item"]  reach and pick up an item (a text card that grows with its text, or a real picture, see Items)
+     place [-> target]     put the carried item onto that prop (filled state) or hand it to that actor (who reaches
                            out for it); with no target, the nearest prop
-     toss -> target "msg"  throw a paper plane from the hand at the target, the text pops up there
+     toss -> target "msg"  throw a paper plane from the hand at the target, the text pops up there (an asset item
+                           flies as itself instead of the plane)
      point -> target ["text"]   aim the arm and an arrow at the target; the text sits next to the target
      reach -> target       hold a hand on the target;  eat [-> target]  spoonfuls between the target and the mouth
      type [-> target] | say "..." | think | shrug | celebrate | cheer | wave | sit [-> prop] | stand
@@ -55,6 +56,26 @@
      others; a prop taller than the actor is touched on its near face at chest height); an actor's chest (point) or
      hand (place, grab, reach); x,y as given. The actor turns to the target, the head tilts toward it, a low target
      makes the body lean and squat, and reach/grab/place/type/eat take a short step closer (at most 80 units) first.
+   Items (grab, place, toss, eat): what a character carries is a picture when the item is an asset, a text card otherwise.
+     1. Explicit: a bare asset ref or item=<ref>, any VZ.assets form:
+          grab everyday:banh-mi            grab "Banh mi" item=everyday:banh-mi      (the text becomes a small label)
+          place -> buyer item=pack:everyday/parcel-box        toss -> api item=lucide:file
+     2. Automatic: a grab / place / toss text (or item=<text>) that, normalised (lowercase, accents folded, "d" for the
+        stroked d, spaces and underscores to hyphens), exactly equals an everyday pack item id or one of its tags
+        ("banh mi", "Banh mi", "pho", "coffee") uses that item's picture and keeps the text as a small label under it.
+        A tag that several items share picks the first in pack order; there is no fuzzy matching, so "row #7" stays a card.
+     3. card forces the text card:  grab "row #7" card.  Abstract text with no match is a card, as before.
+     state=<name> on a grab / place / toss picks the item's state SVG (coffee-cup state=on steams). A held item is drawn at the
+     hand (the pack rig "touch" point if the item defines one, else its bottom centre), mirrored to the actor's facing, sized
+     from its pack scale against the figure and clamped to 14..34 px (VZ.motionItems.side(scale, actorSize)). While the asset
+     is still loading the text card stands in, never a blank.
+     place -> prop sets the item ON the prop (its rig "touch" point, else the top surface) and it stays drawn there until the
+     scene ends, a later "grab -> prop" without an item of its own takes it back into the hand, or an eat -> prop finishes a food
+     item. place -> actor moves it into that actor's hand. toss flies the real picture along an arc with a gentle spin and a
+     fade on arrival (it throws the carried asset when the beat names none); text items keep the paper plane. eat with no
+     target raises the carried item to the mouth, and a food-category item shrinks bite by bite and is gone at the end.
+     state <prop> filled item=everyday:mooncake [itemstate=name] [card] draws the asset on a shelf or any prop.
+     stateAt adds actors[id].carryRef / carryState / heldSize / flight and props[id].state.itemRef.
    Riding and sitting (props whose pack item or registerMotionProp carries a "rig": seat, grip, feet, passenger, pedal,
      occlude, wheels, touch; see assets/packs/STYLE.md):
      <actor> mount <prop> [as passenger]   (or: ride <actor> -> <prop>, <actor> ride -> <prop>) walk to the seat and
@@ -76,13 +97,75 @@
      camera zoom=1.5 x=.. y=.. [ease=...]   pan and zoom the whole world: (x, y) is the world point kept at the
                            floor centre, so y > 0 follows something elevated (holds after the range)
    Depth: z=0 is the front lane; z=1 and z=2 sit further back, drawn first, smaller and faded.
+   Acting (a 2D animated film). Every DSL scene gets faces and the animation principles; presets do not change.
+     Film headers: face: simple|none (default simple) | exaggerate: 0..2 (default 1) | principles: on|off |
+       time: day|dusk|night | vignette: 0..1 | typewriter: on|off. Element attributes: no-principles, exaggerate="1.5",
+       vignette[="0.4"], no-typewriter.
+     Timing: "a..b : ..." a range; "t : ..." one time (set crossfades 1 s, time 1.5 s, light 0.3 s, face 0.35 s; fx and
+       camera follow / shake / closeup last to the end); a directive line with no time applies from the start (fx, camera
+       follow / shake / closeup for the whole scene).
+     Faces: actor ... face=simple|none (face=left|right is still the facing) skin="#f5c9a0". An open head with eyes,
+       brows and a mouth; automatic blinks; the eyes look at the current aim or partner.
+       face <actor> <expression> [intensity 0..1.5] [quiet]   expressions: neutral happy sad angry surprised scared thinking
+                           tired love laugh cry (tears) sleepy confused. A face holds after its beat (the range is the
+                           blend time); angry, scared, sleepy, surprised, confused and love bring their manga mark (quiet
+                           drops it). Verbs add their own while they play: celebrate / cheer laugh, shrug confused, think
+                           thinking, wave happy, jump, fall, hug, handshake, high-five, push, pull, dance, lie (sleepy).
+     Lip-sync: say "..." moves the mouth with Rhubarb Lip Sync's nine shapes (A closed M B P, B teeth, C open, D wide,
+       E rounded, F puckered, G F/V, H L, X rest): Vietnamese diacritics are folded, letters map to shapes, vowels last
+       longer than consonants and punctuation pauses, spread over about 65 ms per character (at most 80% of the beat).
+       lipsync="<url of a Rhubarb JSON>" uses its mouthCues instead (times from the beat start). The bubble types the
+       text out in step (typewriter=off on the beat, typewriter: off, or no-typewriter to show it whole).
+       say -> <actor> / talk -> <actor> ["..."]: the speaker faces the listener, who faces back and nods; talk without
+       text babbles. VZ.motionLipSync = { VISEMES, fold, of, track, at }.
+     Locomotion (feet never slide: the planted foot moves back at the body speed):
+       walk -> x gait=walk|run|sneak|tiptoe|tired|limp|march|hop|skip, or the verbs run | sneak | tiptoe | limp | march |
+       hop | skip | trudge (= tired) -> x.   jump [-> x | platform] [h=]  crouch, take off, arc, land (on a platform top).
+       climb -> platform   fall [-> x] [forward]  (stays down)   getup   kneel | lie (lie-down) | sit-floor  (stay until
+       stand or getup).
+     Two people (both step to their places and face each other; alignPair below): <a> handshake | hug | high-five |
+       bow [back] | push | pull | dance | wave (wave-at) [back] -> <b> (a bare id works: "lan hug minh"). push moves the
+       partner back, pull brings them closer. give -> <b> (= place) and take -> <b> hand the carried item over either way.
+       <a> carry <prop> -> x [with=<b>]  lift the prop together, walk it there (the one in front walks backward), set it down.
+       nod | listen | cry | laugh   on their own.
+     Animation principles (automatic; principles: off or no-principles to drop them): anticipation (a crouch before a
+       jump, a counter-lean as a walk starts, a wind-up before push), follow-through (head and arms swing on and settle
+       after a stop), squash and stretch (landings, falls, a prop hit by a toss), arcs (hands travel on arcs), slow in and
+       slow out (a pose eases in from the pose before each beat starts or ends), secondary action (breathing, and after
+       2 s idle: weight shifts, looking around, scratching the head, tapping a foot). exaggerate scales them.
+     Effects: fx <kind> [at x[,y] | on <actor|prop>] [amount=0.2..4]   procedural and seeded (own simplex noise):
+       weather fills the view: rain snow wind fog (and confetti with no anchor); at an anchor: smoke steam sparkle
+       confetti dust fire bubbles; manga marks over a head (on <actor>): hearts zzz sweat anger-vein question exclamation.
+       Jump landings and falls raise dust on their own.
+     Light and time: time day|dusk|night (a range crossfades): dusk warms the world and lengthens shadows, night cools it
+       and adds a light vignette. light <prop> on|off  (= state <prop> lit on keep): lamps, lanterns, screens and fire glow
+       at dusk and night, lamps with a pool of light on the floor.
+     Backgrounds: set <id> [time=day|dusk|night]  (or "3.0 : set park" to change with a crossfade) draws the sets pack's
+       far / mid / near layers (VZ.assets.setLayers("set:<id>", state)) with parallax against the camera; its ground line
+       (y = ground in the 640 x 360 box) sits on the floor. Without the sets pack, or when a set fails, the plain floor is
+       drawn and the warning panel says why.
+     Camera: camera zoom=.. x=.. y=.. (and camera dolly ...) | camera follow <actor> [zoom=] [y=] | camera closeup <actor>
+       [zoom=2.4] | camera shake [amount=5] | camera letterbox [on|off|0..1]; all eased, each holds after its range.
+     Sound and subtitles: sfx "<name or url>" at t [volume=0..1] (or "t : sfx ..."), data for <vz-film>: def.cues and
+       el.cues list { kind: 'say', start, end, who, actor, text } and { kind: 'sfx', at, start, end, src, volume }.
+     JS: VZ.motionVocabulary() -> { verbs, directives, headers, expressions, gaits, gaitVerbs, interactions, fx, emotes,
+       times, camera, visemes, aliases }. VZ.motionRig adds ACT_POSES, GAITS, walkSegG, gaitLegs, footG,
+       alignPair(kind, xa, xb, sizeA, sizeB) -> { xa, xb, dir, gap, mid }, INTERACT, EXPRESSIONS, faceParams, blendFace,
+       drawFace, blinkAt, noise(x, y) (seeded simplex, -1..1), makeNoise(seed), drawFxLocal, drawFxScreen, drawEmote,
+       drawViseme. stateAt(sec) adds time, set, fx, cues, subtitle and per actor footF, footB, pose (lie, lieF, kneel,
+       sitfloor), walking, squash, face { expr, viseme, blink, look, eye, smile }; def.envAt(sec) -> { time, sets, vignette }.
    Mistakes are never silent: bad lines, unknown verbs, ids, kinds, keys or tones are listed in a
    <details class="vz-dsl-warn"> under the stage ("line N: text: reason (did you mean ...?)") and in console.warn;
    everything that did parse still renders.
    Controls: Pause/Play (Space), Replay (Enter or click), timeline scrubber (Left/Right seek 0.5s, Home/End),
    PNG snapshot, WebM export of one full loop (shown only where MediaRecorder + canvas.captureStream exist).
    prefers-reduced-motion (live): no autoplay, no idle motion, a representative still frame; Play still works on request.
-   Element methods: el.seek(sec), el.play(), el.pause(), el.replay(), el.duration, el.currentTime.
+   Element methods: el.seek(sec[, { live: true }]), el.play(), el.pause(), el.replay(), el.duration, el.currentTime,
+     el.renderTo(ctx, w, h, sec) (draw the frame at sec into any 2D context of w x h in its current transform, the
+     element's own canvas untouched), el.stateAt(sec), el.cues, el.idleClock. seek(sec, { live: true }) lets the idle
+     clock (breathing, blinks) keep running with real time while a film drives the scene time.
+   Sitting (sit -> sofa, stool, chair, hammock) draws the whole figure in front of the seat; vehicles (a rig with grip,
+     pedal or wheels) keep the far arm and leg behind.
    In Markdown: ```motion [preset] [play=view|loop|click|hover|idle|none] [height=230] [t=2.5].
    JS API:
      VZ.registerMotion(name, { dur, width, label, draw(g, S, R), camera?(S) })   whole custom scene
@@ -107,6 +190,7 @@
   const H = 230, GY = 190, FS = 0.88;
   const THIGH = 30, SHIN = 30, UARM = 21, FARM = 21;
   const LIMB = 5, ARM = 4.2, TORSO = 8.5, HEAD_R = 7.8;
+  const HEAD_RF = 9.6; // an open head that carries a face (face=simple) is a little larger than the solid ink dot
   const STRIDE = 26;
   const TAU = Math.PI * 2;
 
@@ -771,7 +855,10 @@
     const opt = o || {};
     const s = opt.s ?? FS, sx = opt.sx ?? 1;
     const p = wave(pose, opt.wave || 0, opt.wt || 0);
-    const W = q => [x + q[0] * s * sx, y + q[1] * s];
+    // opt.sq: squash (> 0) or stretch (< 0) about the feet, used for landings (animation principles)
+    const sq = opt.sq ? clamp(opt.sq, -0.4, 0.45) : 0;
+    const kx = sq ? 1 + sq * 0.55 : 1, ky = sq ? 1 - sq : 1;
+    const W = sq ? q => [x + q[0] * s * sx * kx, y + q[1] * s * ky] : q => [x + q[0] * s * sx, y + q[1] * s];
 
     if (opt.shadow !== false) {
       const fy = opt.floor ?? y;
@@ -779,13 +866,17 @@
       const k = clamp(1 - (low - 2.5) / 40, 0.2, 1);
       g.fillStyle = C.dark ? `rgba(0,0,0,${(0.32 * k * (opt.alpha ?? 1)).toFixed(3)})` : `rgba(0,0,0,${(0.11 * k * (opt.alpha ?? 1)).toFixed(3)})`;
       g.beginPath();
-      g.ellipse(x + mx * s * sx, fy + 1.2, (12 + Math.abs(p.fF[0] - p.fB[0]) * 0.45) * s * k, 2.4 * s, 0, 0, TAU);
+      if (opt.shadowLen) {
+        // low sun (dusk): a longer shadow cast to one side
+        const rx = (12 + Math.abs(p.fF[0] - p.fB[0]) * 0.45) * s * k * opt.shadowLen;
+        g.ellipse(x + mx * s * sx + (opt.shadowDir || 1) * (rx - 12 * s * k), fy + 1.2, rx, 2.4 * s, 0, 0, TAU);
+      } else g.ellipse(x + mx * s * sx, fy + 1.2, (12 + Math.abs(p.fF[0] - p.fB[0]) * 0.45) * s * k, 2.4 * s, 0, 0, TAU);
       g.fill();
     }
 
     g.save();
     g.translate(x, y);
-    g.scale(s * sx, s);
+    if (sq) g.scale(s * sx * kx, s * ky); else g.scale(s * sx, s);
     if (opt.alpha != null && opt.alpha < 1) g.globalAlpha *= opt.alpha;
     const ink = opt.ink || C.ink, far = opt.far || C.far;
     const vx = p.chest[0] - p.hip[0], vy = p.chest[1] - p.hip[1];
@@ -815,6 +906,8 @@
     strokePath(g, [p.hip, kF, p.fF], LIMB, ink);
     if (opt.bot) {
       botHead(g, hc, hd, opt.bot, ink);
+    } else if (opt.face) {
+      drawFace(g, hc, [hd[0] / hl, hd[1] / hl], opt.face, ink);
     } else {
       g.fillStyle = ink;
       g.beginPath();
@@ -823,7 +916,7 @@
     }
     if (opt.hat && !opt.hatInHand) {
       const ang = Math.atan2(hd[1], hd[0]) + Math.PI / 2;
-      const L = HEAD_R - 2.6 + (opt.hatLift || 0);
+      const L = (opt.face && !opt.bot ? HEAD_RF : HEAD_R) - 2.6 + (opt.hatLift || 0);
       g.save();
       g.translate(hc[0] + (hd[0] / hl) * L, hc[1] + (hd[1] / hl) * L);
       g.rotate(ang * 0.85 + (opt.hatRot || 0));
@@ -936,7 +1029,18 @@
     g.restore();
     inkFill(g, o.fill || C.paper, 1.4, o.stroke || C.ink);
     const n = lines.length;
-    lines.forEach((l, i) => text(g, l, 0, -h / 2 + size * 0.36 + (i - (n - 1) / 2) * lh, size, o.ink || C.ink));
+    if (o.shown != null) {
+      // typewriter: the bubble keeps the size of the whole text and its first o.shown graphemes appear, left-aligned
+      // on each line's final left edge, so nothing shifts while it types
+      let left = Math.max(0, Math.floor(o.shown));
+      lines.forEach((l, i) => {
+        if (left <= 0) return;
+        const gs = graphemes(l);
+        const lw = g.measureText(l).width;
+        text(g, gs.slice(0, left).join(''), -lw / 2, -h / 2 + size * 0.36 + (i - (n - 1) / 2) * lh, size, o.ink || C.ink, 'left');
+        left -= gs.length + 1;
+      });
+    } else lines.forEach((l, i) => text(g, l, 0, -h / 2 + size * 0.36 + (i - (n - 1) / 2) * lh, size, o.ink || C.ink));
     g.restore();
   }
 
@@ -1117,7 +1221,7 @@
   };
   function assetMeta(ref) {
     if (ASSET_META.has(ref)) return ASSET_META.get(ref);
-    const meta = { pending: true, ok: false, scale: 0, anchor: 'bottom', states: [] };
+    const meta = { pending: true, ok: false, scale: 0, anchor: 'bottom', states: [], category: '' };
     ASSET_META.set(ref, meta);
     const assets = typeof window !== 'undefined' && window.VZ && window.VZ.assets;
     if (!assets || typeof assets.resolve !== 'function') { meta.pending = false; return meta; }
@@ -1129,6 +1233,7 @@
         meta.anchor = a.anchor === 'center' ? 'center' : 'bottom';
         meta.states = a.states ? Object.keys(a.states) : [];
         meta.label = a.label || '';
+        meta.category = a.category || '';
         meta.rig = cleanRig(a.rig, false);
       }
       invalidateLive();
@@ -1180,6 +1285,147 @@
       try { g.drawImage(rec.img, -w / 2, y0, w, h); } catch { placeholder(g, 0, y0 + h / 2, Math.min(w, h) * 0.6, true); }
     } else placeholder(g, 0, y0 + h / 2, Math.min(w, h) * 0.6, !meta.pending && (!meta.ok || (rec && rec.failed)));
     return Math.max(12, meta.anchor === 'center' ? h : h * 56 / 64);
+  }
+
+  // ---------- Items: what actors grab, carry, place, toss, hand over and eat ----------
+  // An item is { label, ref, state }: ref is a canonical VZ.assets ref (a real picture) or '' (a text card).
+  // The ref comes from item=<ref> / a bare ref on the beat, else from the beat text when it exactly equals an
+  // everyday pack item id or tag (normalised); the `card` keyword forces the text card.
+  const ITEM_REF = /^[a-z][\w-]*:[^\s]+$/i;
+  const ITEM_VERBS = new Set(['grab', 'place', 'toss']);
+  const itemNorm = s => String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/\u0111/g, 'd').trim().replace(/[\s_]+/g, '-');
+  const ITEMS = { promise: null, ready: false, ids: new Map(), tags: new Map() };
+  function itemIndex() {
+    if (ITEMS.promise) return ITEMS.promise;
+    const assets = typeof window !== 'undefined' && window.VZ && window.VZ.assets;
+    if (!assets || typeof assets.list !== 'function') return Promise.resolve(false);
+    ITEMS.promise = Promise.resolve().then(() => assets.list('pack:everyday')).then(rows => {
+      for (const r of rows || []) {
+        if (!r || !r.ref) continue;
+        const id = itemNorm(String(r.ref).split('/').pop());
+        if (!ITEMS.ids.has(id)) ITEMS.ids.set(id, r.ref);
+        for (const t of r.tags || []) { const k = itemNorm(t); if (k && !ITEMS.tags.has(k)) ITEMS.tags.set(k, r.ref); }
+      }
+      ITEMS.ready = true;
+      invalidateLive();
+      return true;
+    }, () => { ITEMS.promise = null; return false; });
+    return ITEMS.promise;
+  }
+  // Exact id, else exact tag (first item in pack order); '' when there is no match or the pack has not loaded yet.
+  function matchItem(text) {
+    const n = itemNorm(text);
+    if (!n || !/^[a-z0-9-]+$/.test(n)) return '';
+    itemIndex();
+    return ITEMS.ready ? (ITEMS.ids.get(n) || ITEMS.tags.get(n) || '') : '';
+  }
+  const refTail = ref => String(ref).split(/[/:]/).pop();
+  const stateName = v => (v === true ? 'on' : v === false ? 'off' : typeof v === 'string' ? v : '');
+  // The item of a grab / place / toss beat (cached; recomputed once the pack index has loaded)
+  function beatItem(b) {
+    if (b._item && b._itemReady === ITEMS.ready) return b._item;
+    const a = b.args || {};
+    const raw = a.item != null && a.item !== true ? String(a.item) : '';
+    let ref = '', label = b.text || '';
+    if (!a.card) {
+      if (raw && ITEM_REF.test(raw)) ref = assetRef(raw);
+      else ref = matchItem(raw || b.text);
+    }
+    if (!label && raw && !ITEM_REF.test(raw)) label = raw;
+    b._item = { label, ref, state: stateName(a.state) };
+    b._itemReady = ITEMS.ready;
+    return b._item;
+  }
+  const carryStr = (d, fb) => d.label || (d.ref ? refTail(d.ref) : fb);
+  // Hand-held / placed size in px: the pack scale against the figure, clamped to stay readable
+  const HELD_MIN = 14, HELD_MAX = 34, HELD_K = 0.75;
+  const heldSide = (scale, size) => clamp(HELD_K * (scale > 0 ? scale : 0.2) * FIG_H * ASSET_BOX * (size > 0 ? size : 1), HELD_MIN, HELD_MAX);
+  const isFood = ref => { const m = assetMeta(ref); return m.ok && m.category === 'food'; };
+
+  // Draw an item picture with its anchor point `at` (64-box coordinates) on (ax, ay). Returns false while the asset is
+  // not ready, so the caller draws the text card instead. o: flip (-1 mirrors), rot, alpha, scale, bite (0..1 notch)
+  function drawAssetItem(g, pal, ref, state, ax, ay, side, o = {}) {
+    const meta = assetMeta(ref);
+    if (meta.pending || !meta.ok) return false;
+    const st = state && meta.states.includes(state) ? state : '';
+    const rec = getImage(ref, pal.ink, { state: st, size: clamp(Math.round(side * 3), 64, 256) });
+    if (!rec.ok || !rec.img) return false;
+    const [bx, by] = o.at || [32, meta.anchor === 'center' ? 32 : 60];
+    const s = side * (o.scale == null ? 1 : o.scale);
+    g.save();
+    g.translate(ax, ay);
+    if (o.alpha != null) g.globalAlpha *= o.alpha;
+    if (o.rot) g.rotate(o.rot);
+    if (o.flip < 0) g.scale(-1, 1);
+    const x0 = -bx / 64 * s, y0 = -by / 64 * s;
+    if (o.bite > 0) {
+      g.beginPath();
+      g.rect(-s * 2, -s * 2, s * 4, s * 4);
+      g.arc(x0 + s * 0.8, y0 + s * 0.4, s * (0.12 + 0.3 * o.bite), 0, TAU);
+      g.clip('evenodd');
+    }
+    try { g.drawImage(rec.img, x0, y0, s, s); } catch { g.restore(); return false; }
+    g.restore();
+    return true;
+  }
+  function drawItemLabel(g, pal, label, x, y) {
+    g.save();
+    g.font = MONO(8);
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    const txt = fitText(g, label, 70);
+    g.lineJoin = 'round';
+    g.lineWidth = 3;
+    g.strokeStyle = pal.paper;
+    g.strokeText(txt, x, y);
+    g.fillStyle = pal.muted;
+    g.fillText(txt, x, y);
+    g.restore();
+  }
+  // In the hand: bottom centre (or the rig touch point) on the hand, facing the way the actor faces
+  function drawHeldItem(g, pal, hF, it, carry, sx, size, eat) {
+    if (it && it.ref) {
+      const meta = assetMeta(it.ref);
+      const touch = meta.rig && meta.rig.touch ? meta.rig.touch : null;
+      const food = eat > 0 && isFood(it.ref);
+      if (drawAssetItem(g, pal, it.ref, it.state, hF[0], hF[1] + (touch ? 0 : 3), heldSide(meta.scale, size), { at: touch || undefined, flip: sx, scale: food ? 1 - 0.6 * eat : 1, bite: food ? eat : 0 })) {
+        if (it.label) drawItemLabel(g, pal, it.label, hF[0], hF[1] + 11);
+        return;
+      }
+    }
+    drawItemCard(g, pal, hF[0], hF[1] - 4, carry, 'warn');
+  }
+  // Lying on a prop: bottom centre on (x, y). Returns the height used, or 0 when the asset is not drawable yet.
+  function drawPlacedItem(g, pal, spec, x, y) {
+    const meta = assetMeta(spec.ref);
+    const side = heldSide(meta.scale, 1);
+    const food = spec.eat > 0 && isFood(spec.ref);
+    if (!drawAssetItem(g, pal, spec.ref, spec.state, x, y, side, { scale: food ? 1 - 0.6 * spec.eat : 1, bite: food ? spec.eat : 0 })) return 0;
+    if (spec.label) drawItemLabel(g, pal, spec.label, x, y - side - 6);
+    return side + (spec.label ? 8 : 0);
+  }
+  // What a prop's item state shows: { ref, label, state, eat }, or null for the text card
+  function placedSpec(st) {
+    if (!st || st.card) return null;
+    const raw = st.item != null && st.item !== true ? String(st.item) : '';
+    let ref = st.itemRef || '';
+    if (!ref && raw) ref = ITEM_REF.test(raw) ? assetRef(raw) : matchItem(raw);
+    if (!ref) return null;
+    return { ref, label: ITEM_REF.test(raw) ? '' : raw, state: stateName(st.itemState != null ? st.itemState : st.itemstate), eat: st.itemEat || 0 };
+  }
+  // Where a tossed item is at progress k (0..1): an arc from the hand to the target
+  function flightAt(fl) {
+    const e = E.soft(fl.k), dx = fl.to[0] - fl.from[0], dy = fl.to[1] - fl.from[1];
+    const lift = Math.min(60, 0.35 * Math.hypot(dx, dy));
+    return { x: fl.from[0] + dx * e, y: fl.from[1] + dy * e - Math.sin(Math.PI * fl.k) * lift, rot: fl.k * TAU * 0.6 * (dx < 0 ? -1 : 1), alpha: Math.min(1, fl.k / 0.08) * (1 - E.soft(seg(fl.k, 0.88, 1))) };
+  }
+  function drawFlight(g, pal, fl) {
+    if (fl.k <= 0) return;
+    const p = flightAt(fl), meta = assetMeta(fl.ref);
+    if (!drawAssetItem(g, pal, fl.ref, fl.state, p.x, p.y, heldSide(meta.scale, fl.size), { at: [32, 32], rot: p.rot, alpha: p.alpha })) {
+      g.save(); g.globalAlpha *= p.alpha; drawItemCard(g, pal, p.x, p.y, fl.label || refTail(fl.ref), 'warn'); g.restore();
+    }
   }
 
   // Draw an icon reference centred at (x, y), fitted into a size x size box.
@@ -1299,7 +1545,7 @@
   }
 
   // Generic state overlays for any kind that does not render that state itself; stacked upward from the top
-  function stateOverlay(g, pal, kind, top, st, T) {
+  function stateOverlay(g, pal, kind, top, st, T, touch) {
     const native = NATIVE_STATE[kind] || [];
     const has = key => st[key] != null && st[key] !== false && !native.includes(key);
     let y = -top;
@@ -1319,8 +1565,13 @@
       y -= 16;
     }
     if ((has('filled') || has('item')) && st.filled !== false) {
-      drawItemCard(g, pal, 0, y - 15, st.item != null && st.item !== true ? String(st.item) : 'ok', 'warn');
-      y -= 28;
+      const pi = placedSpec(st);
+      const used = pi ? drawPlacedItem(g, pal, pi, touch ? touch[0] : 0, touch ? touch[1] : y) : 0;
+      if (used) y -= used + 2;
+      else {
+        drawItemCard(g, pal, 0, y - 15, st.item != null && st.item !== true ? String(st.item) : 'ok', 'warn');
+        y -= 28;
+      }
     }
     if (has('busy')) {
       for (let i = 0; i < 3; i++) {
@@ -1387,10 +1638,13 @@
         ln(g, -20, -67, -20, -56, 1.8);
         ln(g, 20, -67, 20, -56, 1.8);
         if (st.filled) {
-          rr(g, -13, -100, 26, 26, 4);
-          inkFill(g, pal.butter, 1.6);
-          g.font = MONO(9.5); g.fillStyle = pal.umber; g.textAlign = 'center';
-          g.fillText(st.item || '#7', 0, -84);
+          const pi = placedSpec(st);
+          if (!(pi && drawPlacedItem(g, pal, pi, 0, -74))) {
+            rr(g, -13, -100, 26, 26, 4);
+            inkFill(g, pal.butter, 1.6);
+            g.font = MONO(9.5); g.fillStyle = pal.umber; g.textAlign = 'center';
+            g.fillText(st.item || '#7', 0, -84);
+          }
         }
       } else if (k === 'server') {
         rr(g, -25, -88, 50, 88, 5);
@@ -1442,7 +1696,19 @@
       inkFill(g, bg, 1.7, fg);
       if (o.icon) drawIcon(g, o.icon, 0, -22, 24, fg);
     }
-    if (!custom) stateOverlay(g, pal, k, top, overlaySt, T);
+    if (!custom) {
+      // an item set on the prop lands on its rig "touch" point when it has one (else on the top surface)
+      let touch = null;
+      const rg = asset ? asset.rig : PROP_RIGS.get(k);
+      if (rg && rg.touch) {
+        if (rg.local) touch = [rg.touch[0], rg.touch[1]];
+        else {
+          const [bw, bh] = propBox(k, o);
+          touch = [(rg.touch[0] / 64 - 0.5) * bw, (asset && asset.anchor === 'center' ? -bh : -bh * 60 / 64) + (rg.touch[1] / 64) * bh];
+        }
+      }
+      stateOverlay(g, pal, k, top, overlaySt, T, touch);
+    }
     if (label) {
       g.font = `600 10px ${pal.sans}`;
       g.fillStyle = pal.muted;
@@ -1485,6 +1751,644 @@
   const SIT       = P({ hip: [-6, -38], chest: [-3, -69], head: [0, -95], kF: [22, -40], kB: [18, -40], fF: [22, -2.5], fB: [14, -2.5], hF: [16, -50], hB: [8, -48], hang: 0 });
   const WAVE      = P({ hF: [16, -128], hB: [-4, -54], head: [5, -116] });
   const POSES = { REST, CHIN, POINT, REACH, CARRY, CELEBRATE, SHRUG, TYPE_A, TYPE_B, SIT, WAVE };
+
+  // ---------- Acting kit: noise, faces, lip-sync visemes, extra poses, gaits, two-person interactions, effects ----------
+  // Seeded 2D simplex noise (own implementation of the simplex grid) for smoke, wind, flicker, fidgets and camera shake.
+  function mulberry(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a = (a + 0x6d2b79f5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function makeNoise(seed) {
+    const rnd = mulberry(seed || 1);
+    const p = Array.from({ length: 256 }, (_, i) => i);
+    for (let i = 255; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const tmp = p[i]; p[i] = p[j]; p[j] = tmp; }
+    const perm = new Uint8Array(512);
+    for (let i = 0; i < 512; i++) perm[i] = p[i & 255];
+    const GR = [[1, 1], [-1, 1], [1, -1], [-1, -1], [1, 0], [-1, 0], [0, 1], [0, -1]];
+    const F2 = 0.5 * (Math.sqrt(3) - 1), G2 = (3 - Math.sqrt(3)) / 6;
+    const corner = (x, y, gi) => {
+      let t = 0.5 - x * x - y * y;
+      if (t < 0) return 0;
+      t *= t;
+      const gr = GR[gi & 7];
+      return t * t * (gr[0] * x + gr[1] * y);
+    };
+    return (x, y) => {
+      const s = (x + y) * F2;
+      const i = Math.floor(x + s), j = Math.floor(y + s);
+      const t = (i + j) * G2;
+      const x0 = x - (i - t), y0 = y - (j - t);
+      const i1 = x0 > y0 ? 1 : 0, j1 = x0 > y0 ? 0 : 1;
+      const ii = i & 255, jj = j & 255;
+      const n = corner(x0, y0, perm[ii + perm[jj]])
+        + corner(x0 - i1 + G2, y0 - j1 + G2, perm[ii + i1 + perm[jj + j1]])
+        + corner(x0 - 1 + 2 * G2, y0 - 1 + 2 * G2, perm[ii + 1 + perm[jj + 1]]);
+      return clamp(70 * n, -1, 1);
+    };
+  }
+  const NOISE = makeNoise(20261210);
+
+  // Faces: one parameter set per expression, blended numerically (eye shape switches at the half-way point).
+  // eo eye opening, mc mouth curve (-1 frown .. 1 smile), mo mouth open, mw mouth width, by brow raise, bt brow tilt
+  // (inner ends up > 0 = worried, < 0 = angry), ba brow asymmetry, tear, blush, wav wavy mouth, lx/ly gaze bias, pu pupil.
+  const FACE0 = { eo: 1, mc: 0.25, mo: 0, mw: 1, by: 0, bt: 0, ba: 0, tear: 0, blush: 0, wav: 0, lx: 0, ly: 0, pu: 1, eye: 'dot' };
+  const FACE_KEYS = Object.keys(FACE0).filter(k => k !== 'eye');
+  const EXPRESSIONS = {
+    neutral: {},
+    happy: { mc: 1, mo: 0.22, by: 0.4, blush: 0.35 },
+    sad: { eo: 0.8, mc: -0.85, bt: 1.1, by: 0.2, ly: 0.5 },
+    angry: { eo: 0.85, mc: -0.75, bt: -1.3, by: -0.5, mw: 0.85 },
+    surprised: { eo: 1.5, mc: 0, mo: 0.9, mw: 0.5, by: 1.6, eye: 'ring' },
+    scared: { eo: 1.4, mc: -0.5, mo: 0.3, wav: 1, bt: 1.1, by: 1.2, eye: 'ring', pu: 0.6 },
+    thinking: { eo: 0.9, mc: -0.1, mw: 0.7, ba: 1, lx: -0.2, ly: -0.9 },
+    tired: { eo: 0.5, mc: -0.25, by: -0.2, bt: 0.4, ly: 0.3, eye: 'lid' },
+    love: { mc: 1, mo: 0.15, blush: 1, by: 0.3, eye: 'heart' },
+    laugh: { mc: 1, mo: 1, by: 0.6, blush: 0.45, eye: 'happy' },
+    cry: { mc: -1, mo: 0.5, wav: 0.6, bt: 1.3, by: 0.6, tear: 1, eye: 'squeeze' },
+    sleepy: { eo: 0.1, mc: 0, mo: 0.2, mw: 0.45, by: -0.3, eye: 'closed' },
+    confused: { mc: -0.15, wav: 0.8, ba: 1, lx: 0.2, ly: -0.3 },
+  };
+  const EXPRESSION_NAMES = Object.keys(EXPRESSIONS);
+  // Expression at an intensity (0..1.5): numeric fields move from neutral by that amount
+  function faceParams(name, intensity) {
+    const e = EXPRESSIONS[name] || {};
+    const k = clamp(intensity ?? 1, 0, 1.5);
+    const r = { eye: k >= 0.35 && e.eye ? e.eye : 'dot' };
+    for (const key of FACE_KEYS) r[key] = FACE0[key] + ((e[key] ?? FACE0[key]) - FACE0[key]) * k;
+    return r;
+  }
+  function blendFace(a, b, w) {
+    if (w <= 0) return a;
+    if (w >= 1) return b;
+    const r = { eye: w < 0.5 ? a.eye : b.eye };
+    for (const key of FACE_KEYS) r[key] = lerp(a[key], b[key], w);
+    return r;
+  }
+  // A blink every 2.2..5.2 s lasting 0.16 s, deterministic per actor; 0 open .. 1 closed
+  function blinkAt(T, seed) {
+    let t = 0.6 + hash(seed) * 2.4;
+    for (let i = 0; i < 400 && t + 0.16 < T; i++) t += 2.2 + hash(seed + i * 7.13) * 3;
+    return T >= t && T < t + 0.16 ? Math.sin((Math.PI * (T - t)) / 0.16) : 0;
+  }
+  const TEAR = '#60a5fa', BLUSH = '#f9a8d4', HEART = '#ef4444';
+  function heartPath(g, x, y, r) {
+    g.beginPath();
+    g.moveTo(x, y + r * 0.9);
+    g.bezierCurveTo(x - r * 1.4, y - r * 0.1, x - r * 0.7, y - r * 1.2, x, y - r * 0.45);
+    g.bezierCurveTo(x + r * 0.7, y - r * 1.2, x + r * 1.4, y - r * 0.1, x, y + r * 0.9);
+    g.closePath();
+  }
+  // Rhubarb Lip Sync's nine mouth shapes: A closed (M B P), B teeth (most consonants, EE), C open (EH), D wide (AA),
+  // E rounded (AO), F puckered (OO W), G F/V, H L, X rest
+  function drawViseme(g, v, cx, cy, ink) {
+    g.fillStyle = ink;
+    const ell = (rx, ry, dy) => { g.beginPath(); g.ellipse(cx, cy + (dy || 0), rx, ry, 0, 0, TAU); g.fill(); };
+    if (v === 'A') { ln(g, cx - 1.9, cy, cx + 1.9, cy, 1.35, ink); return; }
+    if (v === 'B') { ell(2, 0.8); ln(g, cx - 1.3, cy - 0.2, cx + 1.3, cy - 0.2, 0.5, C.paper); return; }
+    if (v === 'C') { ell(2.1, 1.35, 0.3); return; }
+    if (v === 'D') { ell(2.4, 2.1, 0.7); g.fillStyle = '#f87171'; g.beginPath(); g.ellipse(cx, cy + 1.9, 1.2, 0.6, 0, 0, TAU); g.fill(); return; }
+    if (v === 'E') { ell(1.6, 1.65, 0.4); return; }
+    if (v === 'F') { ell(1.05, 1.25, 0.3); g.beginPath(); g.ellipse(cx, cy + 0.3, 1.6, 1.8, 0, 0, TAU); g.lineWidth = 0.6; g.strokeStyle = ink; g.stroke(); return; }
+    if (v === 'G') { ln(g, cx - 1.9, cy + 0.5, cx + 1.9, cy + 0.5, 1, ink); rr(g, cx - 1.6, cy - 0.7, 3.2, 1, 0.4); g.fillStyle = C.paper; g.fill(); g.lineWidth = 0.5; g.strokeStyle = ink; g.stroke(); return; }
+    if (v === 'H') { ell(2, 1.5, 0.4); g.fillStyle = '#f87171'; g.beginPath(); g.ellipse(cx, cy - 0.4, 0.8, 0.5, 0, 0, TAU); g.fill(); }
+  }
+  // The face on an open head (local figure coordinates, facing +x): f = { p: params, blink, look: [x, y], vis, T, skin }
+  function drawFace(g, hc, hu, f, ink) {
+    const R = HEAD_RF;
+    g.save();
+    g.translate(hc[0], hc[1]);
+    g.rotate(Math.atan2(hu[1], hu[0]) + Math.PI / 2);
+    circle(g, 0, 0, R);
+    inkFill(g, f.skin || C.paper, 2.1, ink);
+    const q = f.p || FACE0;
+    const fc = ink;
+    if (q.blush > 0.02) {
+      g.save();
+      g.globalAlpha *= 0.6 * clamp(q.blush, 0, 1);
+      g.fillStyle = BLUSH;
+      g.beginPath(); g.ellipse(-2.6, 2.7, 1.8, 1.05, 0, 0, TAU); g.ellipse(7, 2.6, 1.3, 1, 0, 0, TAU); g.fill();
+      g.restore();
+    }
+    const look = f.look || [0, 0];
+    const lx = clamp(q.lx + look[0], -1, 1), ly = clamp(q.ly + look[1], -1, 1);
+    const EY = -1.5, EX = [-0.7, 4.5];
+    const open = Math.max(0, q.eo * (1 - (f.blink || 0)));
+    g.lineCap = 'round';
+    for (let i = 0; i < 2; i++) {
+      const sz = i ? 1 : 0.86; // the far eye is a little smaller (three-quarter view)
+      const cx = EX[i] + lx * 0.8, cy = EY + ly * 0.7;
+      const shape = q.eye;
+      g.fillStyle = fc; g.strokeStyle = fc;
+      if (shape === 'happy') { g.beginPath(); g.arc(cx, cy + 0.9, 1.5 * sz, Math.PI * 1.12, Math.PI * 1.88); g.lineWidth = 1.1; g.stroke(); continue; }
+      if (shape === 'closed') { g.beginPath(); g.arc(cx, cy - 0.9, 1.5 * sz, Math.PI * 0.15, Math.PI * 0.85); g.lineWidth = 1; g.stroke(); continue; }
+      if (shape === 'squeeze') {
+        const d = i ? -1 : 1;
+        strokePath(g, [[cx - d * 1.2, cy - 1.1], [cx + d * 0.9, cy], [cx - d * 1.2, cy + 1.1]], 1, fc);
+        continue;
+      }
+      if (shape === 'heart') { heartPath(g, cx, cy, 1.7 * sz); g.fillStyle = HEART; g.fill(); continue; }
+      if (open < 0.14) { ln(g, cx - 1.2 * sz, cy, cx + 1.2 * sz, cy, 0.95, fc); continue; }
+      if (shape === 'ring') {
+        g.beginPath(); g.ellipse(cx, cy, 1.95 * sz, 1.95 * sz * Math.min(1, open / 1.4), 0, 0, TAU);
+        g.fillStyle = C.paper; g.fill(); g.lineWidth = 0.75; g.stroke();
+        g.beginPath(); g.ellipse(cx + lx * 0.6, cy + ly * 0.5, 0.95 * q.pu * sz, 0.95 * q.pu * sz * Math.min(1, open / 1.4), 0, 0, TAU);
+        g.fillStyle = fc; g.fill();
+        continue;
+      }
+      const rx = 1.12 * sz, ry = 1.55 * sz * Math.min(1.2, open);
+      if (shape === 'lid') {
+        g.beginPath(); g.ellipse(cx, cy, rx, 1.55 * sz, 0, 0, Math.PI); g.fill();
+        ln(g, cx - rx - 0.4, cy, cx + rx + 0.4, cy, 0.9, fc);
+        continue;
+      }
+      g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, TAU); g.fill();
+    }
+    // brows
+    if (!f.noBrows) {
+      const by = EY - 3.1 - q.by * 1.1;
+      for (let i = 0; i < 2; i++) {
+        const cx = EX[i], inner = i ? -1 : 1, sz = i ? 1 : 0.86;
+        const lift = (i ? -0.45 : 1.2) * q.ba;
+        const yi = by - q.bt * 0.95 - lift, yo = by + q.bt * 0.35 - lift;
+        ln(g, cx - inner * 1.6 * sz, yo, cx + inner * 1.5 * sz, yi, 0.85, fc);
+      }
+    }
+    // mouth: a lip-sync shape while speaking, else the expression's mouth
+    const mx = 2.6 + lx * 0.4, my = 4.3;
+    if (f.vis && f.vis !== 'X') drawViseme(g, f.vis, mx, my, fc);
+    else {
+      const w = 4.6 * q.mw, c = q.mc, mo = q.mo;
+      const L = [mx - w / 2, my - c * 1.1], Rt = [mx + w / 2, my - c * 1.1];
+      if (mo < 0.1) {
+        if (q.wav > 0.3) {
+          const pts = [];
+          for (let i = 0; i <= 4; i++) pts.push([lerp(L[0], Rt[0], i / 4), lerp(L[1], Rt[1], i / 4) + (i % 2 ? -0.55 : 0.45) * q.wav + Math.sin((i / 4) * Math.PI) * c * 0.8]);
+          strokePath(g, pts, 1, fc);
+        } else {
+          g.beginPath(); g.moveTo(L[0], L[1]); g.quadraticCurveTo(mx, my + c * 1.7, Rt[0], Rt[1]);
+          g.lineWidth = 1.05; g.strokeStyle = fc; g.stroke();
+        }
+      } else {
+        const up = L[1] - Math.max(0, 1 - c) * mo * 2;
+        const lo = L[1] + mo * (2.4 + Math.max(0, c) * 2.2);
+        g.beginPath(); g.moveTo(L[0], L[1]); g.quadraticCurveTo(mx, up, Rt[0], Rt[1]); g.quadraticCurveTo(mx, lo, L[0], L[1]); g.closePath();
+        g.fillStyle = fc; g.fill();
+        if (mo > 0.6 && c > 0.4) { g.fillStyle = '#f87171'; g.beginPath(); g.ellipse(mx, (L[1] + lo) / 2 + mo * 0.9, w * 0.2, mo * 0.6, 0, 0, TAU); g.fill(); }
+      }
+    }
+    if (q.tear > 0.05) {
+      g.save();
+      g.globalAlpha *= clamp(q.tear, 0, 1);
+      for (let i = 0; i < 2; i++) {
+        const x0 = EX[i] + (i ? 0.6 : -0.4);
+        ln(g, x0, EY + 1.6, x0 - 0.2, EY + 6.2, 0.9, TEAR);
+        const ph = (((f.T || 0) * 1.3 + i * 0.47) % 1 + 1) % 1;
+        const y = EY + 2.5 + ph * 8;
+        g.globalAlpha *= 1 - ph * 0.6;
+        g.beginPath(); g.moveTo(x0, y - 1.3); g.quadraticCurveTo(x0 + 0.9, y + 0.3, x0, y + 0.7); g.quadraticCurveTo(x0 - 0.9, y + 0.3, x0, y - 1.3);
+        g.fillStyle = TEAR; g.fill();
+      }
+      g.restore();
+    }
+    g.restore();
+  }
+
+  // Lip-sync from text: fold Vietnamese diacritics (and the stroked d), map letters to visemes, weight vowels longer
+  // than consonants and punctuation as pauses. visemeTrack(text) -> [{ v, w }], visemeAt(track, k) -> 'A'..'H' | 'X'.
+  const VISEMES = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'X'];
+  const foldVi = s => nfc(s).toLowerCase().replace(/\u0111/g, 'd').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const VOWEL_V = { a: 'D', e: 'C', i: 'B', y: 'B', o: 'E', u: 'F' };
+  function visemeOf(ch) {
+    const c = foldVi(ch)[0] || '';
+    if (VOWEL_V[c]) return VOWEL_V[c];
+    if (c === 'w') return 'F';
+    if (/[mbp]/.test(c)) return 'A';
+    if (/[fv]/.test(c)) return 'G';
+    if (c === 'l') return 'H';
+    if (/[a-z0-9]/.test(c)) return 'B';
+    return 'X';
+  }
+  function visemeTrack(text) {
+    const s = foldVi(text);
+    const out = [];
+    const push = (v, w) => { const last = out[out.length - 1]; if (last && last.v === v) last.w += w; else out.push({ v, w }); };
+    for (let i = 0; i < s.length; i++) {
+      const c = s[i], n = s[i + 1] || '';
+      if (c === 'p' && n === 'h') { push('G', 0.6); i++; continue; }
+      if (c === 'o' && n === 'o') { push('F', 1.2); i++; continue; }
+      if (c === 'q' && n === 'u') { push('F', 0.8); i++; continue; }
+      if (VOWEL_V[c]) push(VOWEL_V[c], 1);
+      else if (/[a-z0-9]/.test(c)) push(visemeOf(c), 0.55);
+      else if (/[.,!?;:\u2026]/.test(c)) push('X', 1.4);
+      else if (/\s/.test(c)) push('X', 0.35);
+    }
+    if (!out.length || out[out.length - 1].v !== 'X') push('X', 0.3);
+    return out;
+  }
+  function visemeAt(track, k) {
+    if (!track || !track.length || k <= 0 || k >= 1) return 'X';
+    const total = track.reduce((a, b) => a + b.w, 0);
+    let acc = 0;
+    for (const t of track) { acc += t.w; if (k * total < acc) return t.v; }
+    return 'X';
+  }
+  // Rhubarb JSON ({ mouthCues: [{ start, end, value }] }) fetched once per URL; cues are relative to the beat start
+  const LIPSYNC = new Map();
+  function lipsyncCues(url) {
+    if (!url || typeof url !== 'string') return null;
+    let rec = LIPSYNC.get(url);
+    if (!rec) {
+      rec = { cues: null, failed: false };
+      LIPSYNC.set(url, rec);
+      if (typeof fetch === 'function') {
+        fetch(url).then(r => (r.ok ? r.json() : Promise.reject(new Error(String(r.status))))).then(j => {
+          const cues = (j && Array.isArray(j.mouthCues) ? j.mouthCues : []).map(c => ({ start: +c.start || 0, end: +c.end || 0, value: String(c.value || 'X').toUpperCase() }));
+          rec.cues = cues;
+          invalidateLive();
+        }, err => { rec.failed = true; console.warn('[vz-motion] lipsync JSON failed', url, err && err.message); });
+      } else rec.failed = true;
+    }
+    return rec;
+  }
+
+  // Extra poses (local figure units, facing +x, floor at y = 0)
+  const CROUCH   = P({ hip: [-4, -44], chest: [4, -73], head: [9, -98], kF: [20, -26], kB: [12, -26], hF: [-10, -56], hB: [-15, -54], hang: 0 });
+  const LAUNCH   = P({ hip: [1, -66], chest: [3, -97], head: [5, -123], fF: [3, -6], fB: [-5, -4], kF: [8, -36], kB: [2, -36], hF: [15, -132], hB: [-5, -130], hang: 0 });
+  const AIR      = P({ hip: [0, -62], chest: [3, -93], head: [6, -118], fF: [8, -30], fB: [-6, -28], kF: [22, -48], kB: [14, -44], hF: [24, -98], hB: [-12, -102], hang: 0 });
+  const LAND     = P({ hip: [-3, -46], chest: [5, -75], head: [10, -100], kF: [20, -26], kB: [12, -26], hF: [26, -72], hB: [-20, -66], hang: 0 });
+  const LIE      = P({ hip: [-2, -5], chest: [-33, -7], head: [-60, -9], fF: [54, -3], fB: [50, -3], kF: [28, -16], kB: [26, -12], hF: [-14, -4], hB: [-20, -3], hang: 0 });
+  const LIE_F    = P({ hip: [2, -5], chest: [33, -7], head: [60, -10], fF: [-54, -3], fB: [-50, -3], kF: [-26, -6], kB: [-24, -5], hF: [44, -4], hB: [40, -3], hang: 0 });
+  const SIT_FLOOR = P({ hip: [-4, -8], chest: [-2, -39], head: [2, -65], kF: [18, -28], kB: [14, -24], fF: [30, -2.5], fB: [26, -2.5], hF: [18, -30], hB: [-16, -6], hang: 0 });
+  const KNEEL    = P({ hip: [-2, -36], chest: [3, -67], head: [6, -93], fF: [17, -2.5], kF: [20, -30], fB: [-24, -2.5], kB: [-6, -2], hF: [17, -32], hB: [-2, -40], hang: 0 });
+  const BOW      = P({ hip: [-5, -58], chest: [17, -80], head: [33, -64], hF: [20, -48], hB: [14, -48], hang: 0 });
+  const WINDUP   = P({ hF: [-22, -106], hB: [12, -72], chest: [-3, -89], head: [-2, -116], hang: 0 });
+  const RECOIL   = P({ hip: [-3, -58], chest: [-10, -87], head: [-14, -112], hF: [22, -100], hB: [-6, -104], hang: 0 });
+  const LEANBACK = P({ hip: [-5, -57], chest: [-13, -86], head: [-15, -112], kF: [20, -32], kB: [8, -32], hang: 0 });
+  const STUMBLE  = P({ hip: [2, -57], chest: [-9, -86], head: [-14, -110], hF: [20, -118], hB: [-18, -112], kF: [26, -34], hang: 0 });
+  const DANCE_A  = P({ hip: [-3, -57], chest: [2, -88], head: [5, -114], hF: [18, -128], hB: [-14, -72], hang: 0 });
+  const DANCE_B  = P({ hip: [3, -57], chest: [-1, -88], head: [-2, -114], hF: [20, -66], hB: [-8, -128], hang: 0 });
+  const SNEAK    = P({ hip: [-2, -50], chest: [8, -80], head: [14, -103], kF: [24, -26], kB: [12, -26], hF: [22, -86], hB: [14, -82], hang: 0 });
+  const TIPTOE   = P({ hip: [0, -62], chest: [1, -93], head: [3, -119], hF: [14, -94], hB: [6, -92], hang: 0 });
+  const TIRED    = P({ hip: [-1, -57], chest: [6, -86], head: [13, -106], hF: [8, -46], hB: [-1, -46], hang: 0 });
+  const MARCH    = P({ chest: [0, -91], head: [0, -118] });
+  const RUN      = P({ hip: [0, -57], chest: [9, -86], head: [15, -110], hF: [16, -70], hB: [-6, -70], hang: 0 });
+  const REST_POSE = { lie: LIE, lieF: LIE_F, kneel: KNEEL, sitfloor: SIT_FLOOR };
+  // Expressions that gesture verbs bring along while they play: [expression, intensity]
+  const AUTO_FACE = { celebrate: ['laugh', 0.8], cheer: ['laugh', 0.8], shrug: ['confused', 1], think: ['thinking', 1], wave: ['happy', 0.8], eat: ['happy', 0.6], point: ['neutral', 1] };
+  const ACT_POSES = { CROUCH, LAUNCH, AIR, LAND, LIE, LIE_F, SIT_FLOOR, KNEEL, BOW, WINDUP, RECOIL, LEANBACK, STUMBLE, DANCE_A, DANCE_B, SNEAK, TIPTOE, TIRED, MARCH, RUN };
+
+  // Gaits. stride = step length factor (walk = 1), p = share of the cycle a foot is planted (< 0.5 gives a flight
+  // phase), lift = swing height, bob = body bounce, hop = both feet leave the floor together by that height.
+  // The planted foot moves backward at exactly the body speed (no sliding), the same rule as the walk cycle.
+  const GAITS = {
+    walk: null,
+    run: { stride: 1.7, vref: 150, max: 2.3, lift: 13, p: 0.34, bob: 3.2, lean: 6, kick: 0.5, arms: 'pump', pose: RUN },
+    sneak: { stride: 0.62, vref: 60, max: 1, lift: 9, p: 0.62, bob: 1.2, pose: SNEAK },
+    tiptoe: { stride: 0.5, vref: 50, max: 0.9, lift: 6, p: 0.55, bob: 1.2, heel: 4, pose: TIPTOE },
+    tired: { stride: 0.72, vref: 60, max: 1.1, lift: 3, p: 0.6, bob: 2.6, arms: 'hang', pose: TIRED },
+    limp: { stride: 0.8, vref: 70, max: 1.2, lift: 6, p: 0.5, bob: 0, limp: 4.5, arms: 'hang', pose: TIRED },
+    march: { stride: 1, vref: 110, max: 1.4, lift: 20, p: 0.5, bob: 1.4, knee: 18, arms: 'straight', pose: MARCH },
+    hop: { stride: 0.9, vref: 100, max: 1.6, lift: 13, p: 0.4, bob: 0, together: true, pose: REST },
+    skip: { stride: 1.2, vref: 120, max: 2, lift: 15, p: 0.42, bob: 7, kick: 0.4, arms: 'swing', pose: REST },
+  };
+  const GAIT_NAMES = Object.keys(GAITS);
+  const GAIT_VERBS = ['run', 'sneak', 'tiptoe', 'limp', 'march', 'hop', 'skip', 'trudge'];
+  const gaitOfVerb = v => (v === 'trudge' ? 'tired' : GAIT_VERBS.includes(v) ? v : '');
+  // Walk segment with a gait: same velocity-integrated phase as walkSeg, stride from the gait, s = the figure scale
+  function walkSegG(u, a, b, x0, x1, s, ease, gait) {
+    const G = GAITS[gait];
+    if (!G) return walkSeg(u, a, b, x0, x1, s, ease);
+    const ez = ease || E.soft;
+    const k = ez(seg(u, a, b));
+    const x = lerp(x0, x1, k);
+    const d = Math.abs(x - x0), D = Math.abs(x1 - x0);
+    const Cstep = STRIDE * 2 * (s || FS), h = 0.004;
+    const strideAt = t => G.stride * clamp((D * (ez(seg(t + h, a, b)) - ez(seg(t - h, a, b))) / (2 * h)) / G.vref, 1, G.max / G.stride);
+    const t1 = clamp(u, a, b);
+    let ph = 0;
+    if (D > 0 && t1 > a) {
+      const n = 24;
+      let kp = 0;
+      for (let i = 1; i <= n; i++) {
+        const kk = ez(seg(a + (t1 - a) * (i / n), a, b));
+        ph += (D * (kk - kp)) / (Cstep * strideAt(a + (t1 - a) * ((i - 0.5) / n)));
+        kp = kk;
+      }
+    }
+    const amp = Math.min(E.sm(seg(d, 0, 9)), E.sm(seg(D - d, 0, 9)));
+    return { x, ph, amp, k, stride: strideAt(t1), dir: Math.sign(x1 - x0) || 1, gait };
+  }
+  // Foot position in a gait cycle: planted for share p (moving back at body speed), then a lifted swing
+  function footG(ph, D, p, lift, heel, kick) {
+    const f = ((ph % 1) + 1) % 1;
+    if (f < p) return [lerp(D * p, -D * p, f / p), -(heel || 0)];
+    const k = (f - p) / (1 - p);
+    const up = Math.sin(Math.PI * k);
+    // kick: the heel flicks up behind after toe-off and the foot reaches forward before it lands (running)
+    const kx = kick ? D * kick * (-Math.sin(Math.PI * Math.min(1, k * 1.6)) * (1 - k) * 1.4 + Math.sin(Math.PI * k) * k * 0.9) : 0;
+    const ky = kick ? Math.sin(Math.PI * Math.min(1, k * 1.5)) * lift * 0.6 : 0;
+    return [lerp(-D * p, D * p, E.sm(k)) + kx, -(heel || 0) - up * lift - ky];
+  }
+  function gaitLegs(p, ws, sx, arms = true) {
+    const G = GAITS[ws.gait];
+    const amp = ws.amp;
+    if (!G || amp <= 0.005) return p;
+    const ph = ws.dir * sx < 0 ? -ws.ph : ws.ph;
+    const D = STRIDE * ws.stride;
+    const r = Object.assign({}, p);
+    const hx = p.hip[0];
+    const a = footG(ph, D, G.p, G.lift, G.heel, G.kick);
+    const b = G.together ? [a[0] - 5, a[1]] : footG(ph + 0.5, D, G.p, G.lift, G.heel, G.kick);
+    r.fF = L2(p.fF, [hx + 3 + a[0], -2.5 + a[1]], amp);
+    r.fB = L2(p.fB, [hx - 2 + b[0], -2.5 + b[1]], amp);
+    const kh = G.knee ? -32 - G.knee * Math.max(0, -a[1]) / G.lift : -32;
+    r.kF = [hx + 24, kh];
+    r.kB = [hx + 22, G.knee ? -32 - G.knee * Math.max(0, -b[1]) / G.lift : -32];
+    const f = ((ph % 1) + 1) % 1;
+    let up = (1 - Math.abs(Math.cos(ph * TAU))) * G.bob;
+    if (G.together) up = Math.max(0, -a[1]) - 0; // both feet leave together: the body rises with them
+    let dip = 0;
+    if (G.limp) dip = f >= 0.5 && f < 0.5 + G.p ? Math.sin((Math.PI * (f - 0.5)) / G.p) * G.limp : 0; // weight on the bad leg
+    const dy = (-up + dip + 1.2) * amp;
+    const lean = (G.lean || 0) * amp;
+    r.hip = [p.hip[0], p.hip[1] + dy];
+    r.chest = [p.chest[0] + lean, p.chest[1] + dy];
+    r.head = [p.head[0] + lean * 1.2, p.head[1] + dy + dip * 0.4 * amp];
+    const sw = Math.sin(ph * TAU) * amp;
+    if (!arms) {
+      r.hF = [p.hF[0] + lean, p.hF[1] + dy];
+      r.hB = [p.hB[0] + lean, p.hB[1] + dy];
+    } else if (G.arms === 'pump') {
+      // bent arms pumping on an arc: forward and up, back and down, elbows behind
+      r.hF = [r.chest[0] + 4 - sw * 16, r.chest[1] + 24 + sw * 9];
+      r.hB = [r.chest[0] + 2 + sw * 16, r.chest[1] + 24 - sw * 9];
+      r.ef = -1; r.eb = -1;
+    } else if (G.arms === 'straight' || G.arms === 'swing') {
+      const A = G.arms === 'straight' ? 19 : 14;
+      r.hF = [r.chest[0] - sw * A + 3, r.chest[1] + 38 - Math.abs(sw) * 6];
+      r.hB = [r.chest[0] + sw * A + 1, r.chest[1] + 38 - Math.abs(sw) * 6];
+    } else if (G.arms === 'hang') {
+      r.hF = [p.hF[0] - sw * 3, p.hF[1] + dy];
+      r.hB = [p.hB[0] + sw * 3, p.hB[1] + dy];
+    } else {
+      r.hF = [p.hF[0], p.hF[1] + dy];
+      r.hB = [p.hB[0], p.hB[1] + dy];
+    }
+    return r;
+  }
+
+  // Two-person interactions: the partner reacts symmetrically. gap = distance between the two actors' x while they
+  // act (scaled by their sizes); both step toward the midpoint first, then face each other.
+  const INTERACT = {
+    handshake: { gap: 46 }, hug: { gap: 24 }, 'high-five': { gap: 48 }, bow: { gap: 92 }, push: { gap: 34 }, pull: { gap: 44 },
+    dance: { gap: 60 }, 'wave-at': { gap: 0 }, talk: { gap: 0 },
+  };
+  const INTERACT_VERBS = Object.keys(INTERACT);
+  const PUSH_D = 34, PULL_D = 28;
+  // alignPair(kind, xa, xb, sa, sb) -> { xa, xb, dir, gap, mid }: where two actors stand for an interaction
+  function alignPair(kind, xa, xb, sa, sb) {
+    const I = INTERACT[kind];
+    const dir = xb >= xa ? 1 : -1;
+    if (!I || !I.gap) return { xa, xb, dir, gap: Math.abs(xb - xa), mid: (xa + xb) / 2 };
+    const gap = I.gap * ((sa || 1) + (sb || 1)) / 2;
+    if (Math.abs(Math.abs(xb - xa) - gap) <= 2) return { xa, xb, dir, gap: Math.abs(xb - xa), mid: (xa + xb) / 2 };
+    const mid = (xa + xb) / 2;
+    return { xa: mid - (dir * gap) / 2, xb: mid + (dir * gap) / 2, dir, gap, mid };
+  }
+
+  // ---------- Effects: procedural particles, pure functions of time (seek and export stay exact) ----------
+  // Weather (rain, snow, wind, fog, and confetti without an anchor) fills the screen; the others sit at an anchor
+  // point in the world. Emote marks (sweat, anger-vein, question, exclamation, zzz, hearts) sit beside a head.
+  const FX_SCREEN = ['rain', 'snow', 'wind', 'fog'];
+  const FX_LOCAL = ['smoke', 'steam', 'sparkle', 'confetti', 'dust', 'fire', 'bubbles'];
+  const FX_EMOTES = ['hearts', 'zzz', 'sweat', 'anger-vein', 'question', 'exclamation'];
+  const FX_KINDS = FX_SCREEN.concat(FX_LOCAL, FX_EMOTES);
+  const CONFETTI = ['#f87171', '#fbbf24', '#4ade80', '#60a5fa', '#a78bfa', '#f472b6'];
+  // Local effects at (x, y) canvas units (up is negative), age = seconds since the effect started, k = fade 0..1
+  function drawFxLocal(g, kind, x, y, T, age, k, amt, pal, sx) {
+    if (k <= 0.01) return;
+    const n = n0 => Math.max(1, Math.round(n0 * clamp(amt, 0.2, 4)));
+    g.save();
+    g.globalAlpha *= k;
+    if (kind === 'smoke') {
+      const N = n(7), per = 2.8;
+      for (let i = 0; i < N; i++) {
+        const a = age - (i * per) / N;
+        if (a < 0) continue;
+        const ph = (a / per) % 1;
+        const px = x + NOISE(i * 3.1, T * 0.35) * 10 * ph + ph * 10, py = y - ph * 74;
+        g.globalAlpha = k * 0.42 * (1 - ph) * Math.min(1, ph * 6);
+        circle(g, px, py, 4 + ph * 13);
+        g.fillStyle = mixColor(pal.muted, pal.paper, 0.7, '#a3a3a3');
+        g.fill();
+      }
+    } else if (kind === 'steam') {
+      const N = n(3);
+      for (let i = 0; i < N; i++) {
+        const ph = (age * 0.5 + i / N) % 1;
+        const bx = x + (i - (N - 1) / 2) * 6, by = y - 3 - ph * 22;
+        const pts = [];
+        for (let j = 0; j <= 8; j++) pts.push([bx + Math.sin(j * 0.8 + T * 3 + i) * 2.4, by - j * 2]);
+        g.globalAlpha = k * 0.75 * Math.sin(Math.PI * ph);
+        strokePath(g, pts, 1.5, pal.muted);
+      }
+    } else if (kind === 'sparkle') {
+      const N = n(7);
+      for (let i = 0; i < N; i++) {
+        const a = hash(i * 9.7) * TAU, r = 8 + hash(i * 4.3) * 20;
+        const tw = Math.max(0, Math.sin((T * 2.6 + hash(i * 2.1)) * TAU));
+        if (tw <= 0.05) continue;
+        const px = x + Math.cos(a) * r, py = y + Math.sin(a) * r * 0.7, s = 4.5 * tw;
+        g.beginPath();
+        g.moveTo(px, py - s); g.quadraticCurveTo(px, py, px + s, py); g.quadraticCurveTo(px, py, px, py + s);
+        g.quadraticCurveTo(px, py, px - s, py); g.quadraticCurveTo(px, py, px, py - s);
+        g.fillStyle = pal.butterHi; g.fill(); g.lineWidth = 0.8; g.strokeStyle = pal.amber; g.stroke();
+      }
+    } else if (kind === 'confetti') {
+      const N = n(26), per = 2.4;
+      for (let i = 0; i < N; i++) {
+        const a = (age + hash(i * 1.3) * 0.25) % per;
+        const vx = (hash(i * 3.7) - 0.5) * 150, vy = -(120 + hash(i * 5.1) * 120);
+        const px = x + vx * a + Math.sin(a * 6 + i) * 4, py = y + vy * a + 130 * a * a;
+        const flip = Math.cos(a * 9 + i);
+        g.save();
+        g.translate(px, py); g.rotate(a * 5 + i);
+        g.globalAlpha = k * clamp(1 - a / per, 0, 1) * 1.4;
+        g.fillStyle = CONFETTI[i % CONFETTI.length];
+        g.fillRect(-2.2, -1.2 * flip, 4.4, 2.4 * flip);
+        g.restore();
+      }
+    } else if (kind === 'dust') {
+      const N = n(6), per = 1.2;
+      for (let i = 0; i < N; i++) {
+        const a = (age + (i * 0.11)) % per, ph = a / per;
+        const side = i % 2 ? 1 : -1;
+        g.globalAlpha = k * 0.4 * (1 - ph);
+        circle(g, x + side * (4 + ph * 26 * (0.6 + hash(i) * 0.6)), y - 3 - ph * 7 * hash(i * 2.2), 3 + ph * 8);
+        g.fillStyle = mixColor(pal.woodDk, pal.paper, 0.8, '#dccab0');
+        g.fill();
+      }
+    } else if (kind === 'fire') {
+      const lay = [['#f97316', 1], ['#fbbf24', 0.66], ['#fef3c7', 0.36]];
+      const N = n(3);
+      for (let j = 0; j < N; j++) {
+        const ox = (j - (N - 1) / 2) * 7;
+        for (const [col, s] of lay) {
+          const h = (20 + NOISE(j * 5.3, T * 4) * 6) * s, w = 6 * s + 1;
+          const sway = NOISE(j * 2.9 + 9, T * 3) * 3 * s;
+          g.beginPath();
+          g.moveTo(x + ox - w, y);
+          g.quadraticCurveTo(x + ox - w * 1.1, y - h * 0.55, x + ox + sway, y - h);
+          g.quadraticCurveTo(x + ox + w * 1.1, y - h * 0.55, x + ox + w, y);
+          g.closePath();
+          g.fillStyle = col; g.fill();
+        }
+      }
+      for (let i = 0; i < n(6); i++) {
+        const ph = (age * 0.8 + hash(i * 3.3)) % 1;
+        g.globalAlpha = k * (1 - ph);
+        circle(g, x + NOISE(i, T) * 8, y - 14 - ph * 40, 1.1);
+        g.fillStyle = '#fb923c'; g.fill();
+      }
+    } else if (kind === 'bubbles') {
+      const N = n(8);
+      for (let i = 0; i < N; i++) {
+        const ph = (age * 0.45 + hash(i * 6.1)) % 1;
+        g.globalAlpha = k * Math.sin(Math.PI * ph) * 0.9;
+        circle(g, x + Math.sin(T * 3 + i * 2) * 5 + (hash(i) - 0.5) * 20, y - ph * 60, 2 + hash(i * 7) * 3);
+        g.lineWidth = 1; g.strokeStyle = pal.info; g.stroke();
+      }
+    } else drawEmote(g, kind, x, y, T, age, k, pal, sx || 1);
+    g.restore();
+  }
+  // Manga emote marks next to a head at (hx, hy); sx = the way the actor faces
+  function drawEmote(g, kind, hx, hy, T, age, k, pal, sx) {
+    const pop = E.back(clamp(age / 0.35, 0, 1));
+    if (kind === 'sweat') {
+      const x = hx - sx * 10, y = hy - 4 + (age % 1.4) * 3;
+      g.save(); g.translate(x, y); g.scale(pop, pop);
+      g.beginPath(); g.moveTo(0, -5); g.quadraticCurveTo(3.6, 1, 0, 3); g.quadraticCurveTo(-3.6, 1, 0, -5);
+      g.fillStyle = '#bfdbfe'; g.fill(); g.lineWidth = 1.1; g.strokeStyle = '#3b82f6'; g.stroke();
+      g.restore();
+    } else if (kind === 'anger-vein') {
+      const s = pop * (1 + 0.14 * Math.sin(T * 11));
+      g.save(); g.translate(hx + sx * 9, hy - 11); g.scale(s, s);
+      for (let i = 0; i < 4; i++) {
+        g.save(); g.rotate((i * Math.PI) / 2 + 0.785);
+        g.beginPath(); g.moveTo(1.4, -3.6); g.quadraticCurveTo(1.4, -1.4, 3.6, -1.4);
+        g.lineWidth = 1.6; g.strokeStyle = '#dc2626'; g.stroke();
+        g.restore();
+      }
+      g.restore();
+    } else if (kind === 'question' || kind === 'exclamation') {
+      const q = kind === 'question';
+      const bob = q ? Math.sin(T * 4) * 1.5 : 0;
+      g.save(); g.translate(hx + sx * 11, hy - 20 + bob); g.scale(pop, pop); g.rotate(q ? 0.15 * sx : 0);
+      g.font = `800 16px ${C.sans}`; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+      g.lineWidth = 3; g.strokeStyle = pal.paper; g.strokeText(q ? '?' : '!', 0, 0);
+      g.fillStyle = q ? pal.accent : pal.redInk; g.fillText(q ? '?' : '!', 0, 0);
+      if (!q) for (const a of [-0.9, 0.9]) ln(g, Math.sin(a) * 8, -14 + Math.cos(a) * 2, Math.sin(a) * 11, -17 + Math.cos(a) * 2, 1.2, pal.redInk);
+      g.restore();
+    } else if (kind === 'zzz') {
+      for (let i = 0; i < 3; i++) {
+        const ph = (age * 0.45 + i / 3) % 1;
+        g.save();
+        g.globalAlpha *= Math.sin(Math.PI * ph);
+        g.font = `700 ${6 + ph * 7}px ${C.sans}`; g.fillStyle = pal.accent; g.textAlign = 'center';
+        g.fillText('z', hx + sx * (7 + ph * 16), hy - 10 - ph * 24);
+        g.restore();
+      }
+    } else if (kind === 'hearts') {
+      for (let i = 0; i < 3; i++) {
+        const ph = (age * 0.5 + i / 3) % 1;
+        g.save();
+        g.globalAlpha *= Math.sin(Math.PI * ph);
+        heartPath(g, hx + sx * 6 + Math.sin(T * 3 + i * 2) * 4 + (i - 1) * 6, hy - 12 - ph * 26, 2.6 + ph * 1.6);
+        g.fillStyle = HEART; g.fill();
+        g.restore();
+      }
+    }
+  }
+  // Weather across the whole view (screen pixels): V = { cw, ch, gy } with gy = the ground line
+  function drawFxScreen(g, kind, V, T, k, amt, pal) {
+    if (k <= 0.01) return;
+    const n = n0 => Math.max(1, Math.round(n0 * clamp(amt, 0.2, 4)));
+    const { cw, gy } = V;
+    g.save();
+    g.globalAlpha *= k;
+    if (kind === 'rain') {
+      g.strokeStyle = pal.dark ? 'rgba(190,205,230,0.55)' : 'rgba(110,140,180,0.55)';
+      g.lineWidth = 1.2; g.lineCap = 'round';
+      g.beginPath();
+      for (let i = 0, N = n(120); i < N; i++) {
+        const ph = (T * (1.4 + hash(i * 2.3) * 0.6) + hash(i * 3.1)) % 1;
+        const y = -20 + ph * (gy + 24), x = hash(i * 1.7) * (cw + 80) - 40 - ph * 30;
+        const L = 9 + hash(i * 4.4) * 8;
+        g.moveTo(x, y); g.lineTo(x - L * 0.18, y + L);
+      }
+      g.stroke();
+      g.lineWidth = 1;
+      for (let i = 0, N = n(28); i < N; i++) {
+        const ph = (T * 2.1 + hash(i * 5.7)) % 1;
+        g.globalAlpha = k * (1 - ph) * 0.6;
+        g.beginPath(); g.ellipse(hash(i * 8.1) * cw, gy + 2 + hash(i * 2.9) * 10, 1 + ph * 6, 0.5 + ph * 1.6, 0, 0, TAU); g.stroke();
+      }
+    } else if (kind === 'snow') {
+      for (let i = 0, N = n(80); i < N; i++) {
+        const ph = (T * (0.09 + hash(i * 2.3) * 0.08) + hash(i * 3.1)) % 1;
+        const y = -10 + ph * (gy + 16), x = ((hash(i * 1.7) * (cw + 60) + NOISE(i * 0.7, T * 0.3) * 26 + T * 6) % (cw + 60)) - 30;
+        circle(g, x, y, 1.2 + hash(i * 6.6) * 1.9);
+        g.fillStyle = 'rgba(255,255,255,0.95)'; g.fill();
+        g.lineWidth = 0.6; g.strokeStyle = 'rgba(110,130,165,0.45)'; g.stroke();
+      }
+    } else if (kind === 'wind') {
+      g.strokeStyle = pal.dark ? 'rgba(220,225,235,0.55)' : 'rgba(90,100,120,0.45)';
+      g.lineWidth = 1.3;
+      for (let i = 0, N = n(8); i < N; i++) {
+        const ph = (T * (0.5 + hash(i * 3.3) * 0.4) + hash(i * 1.9)) % 1;
+        const x = -140 + ph * (cw + 280), y = 20 + hash(i * 7.1) * gy * 0.85;
+        g.globalAlpha = k * Math.sin(Math.PI * ph);
+        g.beginPath(); g.moveTo(x - 70, y);
+        g.bezierCurveTo(x - 35, y - 5, x - 10, y + 5, x + 10, y - 2);
+        g.arc(x + 10, y - 7, 5, Math.PI / 2, -Math.PI * 0.9, true);
+        g.stroke();
+        const lx = x - 30 + Math.sin(T * 6 + i) * 6, ly = y + 14 + Math.sin(T * 4 + i) * 6;
+        g.save(); g.translate(lx, ly); g.rotate(T * 5 + i);
+        g.beginPath(); g.ellipse(0, 0, 3.4, 1.6, 0, 0, TAU); g.fillStyle = '#86b58f'; g.fill();
+        g.restore();
+      }
+    } else if (kind === 'fog') {
+      for (let i = 0, N = n(6); i < N; i++) {
+        const span = cw + 400;
+        const x = ((hash(i * 2.7) * span + T * (6 + hash(i) * 10)) % span) - 200;
+        const y = gy - 10 - hash(i * 4.1) * gy * 0.45;
+        const rx = 150 + hash(i * 3.9) * 110, ry = 34 + hash(i * 5.3) * 26;
+        const gr = g.createRadialGradient(x, y, 0, x, y, rx);
+        const c0 = pal.dark ? '200,210,225' : '255,255,255';
+        gr.addColorStop(0, `rgba(${c0},0.42)`); gr.addColorStop(1, `rgba(${c0},0)`);
+        g.fillStyle = gr;
+        g.save(); g.translate(x, y); g.scale(1, ry / rx); g.translate(-x, -y);
+        g.beginPath(); g.arc(x, y, rx, 0, TAU); g.fill();
+        g.restore();
+      }
+    } else if (kind === 'confetti') {
+      for (let i = 0, N = n(70); i < N; i++) {
+        const ph = (T * (0.16 + hash(i * 2.3) * 0.1) + hash(i * 3.1)) % 1;
+        const x = hash(i * 1.7) * cw + Math.sin(T * 2 + i) * 12, y = -10 + ph * (gy + 10);
+        g.save(); g.translate(x, y); g.rotate(T * 3 + i);
+        g.fillStyle = CONFETTI[i % CONFETTI.length];
+        g.fillRect(-3, -1.6 * Math.cos(T * 7 + i), 6, 3.2 * Math.cos(T * 7 + i));
+        g.restore();
+      }
+    }
+    g.restore();
+  }
 
   // ---------- 6 Built-in Living Engineering Presets (Zero-Slip stick-scene Craft) ----------
   const PRESETS = {
@@ -1782,25 +2686,38 @@
 
   // ---------- Declarative Choreography DSL: tokenizer, parser and line-numbered warnings ----------
   const ACTIONS = new Map(); // custom verbs from VZ.registerMotionAction: name -> { pose?, draw?, bubble? }
-  const BUILTIN_VERBS = ['walk', 'grab', 'place', 'toss', 'point', 'reach', 'eat', 'type', 'say', 'think', 'shrug', 'celebrate', 'cheer', 'wave', 'sit', 'stand', 'tween', 'mount', 'ride', 'dismount', 'drive'];
-  const STATEFUL = new Set(['walk', 'grab', 'place', 'toss', 'tween', 'state', 'camera', 'sit', 'stand', 'receive', 'reach', 'eat', 'mount', 'ride', 'dismount', 'drive']);
-  const PREFIX_VERBS = ['tween', 'state', 'drive', 'ride', 'mount', 'dismount']; // "<verb> <id> ..." form
+  const MOVE_VERBS = ['run', 'sneak', 'tiptoe', 'limp', 'march', 'hop', 'skip', 'trudge', 'jump', 'climb', 'fall', 'getup', 'kneel', 'lie', 'sit-floor'];
+  const ACT_VERBS = ['handshake', 'hug', 'high-five', 'bow', 'push', 'pull', 'give', 'take', 'carry', 'dance', 'talk', 'nod', 'listen', 'cry', 'laugh'];
+  const BUILTIN_VERBS = ['walk', 'grab', 'place', 'toss', 'point', 'reach', 'eat', 'type', 'say', 'think', 'shrug', 'celebrate', 'cheer', 'wave', 'sit', 'stand', 'tween', 'mount', 'ride', 'dismount', 'drive'].concat(MOVE_VERBS, ACT_VERBS);
+  const VERB_ALIAS = { 'get-up': 'getup', 'highfive': 'high-five', 'high5': 'high-five', 'lie-down': 'lie', 'sitfloor': 'sit-floor', 'wave-at': 'wave', 'tip-toe': 'tiptoe', 'shake-hands': 'handshake' };
+  const STATEFUL = new Set(['walk', 'grab', 'place', 'toss', 'tween', 'state', 'camera', 'sit', 'stand', 'receive', 'reach', 'eat', 'mount', 'ride', 'dismount', 'drive',
+    'run', 'sneak', 'tiptoe', 'limp', 'march', 'hop', 'skip', 'trudge', 'jump', 'climb', 'fall', 'getup', 'kneel', 'lie', 'sit-floor',
+    'handshake', 'hug', 'high-five', 'bow', 'push', 'pull', 'give', 'take', 'carry', 'face', 'fx', 'time', 'set', 'light', 'sfx']);
+  const PREFIX_VERBS = ['tween', 'state', 'drive', 'ride', 'mount', 'dismount', 'face']; // "<verb> <id> ..." form
+  // Scene directives: "<directive> ..." with a range ("1..4 : fx rain"), one time ("3.0 : set park") or no time (whole scene)
+  const DIRECTIVES = ['fx', 'time', 'set', 'light', 'sfx'];
+  const TIMES = ['day', 'dusk', 'night'];
+  const CAMERA_MODES = ['follow', 'closeup', 'shake', 'dolly', 'letterbox'];
+  const AUTO_LEN = { set: 1, time: 1.5, light: 0.3, sfx: 0, face: 0.35, camera: 0.8 }; // one-time beats last this long
   const PROP_VERBS = ['state', 'tween', 'drive'];
   const AIMED = new Set(['point', 'reach', 'grab', 'place', 'toss', 'type', 'eat']); // the hand goes to the target
   const STEPPING = new Set(['reach', 'grab', 'place', 'type', 'eat']);          // ...and the actor steps closer
-  const ID_TARGET_VERBS = new Set(['mount', 'drive', 'dismount', 'sit']);       // "lan mount bike": bare id = target
+  const ID_TARGET_VERBS = new Set(['mount', 'drive', 'dismount', 'sit', 'handshake', 'hug', 'high-five', 'bow', 'push', 'pull', 'give', 'take', 'dance', 'talk', 'climb', 'wave']); // "lan mount bike": bare id = target
+  const VERB_WORDS = { fall: ['forward', 'back'], wave: ['back'], bow: ['back'], jump: ['flip'] }; // bare flag words a verb accepts
   const NO_BUBBLE = new Set(['grab', 'place', 'toss', 'tween', 'receive']);
   const EASES = { soft: E.soft, io: E.io, back: E.back, lin: E.lin, linear: E.lin, in: E.in, out: E.out, out3: E.out3, sm: E.sm };
   const TWEEN_KEYS = ['x', 'y', 'scale', 'opacity', 'rot', 'z'];
   const CAMERA_KEYS = ['zoom', 'x', 'y'];
-  const ACTOR_ATTRS = ['label', 'tone', 'color', 'size', 'z', 'face', 'y'];
+  const ACTOR_ATTRS = ['label', 'tone', 'color', 'size', 'z', 'face', 'y', 'skin'];
   const ACTOR_FLAGS = ['bot', 'hat'];
   const PROP_ATTRS = ['kind', 'label', 'tone', 'icon', 'src', 'color', 'w', 'h', 'z', 'y', 'face'];
-  const STATE_KEYS = ['hot', 'busy', 'open', 'lit', 'count', 'filled', 'item', 'off', 'active', 'pull', 'keep'];
-  const KEYWORDS = ['dur', 'width', 'label', 'actor', 'prop'];
+  const STATE_KEYS = ['hot', 'busy', 'open', 'lit', 'count', 'filled', 'item', 'itemstate', 'card', 'off', 'active', 'pull', 'keep'];
+  const NAME_KEYS = ['state', 'itemstate', 'gait', 'with', 'lipsync'];
+  const KEYWORDS = ['dur', 'width', 'label', 'actor', 'prop', 'face', 'exaggerate', 'principles', 'time', 'vignette', 'typewriter', 'set', 'fx', 'light', 'sfx', 'camera'];
   const NUM_RE = '-?(?:\\d+(?:\\.\\d+)?|\\.\\d+)';
   const COORD = new RegExp(`^(${NUM_RE})(?:,(${NUM_RE}))?$`);
   const TIME = /^(\d+(?:\.\d+)?|\.\d+)\s*\.\.\s*(\d+(?:\.\d+)?|\.\d+)\s*:\s*(.*)$/;
+  const TIME1 = /^(\d+(?:\.\d+)?|\.\d+)\s*:\s*(.*)$/; // one time: "3.0 : set park"
   const TOKEN = /([A-Za-z_][\w-]*)=(?:"([^"]*)"|'([^']*)'|(\S+))|"([^"]*)"|\(([^)]*)\)|(->)|(\S+)/g;
 
   // Optimal-string-alignment distance (a swapped pair of letters costs 1) for "did you mean" hints
@@ -1872,7 +2789,8 @@
   // parseMotionDSL(text) -> { dur, width, label, actors, props, beats, warnings }
   // Never drops a line silently: every line it cannot use becomes a warning { line, text, reason, hint, message }.
   function parseMotionDSL(raw) {
-    const out = { dur: 6, width: 460, label: '', actors: [], props: [], beats: [], warnings: [] };
+    const out = { dur: 6, width: 460, label: '', actors: [], props: [], beats: [], warnings: [],
+      face: 'simple', exaggerate: 1, principles: true, time: 'day', vignette: 0, typewriter: true };
     const warn = (line, text, reason, hint) => out.warnings.push(makeWarning(line, text, reason, hint));
     const pending = [], loose = [];
     const declared = new Map();
@@ -1919,6 +2837,22 @@
         return;
       }
       if ((m = line.match(/^label\s*:\s*(.+)$/i))) { out.label = m[1].replace(/^["']|["']$/g, '').trim(); return; }
+      // Film headers: face: simple|none, exaggerate: 0..2, principles: on|off, time: day|dusk|night, vignette: 0..1,
+      // typewriter: on|off
+      if ((m = line.match(/^(face|exaggerate|principles|time|vignette|typewriter)\s*:\s*(.*)$/i))) {
+        const key = m[1].toLowerCase(), v = m[2].trim().toLowerCase();
+        if (key === 'face') { if (v === 'none' || v === 'simple') out.face = v; else warn(n, line, 'face needs simple or none', suggest(v, ['simple', 'none'])); }
+        else if (key === 'time') { if (TIMES.includes(v)) out.time = v; else warn(n, line, `time needs ${TIMES.join('|')}`, suggest(v, TIMES)); }
+        else if (key === 'principles' || key === 'typewriter') {
+          if (/^(on|yes|true)$/.test(v)) out[key] = true; else if (/^(off|no|false)$/.test(v)) out[key] = false; else warn(n, line, `${key} needs on or off`);
+        } else {
+          const num = parseFloat(v);
+          const [lo, hi] = key === 'exaggerate' ? [0, 2] : [0, 1];
+          if (!Number.isFinite(num)) warn(n, line, `${key} needs a number ${lo}..${hi}`);
+          else { out[key] = clamp(num, lo, hi); if (out[key] !== num) warn(n, line, `${key} clamped to ${out[key]} (allowed ${lo}..${hi})`); }
+        }
+        return;
+      }
 
       if ((m = line.match(/^actor\b\s*(.*)$/i))) {
         const toks = tokenize(m[1]);
@@ -1942,7 +2876,12 @@
               if (typeof v !== 'number') warn(n, line, 'z needs a depth lane number 0..2');
               else a.z = clamp(v, 0, 2);
             } else if (tk.k === 'y') a.y = typeof v === 'number' ? Math.max(0, v) : a.y;
-            else if (tk.k === 'face') a.face = /^(left|-1|l)$/i.test(String(tk.v)) ? -1 : 1;
+            else if (tk.k === 'face') {
+              // face= is the facing (left|right) or the face style (simple|none)
+              const fv = String(tk.v).toLowerCase();
+              if (fv === 'none' || fv === 'simple') a.faceStyle = fv;
+              else a.face = /^(left|-1|l)$/i.test(fv) ? -1 : 1;
+            } else if (tk.k === 'skin') a.skin = String(tk.v);
             else warn(n, line, `unknown actor attribute "${tk.k}"`, suggest(tk.k, ACTOR_ATTRS));
             continue;
           }
@@ -1978,7 +2917,7 @@
               else p.z = clamp(v, 0, 2);
             } else if (tk.k === 'y') p.y = typeof v === 'number' ? Math.max(0, v) : p.y;
             else if (tk.k === 'face') p.face = /^(left|-1|l)$/i.test(String(tk.v)) ? -1 : 1;
-            else { p.attrs[tk.k] = v; p.state0[tk.k] = v; extra.push(tk.k); }
+            else { const vv = NAME_KEYS.includes(tk.k) ? String(tk.v) : v; p.attrs[tk.k] = vv; p.state0[tk.k] = vv; extra.push(tk.k); }
             continue;
           }
           if (tk.t === 'word' && /^[a-z][\w-]*$/i.test(low)) { p.state0[low] = true; extra.push(low); continue; }
@@ -2012,6 +2951,10 @@
       }
 
       if ((m = line.match(TIME))) { pending.push({ n, line, t0: parseFloat(m[1]), t1: parseFloat(m[2]), body: m[3] }); return; }
+      if ((m = line.match(TIME1))) { pending.push({ n, line, t0: parseFloat(m[1]), t1: null, once: true, body: m[2] }); return; }
+      // a directive with no time applies to the whole scene: "set park time=night", "fx rain", "camera follow lan"
+      const w0 = line.split(/\s+/)[0].toLowerCase();
+      if (DIRECTIVES.includes(w0) || w0 === 'camera' || (w0 === 'face' && /^face\s+[\w-]+\s+[a-z]/i.test(line))) { pending.push({ n, line, t0: 0, t1: null, whole: true, body: line }); return; }
       loose.push({ n, line });
     });
 
@@ -2027,14 +2970,98 @@
       else warn(n, line, 'unrecognised line', suggest(first, KEYWORDS));
     }
 
+    // Scene directives (fx, time, set, light, sfx): each becomes a beat on a pseudo actor of that name
+    const directive = (pb, hl, rest) => {
+      const { n, line } = pb;
+      const b = { t0: pb.t0, t1: pb.t1, actor: hl, action: hl, target: '', text: '', tone: 'accent', args: {}, line: n, lineText: line };
+      const words = rest.filter(t => t.t === 'word');
+      const extra = t => warn(n, line, `unexpected "${t.raw}" ignored`);
+      if (hl === 'time') {
+        const v = (words[0] && words[0].v || '').toLowerCase();
+        if (!TIMES.includes(v)) { warn(n, line, `time needs ${TIMES.join('|')}`, suggest(v, TIMES)); return null; }
+        b.args.mode = v;
+        rest.filter(t => t !== words[0]).forEach(extra);
+      } else if (hl === 'set') {
+        if (!words[0]) { warn(n, line, 'set needs a set id, e.g. "set hanoi-old-quarter-street time=night"'); return null; }
+        b.args.id = words[0].v.replace(/^set:/i, '');
+        for (const t of rest) {
+          if (t === words[0]) continue;
+          if (t.t === 'kv' && t.k === 'time') {
+            const v = String(t.v).toLowerCase();
+            if (TIMES.includes(v)) b.args.time = v; else warn(n, line, `time needs ${TIMES.join('|')}`, suggest(v, TIMES));
+          } else extra(t);
+        }
+      } else if (hl === 'light') {
+        const id = words[0] && words[0].v;
+        if (!id || ids.get(id) !== 'prop') { warn(n, line, id ? `unknown prop "${id}"` : 'light needs a prop id, e.g. "light lamp on"', suggest(id || '', out.props.map(p => p.id))); return null; }
+        const v = (words[1] && words[1].v || 'on').toLowerCase();
+        if (v !== 'on' && v !== 'off') { warn(n, line, 'light needs on or off', suggest(v, ['on', 'off'])); return null; }
+        // a shortcut for "state <prop> lit on keep": the item's lit / on state SVG, and a glow at dusk and night
+        return { t0: b.t0, t1: b.t1, actor: id, action: 'state', target: '', text: '', tone: 'accent', args: { lit: v === 'on', on: v === 'on', keep: true }, line: n, lineText: line, light: true };
+      } else if (hl === 'sfx') {
+        const st = rest.find(t => t.t === 'str') || words.find(t => !/^at$/i.test(t.v) && !COORD.test(t.v));
+        if (!st) { warn(n, line, 'sfx needs a sound name or URL, e.g. sfx "door-knock" at 2.5'); return null; }
+        b.args.src = st.v;
+        for (let j = 0; j < rest.length; j++) {
+          const t = rest[j];
+          if (t === st) continue;
+          if (t.t === 'word' && /^at$/i.test(t.v) && rest[j + 1] && COORD.test(rest[j + 1].v)) { b.t0 = b.t1 = parseFloat(rest[j + 1].v); j++; continue; }
+          if (t.t === 'kv' && t.k === 'volume' && typeof value(t.v) === 'number') { b.args.volume = clamp(value(t.v), 0, 1); continue; }
+          extra(t);
+        }
+        b.t1 = b.t0;
+      } else if (hl === 'fx') {
+        const kind = (words[0] && words[0].v || '').toLowerCase();
+        if (!FX_KINDS.includes(kind)) { warn(n, line, kind ? `unknown fx "${kind}" (${FX_KINDS.join('|')})` : `fx needs a kind (${FX_KINDS.join('|')})`, suggest(kind, FX_KINDS)); return null; }
+        b.args.kind = kind;
+        for (let j = 0; j < rest.length; j++) {
+          const t = rest[j];
+          if (t === words[0]) continue;
+          const low = t.t === 'word' ? t.v.toLowerCase() : '';
+          if (low === 'at' && rest[j + 1] && COORD.exec(rest[j + 1].v || '')) {
+            const mm = COORD.exec(rest[j + 1].v);
+            b.args.at = [parseFloat(mm[1]), mm[2] != null ? parseFloat(mm[2]) : 0]; j++; continue;
+          }
+          if (low === 'on' && rest[j + 1] && rest[j + 1].t === 'word') {
+            const id = rest[j + 1].v;
+            if (!ids.has(id)) warn(n, line, `unknown actor or prop "${id}"`, suggest(id, allIds)); else b.args.on = id;
+            j++; continue;
+          }
+          if (t.t === 'kv' && t.k === 'amount') {
+            const v = value(t.v);
+            if (typeof v !== 'number') warn(n, line, 'amount needs a number 0.2..4'); else b.args.amount = clamp(v, 0.2, 4);
+            continue;
+          }
+          extra(t);
+        }
+        if (FX_EMOTES.includes(kind) && !b.args.on && !b.args.at) warn(n, line, `fx ${kind} needs "on <actor>" (or "at x,y")`);
+      }
+      return b;
+    };
+
     for (const pb of pending) {
       const { n, line } = pb;
-      if (!(pb.t1 > pb.t0)) { warn(n, line, `end time ${pb.t1} must be after start ${pb.t0}`); continue; }
       const toks = tokenize(pb.body);
       const head = toks[0];
       if (!head || head.t !== 'word') { warn(n, line, 'missing "who verb" after the time range'); continue; }
       let who = head.v, verb = '', rest;
       const hl = who.toLowerCase();
+      if (pb.t1 == null) {
+        // one time ("3.0 : set park") or no time (whole scene): fx, follow, shake and letterbox last to the end
+        const sub = toks[1] && toks[1].t === 'word' ? toks[1].v.toLowerCase() : '';
+        const toEnd = hl === 'fx' || (hl === 'camera' && (sub === 'follow' || sub === 'shake' || sub === 'closeup'));
+        if (pb.whole && !toEnd) pb.t1 = pb.t0;
+        else pb.t1 = toEnd ? Math.max(out.dur, pb.t0 + 0.5) : pb.t0 + (AUTO_LEN[hl] ?? 0.6);
+        pb.toEnd = toEnd;
+      }
+      const instant = pb.t1 === pb.t0 && (DIRECTIVES.includes(hl) || hl === 'camera' || hl === 'face');
+      if (!(pb.t1 > pb.t0) && !instant) { warn(n, line, `end time ${pb.t1} must be after start ${pb.t0}`); continue; }
+      if (DIRECTIVES.includes(hl) && !ids.has(who)) {
+        const b = directive(pb, hl, toks.slice(1));
+        if (b) { if (pb.toEnd) b.toEnd = true; out.beats.push(b); }
+        if (b && b.action === 'set' && b.args.time) out.beats.push(Object.assign({}, b, { actor: 'time', action: 'time', args: { mode: b.args.time } }));
+        continue;
+      }
       if (hl === 'camera' && !ids.has(who)) { verb = 'camera'; rest = toks.slice(1); }
       else if (PREFIX_VERBS.includes(hl) && !ids.has(who)) {
         const idt = toks[1];
@@ -2045,18 +3072,46 @@
         if (!vt || vt.t !== 'word') { warn(n, line, `missing verb after "${who}"`, suggest(who, ['camera', 'tween', 'state'])); continue; }
         verb = vt.v.toLowerCase(); rest = toks.slice(2);
       }
+      if (VERB_ALIAS[verb]) verb = VERB_ALIAS[verb];
       if (verb !== 'camera' && !ids.has(who)) { warn(n, line, `unknown actor or prop "${who}"`, suggest(who, allIds)); continue; }
       const kindOf = ids.get(who);
       if (kindOf === 'prop' && !PROP_VERBS.includes(verb)) { warn(n, line, `prop "${who}" only accepts state or tween (or drive), not "${verb}"`, suggest(verb, PROP_VERBS)); continue; }
       if (verb === 'ride') verb = 'mount';
       if (kindOf === 'actor' && verb === 'state') { warn(n, line, `state applies to props; "${who}" is an actor`); continue; }
-      if (kindOf === 'actor' && !BUILTIN_VERBS.includes(verb) && !ACTIONS.has(verb)) {
+      if (kindOf === 'actor' && verb !== 'face' && !BUILTIN_VERBS.includes(verb) && !ACTIONS.has(verb)) {
         warn(n, line, `unknown verb "${verb}"`, suggest(verb, BUILTIN_VERBS.concat([...ACTIONS.keys()])));
         continue;
       }
       const beat = { t0: pb.t0, t1: pb.t1, actor: verb === 'camera' ? 'camera' : who, action: verb, target: '', text: '', tone: 'accent', args: {}, line: n, lineText: line };
+      if (pb.toEnd) beat.toEnd = true;
       const freeArgs = verb === 'state' || ACTIONS.has(verb);
-      for (let j = 0; j < rest.length; j++) {
+      let restStart = 0;
+      if (verb === 'camera' && rest[0] && rest[0].t === 'word' && CAMERA_MODES.includes(rest[0].v.toLowerCase())) {
+        // camera follow <actor> | closeup <actor> | shake [amount] | dolly x= zoom= | letterbox [on|off|0..1]
+        const mode = rest[0].v.toLowerCase();
+        beat.args.mode = mode;
+        restStart = 1;
+        const nx = rest[1];
+        if (mode === 'follow' || mode === 'closeup') {
+          if (!nx || nx.t !== 'word' || ids.get(nx.v) !== 'actor') { warn(n, line, `camera ${mode} needs an actor id`, suggest(nx && nx.v || '', out.actors.map(a => a.id))); continue; }
+          beat.target = nx.v; restStart = 2;
+        } else if (mode === 'shake' && nx && nx.t === 'word' && COORD.test(nx.v)) { beat.args.amount = clamp(parseFloat(nx.v), 0, 30); restStart = 2; }
+        else if (mode === 'letterbox') {
+          const v = nx && nx.t === 'word' ? nx.v.toLowerCase() : 'on';
+          beat.args.amount = v === 'off' ? 0 : COORD.test(v) ? clamp(parseFloat(v), 0, 1) : 1;
+          if (nx && nx.t === 'word') restStart = 2;
+        }
+      }
+      if (verb === 'face') {
+        // face <actor> <expression> [intensity]
+        const ex = rest[0] && rest[0].t === 'word' ? rest[0].v.toLowerCase() : '';
+        if (!EXPRESSIONS[ex]) { warn(n, line, ex ? `unknown expression "${ex}" (${EXPRESSION_NAMES.join('|')})` : `face needs an expression (${EXPRESSION_NAMES.join('|')})`, suggest(ex, EXPRESSION_NAMES)); continue; }
+        beat.args.expr = ex;
+        restStart = 1;
+        if (rest[1] && rest[1].t === 'word' && COORD.test(rest[1].v)) { beat.args.k = clamp(parseFloat(rest[1].v), 0, 1.5); restStart = 2; }
+      }
+      if (verb === 'carry' && rest[0] && rest[0].t === 'word' && ids.get(rest[0].v) === 'prop') { beat.args.prop = rest[0].v; restStart = 1; }
+      for (let j = restStart; j < rest.length; j++) {
         const tk = rest[j];
         if (tk.t === 'arrow') {
           const nt = rest[j + 1];
@@ -2069,15 +3124,23 @@
           beat.tone = (tk.v.trim().split(/[\s,]+/)[0] || 'accent').toLowerCase();
           checkTone(beat.tone, n, line);
         } else if (tk.t === 'kv') {
-          beat.args[tk.k] = value(tk.v, tk.quoted);
+          // a state name stays a name: state=on is "on", not the boolean true
+          beat.args[tk.k] = NAME_KEYS.includes(tk.k) ? String(tk.v) : value(tk.v, tk.quoted);
         } else if (tk.t === 'word' && tk.v === ':') {
           continue;
         } else if (tk.t === 'word' && ID_TARGET_VERBS.has(verb) && !beat.target && (ids.has(tk.v) || ((verb === 'drive' || verb === 'dismount') && COORD.test(tk.v)))) {
           beat.target = tk.v;
+        } else if (tk.t === 'word' && ITEM_VERBS.has(verb) && /^card$/i.test(tk.v)) {
+          beat.args.card = true;
+        } else if (tk.t === 'word' && ITEM_VERBS.has(verb) && ITEM_REF.test(tk.v)) {
+          if (beat.args.item != null) warn(n, line, `extra item "${tk.v}" ignored (one item per beat)`);
+          else beat.args.item = tk.v;
         } else if (tk.t === 'word' && verb === 'mount' && /^as$/i.test(tk.v)) {
           continue;
         } else if (tk.t === 'word' && verb === 'mount' && /^passenger$/i.test(tk.v)) {
           beat.args.passenger = true;
+        } else if (tk.t === 'word' && VERB_WORDS[verb] && VERB_WORDS[verb].includes(tk.v.toLowerCase())) {
+          beat.args[tk.v.toLowerCase()] = true;
         } else if (tk.t === 'word' && freeArgs && /^[a-z][\w-]*$/i.test(tk.v)) {
           beat.args[tk.v.toLowerCase()] = true;
         } else {
@@ -2088,7 +3151,26 @@
         warn(n, line, `unknown target "${beat.target}"`, suggest(beat.target, allIds));
         beat.target = '';
       }
-      const keys = verb === 'tween' ? TWEEN_KEYS : verb === 'camera' ? CAMERA_KEYS : null;
+      const camMode = verb === 'camera' && beat.args.mode && beat.args.mode !== 'dolly';
+      const keys = verb === 'tween' ? TWEEN_KEYS : verb === 'camera' ? (camMode ? null : CAMERA_KEYS) : null;
+      if (camMode) {
+        for (const k of Object.keys(beat.args)) {
+          if (['mode', 'amount', 'ease'].includes(k)) continue;
+          if (k === 'zoom' && typeof beat.args.k !== 'number' && typeof beat.args.zoom === 'number') continue;
+          if (k === 'y' && typeof beat.args.y === 'number') continue;
+          warn(n, line, `unknown camera ${beat.args.mode} key "${k}"`, suggest(k, ['zoom', 'y', 'ease'])); delete beat.args[k];
+        }
+      }
+      if (beat.args.gait != null) {
+        const gn = String(beat.args.gait).toLowerCase();
+        if (!GAIT_NAMES.includes(gn)) { warn(n, line, `unknown gait "${gn}" (${GAIT_NAMES.join('|')})`, suggest(gn, GAIT_NAMES)); delete beat.args.gait; } else beat.args.gait = gn;
+      }
+      if (['handshake', 'hug', 'high-five', 'push', 'pull', 'give', 'take'].includes(verb) && ids.get(beat.target) !== 'actor') {
+        warn(n, line, `${verb} needs another actor, e.g. "${who} ${verb} -> ${(out.actors.find(a => a.id !== who) || { id: 'bob' }).id}"`); continue;
+      }
+      if (verb === 'carry' && !beat.args.prop) { warn(n, line, `carry needs a prop, e.g. "${who} carry crate -> 200 with=bob"`); continue; }
+      if (verb === 'carry' && beat.args.with != null && ids.get(String(beat.args.with)) !== 'actor') { warn(n, line, `unknown actor "${beat.args.with}" in with=`, suggest(String(beat.args.with), out.actors.map(a => a.id))); delete beat.args.with; }
+      if (verb === 'give') beat.action = 'place';
       if (keys) {
         let any = false;
         for (const [k, v] of Object.entries(beat.args)) {
@@ -2168,6 +3250,11 @@
 
   function compileDSLScene(spec) {
     const props = spec.props || [], actors = spec.actors || [];
+    // Film settings: faces, the animation principles, exaggeration and the typewriter (the element can override per frame)
+    const cfg = { faceOn: spec.face !== 'none', prin: spec.principles !== false, ex: spec.exaggerate ?? 1, tw: spec.typewriter !== false };
+    const cfg0 = Object.assign({}, cfg);
+    const faceOn = a => !a.bot && (a.faceStyle ? a.faceStyle === 'simple' : cfg.faceOn);
+    const pairEvents = [], carryEvents = [], pairOf = new Map();
     const propById = new Map(props.map(p => [p.id, p]));
     const actorById = new Map(actors.map(a => [a.id, a]));
     const beats = (spec.beats || []).map((b, i) => Object.assign({ args: {}, text: '', target: '', tone: 'accent' }, b, { _i: i }))
@@ -2217,6 +3304,15 @@
       for (const b of propBeats.get(p.id) || []) {
         if (T < b.t0) break;
         const drive = b.action === 'drive';
+        if (b.action === 'carried') {
+          // carried: lifted at 20-32% of the beat, moved 32-86% (eased like the carriers' walk), set down by 98%
+          const ev = carryInfo(b.ev), kc = T >= b.t1 ? 1 : seg(T, b.t0, b.t1);
+          const x0 = v.x;
+          v.x = lerp(x0, ev.tx, E.soft(seg(kc, 0.32, 0.86)));
+          v.y += CARRY_LIFT * E.soft(seg(kc, 0.2, 0.32)) * (1 - E.soft(seg(kc, 0.86, 0.98)));
+          v.odo += Math.abs(v.x - x0);
+          continue;
+        }
         if (b.action !== 'tween' && !drive) continue;
         const k = T >= b.t1 ? 1 : easeOf(b)(seg(T, b.t0, b.t1));
         const x0 = v.x;
@@ -2507,25 +3603,133 @@
         placeEvents.push({ t: lerp(b.t0, b.t1, k0 + (1 - k0) * 0.65), prop, actor, from: a, beat: b, item: null });
       }
     }
+    // The item a hand-off / placement carries: the beat's own (text or asset), else what the giver holds
     const itemOf = ev => {
-      if (ev.item == null) {
-        ev.item = '';
-        ev.item = ev.beat.text || evalActor(ev.from, ev.beat.t0 - 1e-4, false, 0).carry || 'ok';
+      if (ev.item == null || ev._r !== ITEMS.ready) {
+        ev._r = ITEMS.ready;
+        ev.item = { label: 'ok', ref: '', state: '' };
+        const own = beatItem(ev.beat);
+        if (own.ref || own.label) ev.item = own;
+        else {
+          const st = evalActor(ev.from, ev.beat.t0 - 1e-4, false, 0);
+          ev.item = st.ci && st.ci.ref ? st.ci : { label: st.carry || 'ok', ref: '', state: '' };
+        }
       }
       return ev.item;
     };
+    // The placed item of a prop at time T: { ev, d, eat } or null. A placed asset leaves the prop when a later
+    // "grab -> prop" without an item of its own takes it, or when an "eat -> prop" has finished a food item.
+    const grabsOn = new Map(), eatsOn = new Map();
+    for (const bl of actorBeats.values()) for (const b of bl) {
+      if (!b.target || !propById.has(b.target)) continue;
+      const m = b.action === 'grab' ? grabsOn : b.action === 'eat' ? eatsOn : null;
+      if (m) { if (!m.has(b.target)) m.set(b.target, []); m.get(b.target).push(b); }
+    }
+    function propItem(pid, T) {
+      let cur = null;
+      for (const e of placeEvents) if (e.prop === pid && T >= e.t && (!cur || e.t >= cur.t)) cur = e;
+      if (!cur) return null;
+      const d = itemOf(cur);
+      if (!d.ref) return { ev: cur, d, eat: 0 };
+      for (const b of grabsOn.get(pid) || []) {
+        const own = beatItem(b), tt = lerp(b.t0, b.t1, 0.55);
+        if (tt > cur.t && T >= tt && ((!own.ref && !own.label) || own.ref === d.ref)) return null;
+      }
+      let eat = 0;
+      if (isFood(d.ref)) {
+        for (const b of eatsOn.get(pid) || []) {
+          if (b.t0 < cur.t) continue;
+          if (T >= b.t1) return null;
+          if (T > b.t0) eat = seg(T, b.t0, b.t1);
+        }
+      }
+      return { ev: cur, d, eat };
+    }
+    // take -> giver: the reverse hand-off (the giver holds the item out, the taker takes it at 60% of the beat)
+    for (const a of actors) {
+      for (const b of actorBeats.get(a.id)) {
+        if (b.action !== 'take' || !actorById.has(b.target)) continue;
+        placeEvents.push({ t: lerp(b.t0, b.t1, 0.6), prop: null, actor: a.id, from: actorById.get(b.target), beat: b, item: null, take: true });
+      }
+    }
+    // Two-person interactions: the partner gets a mirrored "_pair" beat; carry with=<actor> gives the helper a "_carry" beat
+    for (const a of actors) {
+      for (const b of actorBeats.get(a.id)) {
+        if (ACTIONS.has(b.action) && !STATEFUL.has(b.action)) continue; // a registered custom verb wins
+        const other = b.target && actorById.get(b.target);
+        const kind = !other || other === a ? '' : b.action === 'wave' ? 'wave-at' : b.action === 'say' || b.action === 'talk' ? 'talk' : INTERACT[b.action] ? b.action : '';
+        if (kind) pairEvents.push({ kind, a, p: other, beat: b, t0: b.t0, t1: b.t1, al: null });
+        if (b.action === 'carry' && propById.has(b.args.prop)) {
+          const ev = { a, p: b.args.with != null ? actorById.get(String(b.args.with)) || null : null, prop: propById.get(b.args.prop), beat: b, t0: b.t0, t1: b.t1, tx: null, side: null };
+          carryEvents.push(ev);
+          propBeats.get(ev.prop.id).push({ t0: b.t0, t1: b.t1, action: 'carried', ev, args: {}, text: '' });
+          propBeats.get(ev.prop.id).sort((u, v) => u.t0 - v.t0);
+        }
+      }
+    }
     actorList = new Map(actors.map(a => {
       const rec = placeEvents.filter(e => e.actor === a.id).map(e => ({ t0: e.t, t1: e.t, action: 'receive', ev: e, args: {}, text: '' }));
-      return [a.id, actorBeats.get(a.id).concat(rec).sort((u, v) => u.t0 - v.t0)];
+      const gone = placeEvents.filter(e => e.take && e.from === a).map(e => ({ t0: e.t, t1: e.t, action: 'giveup', ev: e, args: {}, text: '' }));
+      const pr = pairEvents.filter(e => e.p === a).map(e => ({ t0: e.t0, t1: e.t1, action: '_pair', ev: e, args: {}, text: '' }));
+      const cr = carryEvents.filter(e => e.p === a).map(e => ({ t0: e.t0, t1: e.t1, action: '_carry', ev: e, args: {}, text: '' }));
+      return [a.id, actorBeats.get(a.id).concat(rec, gone, pr, cr).sort((u, v) => u.t0 - v.t0)];
     }));
+    // Where two actors stand for an interaction: computed once from their places just before it starts
+    function pairAlign(ev) {
+      if (ev.al) return ev.al;
+      ev.al = { xa: ev.a.x, xb: ev.p.x, dir: ev.p.x >= ev.a.x ? 1 : -1, xa0: ev.a.x, xb0: ev.p.x, fa: 0, pending: true };
+      const pa = evalActor(ev.a, ev.t0 - 1e-4, true, 0), pb = evalActor(ev.p, ev.t0 - 1e-4, true, 0);
+      const al = alignPair(ev.kind, pa.x, pb.x, sizeOf(ev.a), sizeOf(ev.p));
+      const d = Math.max(Math.abs(al.xa - pa.x), Math.abs(al.xb - pb.x));
+      Object.assign(al, { xa0: pa.x, xb0: pb.x, fa: d > 2 ? clamp(d / (d + 90), 0.2, 0.55) : 0 });
+      ev.al = al;
+      return al;
+    }
+    // carry: where the prop goes and which side each carrier holds
+    const CARRY_LIFT = 24;
+    function carryInfo(ev) {
+      if (ev.tx != null) return ev;
+      ev.tx = ev.prop.x;
+      const g0 = propGeom(ev.prop, ev.t0 - 1e-4, 3);
+      ev.px0 = g0.x; ev.py0 = g0.y;
+      const m = COORD.exec(ev.beat.target || '');
+      if (m) ev.tx = parseFloat(m[1]);
+      else if (ev.beat.target) { const r = resolveTarget(ev.beat.target, g0.x, ev.t0, 2); if (r) ev.tx = r.x; else ev.tx = g0.x; } else ev.tx = g0.x;
+      const ax = evalActor(ev.a, ev.t0 - 1e-4, true, 3).x;
+      ev.side = Math.sign(ax - g0.x) || -1;
+      ev.w = propBox(ev.prop.kind, ev.prop)[0];
+      ev.h = topOf(ev.prop);
+      return ev;
+    }
 
+    for (const e of pairEvents) pairOf.set(e.beat, e);
+    // How a say / talk beat speaks: its viseme track, grapheme count and speaking time R (the typewriter's time too)
+    function speechOf(b) {
+      const url = typeof b.args.lipsync === 'string' ? b.args.lipsync : '';
+      const rec = url ? lipsyncCues(url) : null;
+      if (b._sp && b._sp.cues === (rec && rec.cues)) return b._sp;
+      const text = b.text || (b.action === 'talk' ? 'ba la ma na ta pa la' : '');
+      const n = graphemes(nfc(b.text || '')).length;
+      const dur = Math.max(0.1, b.t1 - b.t0);
+      let R = b.action === 'talk' && !b.text ? dur * 0.95 : clamp(n * 0.065, 0.35, dur * 0.8);
+      const cues = rec && rec.cues && rec.cues.length ? rec.cues : null;
+      if (cues) R = Math.min(dur, Math.max(...cues.map(c => c.end)));
+      b._sp = { track: visemeTrack(text), n, R, cues };
+      return b._sp;
+    }
+    const cueAt = (cues, u) => { for (const c of cues) if (u >= c.start && u < c.end) return VISEMES.includes(c.value) ? c.value : 'X'; return 'X'; };
     function evalActor(a, T, posOnly, depth, env) {
       const pal = (env && env.pal) || C;
       let x = a.x, y = a.y || 0, z = a.z || 0, sx = a.face || 1, pose = REST, carry = '', scale = 1, opacity = 1;
+      let ci = null, eatK = 0, flight = null; // the carried item { label, ref, state } (ref '' = text card), eating progress, a tossed item in the air
       let seated = false, ws = null, waveK = 0, poseSet = false, bub = null;
       let mnt = null, trans = null, aim = null, look = null;
+      // acting state: a floor pose that holds (lie, lieF, kneel, sit-floor), squash, the face, the mouth, effects
+      let rest = null, sq = 0, vis = '', verbFace = null, lastLoco = null, activeEnd = -1, busy = false, startSt = null;
+      let danceSt = null, jumpSt = null, climbSt = null, fallSt = null, getSt = null, restSt = null, carrySt = null, pairSt = null, listenSt = null;
+      let baseFace = faceOn(a) ? faceParams('neutral', 1) : null, faceBeat = null, baseName = 'neutral';
       const size = sizeOf(a);
-      const fx = [], draws = [];
+      const fx = [], draws = [], emotes = [];
       const offBeats = new Set(); // "stand" beats that got this actor off a prop
       for (const b of (actorList && actorList.get(a.id)) || actorBeats.get(a.id) || []) {
         if (T < b.t0) break;
@@ -2533,22 +3737,110 @@
         const k = seg(T, b.t0, b.t1), arc = Math.sin(k * Math.PI);
         const act = b.action;
         let kk = k; // gesture progress after an optional step closer
-        if (act === 'walk') {
+        if (act !== 'receive' && act !== 'giveup' && act !== 'face') { if (done) activeEnd = Math.max(activeEnd, b.t1); else busy = true; }
+        const gaitN = act === 'walk' ? b.args.gait || '' : gaitOfVerb(act);
+        if (act === 'walk' || gaitN) {
           if (!mnt) {
             const d = resolveTarget(b.target, x, b.t1, depth) || { x, y: null };
             const dy = d.y == null ? y : d.y;
+            rest = null;
             if (done) {
               if (d.x !== x) sx = d.x > x ? 1 : -1;
+              if (d.x !== x) lastLoco = { t: b.t1, v: Math.abs(d.x - x) / Math.max(0.2, b.t1 - b.t0), dir: d.x > x ? 1 : -1 };
               x = d.x; y = dy;
             } else {
-              ws = walkSeg(T, b.t0, b.t1, x, d.x, undefined, b.args.ease ? easeOf(b) : undefined);
+              ws = gaitN && gaitN !== 'walk' ? walkSegG(T, b.t0, b.t1, x, d.x, FS * size, b.args.ease ? easeOf(b) : undefined, gaitN)
+                : walkSeg(T, b.t0, b.t1, x, d.x, undefined, b.args.ease ? easeOf(b) : undefined);
               if (d.x !== x) sx = ws.dir;
               y = lerp(y, dy, ws.k);
               x = ws.x;
-              pose = carry ? CARRY : REST;
+              pose = carry ? CARRY : gaitN && GAITS[gaitN] ? GAITS[gaitN].pose : REST;
               poseSet = true;
+              if (T - b.t0 < 0.22) startSt = { age: T - b.t0 }; // anticipation: a small counter-lean as the walk starts
             }
           }
+        } else if (act === 'jump' && !mnt) {
+          // anticipation crouch, take-off, an arc to the target (a platform lands on its top), landing
+          const d = b.target ? resolveTarget(b.target, x, b.t1, depth) || { x, y: null } : { x, y: null };
+          const tx = d.x, ty = d.y == null ? y : d.y;
+          rest = null;
+          if (tx !== x) sx = tx > x ? 1 : -1;
+          const ka = cfg.prin ? 0.22 : 0.1, kl = 0.8;
+          if (done) { x = tx; y = ty; } else {
+            const kair = seg(k, ka, kl);
+            const h = typeof b.args.h === 'number' ? clamp(b.args.h, 0, 160) : clamp(Math.abs(tx - x) * 0.16 + 14, 16, 46);
+            jumpSt = { k, ka, kl, kair, t0: b.t0, t1: b.t1 };
+            x = lerp(x, tx, kair);
+            y = lerp(y, ty, ty > y ? E.out(kair) : E.in(kair)) + h * Math.sin(Math.PI * kair);
+          }
+        } else if (act === 'climb' && !mnt && propById.has(b.target)) {
+          // walk to the near edge, hands on it, pull up, step onto the top
+          const p = propById.get(b.target), geo = propGeom(p, b.t0, depth);
+          const w = propBox(p.kind, p)[0], top = geo.y + topOf(p);
+          const dir = geo.x >= x ? 1 : -1;
+          const edge = geo.x - dir * (w / 2 + 9 * size), onX = geo.x - dir * Math.max(0, w / 2 - 16);
+          rest = null;
+          if (done) { x = onX; y = top; sx = dir; } else if (k < 0.32) {
+            ws = walkSeg(T, b.t0, b.t0 + (b.t1 - b.t0) * 0.32, x, edge);
+            x = ws.x; sx = ws.dir; pose = REST; poseSet = true;
+          } else {
+            const kc = seg(k, 0.32, 1);
+            climbSt = { kc, edge: [edge + dir * 9 * size, -top], dir };
+            x = lerp(edge, onX, E.soft(seg(kc, 0.5, 0.85)));
+            y = lerp(y, top, E.soft(seg(kc, 0.12, 0.7)));
+            sx = dir;
+          }
+        } else if (act === 'fall' && !mnt) {
+          // stumble, fall onto the back (or the front with "forward"), stay down until getup / stand
+          const fwd = !!b.args.forward;
+          if (b.target) {
+            const d = resolveTarget(b.target, x, b.t1, depth);
+            if (d) { if (d.x !== x) sx = d.x > x ? 1 : -1; x = lerp(x, d.x, E.out(done ? 1 : seg(k, 0, 0.55))); }
+          }
+          if (done || k >= 0.62) rest = fwd ? 'lieF' : 'lie';
+          if (!done) fallSt = { k, fwd, tImpact: lerp(b.t0, b.t1, 0.62) };
+          else fallSt = { k: 1, fwd, tImpact: lerp(b.t0, b.t1, 0.62) };
+        } else if ((act === 'getup' || (act === 'stand' && rest)) && !mnt) {
+          if (done) { getSt = null; rest = null; } else { getSt = { k, from: rest || 'kneel' }; }
+          if (act === 'stand') offBeats.add(b);
+        } else if ((act === 'kneel' || act === 'lie' || act === 'sit-floor') && !mnt) {
+          const mode = act === 'sit-floor' ? 'sitfloor' : act;
+          if (done) { rest = mode; restSt = null; } else { restSt = { mode, k, from: rest }; }
+        } else if ((act === 'carry' || act === '_carry') && !mnt) {
+          const ev = act === 'carry' ? carryEvents.find(e => e.beat === b) : b.ev;
+          if (ev) {
+            carryInfo(ev);
+            const side = act === 'carry' ? ev.side : -ev.side;
+            const off = ev.w / 2 + 11 * size, dur = b.t1 - b.t0;
+            const gx0 = ev.px0 + side * off, gx1 = ev.tx + side * off;
+            rest = null;
+            if (done) { x = gx1; sx = -side; } else {
+              if (k < 0.2) { ws = walkSeg(T, b.t0, b.t0 + dur * 0.2, x, gx0); x = ws.x; sx = Math.abs(gx0 - x) > 3 ? ws.dir : -side; } else if (k < 0.32) { x = gx0; sx = -side; } else if (k < 0.86) { ws = walkSeg(T, b.t0 + dur * 0.32, b.t0 + dur * 0.86, gx0, gx1); x = ws.x; sx = -side; } else { x = gx1; sx = -side; }
+              pose = REST; poseSet = true;
+              carrySt = { ev, side, k };
+            }
+          }
+        } else if ((act === '_pair' || pairOf.has(b)) && !mnt) {
+          // both actors step to their places (alignPair), face each other, then act; push / pull move the partner
+          const ev = act === '_pair' ? b.ev : pairOf.get(b);
+          const al = pairAlign(ev);
+          const isA = act !== '_pair';
+          const x1 = isA ? al.xa : al.xb, dur = b.t1 - b.t0;
+          const faceTo = isA ? al.dir : -al.dir;
+          let disp = 0, r0 = 0, r1 = 0;
+          if (ev.kind === 'push' && !isA) { disp = al.dir * PUSH_D; r0 = 0.45; r1 = 0.75; }
+          if (ev.kind === 'pull') { disp = -al.dir * (isA ? 10 : PULL_D); r0 = 0.35; r1 = 0.8; }
+          if (al.gap || disp) rest = null;
+          if (done) { x = x1 + disp; if (al.gap) sx = faceTo; } else if (k < al.fa) {
+            ws = walkSeg(T, b.t0, b.t0 + dur * al.fa, x, x1);
+            x = ws.x; sx = ws.dir; pose = REST; poseSet = true;
+          } else {
+            const ta = b.t0 + dur * (al.fa + (1 - al.fa) * r0), tb = b.t0 + dur * (al.fa + (1 - al.fa) * r1);
+            if (disp && T > ta) { ws = walkSeg(T, ta, tb, x1, x1 + disp, undefined, E.out3); x = ws.x; } else x = x1;
+            if (al.gap || ev.kind === 'wave-at' || ev.kind === 'talk') sx = faceTo;
+            if (!isA) pairSt = { ev, isA, k: seg(k, al.fa, 1), b };
+          }
+          if (isA && !done && k >= al.fa) pairSt = { ev, isA, k: seg(k, al.fa, 1), b };
         } else if (act === 'tween') {
           const kk2 = done ? 1 : easeOf(b)(k);
           if (!mnt) {
@@ -2595,9 +3887,9 @@
         }
         if (done && trans && (seatBeat(b) || act === 'dismount' || offBeats.has(b))) trans = null;
         // reach, grab, place and type step closer first when the target is out of reach
-        if (STEPPING.has(act) && !mnt && !trans) {
+        if ((STEPPING.has(act) || act === 'take') && !mnt && !trans) {
           const tid = act === 'place' ? b.target || b._prop || b._actor : b.target;
-          const at0 = tid ? aimTarget(tid, act, x, y, size, b.t0, depth, a, { cx: x, z, scale }) : null;
+          const at0 = tid ? aimTarget(tid, act === 'take' ? 'grab' : act, x, y, size, b.t0, depth, a, { cx: x, z, scale }) : null;
           const dx = at0 ? stepFor(x, y, size, at0.hand) : 0;
           if (dx) {
             const te = b.t0 + (b.t1 - b.t0) * STEP_K;
@@ -2630,44 +3922,136 @@
             if (typeof custom.draw === 'function') draws.push({ fn: custom.draw, k, ctx });
           }
         } else if (act === 'receive') {
-          carry = itemOf(b.ev);
+          ci = itemOf(b.ev); carry = carryStr(ci, 'ok');
+        } else if (act === 'giveup') {
+          carry = ''; ci = null;
+        } else if (act === 'take') {
+          face();
+          if (!done && kk > 0.4) verbFace = { name: 'happy', k: 0.6, w: Math.sin(kk * Math.PI) };
+        } else if (act === 'face') {
+          // a face holds after its beat (the range is the blend time); explicit faces bring their manga mark along
+          const tgt = faceParams(b.args.expr, (b.args.k ?? 1) * (0.75 + 0.25 * cfg.ex));
+          if (baseFace) baseFace = done ? tgt : blendFace(baseFace, tgt, E.soft(k));
+          if (done || k >= 0.5) baseName = b.args.expr;
+          faceBeat = b;
+          const mark = { angry: 'anger-vein', scared: 'sweat', sleepy: 'zzz', surprised: 'exclamation', confused: 'question', love: 'hearts' }[b.args.expr];
+          const hold = Math.max(b.t1 - b.t0, 1.8);
+          if (mark && !b.args.quiet && T < b.t0 + hold) emotes.push({ kind: mark, age: T - b.t0, k: 1 - E.soft(seg(T, b.t0 + hold - 0.3, b.t0 + hold)) });
+        } else if (act === 'jump') {
+          if (!done && jumpSt) {
+            const { ka, kl, kair } = jumpSt;
+            if (k < ka) pose = mix(REST, CROUCH, E.soft(k / ka) * (0.6 + 0.4 * Math.min(1, cfg.ex)));
+            else if (k < kl) pose = kair < 0.18 ? mix(CROUCH, LAUNCH, E.out(kair / 0.18)) : kair < 0.7 ? mix(LAUNCH, AIR, E.soft(seg(kair, 0.18, 0.5))) : mix(AIR, LAUNCH, E.soft(seg(kair, 0.7, 1)) * 0.7);
+            else pose = mix(LAND, REST, E.soft(seg(k, kl + 0.05, 1)));
+            poseSet = true;
+            if (cfg.prin) {
+              sq = -0.16 * cfg.ex * Math.sin(Math.PI * seg(kair, 0, 0.25)) + 0.3 * cfg.ex * Math.sin(Math.PI * seg(k, kl, kl + 0.14));
+              if (k >= kl) { const tl = lerp(jumpSt.t0, jumpSt.t1, kl), xx = x, yy = -y; fx.push(g => drawFxLocal(g, 'dust', xx, yy, T, T - tl, 1 - seg(T - tl, 0.6, 1.2), 0.8, pal, sx)); }
+            }
+            verbFace = { name: k < kl && k >= ka ? 'surprised' : 'happy', k: 0.6, w: Math.min(1, k * 5, (1 - k) * 4) };
+          }
+        } else if (act === 'climb') {
+          if (!done && climbSt) {
+            const kc = climbSt.kc;
+            pose = kc < 0.75 ? mix(REST, CROUCH, Math.sin(Math.PI * Math.min(1, kc / 0.75)) * 0.8) : mix(CROUCH, REST, E.soft(seg(kc, 0.75, 1)) * 0.2 + 0.8 * E.soft(seg(kc, 0.75, 1)));
+            poseSet = true;
+            const w = E.soft(seg(kc, 0, 0.15)) * (1 - E.soft(seg(kc, 0.6, 0.85)));
+            aim = { act: 'reach', at: { hand: climbSt.edge }, w, b, both: true };
+            verbFace = { name: 'thinking', k: 0.4, w };
+          }
+        } else if (act === 'fall') {
+          if (fallSt && !done) {
+            const fk = fallSt.k, lie = fallSt.fwd ? LIE_F : LIE;
+            const stumble = fallSt.fwd ? mix(REST, REACH, 0.8) : STUMBLE;
+            if (fk < 0.3) pose = mix(REST, stumble, E.soft(fk / 0.3));
+            else if (fk < 0.62) pose = mix(stumble, lie, E.in(seg(fk, 0.3, 0.62)));
+            else pose = lie;
+            if (fk < 0.3) pose = Object.assign({}, pose, { hF: [pose.hF[0] + Math.sin(T * 22) * 5, pose.hF[1]], hB: [pose.hB[0] - Math.sin(T * 22) * 5, pose.hB[1]] });
+            poseSet = true;
+            if (cfg.prin && fk >= 0.62) sq = 0.22 * cfg.ex * Math.sin(Math.PI * seg(T - fallSt.tImpact, 0, 0.18));
+          }
+          if (fallSt && T >= fallSt.tImpact && T - fallSt.tImpact < 1.2) {
+            const ti = fallSt.tImpact, xx = x + (fallSt.fwd ? 1 : -1) * sx * 24 * FS * size, yy = -y;
+            fx.push(g => drawFxLocal(g, 'dust', xx, yy, T, T - ti, 1 - seg(T - ti, 0.7, 1.2), 1, pal, sx));
+          }
+          if (!done) verbFace = { name: fallSt && fallSt.k < 0.62 ? 'surprised' : 'sad', k: 0.9, w: 1 };
+          else if (T - b.t1 < 1.5) verbFace = { name: 'sad', k: 0.6, w: 1 - seg(T - b.t1, 1, 1.5) };
+        } else if (act === 'getup' || (act === 'stand' && getSt && offBeats.has(b))) {
+          if (getSt && !done) {
+            const from = getSt.from, g = getSt.k;
+            const keys = from === 'lie' || from === 'lieF' ? [[0, from === 'lie' ? LIE : LIE_F], [0.35, SIT_FLOOR], [0.62, KNEEL], [0.82, CROUCH], [1, REST]]
+              : from === 'sitfloor' ? [[0, SIT_FLOOR], [0.45, KNEEL], [0.75, CROUCH], [1, REST]] : [[0, KNEEL], [0.55, CROUCH], [1, REST]];
+            pose = seq(g, keys); poseSet = true;
+          }
+        } else if (act === 'kneel' || act === 'lie' || act === 'sit-floor') {
+          if (restSt && !done) {
+            const target = restSt.mode === 'lie' ? LIE : restSt.mode === 'kneel' ? KNEEL : SIT_FLOOR;
+            pose = restSt.mode === 'lie' ? seq(restSt.k, [[0, REST], [0.5, SIT_FLOOR], [1, LIE]]) : mix(REST, target, E.soft(restSt.k));
+            poseSet = true;
+          }
+          if (act === 'lie' && T >= b.t1 - 0.2) verbFace = { name: 'sleepy', k: 1, w: 1 };
+        } else if (act === 'nod' || act === 'listen') {
+          face();
+          if (!done) listenSt = { w: Math.min(1, k * 5, (1 - k) * 5), t0: b.t0 };
+        } else if (act === 'cry' || act === 'laugh') {
+          if (!done) {
+            verbFace = { name: act, k: 1, w: Math.min(1, k * 4, (1 - k) * 4) };
+            const shake = act === 'laugh' ? Math.abs(Math.sin(T * 14)) * 2.2 : Math.sin(T * 9) * 0.8;
+            pose = Object.assign({}, act === 'cry' ? mix(REST, TIRED, 0.6) : REST, {});
+            pose.head = [pose.head[0], pose.head[1] + shake]; pose.chest = [pose.chest[0], pose.chest[1] + shake * 0.6];
+            if (act === 'cry') { pose.hF = mix(REST, CHIN, 0.9).hF; }
+            poseSet = true;
+          }
         } else if (act === 'grab') {
           face();
-          if (done) carry = b.text || '#1';
+          // no item of its own: take what is lying on the target prop (a placed asset), else a plain "#1" card
+          let gi = beatItem(b);
+          if (!gi.ref && !gi.label && b.target && propById.has(b.target)) { const pi = propItem(b.target, lerp(b.t0, b.t1, 0.55) - 1e-4); if (pi && pi.d.ref) gi = pi.d; }
+          if (done) { ci = gi; carry = carryStr(gi, '#1'); }
           else {
             const w = Math.sin(kk * Math.PI);
             pose = mix(REST, REACH, w); poseSet = true;
-            if (kk > 0.5) carry = b.text || '#1';
+            if (kk > 0.5) { ci = gi; carry = carryStr(gi, '#1'); }
             if (at) aim = { act, at, w, b };
           }
         } else if (act === 'place') {
           const ptx = at ? at.hand[0] : b._prop ? propGeom(propById.get(b._prop), b.t0).x : b._actor ? evalActor(actorById.get(b._actor), b.t0, true, depth + 1).x : null;
           if (ptx != null && ptx !== x && !mnt) sx = ptx > x ? 1 : -1;
-          if (done) carry = '';
+          const pown = beatItem(b);
+          if (!done && !carry && pown.ref && T < lerp(b.t0, b.t1, 0.65)) { ci = pown; carry = carryStr(pown, ''); } // an asset named on the beat is in the hand until it lands
+          if (done) { carry = ''; ci = null; }
           else if (at) {
             const w = kk < 0.65 ? E.soft(kk / 0.65) : 1 - E.soft(seg(kk, 0.65, 1));
             pose = mix(CARRY, REACH, w); poseSet = true;
-            if (kk > 0.65) carry = '';
+            if (kk > 0.65) { carry = ''; ci = null; }
             aim = { act, at, w, b };
             const sp = at.hand, kp = seg(kk, 0.55, 1);
             fx.push(g => sparks(g, sp[0], sp[1] - 6, kp, 15, 5, pal.greenInk));
           } else {
             pose = mix(CARRY, REACH, k); poseSet = true;
-            if (k > 0.65) carry = '';
+            if (k > 0.65) { carry = ''; ci = null; }
             const xx = x + sx * 22, yy = -88 * size - y;
             fx.push(g => sparks(g, xx, yy, k, 15, 5, pal.greenInk));
           }
         } else if (act === 'toss') {
           face();
+          // an asset item (named on the beat, else the carried one) flies as itself; text items keep the paper plane
+          const own = beatItem(b);
+          const ti = own.ref ? own : ci && ci.ref ? ci : null;
+          if (ti && ti === ci && (done || k > 0.2)) { carry = ''; ci = null; }
           if (!done) {
             pose = mix(REST, POINT, arc); poseSet = true;
-            if (at) aim = { act, at, w: arc, b, k };
+            if (at) aim = { act, at, w: arc, b, k, item: ti };
             else {
               const tx = tg ? tg.px ?? tg.x : x + sx * 140;
               const ty = tg ? -((tg.py || 0) + (tg.top || 60) * 0.7) : -70;
               const from = [x + sx * 22, -84 * size - y];
               const kp = seg(k, 0.2, 1);
-              fx.push(g => plane(g, from, [tx, ty], kp, 42, 1.05));
+              if (ti) {
+                const fl = { ref: ti.ref, state: ti.state, label: ti.label, from, to: [tx, ty], k: kp, size };
+                flight = fl;
+                fx.push(g => drawFlight(g, pal, fl));
+              } else fx.push(g => plane(g, from, [tx, ty], kp, 42, 1.05));
             }
             if (b.text && k > 0.55) {
               const kb = Math.sin(seg(k, 0.55, 1) * Math.PI);
@@ -2692,12 +4076,15 @@
           }
         } else if (act === 'eat') {
           face();
+          // a carried food asset is eaten when the beat has no target: it is raised to the mouth bite by bite
+          const meal = !b.target && ci && ci.ref && isFood(ci.ref);
           if (!done) {
             // spoonfuls: the hand goes between the bowl (target) and the mouth, about one bite per 1.2 s
             const n = Math.max(1, Math.round((b.t1 - b.t0) / 1.2));
             const bite = at ? 0.5 - 0.5 * Math.cos(kk * TAU * n) : 1;
-            aim = { act, at, w: clamp(Math.min(kk * 5, (1 - kk) * 5), 0, 1), b, bite };
-          }
+            if (meal) { pose = CARRY; poseSet = true; eatK = kk; }
+            aim = { act, at, w: clamp(Math.min(kk * 5, (1 - kk) * 5), 0, 1), b, bite: meal ? 0.5 - 0.5 * Math.cos(kk * TAU * n) : bite, meal };
+          } else if (meal) { carry = ''; ci = null; }
         } else if (act === 'type') {
           if (!done) {
             pose = mix(REST, Math.sin(T * 24) > 0 ? TYPE_A : TYPE_B, Math.min(1, kk * 6, (1 - kk) * 6)); poseSet = true;
@@ -2741,6 +4128,17 @@
         if (!done && b.text && !NO_BUBBLE.has(act) && !(custom && custom.bubble === false)) {
           bub = { text: b.text, tone: b.tone, k: arc, at: at && (act === 'point' || act === 'reach') ? at.label : null };
         }
+        if (!done && (act === 'say' || act === 'talk') && !custom) {
+          // lip-sync: the mouth follows the text (or a Rhubarb JSON), and the bubble types along with it
+          const sp = speechOf(b), u = T - b.t0;
+          if (u < sp.R) vis = sp.cues ? cueAt(sp.cues, u) : visemeAt(sp.track, act === 'talk' && !b.text ? (u % 1.6) / 1.6 : u / sp.R);
+          if (bub && cfg.tw && b.args.typewriter !== false && !(env && env.noType)) bub.shown = Math.ceil(sp.n * clamp(u / sp.R, 0, 1));
+          if (act === 'talk' || b.target) face();
+        }
+        if (act === 'dance' && !done && !custom) danceSt = { t0: b.t0, w: Math.min(1, k * 6, (1 - k) * 6), ph: 0 };
+        if (act === 'bow' && !done && !pairOf.has(b)) { const w = E.soft(seg(k, 0, 0.35)) * (1 - E.soft(seg(k, 0.65, 1))); pose = mix(pose, BOW, w); poseSet = true; verbFace = { name: 'happy', k: 0.4, w }; }
+        const auto = !done && !custom && AUTO_FACE[act];
+        if (auto && !verbFace) verbFace = { name: auto[0], k: auto[1], w: clamp(Math.min(k * 5, (1 - k) * 5), 0, 1) };
       }
       // the receiver of a hand-off reaches out to meet the giver
       if (!posOnly && !aim && depth < 2) {
@@ -2754,12 +4152,24 @@
           look = { pt: aim.at.hand, w };
         }
       }
+      // the giver of a "take" holds the item out until it is taken
+      if (!posOnly && !aim && depth < 2) {
+        for (const ev of placeEvents) {
+          if (!ev.take || ev.from !== a || T < ev.beat.t0 || T >= ev.beat.t1) continue;
+          const gp = evalActor(actorById.get(ev.actor), T, true, depth + 1);
+          const w = T < ev.t ? E.soft(seg(T, ev.beat.t0, ev.t)) : 1 - E.soft(seg(T, ev.t, ev.beat.t1));
+          if (!mnt && !trans && gp.x !== x) sx = gp.x > x ? 1 : -1;
+          aim = { act: 'reach', at: { hand: [(gp.x + x) / 2, -(y + 58 * FS * size)] }, w };
+          look = { pt: aim.at.hand, w };
+        }
+      }
       if (posOnly) {
         if (mnt) { const F = rideFrame(mnt, T, size, depth); return { x: F.ox, y: -F.oy, z: F.geo.z, cx: F.geo.x, mounted: mnt.p.id }; }
         return { x, y, z, scale };
       }
       if (!poseSet && seated) pose = SIT;
-      if (ws) pose = applyWalk(pose, ws, sx, !carry && !aim);
+      if (!poseSet && rest) pose = REST_POSE[rest];
+      if (ws) pose = ws.gait && GAITS[ws.gait] ? gaitLegs(pose, ws, sx, !carry && !aim) : applyWalk(pose, ws, sx, !carry && !aim);
       let ride = null;
       if (mnt || trans) {
         const m = mnt || trans.m;
@@ -2773,14 +4183,81 @@
       }
       const s = FS * size;
       const toL = c => [(c[0] - x) / (s * sx), (c[1] + y) / s];
+      const envAt = (kp, a0, a1, b0, b1) => E.soft(seg(kp, a0, a1)) * (1 - E.soft(seg(kp, b0, b1)));
+      if (carrySt && !ride) {
+        const ev = carrySt.ev, geo = propGeom(ev.prop, T, depth);
+        const w = envAt(carrySt.k, 0.1, 0.2, 0.9, 1);
+        const grip = [geo.x + carrySt.side * (ev.w / 2 - 2), -(geo.y + ev.h * 0.5)];
+        if (!aim) aim = { act: 'reach', at: { hand: grip }, w, both: true };
+        look = { pt: grip, w: w * 0.4 };
+        verbFace = { name: 'tired', k: 0.35, w };
+      }
+      if (pairSt && !ride && depth < 3) {
+        const { ev, isA } = pairSt, kp = pairSt.k, other = isA ? ev.p : ev.a;
+        const op = evalActor(other, T, true, depth + 1);
+        const mid = (x + op.x) / 2, dirTo = op.x >= x ? 1 : -1;
+        look = { pt: [op.x, -(op.y + 100 * FS * sizeOf(other))], w: 0.5 };
+        if (ev.kind === 'handshake') {
+          const w = envAt(kp, 0, 0.2, 0.82, 1);
+          const pump = kp > 0.25 && kp < 0.75 ? Math.sin((kp - 0.25) * TAU * 3) * 2.4 : 0;
+          aim = { act: 'reach', at: { hand: [mid, -(y + 60 * s) + pump] }, w, upright: true };
+          verbFace = { name: 'happy', k: 0.7, w };
+        } else if (ev.kind === 'high-five') {
+          const w = envAt(kp, 0, 0.4, 0.62, 1), hy = -(y + 114 * s);
+          aim = { act: 'reach', at: { hand: [mid, hy] }, w, upright: true };
+          if (isA && kp > 0.4 && kp < 0.75) { const kq = seg(kp, 0.4, 0.75); fx.push(g => sparks(g, mid, hy - 4, kq, 18, 7, pal.amber)); }
+          verbFace = { name: kp > 0.42 ? 'laugh' : 'happy', k: 0.8, w };
+        } else if (ev.kind === 'hug') {
+          const w = envAt(kp, 0, 0.3, 0.8, 1);
+          aim = { act: 'reach', at: { hand: [op.x + dirTo * 7, -(y + 72 * s)] }, w, both: true, upright: true };
+          pose = Object.assign({}, pose, { head: [pose.head[0] + 3 * w, pose.head[1] + 2 * w] });
+          verbFace = { name: 'laugh', k: 0.45, w };
+        } else if (ev.kind === 'bow') {
+          const d = isA ? 0 : 0.12, w = envAt(kp, d, d + 0.35, 0.65 + d * 0.5, 1);
+          pose = mix(pose, BOW, w); look = null;
+          verbFace = { name: 'happy', k: 0.5, w };
+        } else if (ev.kind === 'push') {
+          if (isA) {
+            pose = mix(pose, LEANBACK, envAt(kp, 0, 0.26, 0.3, 0.42) * 0.7 * cfg.ex);
+            aim = { act: 'reach', at: { hand: [op.x - dirTo * 9, -(y + 80 * s)] }, w: envAt(kp, 0.3, 0.45, 0.62, 0.9), both: true, upright: true };
+            verbFace = { name: 'angry', k: 0.8, w: envAt(kp, 0, 0.2, 0.8, 1) };
+          } else {
+            const w = envAt(kp, 0.42, 0.55, 0.8, 1);
+            pose = mix(pose, RECOIL, w);
+            verbFace = { name: 'surprised', k: 1, w: envAt(kp, 0.38, 0.5, 0.85, 1) };
+          }
+        } else if (ev.kind === 'pull') {
+          const w = envAt(kp, 0.05, 0.3, 0.82, 1);
+          aim = { act: 'reach', at: { hand: [mid, -(y + 62 * s)] }, w, both: isA, upright: true };
+          if (isA) { pose = mix(pose, LEANBACK, envAt(kp, 0.3, 0.45, 0.8, 1)); verbFace = { name: 'angry', k: 0.5, w }; } else { pose = mix(pose, REACH, envAt(kp, 0.3, 0.45, 0.8, 1) * 0.6); verbFace = { name: 'surprised', k: 0.9, w }; }
+        } else if (ev.kind === 'dance') {
+          danceSt = { t0: ev.t0, w: envAt(kp, 0, 0.1, 0.9, 1), ph: isA ? 0 : 0.5 };
+        } else if (ev.kind === 'wave-at') {
+          if (!isA) {
+            const w = envAt(kp, 0, 0.15, 0.85, 1);
+            verbFace = { name: 'happy', k: 0.7, w };
+            if (ev.beat.args.back) waveK = Math.max(waveK, clamp(Math.min((kp - 0.25) * 5, (1 - kp) * 5), 0, 1));
+          }
+        } else if (ev.kind === 'talk' && !isA) listenSt = listenSt || { w: envAt(kp, 0, 0.1, 0.9, 1), t0: ev.t0 };
+      }
+      if (danceSt && !ride) {
+        const ph = (T - danceSt.t0) * 2 + danceSt.ph, st = Math.sin(Math.PI * ph);
+        let dp = mix(DANCE_A, DANCE_B, 0.5 - 0.5 * Math.cos(Math.PI * ph));
+        const bob = -Math.abs(Math.sin(Math.PI * ph)) * 2.5;
+        dp = shift(dp, Math.sin(Math.PI * ph) * 2, bob, ['hip', 'chest', 'head', 'hF', 'hB']);
+        dp.fF = [dp.fF[0] + 2, -2.5 - Math.max(0, st) * 8]; dp.fB = [dp.fB[0] - 2, -2.5 - Math.max(0, -st) * 8];
+        pose = mix(pose, dp, danceSt.w);
+        verbFace = { name: 'laugh', k: 0.6, w: danceSt.w };
+      }
       if (aim) {
         let tL = aim.at ? toL(aim.at.hand) : null;
         if (aim.act === 'eat') {
           const c = pose.chest, hd = [pose.head[0] - c[0], pose.head[1] - c[1]], hl = Math.hypot(hd[0], hd[1]) || 1;
           const mouth = [c[0] + (hd[0] / hl) * 17 + 7, c[1] + (hd[1] / hl) * 17 + 3];
-          tL = tL ? L2(tL, mouth, aim.bite) : mouth;
+          tL = tL ? L2(tL, mouth, aim.bite) : aim.meal ? L2(pose.hF, mouth, aim.bite) : mouth;
           pose = aimArm(pose, tL, 'reach', aim.w, ride ? (ride.m.sit ? 'lean' : false) : 'lean');
-        } else pose = aimArm(pose, tL, aim.act, aim.w, ride ? (ride.m.sit ? 'lean' : false) : true);
+        } else pose = aimArm(pose, tL, aim.act, aim.w, ride ? (ride.m.sit ? 'lean' : false) : aim.upright ? false : true);
+        if (aim.both && tL) pose = Object.assign({}, pose, { hB: L2(pose.hB, [pose.hF[0] - 3, pose.hF[1] + 4], aim.w), hang: lerp(pose.hang ?? 1, 0, aim.w) });
       }
       if (look) pose = gaze(pose, toL(look.pt), look.w);
       if (aim && (aim.act === 'point' || aim.act === 'toss')) {
@@ -2797,10 +4274,71 @@
           }
         } else {
           const kp = seg(aim.k, 0.2, 1);
-          fx.push(g => plane(g, hw, tp, kp, 42, 1.05));
+          if (aim.item) {
+            const fl = { ref: aim.item.ref, state: aim.item.state, label: aim.item.label, from: hw, to: tp, k: kp, size };
+            flight = fl;
+            fx.push(g => drawFlight(g, pal, fl));
+          } else fx.push(g => plane(g, hw, tp, kp, 42, 1.05));
         }
       }
-      return { x, y, z, sx, pose, carry, scale, opacity, seated, waveK, fx, draws, bub, ride, aimPt: aim && aim.at ? aim.at.hand : null };
+      // ---- the animation principles (secondary motion), then the face ----
+      const ex = cfg.ex;
+      let fidLook = null;
+      if (cfg.prin && !ride && !rest && !seated) {
+        // anticipation: a short counter-lean as a walk starts
+        if (startSt && ws) { const w = Math.sin(Math.PI * clamp(startSt.age / 0.22, 0, 1)) * ex; pose = shift(pose, -3 * w, 1.2 * w, ['head', 'chest', 'hF', 'hB']); }
+        // follow-through: the head and arms swing on and settle after a stop
+        if (lastLoco && lastLoco.t != null && !ws) {
+          const tau = T - lastLoco.t;
+          if (tau >= 0 && tau < 0.9) {
+            const A = Math.min(1, lastLoco.v / 90) * 3.6 * ex, f = sx === lastLoco.dir ? 1 : -1, dmp = Math.exp(-5 * tau);
+            const o = A * dmp * Math.sin(11 * tau), oh = A * 1.4 * dmp * Math.sin(11 * tau - 0.7);
+            pose = Object.assign({}, pose, {
+              head: [pose.head[0] + f * o, pose.head[1]], chest: [pose.chest[0] + f * o * 0.5, pose.chest[1]],
+              hF: [pose.hF[0] + f * oh, pose.hF[1]], hB: [pose.hB[0] + f * oh, pose.hB[1]],
+            });
+          }
+        }
+        // secondary action: after 2 s of standing idle, shift weight, look around, scratch the head or tap a foot
+        const idle = T - Math.max(0, activeEnd);
+        if (!busy && !ws && !aim && !look && idle > 2) {
+          const per = 3.4, u = (idle - 2) / per, c = Math.floor(u), f = u - c;
+          const e = Math.pow(Math.sin(Math.PI * f), 2) * Math.min(1, ex), kind = Math.floor(hash(c * 3.7 + actors.indexOf(a) * 11.3) * 4);
+          if (kind === 0) pose = shift(shift(pose, 2.5 * e, 0, ['hip']), -1.6 * e, 0, ['chest', 'head', 'hF', 'hB']);
+          else if (kind === 1) { const d = Math.sin(TAU * f) > 0 ? 1 : -1; pose = shift(pose, 1.5 * d * e, 0, ['head']); fidLook = [d * 0.9 * e, -0.1]; }
+          else if (kind === 2) { const hd = pose.head; pose = Object.assign({}, pose, { hF: L2(pose.hF, [hd[0] + 3, hd[1] - 4 + Math.sin(T * 18) * 1.5], e * 0.9), ef: 1 }); }
+          else pose = Object.assign({}, pose, { fF: [pose.fF[0], pose.fF[1] - Math.max(0, Math.sin(T * 13)) * 3 * e] });
+        }
+      }
+      if (listenSt && !ride) {
+        const nod = Math.pow(Math.max(0, Math.sin((T - listenSt.t0) * 7)), 2) * 3.2 * listenSt.w;
+        pose = Object.assign({}, pose, { head: [pose.head[0] + nod * 1.8, pose.head[1] + nod * 0.6] }); // the head tips forward
+      }
+      // slow in and slow out: right after a beat starts or ends, ease from the pose just before it
+      if (cfg.prin && depth === 0 && !(env && env.raw) && !ride && !ws) {
+        let tb = -1;
+        for (const b of (actorList && actorList.get(a.id)) || []) for (const tt of [b.t0, b.t1]) if (tt > 0 && tt <= T && T - tt < 0.16 && tt > tb) tb = tt;
+        if (tb > 0) {
+          const prev = evalActor(a, tb - 1e-3, false, 0, Object.assign({}, env || {}, { raw: true }));
+          if (prev.sx === sx && !prev.ride && !prev.walking && Math.abs(prev.x - x) < 1 && Math.abs(prev.y - y) < 1) pose = mix(prev.pose, pose, E.soft((T - tb) / 0.16));
+        }
+      }
+      let face = null;
+      if (baseFace) {
+        let fp = baseFace;
+        if (verbFace && verbFace.w > 0) fp = blendFace(fp, faceParams(verbFace.name, verbFace.k * (0.75 + 0.25 * ex)), clamp(verbFace.w, 0, 1));
+        let lk = fidLook || [0.3, 0.05];
+        const lpt = look ? look.pt : aim && aim.at ? aim.at.hand : null;
+        if (lpt) {
+          const J0 = figJoints(pose, x, -y, s, sx), hw = J0.W(J0.hc);
+          const dx = (lpt[0] - hw[0]) * sx, dy = lpt[1] - hw[1], L = Math.hypot(dx, dy) || 1;
+          lk = [(dx / L) * 0.9, (dy / L) * 0.9];
+        }
+        const blinks = fp.eye === 'dot' || fp.eye === 'ring' || fp.eye === 'lid';
+        face = { p: fp, look: lk, vis, blink: blinks ? blinkAt(env ? env.t || 0 : 0, actors.indexOf(a) * 13.7 + 1) : 0, skin: a.skin || '' };
+      }
+      return { x, y, z, sx, pose, carry, ci, eatK, flight, scale, opacity, seated, waveK, fx, draws, bub, ride, aimPt: aim && aim.at ? aim.at.hand : null,
+        air: !!(jumpSt || climbSt), sq, face, vis, emotes, rest, walking: !!ws, expr: verbFace && verbFace.w >= 0.5 ? verbFace.name : baseName };
     }
 
     function propState(p, T, on) {
@@ -2812,7 +4350,14 @@
         if (b.action !== 'state' || (T >= b.t1 && !b.args.keep)) continue;
         for (const [k, v] of Object.entries(b.args)) if (k !== 'keep' && k !== 'ease') st[k] = v;
       }
-      for (const ev of placeEvents) if (ev.prop === p.id && T >= ev.t) { st.filled = true; st.item = itemOf(ev); }
+      const pi = propItem(p.id, T);
+      if (pi) {
+        st.filled = true;
+        st.item = pi.d.label || pi.d.ref || 'ok';
+        if (pi.d.ref) st.itemRef = pi.d.ref;
+        if (pi.d.state) st.itemState = pi.d.state;
+        if (pi.eat > 0) st.itemEat = pi.eat;
+      }
       return st;
     }
 
@@ -2841,6 +4386,58 @@
 
     // World extent above the ground so elevated things fit (presets keep the classic 190). Asset sizes arrive with
     // their pack, so this is read per frame.
+    // Film directives: time of day, sets, effects, sound and subtitle cues
+    const timeBeats = beats.filter(b => b.action === 'time');
+    const setBeats = beats.filter(b => b.action === 'set');
+    const fxBeats = beats.filter(b => b.action === 'fx');
+    const cues = beats.filter(b => (b.action === 'say' || b.action === 'talk') && b.text && actorById.has(b.actor))
+      .map(b => ({ kind: 'say', start: b.t0, end: b.t1, who: actorById.get(b.actor).label || b.actor, actor: b.actor, text: b.text }))
+      .concat(beats.filter(b => b.action === 'sfx').map(b => ({ kind: 'sfx', at: b.t0, start: b.t0, end: b.t0, src: b.args.src, volume: b.args.volume ?? 1 })))
+      .sort((u, v) => u.start - v.start);
+    const fxFade = (b, T) => {
+      const L = Math.min(0.4, (b.t1 - b.t0) / 3);
+      return (b.t0 <= 0 ? 1 : E.soft(seg(T, b.t0, b.t0 + L))) * (b.toEnd ? 1 : 1 - E.soft(seg(T, b.t1 - L, b.t1)));
+    };
+    // Where a local effect sits: on <actor> = its head (heads: id -> { x, y, z, sx } from the frame), on <prop> = its top
+    function fxAnchor(b, T, heads) {
+      if (b.args.on && actorById.has(b.args.on)) {
+        if (heads && heads.has(b.args.on)) return heads.get(b.args.on);
+        const o = actorById.get(b.args.on), st = evalActor(o, T, false, 1, { pal: C, t: 0, raw: true });
+        const J = figJoints(st.pose, st.x, -st.y, FS * sizeOf(o), st.sx), h = J.W(J.hc);
+        return { x: h[0], y: h[1], z: st.z, sx: st.sx, actor: true };
+      }
+      if (b.args.on && propById.has(b.args.on)) { const p = propById.get(b.args.on), geo = propGeom(p, T); return { x: geo.x, y: -(geo.y + topOf(p)), z: geo.z, sx: 1 }; }
+      if (b.args.at) return { x: b.args.at[0], y: -b.args.at[1], z: 0, sx: 1 };
+      return { x: 0, y: -60, z: 0, sx: 1 };
+    }
+    const LAMPISH = /lamp|lantern|light|candle|torch|bulb|cake|christmas|star/i;
+    const SCREENISH = /screen|tv|television|monitor|laptop|computer|phone|tablet|projector|atm|pos-terminal/i;
+    function lightsAt(T) {
+      const out = [];
+      for (const p of props) {
+        const st = propState(p, T, T >= 0);
+        if (!(st.lit === true || st.on === true || st.state === 'on' || st.state === 'lit')) continue;
+        const k = String(p.kind), scr = SCREENISH.test(k) || k === 'screen';
+        if (!scr && !LAMPISH.test(k) && st.lit !== true) continue;
+        const geo = propGeom(p, T), top = topOf(p);
+        out.push({ x: geo.x, y: geo.y + top * (scr ? 0.55 : 0.86), z: geo.z, scale: geo.scale, r: scr ? 40 + top * 0.3 : 55 + top * 0.45, rgb: scr ? '165,205,255' : '255,204,115', a: scr ? 0.7 : 1, pool: !scr && top > 70 ? 75 : 0 });
+      }
+      for (const b of fxBeats) {
+        if (b.args.kind !== 'fire' || T < b.t0 || T > b.t1) continue;
+        const at = fxAnchor(b, T);
+        out.push({ x: at.x, y: -at.y + 12, z: at.z, scale: 1, r: 75, rgb: '255,150,70', a: fxFade(b, T), fire: true, pool: 60 });
+      }
+      return out;
+    }
+    // a tossed item that lands on a prop squashes it for a moment (animation principles)
+    const hitsOn = new Map();
+    for (const b of beats) if (b.action === 'toss' && propById.has(b.target)) { if (!hitsOn.has(b.target)) hitsOn.set(b.target, []); hitsOn.get(b.target).push(b.t1); }
+    const propSquash = (p, T) => {
+      let q = 0;
+      for (const th of hitsOn.get(p.id) || []) { const u = T - th; if (u >= 0 && u < 0.32) q = Math.max(q, 0.2 * Math.sin((Math.PI * u) / 0.32) * (1 - u / 0.32)); }
+      return q * cfg.ex;
+    };
+
     function worldTop() {
       let maxY = 0;
       for (const p of props) maxY = Math.max(maxY, (p.y || 0) + topOf(p) + 40 - 150);
@@ -2860,7 +4457,12 @@
       label: spec.label || 'Animated declarative scene',
       // Pure world snapshot at time T (debugging, tests, custom overlays). Points are [x, elevation] in the lane frame.
       stateAt(T) {
-        const out = { props: {}, actors: {}, camera: this.camera({ on: true, T }) || { zoom: 1, x: 0, y: 0 } };
+        Object.assign(cfg, cfg0);
+        const ev = this.envAt(T);
+        const out = { props: {}, actors: {}, camera: this.camera({ on: true, T }) || { zoom: 1, x: 0, y: 0 },
+          time: ev.time, set: ev.sets.length ? ev.sets.reduce((a, b) => (b.w > a.w ? b : a)).id : '',
+          fx: fxBeats.filter(b => T >= b.t0 && T <= b.t1).map(b => Object.assign({ kind: b.args.kind, k: fxFade(b, T) }, b.args.on ? { on: b.args.on } : {}, b.args.at ? { at: b.args.at.slice() } : {})),
+          cues, subtitle: (cues.find(c => c.kind === 'say' && T >= c.start && T < c.end) || { text: '' }).text };
         for (const p of props) out.props[p.id] = Object.assign(propGeom(p, T), { state: propState(p, T, true) });
         for (const a of actors) {
           const st = evalActor(a, T, false, 0, { pal: C, t: 0 });
@@ -2868,33 +4470,132 @@
           const pt = q => { const w = J.W(q); return [w[0], -w[1]]; };
           out.actors[a.id] = {
             x: st.x, y: st.y, z: st.z, sx: st.sx, carry: st.carry, seated: st.seated || !!(st.ride && st.ride.m.sit && st.ride.k >= 1), scale: st.scale, opacity: st.opacity, bubble: st.bub ? st.bub.text : '',
+            carryRef: st.ci && st.ci.ref || '', carryState: st.ci && st.ci.state || '',
+            heldSize: st.ci && st.ci.ref && assetMeta(st.ci.ref).ok ? heldSide(assetMeta(st.ci.ref).scale, sizeOf(a)) : 0,
+            eat: st.eatK || 0,
+            flight: st.flight && st.flight.k > 0 ? (fp => ({ ref: st.flight.ref, at: [fp.x, -fp.y], rot: fp.rot, k: st.flight.k }))(flightAt(st.flight)) : null,
             mounted: st.ride && st.ride.k >= 1 ? st.ride.p.id : '', passenger: !!(st.ride && st.ride.m.pass),
             hip: pt(st.pose.hip), shoulder: pt(J.sh), hand: pt(J.handF), handB: pt(J.handB), head: pt(J.hc), aim: st.aimPt ? [st.aimPt[0], -st.aimPt[1]] : null,
+            footF: pt(st.pose.fF), footB: pt(st.pose.fB), pose: st.rest || '', walking: st.walking, squash: st.sq || 0,
+            face: st.face ? { expr: st.expr, viseme: st.vis || 'X', blink: st.face.blink, look: st.face.look.slice(), eye: st.face.p.eye, smile: st.face.p.mc } : null,
           };
         }
         return out;
       },
+      // Camera: zoom / dolly (x, y, zoom), follow and closeup (track an actor), shake, letterbox; all eased.
+      // Returns { zoom, x, y, shake: [dx, dy] screen px | null, letterbox: 0..1 }.
       camera(S) {
         if (!S.on || !camBeats.length) return null;
+        const T = S.T;
         const v = { zoom: 1, x: 0, y: 0 };
+        let sh = null, lb = 0;
         for (const b of camBeats) {
-          if (S.T < b.t0) break;
-          const k = S.T >= b.t1 ? 1 : easeOf(b)(seg(S.T, b.t0, b.t1));
-          for (const key of CAMERA_KEYS) if (typeof b.args[key] === 'number') v[key] = lerp(v[key], b.args[key], k);
+          if (T < b.t0) break;
+          const mode = b.args.mode || '';
+          const k = T >= b.t1 ? 1 : easeOf(b)(seg(T, b.t0, b.t1));
+          if (!mode || mode === 'dolly') {
+            for (const key of CAMERA_KEYS) if (typeof b.args[key] === 'number') v[key] = lerp(v[key], b.args[key], k);
+          } else if (mode === 'follow' || mode === 'closeup') {
+            const o = actorById.get(b.target);
+            if (!o) continue;
+            const pos = evalActor(o, Math.min(T, b.t1), true, 1);
+            const zoom = typeof b.args.zoom === 'number' ? b.args.zoom : mode === 'closeup' ? 2.4 : v.zoom;
+            const head = (pos.y || 0) + 100 * sizeOf(o);
+            const D = 0.55 * worldTop() - 18; // floor-to-head distance on screen that centres the head
+            const ty = typeof b.args.y === 'number' ? b.args.y : mode === 'closeup' ? Math.max(0, head - D / zoom) : Math.max(0, (pos.y || 0) * 0.8);
+            const kin = E.soft(seg(T, b.t0, b.t0 + Math.min(0.8, Math.max(0.05, (b.t1 - b.t0) * 0.5))));
+            v.x = lerp(v.x, pos.cx ?? pos.x, kin); v.y = lerp(v.y, ty, kin); v.zoom = lerp(v.zoom, zoom, kin);
+          } else if (mode === 'shake') {
+            if (T < b.t1) {
+              const e = Math.min(1, (T - b.t0) / 0.08, (b.t1 - T) / 0.25) * (b.args.amount ?? 5);
+              sh = [(sh ? sh[0] : 0) + NOISE(T * 17, 3.3) * e, (sh ? sh[1] : 0) + NOISE(7.7, T * 19) * e];
+            }
+          } else if (mode === 'letterbox') lb = lerp(lb, b.args.amount ?? 1, k);
         }
         v.zoom = clamp(v.zoom, 0.25, 6);
+        if (sh) v.shake = sh;
+        if (lb > 0.001) v.letterbox = lb;
         return v;
+      },
+      // Lighting and backgrounds at time T: time-of-day weights, the sets to draw ({ id, state, w }), vignette
+      envAt(T) {
+        const time = { day: 0, dusk: 0, night: 0 };
+        let cur = TIMES.includes(spec.time) ? spec.time : 'day', from = null, kt = 1;
+        for (const b of timeBeats) {
+          if (T < b.t0) break;
+          const k = T >= b.t1 ? 1 : E.soft(seg(T, b.t0, b.t1));
+          if (k >= 1) { cur = b.args.mode; from = null; } else { from = cur; cur = b.args.mode; kt = k; }
+        }
+        if (from && from !== cur) { time[from] += 1 - kt; time[cur] += kt; } else time[cur] = 1;
+        let sets = [];
+        for (const b of setBeats) {
+          if (T < b.t0) break;
+          const k = T >= b.t1 ? 1 : E.soft(seg(T, b.t0, b.t1));
+          sets = sets.map(e => ({ id: e.id, w: e.w * (1 - k) })).filter(e => e.w > 0.002 && e.id !== b.args.id);
+          sets.push({ id: b.args.id, w: k });
+        }
+        const layers = [];
+        for (const e of sets) for (const st of TIMES) if (time[st] > 0.002) layers.push({ id: e.id, state: st, w: e.w * time[st] });
+        return { time, sets: layers, vignette: spec.vignette || 0 };
+      },
+      setIds: [...new Set(setBeats.map(b => b.args.id))],
+      cues,
+      principles: cfg0.prin,
+      // Glow around lit props (lamps, lanterns, screens, fire) for dusk and night; call in world coordinates after tinting
+      drawLights(g, S, strength) {
+        const T = S.on ? S.T : -1;
+        if (strength <= 0.01) return;
+        g.save();
+        g.globalCompositeOperation = 'screen';
+        for (const L of lightsAt(T)) {
+          const d = depthOf(L.z);
+          withDepth(g, L.x, d, L.scale, 1, () => {
+            const fl = 1 + NOISE(L.x * 0.1, (S.t || 0) * (L.fire ? 6 : 1.5)) * (L.fire ? 0.12 : 0.03);
+            const r = L.r * fl, a = L.a * strength;
+            const gr = g.createRadialGradient(L.x, -L.y, 0, L.x, -L.y, r);
+            gr.addColorStop(0, `rgba(${L.rgb},${(0.85 * a).toFixed(3)})`);
+            gr.addColorStop(0.35, `rgba(${L.rgb},${(0.32 * a).toFixed(3)})`);
+            gr.addColorStop(1, `rgba(${L.rgb},0)`);
+            g.fillStyle = gr;
+            g.beginPath(); g.arc(L.x, -L.y, r, 0, TAU); g.fill();
+            if (L.pool) {
+              const pr = g.createRadialGradient(L.x, 0, 0, L.x, 0, L.pool);
+              pr.addColorStop(0, `rgba(${L.rgb},${(0.45 * a).toFixed(3)})`); pr.addColorStop(1, `rgba(${L.rgb},0)`);
+              g.fillStyle = pr;
+              g.save(); g.translate(L.x, 0); g.scale(1, 0.22); g.translate(-L.x, 0);
+              g.beginPath(); g.arc(L.x, 0, L.pool, 0, TAU); g.fill();
+              g.restore();
+            }
+          });
+        }
+        g.restore();
+      },
+      // Weather in screen pixels: V = { cw, ch, gy (ground line) }
+      drawScreenFx(g, S, V) {
+        if (!S.on) return;
+        for (const b of fxBeats) {
+          const kind = b.args.kind;
+          const screen = FX_SCREEN.includes(kind) || (kind === 'confetti' && !b.args.at && !b.args.on);
+          if (!screen || S.T < b.t0 || S.T > b.t1) continue;
+          drawFxScreen(g, kind, V, S.T, fxFade(b, S.T), b.args.amount ?? 1, S.C || C);
+        }
       },
       draw(g, S) {
         const { C: pal, on, t, wave: wk, wt } = S;
         const T = on ? S.T : -1;
-        const env = { pal, t };
+        const env = { pal, t, noType: S.typewriter === false };
+        Object.assign(cfg, cfg0);
+        if (S.principles === false) cfg.prin = false;
+        if (typeof S.exaggerate === 'number') cfg.ex = clamp(S.exaggerate, 0, 2);
+        const tod = on && (timeBeats.length || spec.time !== 'day') ? this.envAt(T).time : null;
+        const shadowLen = tod && tod.dusk > 0.02 ? 1 + tod.dusk * 1.7 : 0;
         const items = [];
         for (const p of props) { const geo = propGeom(p, T); items.push({ z: geo.z, order: 0, p, geo }); }
         const riders = new Map(); // prop id -> actors drawn with it (in its lane frame)
         for (const a of actors) {
           const st = on ? evalActor(a, T, false, 0, env)
-            : { x: a.x, y: a.y || 0, z: a.z || 0, sx: a.face || 1, pose: mix(REST, CHIN, pulse(t, 5.6, 1.8, 1.8)), carry: '', scale: 1, opacity: 1, seated: false, waveK: 0, fx: [], draws: [], bub: null, ride: null };
+            : { x: a.x, y: a.y || 0, z: a.z || 0, sx: a.face || 1, pose: mix(REST, CHIN, pulse(t, 5.6, 1.8, 1.8)), carry: '', scale: 1, opacity: 1, seated: false, waveK: 0, fx: [], draws: [], bub: null, ride: null,
+              face: faceOn(a) ? { p: faceParams('thinking', pulse(t, 5.6, 1.8, 1.8) * 0.6), look: [0.3, 0.05], blink: blinkAt(t, actors.indexOf(a) * 13.7 + 1), vis: '' } : null, emotes: [] };
           const it = { z: st.z, order: 1, a, st };
           if (st.ride) { if (!riders.has(st.ride.p.id)) riders.set(st.ride.p.id, []); riders.get(st.ride.p.id).push(it); }
           items.push(it);
@@ -2916,20 +4617,25 @@
           return Object.assign({
             s: FS * (a.size || 1), sx: st.sx, wave: st.waveK || wk, wt: st.waveK ? S.T : wt, hat: a.hat, label: '',
             labelColor: a.color || fg, ink: a.color || undefined, far: a.color ? mixColor(a.color, pal.paper, 0.5, pal.far) : undefined,
-            bot: a.bot ? { col: a.color || fg, dark: pal.ink, glow: on ? 0.85 : 0.3, blink: pulse(t, 4.3, 1.2, 0.14) > 0.5 } : null,
-            held: carry ? (gg, JJ) => held(gg, JJ, hF => drawItemCard(gg, pal, hF[0], hF[1] - 4, carry, 'warn')) : null,
-          }, extra || {});
+            bot: a.bot ? { col: a.color || fg, dark: pal.ink, glow: on ? 0.85 : 0.3, blink: pulse(t, 4.3, 1.2, 0.14) > 0.5, happy: !!(st.face && st.face.p.mc > 0.6) } : null,
+            held: carry ? (gg, JJ) => held(gg, JJ, hF => drawHeldItem(gg, pal, hF, st.ci, carry, st.sx, a.size || 1, st.eatK)) : null,
+          }, faceOn(a) && st.face ? { face: st.face } : null, st.sq ? { sq: st.sq } : null, shadowLen ? { shadowLen, shadowDir: 1 } : null, extra || {});
         };
         // A rider in the vehicle's lane frame: 'far' limbs go behind the vehicle, the rest in front (cut at the window)
         const drawRider = (it, layer) => {
           const { a, st } = it;
-          const cut = st.ride.F.cut;
+          const cut = st.ride.F.cut, rg = st.ride.F.rig;
+          // someone sitting (a sofa, stool, chair, hammock) or on a seat-only rig sits in front of it: the whole
+          // figure draws after the prop; only vehicles (grip, pedals, wheels) put the far leg and arm behind
+          const whole = cut == null && (st.ride.m.sit || !(rg && (rg.grip || rg.pedal || rg.wheels)));
+          if (whole && layer === 'far') return;
+          if (whole) layer = '';
           if (layer === 'far' && cut != null) return;
           g.save();
           g.globalAlpha *= clamp(st.opacity ?? 1, 0, 1);
           if (layer === 'near' && cut != null) { g.beginPath(); g.rect(st.x - 600, cut - 1200, 1200, 1200); g.clip(); }
           const J = fig(g, breathe(st.pose, t, 0.5), st.x, -st.y, figOpts(a, st, layer === 'far' ? { shadow: false, layer, held: null } : { shadow: false, layer }));
-          if (layer === 'near') {
+          if (layer === 'near' || whole) {
             for (const dr of st.draws) {
               try { dr.fn(g, Object.assign(dr.ctx, { J }), dr.k); } catch (err) { console.warn('[vz-motion] action draw threw', err); }
             }
@@ -2937,7 +4643,7 @@
           g.restore();
         };
 
-        const post = [];
+        const post = [], ui = [];
         for (const it of items) {
           const d = depthOf(it.z);
           if (it.p) {
@@ -2954,6 +4660,8 @@
               for (const r of rs) drawRider(r, 'far');
               g.save();
               g.translate(geo.x, -geo.y);
+              const psq = on && cfg.prin ? propSquash(p, T) : 0;
+              if (psq) g.scale(1 + psq * 0.5, 1 - psq);
               if (geo.rot) { g.translate(0, -top / 2); g.rotate((geo.rot * Math.PI) / 180); g.translate(0, top / 2); }
               if (geo.face < 0 && (isAssetKind(p.kind) || PROP_KINDS.has(p.kind))) g.scale(-1, 1);
               drawProp(g, pal, p.kind, 0, '', p.tone, st, { icon: p.icon, src: p.src, color: p.color, w: p.w, h: p.h, size: p.size, T: S.T, t, attrs: p.attrs });
@@ -2972,7 +4680,7 @@
               for (const b of propBeats.get(p.id) || []) {
                 if (b.action !== 'state' || !b.text || T < b.t0 || T >= b.t1) continue;
                 const kb = Math.sin(seg(T, b.t0, b.t1) * Math.PI);
-                post.push(() => withDepth(g, geo.x, d, geo.scale, geo.opacity, () => bubble(g, geo.x, -(geo.y + top) - 16, b.text, kb, toneBubble(pal, b.tone))));
+                (S.overlay ? ui : post).push((c = g) => withDepth(c, geo.x, d, geo.scale, geo.opacity, () => bubble(c, geo.x, -(geo.y + top) - 16, b.text, kb, toneBubble(pal, b.tone))));
               }
             }
             continue;
@@ -2984,7 +4692,7 @@
           if (!st.ride) {
             const pose = breathe(st.pose, t);
             withDepth(g, st.x, d, st.scale, st.opacity, () => {
-              if (st.y > 0.5) {
+              if (st.y > 0.5 && !st.air) {
                 const onPlatform = props.some(p => {
                   if (p.kind !== 'platform') return false;
                   const pg = propGeom(p, T);
@@ -3020,7 +4728,8 @@
               by = -st.y + (st.pose.head[1] - 18) * FS * size;
               if (st.ride.F.cut != null) by = Math.min(by, -(st.ride.F.geo.y + topOf(st.ride.p)) - 6);
             }
-            post.push(() => withDepth(g, fr.x, fr.d, fr.s, fr.o, () => bubble(g, bx, by, bb.text, bb.k, toneBubble(pal, bb.tone))));
+            const bo = Object.assign(toneBubble(pal, bb.tone), bb.shown != null ? { shown: bb.shown } : null);
+            (S.overlay ? ui : post).push((c = g) => withDepth(c, fr.x, fr.d, fr.s, fr.o, () => bubble(c, bx, by, bb.text, bb.k, bo)));
           }
         }
         // Actor name tags share the row under the floor; spread neighbours apart instead of stacking them
@@ -3045,19 +4754,47 @@
         for (const tg of tags) { tg.x = Math.max(tg.x, edge + tg.w / 2); edge = tg.x + tg.w / 2 + 4; }
         edge = half;
         for (let i = tags.length - 1; i >= 0; i--) { const tg = tags[i]; tg.x = Math.min(tg.x, edge - tg.w / 2); edge = tg.x - tg.w / 2 - 4; }
-        for (const tg of tags) {
-          g.save();
-          g.globalAlpha *= clamp(tg.alpha, 0.35, 1);
-          rr(g, tg.x - tg.w / 2, 20, tg.w, 14, 4);
-          g.fillStyle = pal.floor;
-          g.fill();
-          g.fillStyle = tg.col;
-          g.textAlign = 'center';
-          g.textBaseline = 'alphabetic';
-          g.fillText(tg.txt, tg.x, 30.5);
-          g.restore();
+        const drawTags = c => {
+          if (c !== g) c.font = `700 10px ${pal.sans}`;
+          for (const tg of tags) {
+            c.save();
+            c.globalAlpha *= clamp(tg.alpha, 0.35, 1);
+            rr(c, tg.x - tg.w / 2, 20, tg.w, 14, 4);
+            c.fillStyle = pal.floor;
+            c.fill();
+            c.fillStyle = tg.col;
+            c.textAlign = 'center';
+            c.textBaseline = 'alphabetic';
+            c.fillText(tg.txt, tg.x, 30.5);
+            c.restore();
+          }
+        };
+        // S.overlay (an array) collects what must stay untinted at dusk and night: name tags and speech bubbles
+        if (S.overlay) S.overlay.push(drawTags); else drawTags(g);
+        // effects at anchors and manga marks over heads (after the figures, before the speech bubbles)
+        if (on && (fxBeats.length || items.some(i => i.st && i.st.emotes && i.st.emotes.length))) {
+          const heads = new Map();
+          for (const it of items) {
+            if (!it.a) continue;
+            const J = figJoints(it.st.pose, it.st.x, -it.st.y, FS * (it.a.size || 1), it.st.sx), h = J.W(J.hc);
+            heads.set(it.a.id, { x: h[0], y: h[1], z: it.st.z, sx: it.st.sx, scale: it.st.scale, actor: true, cx: it.st.ride ? it.st.ride.F.geo.x : it.st.x });
+          }
+          const fxDraw = [];
+          for (const b of fxBeats) {
+            const kind = b.args.kind;
+            if (FX_SCREEN.includes(kind) || (kind === 'confetti' && !b.args.at && !b.args.on) || T < b.t0 || T > b.t1) continue;
+            const an = fxAnchor(b, T, heads);
+            fxDraw.push(() => withDepth(g, an.cx ?? an.x, depthOf(an.z), an.scale ?? 1, 1, () => drawFxLocal(g, kind, an.x, an.y, T, T - b.t0, fxFade(b, T), b.args.amount ?? 1, pal, an.sx)));
+          }
+          for (const it of items) {
+            if (!it.a || !it.st.emotes) continue;
+            const h = heads.get(it.a.id);
+            for (const em of it.st.emotes) fxDraw.push(() => withDepth(g, h.cx, depthOf(h.z), h.scale ?? 1, 1, () => drawFxLocal(g, em.kind, h.x, h.y, T, em.age, em.k, 1, pal, h.sx)));
+          }
+          post.unshift(...fxDraw);
         }
         for (const f of post) f();
+        if (S.overlay) S.overlay.push(...ui); else for (const f of ui) f(g);
       },
     };
   }
@@ -3102,8 +4839,30 @@
     toneColors, readPalette, mixColor, parseColor, SHAPES,
     POSES, REST, CHIN, POINT, REACH, CARRY, CELEBRATE, SHRUG, TYPE_A, TYPE_B, SIT, WAVE,
     props: PROP_KINDS, actions: ACTIONS, scenes: REGISTRY, verbs: BUILTIN_VERBS,
+    ACT_POSES, GAITS, walkSegG, gaitLegs, footG, alignPair, INTERACT, EXPRESSIONS, faceParams, blendFace, drawFace, blinkAt,
+    noise: NOISE, makeNoise, drawFxLocal, drawFxScreen, drawEmote, drawViseme,
   };
+  // Lip-sync helpers: fold(text) folds Vietnamese diacritics, track(text) -> [{ v, w }], at(track, k) -> viseme letter
+  VZ.motionLipSync = { VISEMES: VISEMES.slice(), fold: foldVi, of: visemeOf, track: visemeTrack, at: visemeAt };
+  // The DSL vocabulary for editors (portal/motion-studio): verbs, scene directives, expressions, gaits, effects, ...
+  VZ.motionVocabulary = () => ({
+    verbs: BUILTIN_VERBS.concat([...ACTIONS.keys()].filter(k => !BUILTIN_VERBS.includes(k))),
+    directives: ['camera', 'face', 'state', 'tween', 'drive', 'mount', 'dismount', 'ride'].concat(DIRECTIVES),
+    headers: ['dur', 'width', 'label', 'face', 'exaggerate', 'principles', 'time', 'vignette', 'typewriter'],
+    expressions: EXPRESSION_NAMES.slice(),
+    gaits: GAIT_NAMES.slice(),
+    gaitVerbs: GAIT_VERBS.slice(),
+    interactions: INTERACT_VERBS.concat(['give', 'take', 'carry']),
+    fx: FX_KINDS.slice(), emotes: FX_EMOTES.slice(),
+    times: TIMES.slice(),
+    camera: ['zoom', 'dolly', 'follow', 'closeup', 'shake', 'letterbox'],
+    visemes: VISEMES.slice(),
+    aliases: Object.assign({}, VERB_ALIAS),
+  });
   VZ.parseMotionDSL = parseMotionDSL;
+  // Items drawn as real pictures: ready() loads the everyday pack index, match(text) -> canonical ref or '' (exact id or
+  // tag after normalising), norm(text) -> the normalised form, side(scale, actorSize) -> hand-held px (clamped 14..34)
+  VZ.motionItems = { ready: () => itemIndex(), match: matchItem, norm: itemNorm, side: heldSide, MIN: HELD_MIN, MAX: HELD_MAX };
   VZ.compileMotionDSL = src => compileDSLScene(typeof src === 'string' ? parseMotionDSL(src) : src);
 
   // Asset props are checked once their asset has loaded (built-in packs load lazily), so these warnings arrive async:
@@ -3135,13 +4894,36 @@
       const own = st => Object.entries(st || {}).flatMap(([k, v]) => (k === 'state' && typeof v === 'string' ? [v] : [k]));
       check(own(p.state0), p.line, p.lineText || `prop ${p.id}`);
       for (const b of spec.beats || []) {
-        if (b.actor === p.id && b.action === 'state') check(own(b.args), b.line, b.lineText || `state ${p.id}`);
+        // "light <prop> on" sets lit and on: whichever the item defines is used, the other is not an error
+        if (b.actor === p.id && b.action === 'state') check(own(b.args).filter(nm => !(b.light && (nm === 'on' || nm === 'lit') && (meta.states.includes('on') || meta.states.includes('lit')))), b.line, b.lineText || `state ${p.id}`);
         // riding or sitting on an item needs its rig (seat, grip, feet); without one the actor sits on its top centre
         if ((b.action === 'mount' || b.action === 'sit') && b.target === p.id) {
           const text = b.lineText || `${b.actor} ${b.action} ${p.id}`;
           if (!meta.rig || !meta.rig.seat) out.push(makeWarning(b.line, text, `${p.asset} has no "rig" (seat, grip, feet): ${b.actor} sits on its top centre`));
           else if (b.args && b.args.passenger && !meta.rig.passenger) out.push(makeWarning(b.line, text, `${p.asset} has no passenger seat in its rig: ${b.actor} shares the main seat`));
         }
+      }
+    }));
+    // item refs named on grab / place / toss beats and state beats: a missing asset falls back to a text card
+    const seen = new Set();
+    await Promise.all((spec && spec.beats || []).map(async b => {
+      const raw = b.args && b.args.item != null && b.args.item !== true ? String(b.args.item) : '';
+      if (!raw || !ITEM_REF.test(raw) || !(ITEM_VERBS.has(b.action) || b.action === 'state')) return;
+      const ref = assetRef(raw);
+      const meta = assetMeta(ref);
+      if (meta.promise) await meta.promise;
+      const text = b.lineText || `${b.actor} ${b.action}`;
+      if (!meta.ok) {
+        const key = `${b.line}|${ref}`;
+        if (seen.has(key)) return;
+        seen.add(key);
+        out.push(makeWarning(b.line, text, `asset "${raw}" not found; a text card is drawn`));
+        return;
+      }
+      const name = stateName(b.action === 'state' ? b.args.itemstate : b.args.state);
+      if (name && !meta.states.includes(name)) {
+        const avail = meta.states.length ? `available states: ${meta.states.join(', ')}` : 'this item has no states';
+        out.push(makeWarning(b.line, text, `unknown state "${name}" for ${ref} (${avail})`, suggest(name, meta.states)));
       }
     }));
     return out.sort((a, b) => a.line - b.line);
@@ -3169,12 +4951,16 @@
       if (this._api) this._api.stop();
     }
 
-    seek(sec) { if (this._api) this._api.seek(sec); }
+    seek(sec, opts) { if (this._api) this._api.seek(sec, opts); }
+    renderTo(ctx, w, h, sec) { if (this._api) this._api.renderTo(ctx, w, h, sec); }
+    stateAt(sec) { return this._api ? this._api.stateAt(sec) : null; }
+    get cues() { return this._api ? this._api.cues() : []; }
     play() { if (this._api) this._api.play(); }
     pause() { if (this._api) this._api.pause(); }
     replay() { if (this._api) this._api.replay(); }
     get duration() { return this._api ? this._api.duration() : 0; }
     get currentTime() { return this._api ? this._api.time() : 0; }
+    get idleClock() { return this._api ? this._api.idle() : 0; }
 
     _build() {
       const preset = (this.getAttribute('preset') || this.getAttribute('scene') || '').trim().toLowerCase();
@@ -3316,6 +5102,201 @@
 
       const animating = () => recording || (!paused && !isStatic && (playing || waveT >= 0 || !reduced));
 
+      // Film features: <vz-motion no-principles exaggerate="1.5" vignette="0.4" no-typewriter>
+      const noPrinciples = this.hasAttribute('no-principles');
+      const exAttr = parseFloat(this.getAttribute('exaggerate'));
+      const vigAttr = this.hasAttribute('vignette') ? (this.getAttribute('vignette') === '' ? 0.45 : clamp(parseFloat(this.getAttribute('vignette')) || 0, 0, 1)) : null;
+      const noTypewriter = this.hasAttribute('no-typewriter');
+
+      // Sets (backgrounds) load through VZ.assets.setLayers; a set that cannot load falls back to the plain floor
+      const setCache = new Map(); // "id|state" -> { status, far, mid, near, ground }
+      const setWarned = new Set();
+      const needSet = (id, state) => {
+        const key = `${id}|${state}`;
+        let rec = setCache.get(key);
+        if (rec) return rec;
+        rec = { status: 'loading' };
+        setCache.set(key, rec);
+        const fail = why => {
+          rec.status = 'fail';
+          if (!setWarned.has(id)) {
+            setWarned.add(id);
+            warnings.push(makeWarning(0, `set ${id}`, `${why}; the plain floor is drawn`));
+            renderWarnings();
+          }
+          if (!raf) renderFrame();
+        };
+        const assets = window.VZ && window.VZ.assets;
+        if (!assets || typeof assets.setLayers !== 'function') { fail('backgrounds need the sets pack (VZ.assets.setLayers is not available)'); return rec; }
+        Promise.resolve().then(() => assets.setLayers(`set:${id}`, state === 'day' ? '' : state, { color: pal.ink, size: 1280 })).then(L => {
+          if (!L || !(L.far || L.mid || L.near)) return fail(`set "${id}" not found in the sets pack`);
+          Object.assign(rec, { status: 'ok', far: L.far, mid: L.mid, near: L.near, ground: Number(L.ground) || 300 });
+          if (!raf) renderFrame();
+        }, err => fail(`set "${id}" failed to load (${err && err.message ? err.message : 'error'})`));
+        return rec;
+      };
+      // One set layer, cover-fitted so its ground (y = ground in a 640 x 360 box) sits on the floor line, with parallax
+      const drawSetLayer = (c, img, V, f, ground, alpha) => {
+        if (!img || alpha <= 0.002) return;
+        const iw = 640, ih = 360;
+        const k0 = Math.max(V.cw / iw, V.gy0 / ground) * 1.12;
+        const k = k0 * (1 + (V.zoom - 1) * f);
+        const shiftX = V.panX * f;
+        let x0 = V.cw / 2 - (iw * k) / 2 - shiftX;
+        x0 = clamp(x0, V.cw - iw * k, 0);
+        const y0 = V.gy - ground * k;
+        c.save();
+        c.globalAlpha *= alpha;
+        try { c.drawImage(img, x0, y0, iw * k, ih * k); } catch { /* a broken image draws nothing */ }
+        c.restore();
+      };
+      let layerCanvas = null;
+
+      // Draw the scene at state S into ctx (cw x ch css px at dpr). Used by the element's canvas and by renderTo().
+      const paint = (ctx, cw, ch, dpr, S, clear, base) => {
+        Object.assign(C, pal);
+        const setBase = c => { if (base) { c.setTransform(base); c.scale(dpr, dpr); } else c.setTransform(dpr, 0, 0, dpr, 0, 0); };
+        setBase(ctx);
+        if (clear) ctx.clearRect(0, 0, cw, ch);
+
+        const worldW = def.width || 460;
+        const worldH = Math.max(GY, def.top || GY) + (H - GY);
+        const Sscale = Math.min((cw - 24) / worldW, ch / worldH);
+        const gy = ch - (H - GY) * Sscale;
+        const cam = typeof def.camera === 'function' ? def.camera(S) : null;
+        const FOCUS = 0; // camera (x, y) = the world point kept at the floor centre; zoom alone never moves the floor
+        const groundY = cam ? gy + (cam.zoom * (FOCUS + cam.y) - FOCUS) * Sscale : gy;
+        const film = typeof def.envAt === 'function';
+        const env = film ? def.envAt(S.on ? S.T : 0) : null;
+        const tw = env ? env.time : null;
+        const shake = cam && cam.shake ? cam.shake : null;
+
+        // backgrounds: the set's far and mid layers, else a dusk / night sky over the plain floor
+        let setOk = false, nearLayers = [];
+        const V = { cw, ch, gy: groundY, gy0: gy, zoom: cam ? cam.zoom : 1, panX: cam ? cam.x * Sscale * cam.zoom : 0 };
+        if (shake) { ctx.save(); ctx.translate(shake[0], shake[1]); }
+        if (env && env.sets.length) {
+          const recs = env.sets.map(e => ({ e, r: needSet(e.id, e.state) }));
+          if (recs.some(q => q.r.status === 'ok')) {
+            setOk = true;
+            let acc = 0;
+            const ok = recs.filter(q => q.r.status === 'ok');
+            for (const q of ok) {
+              acc += q.e.w;
+              const a = acc > 0 ? q.e.w / acc : 1; // sequential "over": the sum of weighted layers
+              drawSetLayer(ctx, q.r.far, V, 0.2, q.r.ground, a);
+              drawSetLayer(ctx, q.r.mid, V, 0.55, q.r.ground, a);
+              nearLayers.push([q.r.near, q.r.ground, a]);
+            }
+          }
+        }
+        const dark = tw ? tw.dusk * 0.5 + tw.night : 0;
+        if (!setOk && tw && dark > 0.01) {
+          const sky = ctx.createLinearGradient(0, 0, 0, groundY);
+          const night = pal.dark ? ['#0b1020', '#1b2440'] : ['#2b3560', '#56668f'], dusk = ['#f2b48c', '#f8dcc0'];
+          sky.addColorStop(0, mixColor(night[0], dusk[0], tw.night / Math.max(0.01, tw.night + tw.dusk), night[0]));
+          sky.addColorStop(1, mixColor(night[1], dusk[1], tw.night / Math.max(0.01, tw.night + tw.dusk), night[1]));
+          ctx.save(); ctx.globalAlpha *= clamp(tw.night + tw.dusk, 0, 1); ctx.fillStyle = sky; ctx.fillRect(0, 0, cw, Math.max(0, groundY)); ctx.restore();
+        }
+
+        // the world (and the plain floor) goes to an offscreen layer when it must be tinted for dusk or night
+        const tint = film && tw && (tw.dusk > 0.01 || tw.night > 0.01);
+        let g = ctx;
+        if (tint && typeof document !== 'undefined') {
+          if (!layerCanvas) layerCanvas = document.createElement('canvas');
+          const W = Math.max(1, Math.round(cw * dpr)), Hh = Math.max(1, Math.round(ch * dpr));
+          if (layerCanvas.width !== W || layerCanvas.height !== Hh) { layerCanvas.width = W; layerCanvas.height = Hh; }
+          g = layerCanvas.getContext('2d');
+          g.setTransform(dpr, 0, 0, dpr, 0, 0);
+          g.clearRect(0, 0, cw, ch);
+        }
+        if (!noFloor && !setOk && groundY < ch) {
+          g.fillStyle = pal.floor;
+          g.fillRect(0, groundY, cw, ch - groundY);
+          // Hand-wobbled ground line (stick-scene signature)
+          g.save();
+          g.strokeStyle = pal.ink;
+          g.lineWidth = 2.0 * Math.min(1.15, Math.max(0.75, Sscale));
+          g.lineCap = 'round';
+          g.lineJoin = 'round';
+          g.beginPath();
+          const step = 6;
+          for (let x = -step; x <= cw + step; x += step) {
+            const yy = groundY + wob(x / 6) * Math.max(0.75, Sscale);
+            if (x === -step) g.moveTo(x, yy); else g.lineTo(x, yy);
+          }
+          g.stroke();
+          g.restore();
+        }
+        const world = c => {
+          c.translate(cw / 2, gy);
+          c.scale(Sscale, Sscale);
+          if (cam) {
+            c.translate(0, -FOCUS);
+            c.scale(cam.zoom, cam.zoom);
+            c.translate(-cam.x, FOCUS + cam.y);
+          }
+          c.lineCap = 'round';
+          c.lineJoin = 'round';
+        };
+        g.save();
+        world(g);
+        const overlay = g !== ctx ? [] : null;
+        const Sx = film ? Object.assign({}, S, { principles: noPrinciples ? false : undefined, exaggerate: Number.isFinite(exAttr) ? exAttr : undefined, typewriter: noTypewriter ? false : undefined, shade: tw, overlay }) : S;
+        try {
+          def.draw(g, Sx, VZ.motionRig);
+        } catch (err) {
+          console.error('[vz-motion] draw failed', err);
+        }
+        settle = 1;
+        g.restore();
+        if (g !== ctx) {
+          // dusk warms and night cools the world: a tint on the drawn pixels only
+          g.save();
+          g.setTransform(1, 0, 0, 1, 0, 0);
+          g.globalCompositeOperation = 'source-atop';
+          g.fillStyle = `rgba(255,140,70,${(0.16 * tw.dusk).toFixed(3)})`;
+          if (tw.dusk > 0.01) g.fillRect(0, 0, layerCanvas.width, layerCanvas.height);
+          g.fillStyle = `rgba(22,32,82,${(0.36 * tw.night).toFixed(3)})`;
+          if (tw.night > 0.01) g.fillRect(0, 0, layerCanvas.width, layerCanvas.height);
+          g.restore();
+          ctx.save();
+          setBase(ctx);
+          ctx.drawImage(layerCanvas, 0, 0, cw, ch);
+          ctx.restore();
+        }
+        // the set's near layer in front, then the glow of lamps and screens
+        for (const [img, ground, a] of nearLayers) drawSetLayer(ctx, img, V, 1.15, ground, a);
+        if (film && typeof def.drawLights === 'function' && tw) {
+          const strength = tw.day * 0.12 + tw.dusk * 0.6 + tw.night;
+          ctx.save(); world(ctx);
+          def.drawLights(ctx, S, strength);
+          ctx.restore();
+        }
+        if (film && typeof def.drawScreenFx === 'function') def.drawScreenFx(ctx, S, { cw, ch, gy: groundY });
+        if (overlay && overlay.length) { ctx.save(); world(ctx); for (const f of overlay) f(ctx); ctx.restore(); }
+        if (shake) ctx.restore();
+        // vignette, then letterbox bars
+        const vig = Math.max(vigAttr ?? 0, env ? env.vignette : 0, tw ? tw.night * 0.35 : 0);
+        if (vig > 0.01) {
+          const r0 = Math.hypot(cw, ch) / 2;
+          const vg = ctx.createRadialGradient(cw / 2, ch / 2, r0 * 0.45, cw / 2, ch / 2, r0 * 1.05);
+          vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, `rgba(0,0,0,${(0.55 * vig).toFixed(3)})`);
+          ctx.fillStyle = vg; ctx.fillRect(0, 0, cw, ch);
+        }
+        if (cam && cam.letterbox) {
+          const bh = ch * 0.11 * cam.letterbox;
+          ctx.fillStyle = '#000';
+          ctx.fillRect(0, 0, cw, bh); ctx.fillRect(0, ch - bh, cw, bh);
+        }
+      };
+
+      const frameState = () => {
+        const w = playing ? E.sm(seg(u, 0, 0.07)) * E.sm(1 - seg(u, 0.93, 1)) : 0;
+        const wk = waveT >= 0 ? E.soft(seg(waveT, 0, 0.25)) * (1 - E.soft(seg(waveT, WAVE_DUR - 0.3, WAVE_DUR))) : 0;
+        settle = playing ? 1 : E.sm(clamp(since / 0.8, 0, 1));
+        return { t, on: playing || scrubbed || recording, u, T: u * dur(), w, since, wave: wk, wt: waveT, C: pal };
+      };
       const renderFrame = () => {
         const rect = stage.getBoundingClientRect();
         const cw = Math.max(260, Math.round(rect.width || 600));
@@ -3325,59 +5306,21 @@
           canvas.width = Math.round(cw * dpr);
           canvas.height = Math.round(ch * dpr);
         }
-        Object.assign(C, pal);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.clearRect(0, 0, cw, ch);
-
-        const worldW = def.width || 460;
-        const worldH = Math.max(GY, def.top || GY) + (H - GY);
-        const Sscale = Math.min((cw - 24) / worldW, ch / worldH);
-        const gy = ch - (H - GY) * Sscale;
-
-        const w = playing ? E.sm(seg(u, 0, 0.07)) * E.sm(1 - seg(u, 0.93, 1)) : 0;
-        const wk = waveT >= 0 ? E.soft(seg(waveT, 0, 0.25)) * (1 - E.soft(seg(waveT, WAVE_DUR - 0.3, WAVE_DUR))) : 0;
-        settle = playing ? 1 : E.sm(clamp(since / 0.8, 0, 1));
-        const S = { t, on: playing || scrubbed || recording, u, T: u * dur(), w, since, wave: wk, wt: waveT, C: pal };
-        const cam = typeof def.camera === 'function' ? def.camera(S) : null;
-        const FOCUS = 0; // camera (x, y) = the world point kept at the floor centre; zoom alone never moves the floor
-        const groundY = cam ? gy + (cam.zoom * (FOCUS + cam.y) - FOCUS) * Sscale : gy;
-
-        if (!noFloor && groundY < ch) {
-          ctx.fillStyle = pal.floor;
-          ctx.fillRect(0, groundY, cw, ch - groundY);
-          // Hand-wobbled ground line (stick-scene signature)
-          ctx.save();
-          ctx.strokeStyle = pal.ink;
-          ctx.lineWidth = 2.0 * Math.min(1.15, Math.max(0.75, Sscale));
-          ctx.lineCap = 'round';
-          ctx.lineJoin = 'round';
-          ctx.beginPath();
-          const step = 6;
-          for (let x = -step; x <= cw + step; x += step) {
-            const yy = groundY + wob(x / 6) * Math.max(0.75, Sscale);
-            if (x === -step) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
-          }
-          ctx.stroke();
-          ctx.restore();
-        }
-
-        ctx.save();
-        ctx.translate(cw / 2, gy);
-        ctx.scale(Sscale, Sscale);
-        if (cam) {
-          ctx.translate(0, -FOCUS);
-          ctx.scale(cam.zoom, cam.zoom);
-          ctx.translate(-cam.x, FOCUS + cam.y);
-        }
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        try {
-          def.draw(ctx, S, VZ.motionRig);
-        } catch (err) {
-          console.error('[vz-motion] draw failed', err);
-        }
+        paint(ctx, cw, ch, dpr, frameState(), true);
+      };
+      // renderTo(ctx, w, h, sec): draw the frame at sec into any 2D context of w x h px; the element's canvas is untouched
+      const renderTo = (c, w, h, sec) => {
+        if (!c || !(w > 0) || !(h > 0)) return;
+        const S = { t, on: true, u: clamp((Number(sec) || 0) / dur(), 0, 1), T: clamp(Number(sec) || 0, 0, dur()), w: 0, since: 99, wave: 0, wt: -1, C: pal };
+        const prevSettle = settle;
         settle = 1;
-        ctx.restore();
+        c.save();
+        c.beginPath(); c.rect(0, 0, w, h); c.clip();
+        // the caller's current transform is kept: (0, 0, w, h) is in its coordinates
+        const m = typeof c.getTransform === 'function' ? c.getTransform() : null;
+        paint(c, w, h, 1, S, false, m);
+        c.restore();
+        settle = prevSettle;
       };
 
       const sync = () => {
@@ -3437,7 +5380,14 @@
         paused = false; u = 0; playing = true; scrubbed = false; waveT = -1; since = 99; playedOnce = true;
         sync(); renderFrame(); startLoop();
       };
-      const seek = sec => {
+      let liveAt = 0;
+      const seek = (sec, opts) => {
+        // live: the film drives scene time, and the idle clock (breathing, blinks) keeps running with real time
+        if (opts && opts.live) {
+          const now = (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000;
+          if (liveAt && !reduced) t += clamp(now - liveAt, 0, 0.1);
+          liveAt = now;
+        } else liveAt = 0;
         u = clamp((Number(sec) || 0) / dur(), 0, 1);
         scrubbed = true; playing = false; paused = true;
         stopLoop(); sync(); renderFrame();
@@ -3581,7 +5531,10 @@
           document.removeEventListener('vz:theme', onTheme);
           if (mq) { if (mq.removeEventListener) mq.removeEventListener('change', onMq); else if (mq.removeListener) mq.removeListener(onMq); }
         },
-        play, pause, replay, seek,
+        play, pause, replay, seek, renderTo,
+        cues: () => (def && def.cues) || [],
+        idle: () => t,
+        stateAt: sec => (def && typeof def.stateAt === 'function' ? def.stateAt(Number(sec) || 0) : null),
         duration: dur,
         time: () => u * dur(),
       };

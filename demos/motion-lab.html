@@ -206,53 +206,77 @@ VZ.registerMotionAction('nod', {
   </div>
 
   <h2>7. Morning in Hanoi: riding, sitting and aimed gestures</h2>
-  <p class="note">Every prop is an object from the built-in <code>everyday</code> pack (<code>kind=pack:everyday/&lt;id&gt;</code> or <code>kind=everyday:&lt;id&gt;</code>). Items people use carry a <code>rig</code> (seat, grip, feet) in the pack, so <code>minh mount bike</code> walks to the motorbike and swings a leg over it, <code>drive bike -&gt; 70</code> moves the bike with its rider pinned to the seat, handlebar and footrest, and <code>dismount -&gt; 170</code> gets off and walks on. <code>lan sit -&gt; stool</code> sits on the stool's seat. <code>eat</code>, <code>grab</code>, <code>point</code> and <code>reach</code> send the hand to the real target (the bowl, the cart, the phone), turn the actor toward it and tilt the head; the pointing text sits next to the phone. Lan's table is in the back lane (<code>z=1</code>) so the bike passes in front. Browse every object, its states and its rig in the <a href="../portal/assets.html">asset gallery</a>.</p>
+  <p class="note">Every prop is an object from the built-in <code>everyday</code> pack (<code>kind=pack:everyday/&lt;id&gt;</code> or <code>kind=everyday:&lt;id&gt;</code>). Items people use carry a <code>rig</code> (seat, grip, feet) in the pack, so <code>minh mount bike</code> walks to the motorbike and swings a leg over it, <code>drive bike -&gt; 70</code> moves the bike with its rider pinned to the seat, handlebar and footrest, and <code>dismount -&gt; 170</code> gets off and walks on. <code>lan sit -&gt; stool</code> sits on the stool's seat. <code>eat</code>, <code>grab</code>, <code>point</code> and <code>reach</code> send the hand to the real target (the bowl, the cart, the phone), turn the actor toward it and tilt the head; the pointing text sits next to the phone. Items are real pictures: <code>grab -&gt; cart "banh mi"</code> matches the pack item by its id or tag and keeps the text as a label, <code>item=everyday:banknotes</code> names any asset, <code>place -&gt; table state=on</code> sets it on the table top (a steaming bowl), <code>place -&gt; lan</code> hands it over and <code>eat</code> bites it away; <code>card</code> keeps a text card: <code>vendor grab -&gt; cart "order #7" card</code>. Lan's table is in the back lane (<code>z=1</code>) so the bike passes in front. Browse every object, its states and its rig in the <a href="../portal/assets.html">asset gallery</a>.</p>
   <div class="wide">
-    <vz-motion id="hanoi" play="loop" height="330" title="everyday pack + rigs" caption="Morning in Hanoi: Minh rides to the pho cart, Lan eats pho on a plastic stool, the phone rings">
+    <vz-motion id="hanoi" play="loop" height="330" title="everyday pack + rigs" caption="Morning in Hanoi: real objects change hands - pho, banh mi, coffee, banknotes - and a text card stays a card">
       <script type="text/plain">
-        dur: 12
+        dur: 17
         width: 700
-        label: Minh rides his motorbike to the pho cart, gets off and buys a banh mi; Lan eats pho on a plastic stool, and when her phone rings Minh points at it.
+        label: Minh rides his motorbike to the pho cart, gets off, pays with banknotes and takes a banh mi; the vendor serves pho and coffee to Lan on a low table, her phone rings, and Minh hands her the banh mi.
         actor minh at -320 label="Minh" tone=accent
         actor lan at -90 label="Lan" tone=info
+        actor vendor at 335 label="Vendor" tone=warn face=left
         prop bike kind=pack:everyday/motorbike at -255
         prop stool kind=everyday:plastic-stool at -70 z=1
-        prop pho kind=pack:everyday/noodle-soup-bowl at -36,24 z=1 label="Pho"
-        prop phone kind=pack:everyday/smartphone at -4,24 z=1 label="Phone"
+        prop table kind=everyday:low-dining-tray-table at -30 z=1 label="Table"
+        prop phone kind=pack:everyday/smartphone at 18,24 z=1 label="Phone"
         prop cart kind=everyday:street-food-cart at 262 label="Pho cart"
         0.0..0.8 : lan sit -> stool
         0.3..1.7 : minh mount bike
-        1.2..4.6 : lan eat -> pho
+        0.0..0.7 : vendor grab -> cart "order #7" card
+        0.8..1.5 : vendor place -> cart
+        1.6..2.4 : vendor grab -> cart "pho"
+        2.4..4.2 : vendor walk -> table
+        4.2..5.0 : vendor place -> table state=on
+        5.4..7.4 : lan eat -> table
         2.0..5.4 : drive bike -> 70 ease=io
-        3.0..4.6 : state pho on "steaming hot" (warn) keep
         5.6..6.8 : minh dismount -> 170
         6.8..7.8 : minh grab -> cart "banh mi" (warn)
-        7.6..10.4 : state phone ringing
-        8.0..9.6 : minh point -> phone "Lan, your phone!"
-        9.4..10.4 : lan reach -> phone
-        10.4..11.8 : lan say "Hello?" (info)
+        7.9..8.5 : minh toss -> cart item=everyday:banknotes
+        7.6..10.7 : state phone ringing
+        8.7..10.1 : minh point -> phone "Lan, your phone!"
+        9.9..10.7 : lan reach -> phone
+        10.0..10.8 : vendor grab -> cart "coffee" state=on
+        10.8..12.4 : vendor walk -> table
+        12.4..13.2 : vendor place -> table state=on
+        10.7..11.8 : lan say "Hello?" (info)
+        11.8..12.8 : minh walk -> lan
+        12.8..13.6 : minh place -> lan
+        13.8..16.0 : lan eat
       </script>
     </vz-motion>
-    <pre class="dsl">dur: 12
+    <pre class="dsl">dur: 17
 width: 700
 actor minh at -320 label="Minh" tone=accent
 actor lan at -90 label="Lan" tone=info
+actor vendor at 335 label="Vendor" tone=warn face=left
 prop bike kind=pack:everyday/motorbike at -255
 prop stool kind=everyday:plastic-stool at -70 z=1
-prop pho kind=pack:everyday/noodle-soup-bowl at -36,24 z=1 label="Pho"
-prop phone kind=pack:everyday/smartphone at -4,24 z=1 label="Phone"
+prop table kind=everyday:low-dining-tray-table at -30 z=1 label="Table"
+prop phone kind=pack:everyday/smartphone at 18,24 z=1 label="Phone"
 prop cart kind=everyday:street-food-cart at 262 label="Pho cart"
 0.0..0.8 : lan sit -&gt; stool
 0.3..1.7 : minh mount bike
-1.2..4.6 : lan eat -&gt; pho
+0.0..0.7 : vendor grab -&gt; cart "order #7" card
+0.8..1.5 : vendor place -&gt; cart
+1.6..2.4 : vendor grab -&gt; cart "pho"
+2.4..4.2 : vendor walk -&gt; table
+4.2..5.0 : vendor place -&gt; table state=on
+5.4..7.4 : lan eat -&gt; table
 2.0..5.4 : drive bike -&gt; 70 ease=io
-3.0..4.6 : state pho on "steaming hot" (warn) keep
 5.6..6.8 : minh dismount -&gt; 170
 6.8..7.8 : minh grab -&gt; cart "banh mi" (warn)
-7.6..10.4 : state phone ringing
-8.0..9.6 : minh point -&gt; phone "Lan, your phone!"
-9.4..10.4 : lan reach -&gt; phone
-10.4..11.8 : lan say "Hello?" (info)</pre>
+7.9..8.5 : minh toss -&gt; cart item=everyday:banknotes
+7.6..10.7 : state phone ringing
+8.7..10.1 : minh point -&gt; phone "Lan, your phone!"
+9.9..10.7 : lan reach -&gt; phone
+10.0..10.8 : vendor grab -&gt; cart "coffee" state=on
+10.8..12.4 : vendor walk -&gt; table
+12.4..13.2 : vendor place -&gt; table state=on
+10.7..11.8 : lan say "Hello?" (info)
+11.8..12.8 : minh walk -&gt; lan
+12.8..13.6 : minh place -&gt; lan
+13.8..16.0 : lan eat</pre>
   </div>
 
   <h2>8. Rides: pedalling, passengers, drivers behind glass</h2>
@@ -298,7 +322,103 @@ prop cart kind=everyday:street-food-cart at 262 label="Pho cart"
 0.2..1.6 : dung mount car                 (the car hides Dung below the window)
 2.0..8.4 : drive car -&gt; 210 ease=io        (tween car x=210 does the same while someone rides it)</pre>
 
-  <h2>9. The six presets, unchanged</h2>
+  <h2 id="acting">9. Acting: faces, lip-sync, gaits, two-person moves, effects, light, sets and a film camera</h2>
+  <p class="note">Every DSL scene now has faces (<code>face lan happy</code>, plus automatic blinks and expressions from verbs), mouths that follow the text of <code>say</code> with Rhubarb's nine shapes while the bubble types it out, gaits (<code>run</code>, <code>sneak</code>, <code>march</code>, <code>walk -&gt; x gait=limp</code>), <code>jump</code>, <code>fall</code>, <code>getup</code>, interactions that line both actors up (<code>handshake</code>, <code>hug</code>, <code>high-five</code>, <code>bow</code>, <code>push</code>, <code>talk</code>), procedural <code>fx</code>, <code>time</code> of day with glowing <code>light</code>s, a background <code>set</code> with parallax, and a camera that follows, shakes and cuts to a close-up. The animation principles (anticipation, follow-through, squash and stretch, arcs, slow in and out, idle fidgets) apply on their own; <code>no-principles</code> turns them off.</p>
+  <div class="row">
+    <vz-motion id="act-talk" play="loop" height="300" title="faces + lip-sync" caption="A conversation on the sofa: lip-sync, a listener who nods, faces that change">
+      <script type="text/plain">
+        dur: 11
+        width: 420
+        set home-living-room
+        actor lan at -175 label="Lan" skin="#f5c9a0" tone=info
+        actor minh at 140 face=left label="Minh" skin="#e8b88a"
+        prop sofa kind=everyday:sofa at -60 size=96
+        0.0..1.6 : lan sit -> sofa
+        1.8..4.2 : lan say -> minh "Shall we go out for pho tonight?"
+        4.4..5.0 : face minh thinking
+        5.0..7.0 : minh say -> lan "Yes! The place on Bat Dan street." (ok)
+        7.2..7.8 : face lan love
+        7.6..9.6 : lan laugh
+        7.6..9.6 : minh celebrate
+        9.8..10.6 : face lan happy
+        sfx "pop" at 7.6
+      </script>
+    </vz-motion>
+    <vz-motion id="act-chase" play="loop" height="300" title="run, jump, fall, get up" caption="A chase in the park: anticipation before the jump, a landing squash, a fall with dust, getting up">
+      <script type="text/plain">
+        dur: 10
+        width: 560
+        set park
+        actor teo at -230 label="Teo" skin="#f5c9a0" hat
+        actor ty at -270 label="Ty" skin="#e8b88a" tone=bad
+        prop bench kind=platform at 120 w=80 h=34
+        camera follow ty zoom=1.15
+        0.0..2.4 : teo run -> 60
+        0.4..2.8 : ty run -> 10
+        2.4..3.4 : teo jump -> bench
+        2.8..3.8 : ty fall forward
+        3.8..4.0 : face ty angry
+        4.0..5.6 : ty getup
+        3.6..5.4 : teo laugh
+        5.6..6.6 : ty jump -> bench
+        6.8..8.6 : teo high-five ty
+        8.8..9.8 : face ty happy
+      </script>
+    </vz-motion>
+  </div>
+  <div class="row" style="margin-top:14px">
+    <vz-motion id="act-greet" play="loop" height="280" title="interactions" caption="Meet, shake hands, hug, high-five and bow: both actors line up and face each other">
+      <script type="text/plain">
+        dur: 12
+        width: 440
+        set office
+        actor an at -190 label="An" skin="#f5c9a0" tone=ok
+        actor binh at 190 face=left label="Binh" skin="#e8b88a"
+        0.0..2.6 : an handshake binh
+        2.8..4.6 : binh hug an
+        4.8..6.4 : an high-five binh
+        4.8..6.4 : fx confetti at 0,110 amount=1.4
+        6.6..8.6 : binh bow an
+        8.8..10.4 : an wave binh back
+        10.4..12.0 : an dance binh
+      </script>
+    </vz-motion>
+    <vz-motion id="act-night" play="loop" height="280" title="night, rain, lamps, steam, close-up" caption="Rain at night in a Hanoi street: lamps glow, pho steams, and the camera cuts to a close-up">
+      <script type="text/plain">
+        dur: 10
+        width: 460
+        set hanoi-old-quarter-street time=night
+        fx rain amount=1.2
+        actor lan at -200 label="Lan" skin="#f5c9a0" tone=info
+        actor chu at 150 face=left label="Uncle Tu" skin="#e8b88a" hat
+        prop lamp kind=everyday:street-lamp at -70 size=118
+        prop cart kind=everyday:street-food-cart at 170 size=96
+        prop bowl kind=everyday:noodle-soup-bowl at 105,40 size=20 on
+        prop stool kind=everyday:plastic-stool at 55
+        light lamp on
+        fx steam on bowl
+        0.0..2.4 : lan run -> 20
+        2.4..3.0 : fx sweat on lan
+        2.6..4.6 : lan say -> chu "One bowl of pho, please!"
+        4.8..6.6 : chu say -> lan "Coming right up, piping hot!" (ok)
+        6.6..7.6 : lan sit -> stool
+        7.0..9.6 : camera closeup lan
+        7.0..9.6 : camera letterbox
+        7.6..8.4 : face lan love
+      </script>
+    </vz-motion>
+  </div>
+  <pre class="dsl" style="margin-top:10px">set hanoi-old-quarter-street time=night      (a background set; it can change: 3.0 : set park)
+fx rain amount=1.2                          (rain|snow|wind|fog|smoke|steam|sparkle|confetti|dust|fire|bubbles|hearts|zzz|sweat|anger-vein|question|exclamation)
+light lamp on                               (the item's lit/on state, and a glow at dusk and night)
+2.6..4.6 : lan say -&gt; chu "One bowl ..."    (the mouth follows the text, the bubble types it, chu faces Lan and nods)
+0.0..2.4 : teo run -&gt; 60                    (or walk -&gt; 60 gait=run|sneak|tiptoe|tired|limp|march|hop|skip)
+2.4..3.4 : teo jump -&gt; bench   2.8..3.8 : ty fall forward   4.0..5.6 : ty getup
+0.0..2.6 : an handshake binh                (hug, high-five, bow, push, pull, dance, talk, give, take, carry crate -&gt; 200 with=binh)
+3.8..4.0 : face ty angry                    (neutral happy sad angry surprised scared thinking tired love laugh cry sleepy confused)
+camera follow ty zoom=1.15   7.0..9.6 : camera closeup lan   camera shake 6   camera letterbox</pre>
+
+  <h2>10. The six presets, unchanged</h2>
   <div class="row3">
     <vz-motion preset="cache" height="210"></vz-motion>
     <vz-motion preset="queue" height="210"></vz-motion>

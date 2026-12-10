@@ -1,6 +1,6 @@
 # VizBox
 
-> Headless visual encyclopedia & toolbox for web pages and fast AI artifacts — 66 zero-build on-demand CDN `<vz-*>` web components for
+> Headless visual encyclopedia & toolbox for web pages and fast AI artifacts — 67 zero-build on-demand CDN `<vz-*>` web components for
 > Three.js 3D scenes, living 60fps IK stick-figure motion explainers, 2.5D isometric cloud diagrams, animated code evolution, interactive state machines,
 > Sankey flows, Git commit graphs, RFC bit packets, EBNF railroads, interactive roadmaps, algorithm steppers, mindmaps, multi-zone flows, Crow's Foot ERDs,
 > Gantt charts, Kanban boards, editorial illustrations, API contracts, live sandboxes, charts, and opt-in page shells. Zero CSS lock-in (`@layer vz.*`). Apache-2.0.
@@ -14,7 +14,7 @@
 
 - [Guide & Decision Tree](AGENTS.md): start here — creative freedom modes, compact DSLs, authoring rules
 - [Shells, Themes & Extension API](llms/shells.txt): 5 shells + `artifact`, 6 themes (`light|paper|mono|sepia|dark|blueprint`), headless opt-outs, `window.VZ` hooks
-- [Editorial Illustrations, Storyboards & Conceptual Diagrams](llms/illustrate.txt): `<vz-diagram>`, `<vz-excalidraw>`, `<vz-figure>`, `<vz-illust>`, `<vz-iso>`, `<vz-mindmap>`, `<vz-motion>`, `<vz-scene>`, `<vz-3d>`, `VZ_STAMPS`, `<vz-svg>`
+- [Editorial Illustrations, Storyboards & Conceptual Diagrams](llms/illustrate.txt): `<vz-diagram>`, `<vz-excalidraw>`, `<vz-figure>`, `<vz-film>`, `<vz-illust>`, `<vz-iso>`, `<vz-mindmap>`, `<vz-motion>`, `<vz-scene>`, `<vz-3d>`, `VZ_STAMPS`, `<vz-svg>`
 - [System Flows, Swimlanes, Diagrams & Arrows](llms/flow.txt): `<vz-arrow>`, `<vz-flow>`, `<vz-fsm>`, `<vz-git>`, `<vz-graph>`, `<vz-seq>`, `pre.mermaid`
 - [Web & Mobile UI Mockups, Device Frames & Live Sandboxes](llms/web.txt): `<vz-device>`, `<vz-mock>`, `<vz-preview>`
 - [Callouts, Cards, Steps, Reactive State, Tabs, Drawers, Sidenotes, Scrollytelling & Copy-MD](llms/interactive.txt): `<vz-algo>`, `<vz-board>`, `<vz-callout>`, `<vz-cards>`, `<vz-card>`, `<vz-compare>`, `<vz-copy-md>`, `<vz-drawer>`, `<vz-mark>`, `<vz-note>`, `<vz-peek>`, `<vz-roadmap>`, `<vz-scrolly>`, `<vz-sidenote>`, `<vz-state>`, `<vz-slider>`, `<vz-toggle>`, `<vz-select>`, `<vz-out>`, `<vz-steps>`, `<vz-tabs>`, `<vz-term>`, `<vz-glossary>`, `<vz-timeline>`, `<vz-tour>`, `<vz-video>`, `<vz-zoom>`
@@ -23,6 +23,7 @@
 ## Copy-Paste Recipes
 
 - [Motion IK, 2.5D Iso & CS Visualizers](recipes/motion-iso-and-cs-encyclopedia.md): living IK stick-figure stages, 2.5D isometric cloud, Magic Move code, FSM, Git, Sankey, Roadmap, Packet, Railroad & Algo stepper
+- [Film: Scenes, Shots & Dialogue](recipes/film.md): `<vz-film>` multi-shot animated films from a script DSL with sets, actors, camera and dialogue
 - [3D Scenes & Mindmap Artifact](recipes/3d-and-mindmap-artifact.md): on-demand Three.js layers/surfaces + collapsible vector mindmap
 - [SaaS ERD, Roadmap Gantt & Kanban](recipes/saas-erd-and-gantt.md): Crow's Foot relational ERD, sprint Gantt & Kanban board
 - [Multi-Zone Architecture Flow](recipes/multi-zone-flow.md): orthogonal swimlane flow with dashed return loop
@@ -35,6 +36,6 @@
 ## Complete Single-File Reference & Live Portal
 
 - [Full reference](llms-full.txt): guide + runtime + every tool reference in one file
-- [Public Portal](https://tannc28.github.io/vizbox/): interactive 66-tool catalog & live theme playground
+- [Public Portal](https://tannc28.github.io/vizbox/): interactive 67-tool catalog & live theme playground
 - [Visual Studio Builder](https://tannc28.github.io/vizbox/portal/builder.html): shareable `#s=` diagrams, illustrations & 2x PNG export
 - [Gallery](https://tannc28.github.io/vizbox/gallery.html): every component running live

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>vizbox v0.2 — Headless Visual Encyclopedia &amp; Toolbox for Web Pages &amp; Fast AI Artifacts</title>
-<meta name="description" content="66 on-demand zero-build <vz-*> web components (living IK motion, 2.5D isometric cloud, Three.js 3D, Magic Code, FSM, Sankey, Git, RFC packets, railroads, roadmaps, algo steppers, multi-zone flows, mindmaps, Gantt, ERDs, API cards, 8-pack illustrations, reactive simulators) + CLI & MCP server. 0% CSS lock-in. Apache-2.0.">
+<meta name="description" content="67 on-demand zero-build <vz-*> web components (animated films, living IK motion, 2.5D isometric cloud, Three.js 3D, Magic Code, FSM, Sankey, Git, RFC packets, railroads, roadmaps, algo steppers, multi-zone flows, mindmaps, Gantt, ERDs, API cards, 8-pack illustrations, reactive simulators) + CLI & MCP server. 0% CSS lock-in. Apache-2.0.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%231d4ed8'/%3E%3Ctext x='12' y='16.5' text-anchor='middle' font-family='ui-monospace,monospace' font-size='12' font-weight='700' fill='%23ffffff'%3Evz%3C/text%3E%3C/svg%3E">
 <script src="core.js" defer></script>
 <link rel="stylesheet" href="tools/web/mock.css">
@@ -324,7 +324,7 @@
     <span class="tb-ver">v0.2.0</span>
     <span class="tb-lic">Apache-2.0</span>
   </div>
-  <input id="q" class="tb-search" type="search" placeholder="Search 66 tools, tags, fences...  ( ⌘K / )" aria-label="Filter tools">
+  <input id="q" class="tb-search" type="search" placeholder="Search 67 tools, tags, fences...  ( ⌘K / )" aria-label="Filter tools">
   <div style="display:inline-flex;gap:.3rem;flex-wrap:wrap">
     <button type="button" class="vz-btn sm" data-copy-raw='<script src="https://cdn.jsdelivr.net/npm/vizbox@0.2.0/core.js" defer></script>' data-msg="Headless core.js CDN copied">core.js</button>
     <button type="button" class="vz-btn sm" data-copy-raw='<script src="https://cdn.jsdelivr.net/npm/vizbox@0.2.0/page.js" data-shell="doc"></script>' data-msg="Instant page.js CDN copied">page.js</button>
@@ -347,6 +347,7 @@
     <button type="button" data-th="blueprint" aria-pressed="false">Blue</button>
   </div>
   <a href="portal/assets.html" class="vz-btn sm">Assets</a>
+  <a href="portal/motion-studio.html" class="vz-btn sm">Motion Studio</a>
   <a href="portal/builder.html" class="vz-btn sm primary">Visual Studio →</a>
 </header>
 
@@ -355,8 +356,8 @@
     <div>
       <div class="tb-sec-h">Toolbox</div>
       <div class="tb-cat-list" id="cat-list">
-        <button type="button" class="tb-cat on" data-cat="all">All tools <span>66</span></button>
-        <button type="button" class="tb-cat" data-cat="illustrate">Illustrate &amp; 3D <span>11</span></button>
+        <button type="button" class="tb-cat on" data-cat="all">All tools <span>67</span></button>
+        <button type="button" class="tb-cat" data-cat="illustrate">Illustrate &amp; 3D <span>12</span></button>
         <button type="button" class="tb-cat" data-cat="flow">Flows &amp; diagrams <span>6</span></button>
         <button type="button" class="tb-cat" data-cat="web">Web UI &amp; sandbox <span>4</span></button>
         <button type="button" class="tb-cat" data-cat="interactive">Interactive &amp; prose <span>21</span></button>
@@ -374,6 +375,8 @@
             <a class="tb-slink" href="demos/incident-postmortem.html"><b>Incident Postmortem</b><span class="tb-tag hi">compact</span></a>
             <a class="tb-slink" href="demos/product-launch.html"><b>CloudEdge Launch</b><span class="tb-tag hi">bento</span></a>
             <a class="tb-slink" href="demos/motion-lab.html"><b>Motion Lab</b><span class="tb-tag hi">vz-motion</span></a>
+            <a class="tb-slink" href="demos/motion-lab.html#acting"><b>Motion Lab: Acting</b><span class="tb-tag hi">faces, gaits, fx</span></a>
+            <a class="tb-slink" href="demos/film-lab.html"><b>Film Lab</b><span class="tb-tag hi">vz-film</span></a>
             <a class="tb-slink" href="demos/iso-lab.html"><b>Iso Lab</b><span class="tb-tag hi">vz-iso</span></a>
             <a class="tb-slink" href="demos/assets-demo.html"><b>Assets Demo</b><span class="tb-tag hi">VZ.assets</span></a>
           </div>
@@ -411,6 +414,8 @@
           <div class="tb-link-list">
             <a class="tb-slink" href="portal/builder.html"><b>Visual Studio Builder</b><span class="tb-tag">#s=</span></a>
             <a class="tb-slink" href="portal/assets.html"><b>Asset Gallery</b><span class="tb-tag">2,500+</span></a>
+            <a class="tb-slink" href="portal/motion-studio.html"><b>Motion Studio</b><span class="tb-tag">vz-motion</span></a>
+            <a class="tb-slink" href="portal/assets.html"><b>Sets Gallery</b><span class="tb-tag">backgrounds</span></a>
             <a class="tb-slink" href="gallery.html"><b>Full Component Gallery</b><span class="tb-tag">all</span></a>
             <a class="tb-slink" href="examples/markdown.html"><b>Markdown Example</b><span class="tb-tag">doc</span></a>
           </div>
@@ -425,7 +430,7 @@
     <section class="hero" aria-label="VizBox live interactive showcase">
       <div class="hero-left">
         <div style="display:grid;gap:.55rem">
-          <span class="hero-kicker">66 On-Demand &lt;vz-*&gt; Tools · Zero Build · 0% CSS Lock-In</span>
+          <span class="hero-kicker">67 On-Demand &lt;vz-*&gt; Tools · Zero Build · 0% CSS Lock-In</span>
           <h1>Visual superpowers for web pages &amp; fast AI artifacts.</h1>
           <p class="hero-sub">
             Stop letting AI burn 4,000 tokens hand-coding brittle SVGs. Drop <strong>one <code>&lt;script&gt;</code> tag</strong> into any custom HTML page, React/Astro/Tailwind site, or AI artifact to render on-demand <strong>Three.js 3D</strong>, living stick-figure motion explainers, 2.5D isometric cloud diagrams, animated code evolution, interactive state machines, Sankey/Git/RFC packet visuals, and zero-JS simulators.
@@ -550,10 +555,10 @@
       </div>
     </section>
 
-    <!-- ===== FULL 66-TOOL LIVE INTERACTIVE SHOWCASE ===== -->
+    <!-- ===== FULL 67-TOOL LIVE INTERACTIVE SHOWCASE ===== -->
     <div class="tb-sec-title">
-      <h2>Live interactive showcase — all 66 tools</h2>
-      <span id="card-count">Showing 66 / 66 live tools · switch Light/Dark/Blueprint or click <b>Code</b> to copy.</span>
+      <h2>Live interactive showcase — all 67 tools</h2>
+      <span id="card-count">Showing 67 / 67 live tools · switch Light/Dark/Blueprint or click <b>Code</b> to copy.</span>
     </div>
 
     <section class="tb-grid" id="cards">
@@ -655,6 +660,44 @@ api -&gt; db : "2. Commit TX" (ok)
           </div>
           <pre class="tb-code" data-pane="code" id="motion-code">&lt;vz-motion preset="cache" play="loop" height="232"&gt;&lt;/vz-motion&gt;
 &lt;!-- Or write a 10-line custom choreography DSL inside &lt;script type="text/plain"&gt; --&gt;</pre>
+        </div>
+      </article>
+
+      <!-- 2b-film. Animated Film from Motion Scenes -->
+      <article class="tb-card span-6" id="demo-vz-film" data-tool-count="1" data-cat="illustrate" data-tags="vz-film film shots transitions subtitles dialogue video export webm animation story">
+        <div class="tb-ch">
+          <h3>Animated Film (Shots, Cards &amp; Subtitles)</h3><code>&lt;vz-film&gt;</code>
+          <span class="tb-sp"></span>
+          <a class="vz-btn sm" href="demos/film-lab.html">Film Lab →</a>
+          <div class="tb-seg"><button type="button" class="on" data-v="live">Live</button><button type="button" data-v="code">Code</button></div>
+          <button type="button" class="vz-btn sm" data-copy-code>Copy</button>
+        </div>
+        <div class="tb-cb">
+          <div data-pane="live">
+            <vz-film title="A day in Hanoi" aspect="16:9">
+              <vz-card title="A day in Hanoi" dur="2.5" tone="ink">One short film, built from motion scenes</vz-card>
+              <vz-shot dur="5" transition="fade" title="Ride to work" sky="day">
+                <vz-motion play="none"><script type="text/plain">
+                  dur: 5
+                  width: 520
+                  actor minh at -200 label="Minh" tone=accent
+                  0.3..4.2 : minh walk -> 160
+                </script></vz-motion>
+                <vz-sub at="0.8..3.6" who="Minh">Good morning, Hanoi!</vz-sub>
+              </vz-shot>
+              <vz-card title="The end" dur="2" transition="dip-black"></vz-card>
+            </vz-film>
+          </div>
+          <pre class="tb-code" data-pane="code">&lt;vz-film title="A day in Hanoi" aspect="16:9"&gt;
+  &lt;vz-card title="A day in Hanoi" dur="2.5"&gt;One short film&lt;/vz-card&gt;
+  &lt;vz-shot dur="5" transition="fade" title="Ride to work" sky="day"&gt;
+    &lt;vz-motion play="none"&gt;&lt;script type="text/plain"&gt;
+      actor minh at -200 label="Minh"
+      0.3..4.2 : minh walk -&gt; 160
+    &lt;/script&gt;&lt;/vz-motion&gt;
+    &lt;vz-sub at="0.8..3.6" who="Minh"&gt;Good morning, Hanoi!&lt;/vz-sub&gt;
+  &lt;/vz-shot&gt;
+&lt;/vz-film&gt;</pre>
         </div>
       </article>
 
@@ -2566,11 +2609,11 @@ npx vizbox export-svg page.html --theme both --png -o ./assets</pre>
 
     </section>
 
-    <!-- Complete 66-Tool Searchable Directory -->
+    <!-- Complete 67-Tool Searchable Directory -->
     <section class="tb-matrix" id="matrix-sec">
       <div class="tb-mh">
         <h2>Complete tool directory</h2>
-        <span id="tool-count">66 / 66 tools</span>
+        <span id="tool-count">67 / 67 tools</span>
       </div>
       <div class="tb-tbl-wrap">
         <table class="tb-tbl">
@@ -2666,7 +2709,7 @@ const DIAGRAMS = {
 };
 
 const DEMO_ID = {
-  '<vz-illust>': 'demo-vz-illust', '<vz-motion>': 'demo-vz-motion', '<vz-iso>': 'demo-vz-iso',
+  '<vz-illust>': 'demo-vz-illust', '<vz-motion>': 'demo-vz-motion', '<vz-film>': 'demo-vz-film', '<vz-iso>': 'demo-vz-iso',
   '<vz-scene>': 'demo-vz-scene', '<vz-diagram>': 'demo-vz-diagram', '<vz-mindmap>': 'demo-vz-mindmap',
   '<vz-3d>': 'demo-vz-3d', '<vz-svg>': 'demo-vz-svg', '<vz-excalidraw>': 'demo-vz-excalidraw',
   '<vz-figure>': 'demo-vz-figure', 'VZ_STAMPS': 'demo-vz-stamps',
@@ -2694,6 +2737,7 @@ const DEMO_ID = {
 const TOOLS = [
   ['<vz-illust>', 'illustrate', 'name="doodle:*|human:*|spot:*|flowbite:*|gitlab:*|peep:*|vjy:*|carbon:*" | src="…svg"', '58 offline CC0/MIT SVGs + 2,200+ on-demand CDN scenes across 8 permissive packs + custom SVG URLs & VZ.registerIllustPack()', '<vz-illust name="vjy:coding" height="200" caption="illlustrations.co (MIT)"></vz-illust>'],
   ['<vz-motion>', 'illustrate', '```motion [preset] | play="view|loop|click"', '60fps living hand-drawn 2-bone IK Canvas explainer stage (6 presets + choreography DSL + VZ.registerMotion)', '<vz-motion preset="cache" play="loop" height="230"></vz-motion>'],
+  ['<vz-film>', 'illustrate', '```film | card "Title" dur=3 | shot dur=7 transition=fade sky=day | sub at..at Who: "text"', 'Multi-shot animated film cut from vz-motion scenes: title cards, transitions, subtitles, sound, chaptered scrubber & WebM export', '<vz-film title="Short film" aspect="16:9">\n  <vz-card title="Hello" dur="2.5"></vz-card>\n  <vz-shot dur="5" transition="fade" sky="day">\n    <vz-motion play="none"><script type="text/plain">\nactor minh at -200 label="Minh"\n0.3..4 : minh walk -> 160\n    <\/script></vz-motion>\n    <vz-sub at="0.8..3" who="Minh">Hi!</vz-sub>\n  </vz-shot>\n</vz-film>'],
   ['<vz-iso>', 'illustrate', '```iso | node [crowd|cluster|gateway|server|db|cache] + load= + kpi + note + step', 'Pure-SVG tactile 2.5D isometric blocks with animated packets, load bars, KPIs, notes & multi-step interactive walkthroughs', '<vz-iso title="Microservices Mesh" exportable>\n  <script type="text/plain">\ngroup mesh "Services" 2,0..4,2 tone=accent\nnode users [crowd]   "Shoppers" at 0,1 tone=info\nnode gw    [gateway] "API Gate" at 2,1 tone=accent badge="99.9% SLA"\nnode db    [db]      "Postgres" at 4,1 tone=ok load=42%\nusers -> gw : "HTTPS" (request)\ngw    -> db : "write TX" (write)\n  <\/script>\n</vz-iso>'],
   ['<vz-scene>', 'illustrate', '```scene clean|sketch strip', 'Editorial vector characters (hair, glasses, tailored outfits), 16 poses, comic strips & ROI stages', '<vz-scene style="clean" layout="strip" cols="2">\n  <vz-panel title="Before"><vz-actor hair="short" pose="tired" at="50,70" say="Stuck..."></vz-actor></vz-panel>\n  <vz-panel title="After"><vz-actor hair="bob" pose="celebrate" at="50,70" tone="ok" say="Shipped!"></vz-actor></vz-panel>\n</vz-scene>'],
   ['<vz-diagram>', 'illustrate', '```diagram cycle|iceberg|scale|venn', '7 conceptual diagrams (cycle, iceberg, quadrant, pyramid, funnel, venn, scale)', '<vz-diagram type="cycle" style="clean" title="Loop">\n  <script type="text/plain">\n1. Plan | Define scope\n2. Build | Ship small\n3. Measure | Watch traces\n  <\/script>\n</vz-diagram>'],

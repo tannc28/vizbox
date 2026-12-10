@@ -134,10 +134,11 @@ const PACK = {
   ],
 };
 
-function bootAssets({ tokens = {}, base = 'https://cdn.example.com/npm/vizbox@9.9.9', pack = PACK } = {}) {
+function bootAssets({ tokens = {}, base = 'https://cdn.example.com/npm/vizbox@9.9.9', pack = PACK, sets = null } = {}) {
   const fetched = [];
   const fetch = async url => {
     fetched.push(url);
+    if (sets && url.endsWith('/assets/packs/sets.json')) return { ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(sets)) };
     if (pack && url.endsWith('/assets/packs/everyday.json')) return { ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(pack)) };
     return { ok: false, status: 404, json: async () => ({}) };
   };
@@ -234,6 +235,129 @@ test('toImage with a state draws that state svg of a pack item', async () => {
   const off = decode(await assets.toImage('pack:everyday/tv'));
   assert.match(on, /#60a5fa/);
   assert.match(off, /#cbd5e1/);
+});
+
+// ---------- sets: wide layered background scenes ----------
+const sbox = inner => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">${inner}</svg>`;
+const SKY = '<rect width="640" height="300" fill="var(--vz-set-sky-day, #cfe6f3)"/>';
+const layerSet = (tag, fill = 'var(--vz-pack-cream, #fef3c7)') => ({
+  far: sbox(`${SKY}<path id="far-${tag}" fill="var(--vz-set-haze-day, #b5d0e2)" d="M0 200h640v100h-640z"/>`),
+  mid: sbox(`<path id="mid-${tag}" fill="${fill}" stroke="var(--vz-ink)" stroke-opacity=".28" d="M40 160h60v140h-60z"/>`),
+  near: sbox(`<g fill="var(--vz-set-leaf, #8fc9a0)"><circle id="near-${tag}" cx="20" cy="280" r="20"/></g>`),
+});
+const goodSet = (over = {}) => ({
+  id: 'toy-street', label: 'Toy street', category: 'street', tags: ['toy', 'street'], kind: 'set', ground: 300,
+  layers: layerSet('day'), states: { dusk: layerSet('dusk'), night: layerSet('night', 'var(--vz-set-night-1, #7e8db3)') }, ...over,
+});
+
+function buildSets(items, args = []) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vz-sets-'));
+  fs.mkdirSync(path.join(dir, 'everyday'));
+  fs.mkdirSync(path.join(dir, 'sets'));
+  fs.writeFileSync(path.join(dir, 'sets', 'a.json'), JSON.stringify({ group: 'test', items }));
+  const run = a => spawnSync('python3', [path.join(KIT, 'bin/build-packs.py'), ...a], { env: { ...process.env, VZ_PACKS_DIR: dir }, encoding: 'utf8' });
+  return { dir, run, res: run(['sets', ...args]) };
+}
+
+test('build-packs: a valid set builds, reports its size, and --check passes', () => {
+  const { dir, run, res } = buildSets([goodSet()]);
+  assert.equal(res.status, 0, res.stdout + res.stderr);
+  assert.match(res.stdout, /toy-street\s+[\d.]+ KB/);
+  assert.match(res.stdout, /sets: 1 items, 2 states/);
+  const pack = JSON.parse(fs.readFileSync(path.join(dir, 'sets.json'), 'utf8'));
+  assert.equal(pack.name, 'sets');
+  assert.deepEqual(Object.keys(pack.items[0].layers), ['far', 'mid', 'near']);
+  assert.deepEqual(Object.keys(pack.items[0].states), ['dusk', 'night']);
+  assert.equal(run(['sets', '--check']).status, 0);
+});
+
+for (const [name, item, pattern] of [
+  ['a wrong viewBox', goodSet({ layers: { ...layerSet('x'), mid: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path fill="none" d="M0 0"/></svg>` } }), /layers mid: root viewBox must be "0 0 640 360"/],
+  ['a state that misses a layer', goodSet({ states: { dusk: layerSet('d'), night: { far: layerSet('n').far, mid: layerSet('n').mid } } }), /state night is missing layer\(s\) near/],
+  ['a missing night state', goodSet({ states: { dusk: layerSet('d') } }), /states must include "night"/],
+  ['a missing layer', goodSet({ layers: { far: layerSet('x').far, mid: layerSet('x').mid } }), /layers is missing layer\(s\) near/],
+  ['a ground line outside the range', goodSet({ ground: 120 }), /ground 120 must be a number in 260\.\.330/],
+  ['a foreign colour', goodSet({ layers: layerSet('x', '#ff0000') }), /is not a pack color/],
+  ['a set colour with the wrong fallback', goodSet({ layers: layerSet('x', 'var(--vz-set-sky-day, #000000)') }), /is not a pack color/],
+  ['an opacity out of range', goodSet({ layers: { ...layerSet('x'), near: sbox('<path fill="none" opacity="2" d="M0 0"/>') } }), /opacity="2" must be a number in 0\.\.1/],
+  ['a text element', goodSet({ layers: { ...layerSet('x'), near: sbox('<text>Hi</text>') } }), /element <text> is not allowed/],
+]) {
+  test(`build-packs: a set with ${name} fails and nothing is written`, () => {
+    const { dir, res } = buildSets([item]);
+    assert.equal(res.status, 1, res.stdout);
+    assert.match(res.stdout, pattern);
+    assert.equal(fs.existsSync(path.join(dir, 'sets.json')), false);
+  });
+}
+
+test('build-packs: the set size budget is a hard limit', () => {
+  const fat = sbox(`<path fill="var(--vz-pack-cream, #fef3c7)" d="${'M0 0h1v1h-1z'.repeat(4000)}"/>`);
+  const { res } = buildSets([goodSet({ layers: { ...layerSet('x'), mid: fat } })]);
+  assert.equal(res.status, 1);
+  assert.match(res.stdout, /KB is over the 40 KB set budget/);
+});
+
+const SETS_PACK = { name: 'sets', license: 'Apache-2.0', source: 'https://github.com/tannc28/vizbox', items: [goodSet()] };
+
+test('set:<id> is an alias of pack:sets/<id>, with layers, states and the ground line', async () => {
+  const { assets, fetched } = bootAssets({ sets: SETS_PACK });
+  assert.equal(assets.parse('set:toy-street').prefix, 'set');
+  assert.equal(assets.canonical('set:toy-street'), 'pack:sets/toy-street');
+  assert.deepEqual(plain(assets.builtinPacks()), ['everyday', 'sets']);
+  const a = await assets.resolve('set:toy-street');
+  const b = await assets.resolve('pack:sets/toy-street');
+  assert.equal(a.svg, b.svg);
+  assert.equal(a.kind, 'svg');
+  assert.equal(a.ground, 300);
+  assert.deepEqual(plain(Object.keys(a.set.layers)), ['far', 'mid', 'near']);
+  assert.deepEqual(plain(Object.keys(a.set.states)), ['dusk', 'night']);
+  assert.deepEqual(plain(Object.keys(a.states)), ['dusk', 'night']);
+  assert.match(a.svg, /far-day/);
+  assert.match(a.svg, /mid-day/);
+  assert.match(a.svg, /near-day/, 'the plain svg is the three layers stacked');
+  assert.match(a.states.night, /near-night/);
+  assert.deepEqual(plain(fetched), ['https://cdn.example.com/npm/vizbox@9.9.9/assets/packs/sets.json']);
+  const rows = await assets.list('pack:sets');
+  assert.equal(rows[0].kind, 'set');
+  assert.equal(rows[0].ground, 300);
+  assert.deepEqual(plain(rows[0].states), ['dusk', 'night']);
+  assert.equal(await assets.resolve('set:no-such-set'), null);
+});
+
+test('toImage renders one layer of a set in a state, and setLayers returns all three with the ground line', async () => {
+  const { assets } = bootAssets({ sets: SETS_PACK });
+  const mid = decode(await assets.toImage('set:toy-street', { layer: 'mid', size: 320 }));
+  assert.match(mid, /mid-day/);
+  assert.doesNotMatch(mid, /far-day|near-day/);
+  assert.match(mid, /width="320" height="180"/, 'a set is 16:9');
+  const nightFar = decode(await assets.toImage('set:toy-street', { layer: 'far', state: 'night' }));
+  assert.match(nightFar, /far-night/);
+  assert.match(nightFar, /width="640"/, 'a set defaults to 640 wide');
+  assert.doesNotMatch(nightFar, /var\(/);
+  const all = decode(await assets.toImage('set:toy-street', { state: 'dusk' }));
+  assert.match(all, /far-dusk/);
+  assert.match(all, /near-dusk/);
+  const L = await assets.setLayers('set:toy-street', 'night');
+  assert.equal(L.ground, 300);
+  assert.match(decode(L.far), /far-night/);
+  assert.match(decode(L.mid), /mid-night/);
+  assert.match(decode(L.near), /near-night/);
+  const day = await assets.setLayers('pack:sets/toy-street');
+  assert.match(decode(day.mid), /mid-day/);
+  assert.equal(await assets.setLayers('pack:everyday/tv'), null, 'not a set');
+});
+
+test('the built-in sets pack: every set has three layers in day, dusk and night, sized for 640x360', () => {
+  const pack = JSON.parse(read('assets/packs/sets.json'));
+  assert.ok(pack.items.length >= 16, `${pack.items.length} sets`);
+  for (const it of pack.items) {
+    assert.equal(it.kind, 'set');
+    assert.equal(it.ground, 300);
+    for (const grp of [it.layers, it.states.dusk, it.states.night]) {
+      for (const k of ['far', 'mid', 'near']) assert.match(grp[k], /viewBox="0 0 640 360"/, `${it.id} ${k}`);
+    }
+  }
+  assert.ok(pack.items.some(i => i.id === 'hanoi-old-quarter-street'));
 });
 
 // ---------- vz-motion asset kinds ----------

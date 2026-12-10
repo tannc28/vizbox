@@ -229,6 +229,8 @@ direction, takes its `moving` state, spins its wheels and turns the pedals, and 
 Gestures with a target (`point`, `reach`, `grab`, `place`, `toss`, `type`, `eat`) send the hand to the target's real
 point and height and turn the head toward it; the actor steps closer when it is out of reach.
 
+Items are pictures when they can be: `grab everyday:banh-mi`, `grab "Banh mi" item=everyday:banh-mi`, `place -> buyer item=pack:everyday/parcel-box`, `toss -> api item=lucide:file` take any asset ref. A grab / place / toss text that exactly equals an everyday item id or tag (lowercase, accents folded, spaces to hyphens: "Banh mi", "pho", "coffee") uses that picture and keeps the text as a small label; `card` forces the text card (`grab "row #7" card`), and abstract text stays a card. The item sits at the hand (the item's rig `touch`, else its bottom centre), sized from its pack `scale` and clamped to 14..34 px; `state=on` picks a state (a coffee cup steams). `place -> prop` leaves it on the prop (rig `touch` or top surface) until a later `grab -> prop` takes it or an `eat -> prop` finishes it; `place -> actor` moves it into that hand; `toss` flies the real picture with a spin (text tosses keep the paper plane); `eat` with no target shrinks a carried food item bite by bite. `state shelf filled item=everyday:mooncake` draws an asset on a shelf. The text card stands in while the asset loads.
+
 ```motion play=view height=270 caption="Riding to the pho cart"
 dur: 9
 width: 620
@@ -253,6 +255,51 @@ prop cart kind=everyday:street-food-cart at 230 label="Pho cart"
 - A prop without a rig still works (the rider sits on its top centre) and the warning panel names the missing rig;
   your own kinds take one with `VZ.registerMotionProp(kind, draw, { rig: { seat: [0, -40], grip: [24, -62] } })`.
 - Colors come from the `--vz-pack-*` tokens, so objects follow all six themes. New items follow [`assets/packs/STYLE.md`](../assets/packs/STYLE.md) and are checked by `python3 bin/build-packs.py`.
+
+### Acting: faces, lip-sync, gaits, two-person moves, effects, light, sets and a film camera
+
+Every DSL scene acts like a 2D animated film; the six presets stay exactly as they were.
+
+- **Faces**: an open head with eyes, brows and a mouth, automatic blinks, eyes that follow the aim or partner.
+  `face lan happy 0.8` (neutral, happy, sad, angry, surprised, scared, thinking, tired, love, laugh, cry, sleepy,
+  confused) holds after its beat; verbs bring their own (celebrate laughs, shrug is confused, think is thinking).
+  `actor lan ... face=none` (or the header `face: none`) keeps the solid ink head; `skin="#f5c9a0"` colours the face.
+- **Lip-sync**: `say "..."` moves the mouth through Rhubarb Lip Sync's nine shapes (A-H, X) from the text, with
+  Vietnamese diacritics folded first; `lipsync=<url>` takes a Rhubarb JSON for exact timing. The bubble types the
+  text out (`typewriter=off` on a beat, or `no-typewriter` on the element). `say -> minh` / `talk -> minh`: the
+  listener turns, looks and nods.
+- **Locomotion**: `run -> 60`, `sneak`, `tiptoe`, `limp`, `march`, `hop`, `skip`, `trudge`, or `walk -> 60 gait=run`;
+  `jump -> bench` (crouch, arc, landing squash), `climb -> platform`, `fall [forward]`, `getup`, `kneel`, `lie`,
+  `sit-floor`. The planted foot never slides.
+- **Two people**: `lan handshake minh`, `hug`, `high-five`, `bow`, `push`, `pull`, `dance`, `wave -> minh back`,
+  `give -> minh`, `take -> minh`, `lan carry crate -> 200 with=minh`. Both step to their places and face each other.
+- **Principles**: anticipation, follow-through, squash and stretch, arcs, slow in and out and idle fidgets apply on
+  their own; `exaggerate: 1.5` scales them, `principles: off` or `no-principles` turns them off.
+- **Effects**: `fx rain|snow|wind|fog` fill the view; `fx steam on bowl`, `fx fire at 40`, `fx confetti at 0,110`,
+  `fx sweat on lan` (and hearts, zzz, anger-vein, question, exclamation) sit at an anchor.
+- **Light and sets**: `time dusk`, `3.0..4.5 : time night`; `light lamp on` makes lamps, lanterns and screens glow;
+  `set hanoi-old-quarter-street time=night` draws a sets-pack background with parallax, `5.0 : set park` crossfades.
+- **Camera and sound**: `camera follow lan zoom=1.3`, `camera closeup lan`, `camera shake 6`, `camera letterbox`;
+  `sfx "door-knock" at 2.5` and the `say` lines are listed in `el.cues` for `<vz-film>` subtitles and audio.
+
+```motion play=view height=280 caption="Rain at night: a lamp glows, pho steams, the camera cuts to a close-up"
+dur: 9
+width: 460
+set hanoi-old-quarter-street time=night
+fx rain
+actor lan at -200 label="Lan" skin="#f5c9a0"
+actor tu at 150 face=left label="Uncle Tu" hat
+prop lamp kind=everyday:street-lamp at -70 size=118
+prop cart kind=everyday:street-food-cart at 170 size=96
+prop bowl kind=everyday:noodle-soup-bowl at 105,40 size=20 on
+light lamp on
+fx steam on bowl
+0.0..2.4 : lan run -> 20
+2.6..4.6 : lan say -> tu "One bowl of pho, please!"
+4.8..6.4 : tu say -> lan "Coming right up!" (ok)
+6.6..8.8 : camera closeup lan
+6.8..7.6 : face lan love
+```
 
 ## 3. Animated Code Evolution (`vz-magic-code`)
 

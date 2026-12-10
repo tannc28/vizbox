@@ -463,7 +463,13 @@
    ],
    "scale": 0.4,
    "anchor": "bottom",
-   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><g stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polygon points=\"12,40 8,60 16,60 20,40\" fill=\"var(--vz-pack-brown, #b45309)\"/><polygon points=\"52,40 56,60 48,60 44,40\" fill=\"var(--vz-pack-brown, #b45309)\"/><rect x=\"4\" y=\"32\" width=\"56\" height=\"9\" rx=\"4.5\" fill=\"var(--vz-pack-wood, #e7c9a0)\"/><ellipse cx=\"32\" cy=\"32\" rx=\"28\" ry=\"5\" fill=\"var(--vz-pack-wood, #e7c9a0)\"/><ellipse cx=\"22\" cy=\"32\" rx=\"8\" ry=\"2.5\" fill=\"var(--vz-surface)\" stroke-width=\"1.5\" /><ellipse cx=\"22\" cy=\"30.5\" rx=\"4\" ry=\"2\" fill=\"var(--vz-pack-green, #4ade80)\" stroke-width=\"1.5\" /><ellipse cx=\"43\" cy=\"33\" rx=\"8\" ry=\"2.5\" fill=\"var(--vz-surface)\" stroke-width=\"1.5\" /><ellipse cx=\"43\" cy=\"31.5\" rx=\"4\" ry=\"2\" fill=\"var(--vz-pack-red, #f87171)\" stroke-width=\"1.5\" /></g></svg>"
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><g stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polygon points=\"12,40 8,60 16,60 20,40\" fill=\"var(--vz-pack-brown, #b45309)\"/><polygon points=\"52,40 56,60 48,60 44,40\" fill=\"var(--vz-pack-brown, #b45309)\"/><rect x=\"4\" y=\"32\" width=\"56\" height=\"9\" rx=\"4.5\" fill=\"var(--vz-pack-wood, #e7c9a0)\"/><ellipse cx=\"32\" cy=\"32\" rx=\"28\" ry=\"5\" fill=\"var(--vz-pack-wood, #e7c9a0)\"/><ellipse cx=\"22\" cy=\"32\" rx=\"8\" ry=\"2.5\" fill=\"var(--vz-surface)\" stroke-width=\"1.5\" /><ellipse cx=\"22\" cy=\"30.5\" rx=\"4\" ry=\"2\" fill=\"var(--vz-pack-green, #4ade80)\" stroke-width=\"1.5\" /><ellipse cx=\"43\" cy=\"33\" rx=\"8\" ry=\"2.5\" fill=\"var(--vz-surface)\" stroke-width=\"1.5\" /><ellipse cx=\"43\" cy=\"31.5\" rx=\"4\" ry=\"2\" fill=\"var(--vz-pack-red, #f87171)\" stroke-width=\"1.5\" /></g></svg>",
+   "rig": {
+    "touch": [
+     32,
+     32
+    ]
+   }
   },
   {
    "id": "hammock",
@@ -579,7 +585,13 @@
    ],
    "scale": 0.9,
    "anchor": "bottom",
-   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><g stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"8\" y=\"28\" width=\"7\" height=\"32\" rx=\"2\" fill=\"var(--vz-pack-wood, #e7c9a0)\"/><rect x=\"49\" y=\"28\" width=\"7\" height=\"32\" rx=\"2\" fill=\"var(--vz-pack-wood, #e7c9a0)\"/><rect x=\"4\" y=\"22\" width=\"56\" height=\"7\" rx=\"3\" fill=\"var(--vz-pack-wood, #e7c9a0)\"/><path d=\"M12 12 L26 12 Q25 22 19 22 Q13 22 12 12 Z\" fill=\"var(--vz-surface)\"/><path d=\"M34 22 Q34 11 45 11 Q56 11 56 22 Z\" fill=\"var(--vz-pack-metal, #cbd5e1)\"/><circle cx=\"45\" cy=\"8.5\" r=\"2.5\" fill=\"var(--vz-pack-dark, #334155)\"/></g></svg>"
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><g stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"8\" y=\"28\" width=\"7\" height=\"32\" rx=\"2\" fill=\"var(--vz-pack-wood, #e7c9a0)\"/><rect x=\"49\" y=\"28\" width=\"7\" height=\"32\" rx=\"2\" fill=\"var(--vz-pack-wood, #e7c9a0)\"/><rect x=\"4\" y=\"22\" width=\"56\" height=\"7\" rx=\"3\" fill=\"var(--vz-pack-wood, #e7c9a0)\"/><path d=\"M12 12 L26 12 Q25 22 19 22 Q13 22 12 12 Z\" fill=\"var(--vz-surface)\"/><path d=\"M34 22 Q34 11 45 11 Q56 11 56 22 Z\" fill=\"var(--vz-pack-metal, #cbd5e1)\"/><circle cx=\"45\" cy=\"8.5\" r=\"2.5\" fill=\"var(--vz-pack-dark, #334155)\"/></g></svg>",
+   "rig": {
+    "touch": [
+     32,
+     22
+    ]
+   }
   }
  ]
 }

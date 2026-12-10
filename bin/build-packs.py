@@ -6,9 +6,12 @@ assets/packs/STYLE.md.
     python3 bin/build-packs.py --check       # fail if a built file is missing or out of date (CI)
     python3 bin/build-packs.py --keep-going  # write the valid items even when some items fail (still exits 1)
     python3 bin/build-packs.py everyday      # only that pack
+    python3 bin/build-packs.py sets          # the "sets" pack: wide layered background scenes (assets/packs/SETS-STYLE.md)
 
 A fragment is {"group": "...", "items": [{id, label, category, tags, scale, anchor, svg, states, rig}]}.
 "rig" (optional) marks where a person uses the item, in its 64x64 coordinates (see STYLE.md "Rigs").
+"sets" items are {id, label, category, tags, kind: "set", layers: {far, mid, near}, states: {dusk: {far, mid, near}, ...}, ground}
+with 640x360 layers (see SETS-STYLE.md); the other rules below apply to them with that viewBox and the --vz-set-* colours.
 The build merges all fragments of a pack, sorts items by category then id, and writes two files:
   assets/packs/<pack>.json   fetched by VZ.assets on first use of pack:<pack>/<id> (http, https, CDN)
   assets/packs/<pack>.js     the same data as a script, loaded instead when the page is opened from file://
@@ -42,7 +45,25 @@ ASCII_PRINTABLE = re.compile(r"^[\x20-\x7e]*$")
 SCALE_MIN, SCALE_MAX = 0.1, 2.5
 ITEM_BUDGET = 12 * 1024      # bytes per item, default svg plus every state svg
 PACK_BUDGET = 900 * 1024     # bytes per built pack JSON
-BUILTIN_PACKS = ["everyday"]  # always built, even before any fragment exists
+BUILTIN_PACKS = ["everyday", "sets"]  # always built, even before any fragment exists
+SET_COLORS = {   # --vz-set-* tokens of tokens/core.css, with the exact fallbacks written in every set layer
+    "sky-day": "#cfe6f3", "sky-dusk": "#f2cfae", "sky-night": "#56668f",
+    "haze-day": "#b5d0e2", "haze-dusk": "#e2b79c", "haze-night": "#4a5983",
+    "dusk-1": "#f1d8c4", "dusk-2": "#e1bca3", "dusk-3": "#bf9489",
+    "night-1": "#7e8db3", "night-2": "#6c7ba3", "night-3": "#5a6a93",
+    "ground": "#dcd3c3", "ground-dusk": "#d2b8a2", "ground-night": "#5e6c95", "ground-line": "#bdb19c",
+    "leaf": "#8fc9a0", "leaf-dusk": "#a3b894", "water": "#a6d0ea", "water-dusk": "#e6b9a8", "water-night": "#62729c",
+    "window-lit": "#fde68a", "snow": "#f6f8fb", "snow-dusk": "#f3e0da", "snow-night": "#b4bfdb",
+}
+SET_ALLOWED_COLORS = ALLOWED_COLORS | {f"var(--vz-set-{k}, {v})" for k, v in SET_COLORS.items()}
+SET_VIEWBOX = "0 0 640 360"
+SET_LAYERS = ("far", "mid", "near")
+SET_KEYS = {"id", "label", "category", "tags", "kind", "layers", "states", "ground"}
+SET_GROUND = (260, 330)
+SET_ELEMENTS = 160           # elements per layer svg
+SET_SOFT_BUDGET = 12 * 1024  # bytes per set (all layers of every state): above this the build reports a warning
+SET_BUDGET = 40 * 1024       # hard limit
+OPACITY_ATTRS = {"opacity", "fill-opacity", "stroke-opacity"}
 ITEM_KEYS = {"id", "label", "category", "tags", "scale", "anchor", "svg", "states", "rig"}
 RIG_POINTS = ("seat", "grip", "feet", "passenger", "touch")   # [x, y] in the item's 64x64 box
 RIG_KEYS = set(RIG_POINTS) | {"pedal", "occlude", "wheels"}
@@ -60,8 +81,9 @@ def local(tag):
     return tag.split("}", 1)[1] if "}" in tag else tag
 
 
-def check_svg(markup, where):
+def check_svg(markup, where, viewbox="0 0 64 64", colors=None, max_elements=60):
     """Return a list of problems with one SVG string."""
+    colors = ALLOWED_COLORS if colors is None else colors
     errs = []
     if not isinstance(markup, str) or not markup.strip():
         return [f"{where}: missing svg string"]
@@ -75,8 +97,8 @@ def check_svg(markup, where):
         return errs + [f"{where}: not well-formed XML ({e})"]
     if local(root.tag) != "svg":
         errs.append(f"{where}: root element must be <svg>, got <{local(root.tag)}>")
-    if root.get("viewBox") != "0 0 64 64":
-        errs.append(f'{where}: root viewBox must be "0 0 64 64", got "{root.get("viewBox")}"')
+    if root.get("viewBox") != viewbox:
+        errs.append(f'{where}: root viewBox must be "{viewbox}", got "{root.get("viewBox")}"')
     for a in ("width", "height"):
         if root.get(a) is not None:
             errs.append(f"{where}: root <svg> must not set {a}")
@@ -100,13 +122,20 @@ def check_svg(markup, where):
                 errs.append(f"{where}: <{tag}> attribute {name} is not allowed")
             if re.search(r"url\s*\(|https?:|javascript:|data:", value, re.I):
                 errs.append(f"{where}: <{tag}> {name} has an external reference: {value[:60]}")
-            if lname in COLOR_ATTRS and value.strip() not in ALLOWED_COLORS:
+            if lname in OPACITY_ATTRS:
+                try:
+                    ok = 0 <= float(value) <= 1
+                except ValueError:
+                    ok = False
+                if not ok:
+                    errs.append(f"{where}: <{tag}> {name}=\"{value}\" must be a number in 0..1")
+            if lname in COLOR_ATTRS and value.strip() not in colors:
                 errs.append(f'{where}: <{tag}> {name}="{value}" is not a pack color '
                             f"(use var(--vz-pack-<name>, <fallback>) exactly as in STYLE.md, var(--vz-ink), var(--vz-surface) or none)")
             elif lname not in COLOR_ATTRS and "var(" in value:
                 errs.append(f"{where}: <{tag}> {name} uses var() outside fill/stroke")
-    if count > 60:
-        errs.append(f"{where}: {count} elements (keep it under 60; STYLE.md asks for roughly 3-20)")
+    if count > max_elements:
+        errs.append(f"{where}: {count} elements (keep it under {max_elements})")
     return errs
 
 
@@ -194,6 +223,77 @@ def check_item(it, where):
     return errs
 
 
+def check_set(it, where):
+    """Return a list of problems with one "sets" item (SETS-STYLE.md)."""
+    errs = []
+    if not isinstance(it, dict):
+        return [f"{where}: item is not an object"]
+    extra = set(it) - SET_KEYS
+    if extra:
+        errs.append(f"{where}: unknown field(s) {', '.join(sorted(extra))}")
+    if it.get("kind") != "set":
+        errs.append(f'{where}: kind must be "set", got {it.get("kind")!r}')
+    iid = it.get("id")
+    if not isinstance(iid, str) or not ID_RE.match(iid):
+        errs.append(f'{where}: id "{iid}" must be lowercase ASCII words joined by "-"')
+    label = it.get("label")
+    if not isinstance(label, str) or not label.strip() or not ASCII_PRINTABLE.match(label):
+        errs.append(f"{where}: label must be a non-empty English ASCII string")
+    cat = it.get("category")
+    if not isinstance(cat, str) or not ID_RE.match(cat):
+        errs.append(f'{where}: category "{cat}" must be lowercase ASCII')
+    tags = it.get("tags")
+    if not isinstance(tags, list) or not tags or any(not isinstance(t, str) or not t.strip() or not ASCII_PRINTABLE.match(t) or t != t.lower() for t in tags):
+        errs.append(f"{where}: tags must be a non-empty list of lowercase ASCII search words")
+    g = it.get("ground")
+    if not is_num(g) or not (SET_GROUND[0] <= g <= SET_GROUND[1]):
+        errs.append(f"{where}: ground {g!r} must be a number in {SET_GROUND[0]}..{SET_GROUND[1]} (the characters' ground line, y of the 640x360 canvas)")
+
+    def layer_group(group, name):
+        bad = []
+        if not isinstance(group, dict):
+            return [f"{where}: {name} must be an object {{far, mid, near}}"]
+        miss = [k for k in SET_LAYERS if k not in group]
+        more = sorted(set(group) - set(SET_LAYERS))
+        if miss:
+            bad.append(f"{where}: {name} is missing layer(s) {', '.join(miss)}")
+        if more:
+            bad.append(f"{where}: {name} has unknown layer(s) {', '.join(more)} (use far, mid, near)")
+        for k in SET_LAYERS:
+            if k in group:
+                bad += check_svg(group[k], f"{where} {name} {k}", SET_VIEWBOX, SET_ALLOWED_COLORS, SET_ELEMENTS)
+        return bad
+
+    errs += layer_group(it.get("layers"), "layers")
+    states = it.get("states")
+    if not isinstance(states, dict) or not states:
+        errs.append(f"{where}: states must be an object {{dusk: {{far, mid, near}}, night: {{...}}}}")
+    else:
+        for need in ("dusk", "night"):
+            if need not in states:
+                errs.append(f'{where}: states must include "{need}" (every set has day, dusk and night)')
+        for name, grp in states.items():
+            if not STATE_RE.match(str(name)):
+                errs.append(f'{where}: state name "{name}" must be a short lowercase word')
+            errs += layer_group(grp, f"state {name}")
+    size = set_size(it)
+    if size > SET_BUDGET:
+        errs.append(f"{where}: {size / 1024:.1f} KB is over the {SET_BUDGET // 1024} KB set budget (fewer shapes, batch same-colour shapes into one path)")
+    return errs
+
+
+def set_size(it):
+    return len(json.dumps(it, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
+
+
+def normalize_set(it):
+    out = {k: it[k] for k in ("id", "label", "category", "tags", "kind") if k in it}
+    out["ground"] = it["ground"]
+    out["layers"] = {k: it["layers"][k] for k in SET_LAYERS}
+    out["states"] = {n: {k: g[k] for k in SET_LAYERS} for n, g in it["states"].items()}
+    return out
+
+
 def normalize(it):
     out = {k: it[k] for k in ("id", "label", "category", "tags") if k in it}
     if "scale" in it:
@@ -224,7 +324,7 @@ def collect(pack):
         for i, it in enumerate(data["items"]):
             iid = it.get("id") if isinstance(it, dict) else None
             where = f"{name} item #{i + 1}" + (f' "{iid}"' if iid else "")
-            bad = check_item(it, where)
+            bad = check_set(it, where) if pack == "sets" else check_item(it, where)
             if isinstance(iid, str):
                 if iid in seen:
                     bad.append(f'{where}: duplicate id "{iid}" (first in {seen[iid]})')
@@ -233,7 +333,7 @@ def collect(pack):
             if bad:
                 errs += bad
             else:
-                items.append(normalize(it))
+                items.append(normalize_set(it) if pack == "sets" else normalize(it))
     items.sort(key=lambda it: (it["category"], it["id"]))
     return items, errs
 
@@ -243,7 +343,8 @@ def render(pack, items):
     body = ",\n".join(json.dumps(it, ensure_ascii=True, separators=(",", ":")) for it in items)
     text = json.dumps(head, ensure_ascii=True, separators=(",", ":"))[:-1]
     text += ',"items":[' + (f"\n{body}\n" if items else "") + "]}\n"
-    js = (f"/* Built-in VizBox object pack \"{pack}\" ({len(items)} items, {LICENSE}). Generated by bin/build-packs.py from "
+    noun = "set pack" if pack == "sets" else "object pack"
+    js = (f"/* Built-in VizBox {noun} \"{pack}\" ({len(items)} items, {LICENSE}). Generated by bin/build-packs.py from "
           f"assets/packs/{pack}/*.json: do not edit.\n   Loaded by VZ.assets instead of {pack}.json when the page runs from file://. */\n"
           f"(window.VZ_PACKS = window.VZ_PACKS || {{}})[{json.dumps(pack)}] = {text.rstrip()};\n")
     return text, js
@@ -270,6 +371,10 @@ def main(argv):
         text, js = render(pack, items)
         size = len(text.encode("utf-8"))
         n_states = sum(len(it.get("states") or {}) for it in items)
+        if pack == "sets":
+            for it in items:
+                kb = set_size(it)
+                print(f"  {it['id']:28s} {kb / 1024:5.1f} KB" + ("  (over the 12 KB aim)" if kb > SET_SOFT_BUDGET else ""))
         if size > PACK_BUDGET:
             errs.append(f"assets/packs/{pack}.json: {size / 1024:.1f} KB is over the {PACK_BUDGET // 1024} KB pack budget")
         for e in errs:

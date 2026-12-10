@@ -1,0 +1,1372 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vizbox: Motion Studio (visual editor for vz-motion scenes)</title>
+<meta name="description" content="Make a vz-motion animation without writing the DSL: cast actors and everyday objects, drag beats on a timeline, edit them in an inspector, watch the live preview and copy, share or download the scene.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%231d4ed8'/%3E%3Ctext x='12' y='16.5' text-anchor='middle' font-family='ui-monospace,monospace' font-size='12' font-weight='700' fill='%23ffffff'%3Evz%3C/text%3E%3C/svg%3E">
+<script src="../core.js" defer></script>
+<script src="motion-studio.js" defer></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; font: 13.5px/1.45 var(--vz-sans, system-ui, sans-serif); background: var(--vz-bg, #fff); color: var(--vz-ink, #111); overflow: hidden; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  code, .mono { font: 12px/1.45 var(--vz-mono, ui-monospace, monospace); }
+
+  /* ---------- Top bar ---------- */
+  .ms-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 8px clamp(10px, 1.4vw, 18px); border-bottom: 1px solid var(--vz-line, #e5e5e5); background: var(--vz-bg); }
+  .ms-brand { display: flex; align-items: baseline; gap: 10px; white-space: nowrap; }
+  .ms-brand a { color: inherit; text-decoration: none; font-weight: 700; }
+  .ms-brand h1 { margin: 0; font-size: 1.05rem; font-weight: 650; }
+  .ms-brand small { color: var(--vz-muted, #666); }
+  .ms-brand nav { display: flex; gap: 10px; margin-left: 6px; }
+  .ms-brand nav a { font-weight: 500; color: var(--vz-accent, #1d4ed8); font-size: 12.5px; }
+  .ms-steps { flex: 1 1 360px; min-width: 300px; height: 30px; color: var(--vz-muted); }
+  .ms-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .ms-sep { width: 1px; height: 22px; background: var(--vz-line); }
+
+  .btn { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--vz-line-strong, #ccc); background: var(--vz-bg); cursor: pointer; white-space: nowrap; font-size: 12.5px; }
+  .btn:hover { background: var(--vz-hover, #f2f2ee); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .btn.primary { background: var(--vz-accent); border-color: var(--vz-accent); color: var(--vz-on-accent, #fff); }
+  .btn.danger { color: var(--vz-bad, #b91c1c); }
+  .btn.sm { height: 24px; padding: 0 8px; font-size: 12px; }
+  .btn svg { width: 14px; height: 14px; }
+  .btn:focus-visible, .chip:focus-visible, .tab:focus-visible { outline: 2px solid var(--vz-accent); outline-offset: 2px; }
+  select.sel, input.txt { height: 28px; padding: 0 8px; border: 1px solid var(--vz-line-strong); border-radius: 8px; background: var(--vz-surface, #f8f8f7); min-width: 0; }
+  input.txt { width: 100%; }
+  input[type=range] { accent-color: var(--vz-accent); width: 100%; min-width: 60px; }
+
+  /* ---------- Workspace grid: cast/inspector | preview | DSL, timeline under preview + DSL ---------- */
+  .ms-app { display: grid; height: calc(100vh - var(--ms-top, 48px)); grid-template-columns: clamp(300px, 23vw, 380px) minmax(0, 1fr) clamp(330px, 27vw, 460px);
+    grid-template-rows: minmax(0, 1fr) clamp(250px, 47vh, 520px); }
+  .ms-left { grid-row: 1 / 3; display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--vz-line); }
+  .ms-stage { grid-column: 2; grid-row: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 8px 12px 8px; }
+  .ms-code { grid-column: 3; grid-row: 1; display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--vz-line); padding: 8px 12px; }
+  .ms-tl { grid-column: 2 / 4; grid-row: 2; display: flex; flex-direction: column; min-height: 0; border-top: 1px solid var(--vz-line); }
+
+  .ph { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; min-height: 28px; }
+  .ph h2 { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--vz-ink2, #444); white-space: nowrap; }
+  .ph .num { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-right: 6px; border-radius: 50%; background: var(--vz-accent); color: var(--vz-on-accent, #fff); font-size: 11px; letter-spacing: 0; }
+  .ph .grow { flex: 1; }
+  .ph .mini { height: 26px; width: auto; color: var(--vz-muted); flex: none; }
+  .hint { color: var(--vz-muted); font-size: 12px; }
+
+  /* ---------- Left: workflow tabs ---------- */
+  .tabs { display: flex; border-bottom: 1px solid var(--vz-line); padding: 0 8px; gap: 2px; }
+  .tab { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 6px 8px; border: 0; border-bottom: 2px solid transparent; background: none; cursor: pointer; font-weight: 600; color: var(--vz-muted); }
+  .tab .num { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; border: 1px solid currentColor; font-size: 11px; }
+  .tab[aria-selected="true"] { color: var(--vz-ink); border-bottom-color: var(--vz-accent); }
+  .tab[aria-selected="true"] .num { background: var(--vz-accent); border-color: var(--vz-accent); color: var(--vz-on-accent, #fff); }
+  .panel { flex: 1; min-height: 0; overflow: auto; padding: 10px 12px 24px; }
+  .panel[hidden] { display: none; }
+  .card { border: 1px solid var(--vz-line); border-radius: 10px; background: var(--vz-surface); padding: 8px 10px; margin: 0 0 8px; }
+  .card h3 { margin: 0 0 6px; font-size: 12px; font-weight: 700; color: var(--vz-ink2); display: flex; align-items: center; gap: 6px; }
+  .row { display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; align-items: center; gap: 4px 8px; margin: 4px 0; }
+  .row > label { font-size: 12px; color: var(--vz-muted); }
+  .row output { font: 11.5px var(--vz-mono, ui-monospace, monospace); min-width: 34px; text-align: right; color: var(--vz-ink2); }
+  .row.wide { grid-template-columns: 62px minmax(0, 1fr); }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .chip { font-size: 11.5px; padding: 1px 8px; min-height: 22px; border-radius: 999px; border: 1px solid var(--vz-line-strong); background: var(--vz-bg); cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
+  .chip[aria-pressed="true"] { background: var(--vz-accent); border-color: var(--vz-accent); color: var(--vz-on-accent, #fff); }
+  .chip[aria-pressed="true"] .hint { color: inherit; opacity: .8; }
+  .chip .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--c, var(--vz-accent)); }
+  .chip.sw { width: 22px; padding: 0; justify-content: center; }
+  .chip.sw[aria-pressed="true"] { background: var(--vz-bg); box-shadow: 0 0 0 2px var(--vz-accent); }
+  .ent { border: 1px solid var(--vz-line); border-radius: 10px; margin: 0 0 6px; background: var(--vz-bg); }
+  .ent[aria-current="true"] { border-color: var(--vz-accent); box-shadow: 0 0 0 1px var(--vz-accent); }
+  .ent-h { display: flex; align-items: center; gap: 8px; padding: 6px 8px; cursor: pointer; }
+  .ent-h b { font-weight: 600; }
+  .ent-h code { color: var(--vz-muted); font-size: 11px; }
+  .ent-h .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ent-b { padding: 0 8px 8px; }
+  .thumb { width: 28px; height: 28px; flex: none; display: grid; place-items: center; border-radius: 6px; background: var(--vz-surface); border: 1px solid var(--vz-line); overflow: hidden; }
+  .thumb svg, .thumb img { width: 24px; height: 24px; display: block; overflow: visible; }
+  .avatar { width: 22px; height: 22px; flex: none; border-radius: 50%; border: 2px solid var(--c, var(--vz-accent)); display: grid; place-items: center; font-size: 10.5px; font-weight: 700; color: var(--c, var(--vz-accent)); }
+  .add-row { display: flex; gap: 6px; margin: 6px 0 0; }
+
+  /* ---------- Stage ---------- */
+  .stage-host { position: relative; flex: 1; min-height: 160px; }
+  .stage-host vz-motion { margin: 0; }
+  .stage-host .vz-dsl-warn, .stage-host .vzmo-bar [data-a="toggle"], .stage-host .vzmo-bar [data-a="replay"], .stage-host .vzmo-scrub { display: none !important; }
+  .stage-host .vzmo-bar { opacity: 1; z-index: 4; }
+  .overlay { position: absolute; z-index: 3; cursor: pointer; }
+  .hd { position: absolute; translate: -50% -50%; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--c, var(--vz-accent)); background: color-mix(in srgb, var(--c, var(--vz-accent)) 22%, var(--vz-bg));
+    cursor: ew-resize; touch-action: none; opacity: .8; }
+  .hd.prop { border-radius: 3px; border-style: dashed; width: 13px; height: 13px; }
+  .hd b { position: absolute; left: 50%; bottom: 17px; translate: -50% 0; padding: 0 5px; border-radius: 5px; font-size: 10.5px; font-weight: 650; white-space: nowrap; background: var(--vz-bg); color: var(--c, var(--vz-ink)); border: 1px solid var(--c, var(--vz-line)); display: none; pointer-events: none; }
+  .hd:hover b, .hd.on b, .hd.drag b { display: block; }
+  .hd:hover, .hd.on { opacity: 1; box-shadow: 0 0 0 3px var(--vz-ring, rgba(29,78,216,.2)); }
+  .hd.drag { opacity: 1; cursor: grabbing; }
+  .stage-foot { display: flex; gap: 10px; align-items: center; margin-top: 6px; color: var(--vz-muted); font-size: 12px; }
+  .kbd { font: 11px var(--vz-mono, monospace); padding: 0 4px; border: 1px solid var(--vz-line-strong); border-radius: 4px; background: var(--vz-surface); }
+
+  /* ---------- DSL pane ---------- */
+  .code-wrap { position: relative; flex: 1; min-height: 120px; display: grid; grid-template-columns: 38px minmax(0, 1fr); border: 1px solid var(--vz-line-strong); border-radius: 10px; overflow: hidden; background: var(--vz-code, #f4f4f1); }
+  .gutter { margin: 0; padding: 8px 6px 8px 0; text-align: right; overflow: hidden; color: var(--vz-muted); user-select: none; font: 12px/1.6 var(--vz-mono, monospace); border-right: 1px solid var(--vz-line); }
+  .gutter span { display: block; }
+  .gutter span.w { color: var(--vz-bad); font-weight: 700; background: color-mix(in srgb, var(--vz-bad) 12%, transparent); }
+  .gutter span.sel { color: var(--vz-accent); font-weight: 700; }
+  #dsl { resize: none; border: 0; outline: none; padding: 8px 10px; margin: 0; background: transparent; font: 12px/1.6 var(--vz-mono, monospace); white-space: pre; overflow: auto; tab-size: 2; }
+  .warns { max-height: 132px; overflow: auto; margin: 6px 0 0; padding: 0; list-style: none; font-size: 12px; }
+  .warns li { display: flex; gap: 6px; padding: 3px 6px; border-radius: 6px; cursor: pointer; color: var(--vz-bad); background: var(--vz-bad-bg, #fef4f4); margin-bottom: 3px; }
+  .warns li b { font: 11px var(--vz-mono, monospace); white-space: nowrap; }
+  .warns li.ok { color: var(--vz-ok); background: var(--vz-ok-bg, #f2fbf5); cursor: default; }
+  .code-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+
+  /* ---------- Timeline ---------- */
+  .tl-tool { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 6px 12px; border-bottom: 1px solid var(--vz-line); }
+  .tl-tool .ph { margin: 0; }
+  .tl-time { font: 12px var(--vz-mono, monospace); min-width: 104px; }
+  .tl-zoom { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--vz-muted); }
+  .tl-zoom input { width: 110px; }
+  .tl-body { position: relative; flex: 1; min-height: 0; overflow: auto; }
+  .tl-grid { position: relative; min-width: 100%; }
+  .tl-ruler { position: sticky; top: 0; z-index: 4; display: flex; height: 26px; background: var(--vz-bg); border-bottom: 1px solid var(--vz-line); }
+  .tl-corner { position: sticky; left: 0; z-index: 5; width: var(--gut); flex: none; background: var(--vz-bg); border-right: 1px solid var(--vz-line); font-size: 11px; color: var(--vz-muted); display: flex; align-items: center; padding: 0 8px; }
+  .tl-scale { position: relative; flex: none; cursor: col-resize; touch-action: none; }
+  .tl-scale i { position: absolute; bottom: 0; width: 1px; height: 6px; background: var(--vz-line-strong); }
+  .tl-scale i.s { height: 11px; background: var(--vz-muted); }
+  .tl-scale span { position: absolute; top: 2px; translate: 3px 0; font: 10.5px var(--vz-mono, monospace); color: var(--vz-muted); }
+  .tl-row { display: flex; height: 34px; border-bottom: 1px solid var(--vz-line); }
+  .tl-row.sel .tl-head { background: var(--vz-accent-soft, #edf2ff); }
+  .tl-head { position: sticky; left: 0; z-index: 3; width: var(--gut); flex: none; display: flex; align-items: center; gap: 6px; padding: 0 6px 0 8px; background: var(--vz-bg); border-right: 1px solid var(--vz-line); cursor: pointer; }
+  .tl-head .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-size: 12.5px; }
+  .tl-head .thumb { width: 24px; height: 24px; }
+  .tl-head .thumb svg { width: 20px; height: 20px; }
+  .tl-head .add { width: 22px; height: 22px; padding: 0; justify-content: center; border-radius: 6px; }
+  .tl-lane { position: relative; flex: none; background-image: linear-gradient(to right, var(--vz-line) 1px, transparent 1px); background-size: var(--sec) 100%; }
+  .tl-beat { position: absolute; top: 4px; height: 25px; border-radius: 6px; border: 1px solid var(--c); background: color-mix(in srgb, var(--c) 16%, var(--vz-bg)); color: var(--vz-ink); font-size: 11.5px; display: flex; align-items: center; overflow: hidden; cursor: grab; touch-action: none; user-select: none; }
+  .tl-beat .tx { flex: 1; min-width: 0; padding: 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+  .tl-beat .tx b { font-weight: 650; color: var(--c); }
+  .tl-beat .ed { flex: none; width: 7px; align-self: stretch; cursor: ew-resize; background: color-mix(in srgb, var(--c) 30%, transparent); }
+  .tl-beat.sel { box-shadow: 0 0 0 2px var(--vz-accent); z-index: 2; background: color-mix(in srgb, var(--c) 28%, var(--vz-bg)); }
+  .tl-beat.drag { cursor: grabbing; opacity: .9; z-index: 3; }
+  .tl-play { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--vz-bad, #b91c1c); z-index: 4; pointer-events: none; }
+  .tl-play::before { content: ''; position: absolute; top: 0; left: -5px; border: 6px solid transparent; border-top-color: var(--vz-bad, #b91c1c); }
+  .tl-guide { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px dashed var(--vz-accent); z-index: 4; pointer-events: none; }
+  .tl-guide[hidden] { display: none; }
+  .tl-empty { padding: 14px 12px; color: var(--vz-muted); }
+  .g-move { --c: var(--vz-accent, #1d4ed8); } .g-hands { --c: var(--vz-ok, #15803d); } .g-talk { --c: var(--vz-accent2, #0f766e); }
+  .g-gesture { --c: var(--vz-warn, #b45309); } .g-body { --c: var(--vz-muted, #5e5e58); } .g-ride { --c: #7c3aed; } .g-prop { --c: var(--vz-warn, #b45309); }
+  .g-animate { --c: #db2777; } .g-camera { --c: var(--vz-muted, #5e5e58); } .g-more { --c: var(--vz-accent2, #0f766e); }
+
+  /* ---------- Inspector ---------- */
+  .insp-empty { padding: 18px 4px; color: var(--vz-muted); }
+  .insp-head { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
+  .insp-head select { flex: 1; }
+  .item-pick { display: flex; align-items: center; gap: 8px; }
+  .item-pick .thumb { width: 34px; height: 34px; }
+  .item-pick .thumb svg, .item-pick .thumb img { width: 30px; height: 30px; }
+  .kv { display: grid; grid-template-columns: 22px 54px minmax(0, 1fr) 52px; align-items: center; gap: 4px 6px; margin: 3px 0; }
+  .kv input[type=number] { width: 100%; height: 24px; padding: 0 4px; border: 1px solid var(--vz-line-strong); border-radius: 6px; background: var(--vz-surface); font: 11.5px var(--vz-mono, monospace); }
+
+  /* ---------- Asset picker ---------- */
+  dialog.picker { width: min(1100px, 94vw); height: min(760px, 88vh); padding: 0; border: 1px solid var(--vz-line-strong); border-radius: 14px; background: var(--vz-bg); color: var(--vz-ink); box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+  dialog.picker[open] { display: flex; flex-direction: column; }
+  dialog.picker::backdrop { background: rgba(0,0,0,.35); }
+  .pk-top { display: grid; grid-template-columns: minmax(200px, 1fr) auto; gap: 8px 12px; padding: 12px 14px 10px; border-bottom: 1px solid var(--vz-line); }
+  .pk-top input[type=search] { height: 36px; padding: 0 12px; font-size: 14px; border: 1px solid var(--vz-line-strong); border-radius: 10px; background: var(--vz-surface); width: 100%; }
+  .pk-top .chips { grid-column: 1 / -1; }
+  .pk-grid { flex: 1; overflow: auto; padding: 12px 14px; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; align-content: start; }
+  .pk-cell { position: relative; display: grid; grid-template-rows: 60px auto auto; justify-items: center; gap: 3px; padding: 8px 6px 6px; border: 1px solid var(--vz-line); border-radius: 10px; background: var(--vz-surface); cursor: pointer; text-align: center; content-visibility: auto; contain-intrinsic-size: 104px 116px; }
+  .pk-cell:hover, .pk-cell:focus-visible { border-color: var(--vz-accent); outline: none; }
+  .pk-art { width: 60px; height: 60px; display: grid; place-items: center; }
+  .pk-art svg { width: 100%; height: 100%; overflow: visible; }
+  .pk-art.icon svg { width: 32px; height: 32px; }
+  .pk-name { width: 100%; font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pk-badges { display: flex; gap: 3px; flex-wrap: wrap; justify-content: center; min-height: 15px; }
+  .pk-badges span { font-size: 9.5px; padding: 0 5px; border-radius: 999px; background: var(--vz-accent-soft, #edf2ff); color: var(--vz-accent); font-weight: 650; }
+  .pk-badges span.rig { background: color-mix(in srgb, #7c3aed 14%, var(--vz-bg)); color: #7c3aed; }
+  .pk-foot { padding: 8px 14px; border-top: 1px solid var(--vz-line); display: flex; justify-content: space-between; align-items: center; color: var(--vz-muted); font-size: 12px; }
+
+  @media (max-width: 1100px) {
+    body { overflow: auto; }
+    .ms-app { height: auto; grid-template-columns: 1fr; grid-template-rows: auto; }
+    .ms-left, .ms-stage, .ms-code, .ms-tl { grid-column: 1; grid-row: auto; border: 0; }
+    .stage-host { min-height: 300px; }
+    .ms-tl { height: 360px; }
+    .ms-left { max-height: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="ms-top">
+  <div class="ms-brand"><a href="../index.html">vizbox</a><h1>Motion Studio</h1><small>vz-motion</small>
+    <nav><a href="assets.html">Assets</a><a href="builder.html">Builder</a><a href="../demos/motion-lab.html">Motion lab</a></nav></div>
+  <svg class="ms-steps" viewBox="0 0 520 30" role="img" aria-label="Workflow: 1 cast, 2 timeline, 3 inspect, 4 preview, 5 export">
+    <g font-size="11" font-family="system-ui, sans-serif" fill="currentColor">
+      <g><circle cx="12" cy="15" r="9" fill="none" stroke="currentColor"/><text x="12" y="19" text-anchor="middle">1</text><text x="26" y="19">Cast</text></g>
+      <path d="M62 15h22m-5-4 5 4-5 4" fill="none" stroke="currentColor"/>
+      <g><circle cx="100" cy="15" r="9" fill="none" stroke="currentColor"/><text x="100" y="19" text-anchor="middle">2</text><text x="114" y="19">Timeline</text></g>
+      <path d="M170 15h22m-5-4 5 4-5 4" fill="none" stroke="currentColor"/>
+      <g><circle cx="208" cy="15" r="9" fill="none" stroke="currentColor"/><text x="208" y="19" text-anchor="middle">3</text><text x="222" y="19">Inspect</text></g>
+      <path d="M272 15h22m-5-4 5 4-5 4" fill="none" stroke="currentColor"/>
+      <g><circle cx="310" cy="15" r="9" fill="none" stroke="currentColor"/><text x="310" y="19" text-anchor="middle">4</text><text x="324" y="19">Preview</text></g>
+      <path d="M376 15h22m-5-4 5 4-5 4" fill="none" stroke="currentColor"/>
+      <g><circle cx="414" cy="15" r="9" fill="none" stroke="currentColor"/><text x="414" y="19" text-anchor="middle">5</text><text x="428" y="19">Copy / export</text></g>
+    </g>
+  </svg>
+  <div class="ms-actions">
+    <label class="hint" for="tpl">Start from</label>
+    <select id="tpl" class="sel" aria-label="Start from a template"></select>
+    <span class="ms-sep" aria-hidden="true"></span>
+    <button type="button" class="btn" id="undo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Undo</button>
+    <button type="button" class="btn" id="redo" title="Redo (Ctrl+Shift+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg>Redo</button>
+    <button type="button" class="btn" id="share" title="Copy a link that holds the whole scene">Share link</button>
+  </div>
+</header>
+
+<div class="ms-app">
+  <aside class="ms-left" aria-label="Cast and beat inspector">
+    <div class="tabs" role="tablist" aria-label="Workflow">
+      <button type="button" class="tab" role="tab" id="tab-cast" aria-controls="panel-cast" aria-selected="true"><span class="num">1</span>Cast &amp; props</button>
+      <button type="button" class="tab" role="tab" id="tab-insp" aria-controls="panel-insp" aria-selected="false"><span class="num">3</span>Inspect beat</button>
+    </div>
+    <div class="panel" id="panel-cast" role="tabpanel" aria-labelledby="tab-cast">
+      <svg viewBox="0 0 300 54" width="100%" height="54" role="img" aria-label="Actors and props stand on the stage; drag a marker on the stage to move one" style="color:var(--vz-muted);display:block;margin:0 0 8px">
+        <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <circle cx="26" cy="13" r="5"/><path d="M26 18v13m0 0-6 11m6-11 6 11M18 24h16"/>
+          <rect x="52" y="22" width="24" height="20" rx="3" stroke-dasharray="3 2"/>
+          <path d="M92 28h40m-6-5 6 5-6 5"/>
+          <rect x="146" y="6" width="146" height="40" rx="6"/><path d="M152 38h134"/>
+          <circle cx="186" cy="38" r="6" stroke="var(--vz-accent)" stroke-width="2"/><rect x="236" y="32" width="12" height="12" rx="2" stroke="var(--vz-accent)" stroke-dasharray="3 2" stroke-width="2"/>
+          <path d="M176 24h20m-4-3 4 3-4 3M196 24" stroke="var(--vz-accent)"/>
+        </g>
+        <g font-size="10" font-family="system-ui, sans-serif" fill="currentColor"><text x="10" y="52">actor</text><text x="54" y="52">prop</text><text x="160" y="18">stage: drag to move</text></g>
+      </svg>
+      <div class="card" id="scene-card"></div>
+      <div class="card" id="add-actor"></div>
+      <div class="card">
+        <h3>Add a prop</h3>
+        <div class="add-row"><button type="button" class="btn primary" id="add-prop">Pick an object or icon...</button></div>
+        <p class="hint" style="margin:6px 0 0">Everyday objects (with states and ride / sit rigs), Lucide icons, or a plain shape.</p>
+      </div>
+      <div id="cast-list"></div>
+    </div>
+    <div class="panel" id="panel-insp" role="tabpanel" aria-labelledby="tab-insp" hidden>
+      <svg viewBox="0 0 300 46" width="100%" height="46" role="img" aria-label="A beat block on the timeline maps to one DSL line; its fields are edited here" style="color:var(--vz-muted);display:block;margin:0 0 8px">
+        <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <rect x="6" y="12" width="70" height="20" rx="5" stroke="var(--vz-accent)" stroke-width="2"/>
+          <path d="M86 22h30m-6-5 6 5-6 5"/>
+          <rect x="126" y="6" width="58" height="32" rx="4"/><path d="M134 15h30M134 22h40M134 29h22"/>
+          <path d="M194 22h30m-6-5 6 5-6 5"/>
+        </g>
+        <g font-size="10" font-family="system-ui, sans-serif" fill="currentColor"><text x="14" y="26">walk -&gt; db</text><text x="232" y="20">one DSL</text><text x="232" y="32">line</text></g>
+      </svg>
+      <div id="insp"></div>
+    </div>
+  </aside>
+
+  <section class="ms-stage" aria-label="Preview">
+    <div class="ph"><h2><span class="num">4</span>Preview</h2><span class="grow"></span>
+      <span class="hint">Drag a marker to move its start position: <span class="kbd">Shift</span> height, <span class="kbd">Alt</span> depth lane</span></div>
+    <div class="stage-host" id="stage-host"><div class="overlay" id="overlay" title="Click to play or pause"></div></div>
+    <div class="stage-foot"><span><span class="kbd">Space</span> play / pause</span><span><span class="kbd">Del</span> delete beat</span><span><span class="kbd">&larr;</span><span class="kbd">&rarr;</span> nudge beat 0.1 s (<span class="kbd">Shift</span> 1 s)</span><span><span class="kbd">Ctrl</span>+<span class="kbd">Z</span> undo</span></div>
+  </section>
+
+  <section class="ms-code" aria-label="DSL">
+    <div class="ph"><h2><span class="num">5</span>DSL &amp; export</h2><span class="grow"></span>
+      <svg class="mini" viewBox="0 0 96 26" aria-label="Timeline and DSL stay in sync both ways" role="img"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="2" y="6" width="26" height="14" rx="3"/><path d="M34 10h28m-5-4 5 4M62 16H34m5 4-5-4"/><path d="M70 7h22M70 13h18M70 19h22"/></g></svg></div>
+    <div class="code-wrap"><pre class="gutter" id="gutter" aria-hidden="true"></pre><textarea id="dsl" spellcheck="false" aria-label="Scene DSL (editable)" autocomplete="off"></textarea></div>
+    <ul class="warns" id="warns" aria-live="polite"></ul>
+    <div class="code-actions">
+      <button type="button" class="btn primary" id="copy-dsl">Copy DSL</button>
+      <button type="button" class="btn" id="copy-html">Copy &lt;vz-motion&gt;</button>
+      <button type="button" class="btn" id="download">Download .html</button>
+      <button type="button" class="btn" id="format" title="Rewrite the text in canonical form">Format</button>
+    </div>
+  </section>
+
+  <section class="ms-tl" aria-label="Timeline">
+    <div class="tl-tool">
+      <div class="ph"><h2><span class="num">2</span>Timeline</h2></div>
+      <button type="button" class="btn sm" id="play">Pause</button>
+      <span class="tl-time" id="time">0.00 / 0.00 s</span>
+      <span class="ms-sep" aria-hidden="true"></span>
+      <label class="hint" for="add-who">Add beat</label>
+      <select id="add-who" class="sel" aria-label="Track for the new beat"></select>
+      <select id="add-verb" class="sel" aria-label="Verb for the new beat"></select>
+      <button type="button" class="btn sm primary" id="add-beat">Add at playhead</button>
+      <span class="ms-sep" aria-hidden="true"></span>
+      <label class="tl-zoom">Zoom <input type="range" id="zoom" min="30" max="260" step="5" value="80" aria-label="Timeline zoom"></label>
+      <button type="button" class="btn sm" id="fit">Fit</button>
+      <button type="button" class="chip" id="snap" aria-pressed="true" title="Snap to 0.1 s and to other beats (hold Alt while dragging to skip)">Snap</button>
+    </div>
+    <div class="tl-body" id="tl-body"></div>
+  </section>
+</div>
+
+<dialog class="picker" id="picker" aria-label="Pick an asset">
+  <div class="pk-top">
+    <input type="search" id="pk-q" placeholder="Search: motorbike, pho, phone, printer, chair..." aria-label="Search assets" autocomplete="off" spellcheck="false">
+    <button type="button" class="btn" id="pk-close">Close</button>
+    <div class="chips" id="pk-src" role="group" aria-label="Source"></div>
+    <div class="chips" id="pk-cat" role="group" aria-label="Category"></div>
+  </div>
+  <div class="pk-grid" id="pk-grid"></div>
+  <div class="pk-foot"><span id="pk-count"></span><span>Badges: <b>+N</b> states, <b>ride</b> / <b>sit</b> / <b>touch</b> rig points</span></div>
+</dialog>
+
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  const VZ = window.VZ, MS = window.MotionStudio;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const STORE = 'vizbox.motion-studio.v1';
+  const GUT = 150;
+  const syncTop = () => document.documentElement.style.setProperty('--ms-top', `${document.querySelector('.ms-top').offsetHeight}px`);
+  syncTop();
+  if (typeof ResizeObserver === 'function') new ResizeObserver(syncTop).observe(document.querySelector('.ms-top'));
+
+  await VZ.use('vz-motion');
+  await VZ.lib('assets');
+  const A = VZ.assets;
+  const parse = t => VZ.parseMotionDSL(t);
+  const catalog = MS.verbCatalog(VZ.motionRig);
+  const VERB = new Map(catalog.map(v => [v.verb, v]));
+  const EASES = VZ.motionRig && VZ.motionRig.EASES ? Object.keys(VZ.motionRig.EASES).filter(k => k !== 'linear') : MS.EASES;
+  const TONE_VAR = { accent: '--vz-accent', ok: '--vz-ok', warn: '--vz-warn', bad: '--vz-bad', info: '--vz-accent2', muted: '--vz-muted', idea: '--vz-warn' };
+  const toneCss = t => `var(${TONE_VAR[t] || '--vz-accent'})`;
+  const SWATCHES = ['', '#2563eb', '#16a34a', '#d97706', '#dc2626', '#7c3aed', '#db2777', '#0f766e', '#475569'];
+
+  // ---------- Asset metadata (everyday pack) and pictures ----------
+  const META = new Map();   // 'everyday:id' -> { label, category, states, rig, tags, scale }
+  try {
+    for (const r of await A.list('pack:everyday')) {
+      const id = r.ref.replace(/^pack:everyday\//, '');
+      META.set(`everyday:${id}`, { id, ref: `everyday:${id}`, label: r.label || id, category: r.category || '', states: r.states || [], rig: r.rig || null, tags: (r.tags || []).map(t => String(t).toLowerCase()), scale: r.scale });
+    }
+  } catch (err) { console.warn('[studio] everyday pack unavailable', err); }
+  const meta = kind => META.get(MS.shortKind(kind)) || null;
+  const ART = new Map();
+  const SHAPE_DIMS = { box: [44, 44], tall: [42, 92], wide: [84, 38], cylinder: [52, 72], screen: [72, 48], panel: [76, 54], platform: [96, 44], image: [60, 60], db: [52, 96], shelf: [70, 74], server: [50, 88], queue: [80, 59], gate: [60, 98], door: [50, 98], lever: [30, 64], desk: [80, 67] };
+  function shapeSvg(kind) {
+    const [w, h] = SHAPE_DIMS[kind] || [44, 44];
+    const k = 52 / Math.max(w, h), W = w * k, Hh = h * k, x = 32 - W / 2, y = 58 - Hh;
+    const body = kind === 'cylinder' || kind === 'db'
+      ? `<path d="M${x} ${y + 5}v${Hh - 10}a${W / 2} 5 0 0 0 ${W} 0v-${Hh - 10}" /><ellipse cx="32" cy="${y + 5}" rx="${W / 2}" ry="5"/>`
+      : `<rect x="${x}" y="${y}" width="${W}" height="${Hh}" rx="4"/>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g fill="var(--vz-surface, #f8f8f7)" stroke="currentColor" stroke-width="2.5">${body}</g><path d="M4 60h56" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
+  }
+  async function artOf(ref, state) {
+    const key = `${ref}|${state || ''}`;
+    if (ART.has(key)) return ART.get(key);
+    let html = '';
+    if (!MS.isAsset(ref)) html = shapeSvg(ref);
+    else {
+      try {
+        const a = await A.resolve(ref);
+        if (a && a.kind === 'svg') html = (state && a.states && a.states[state]) || a.svg;
+        else if (a && a.kind === 'emoji') html = `<span style="font-size:20px">${esc(a.emoji)}</span>`;
+        else if (a && a.kind === 'url') html = `<img src="${esc(a.url)}" alt="">`;
+      } catch { html = ''; }
+    }
+    ART.set(key, html);
+    return html;
+  }
+  const paintArt = (el, ref, state) => artOf(ref, state).then(h => { el.innerHTML = h || '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3" fill="none" stroke="currentColor"/></svg>'; });
+
+  // ---------- State ----------
+  let scene = MS.emptyScene();
+  let dslText = '';
+  let warnings = [];
+  let selBeat = null, selEnt = null;
+  let pps = 80, snapOn = true;
+  let playing = true;
+  let motionEl = null, previewTimer = 0, histTimer = 0, textTimer = 0;
+  const hist = MS.createHistory(300);
+
+  // ---------- Load / save / commit ----------
+  function adopt(text, { keepSel = true } = {}) {
+    const prevIndex = keepSel && selBeat ? MS.sortedBeats(scene).findIndex(b => b.id === selBeat) : -1;
+    const res = MS.fromDSL(text, parse);
+    scene = res.scene;
+    warnings = res.warnings;
+    dslText = text;
+    selBeat = prevIndex >= 0 ? (MS.sortedBeats(scene)[prevIndex] || {}).id || null : null;
+    if (selEnt && !entity(selEnt) && selEnt !== 'camera') selEnt = null;
+  }
+  function save() { try { localStorage.setItem(STORE, dslText); } catch {} }
+  // After a model edit: regenerate the DSL, refresh the views, rebuild the preview, record undo (now or soon).
+  function commit(opts = {}) {
+    dslText = MS.toDSL(scene);
+    warnings = parse(dslText).warnings;
+    if (opts.history === 'soon') { clearTimeout(histTimer); histTimer = setTimeout(() => { hist.push(dslText); syncUndo(); }, 450); }
+    else { clearTimeout(histTimer); hist.push(dslText); }
+    save();
+    render(opts);
+    schedulePreview();
+    syncUndo();
+  }
+  function loadText(text, opts = {}) {
+    adopt(text, opts);
+    hist.push(dslText);
+    save();
+    render({});
+    schedulePreview(true);
+    syncUndo();
+  }
+  function syncUndo() { $('undo').disabled = !hist.canUndo(); $('redo').disabled = !hist.canRedo(); }
+  function undoRedo(redo) {
+    const t = redo ? hist.redo() : hist.undo();
+    if (t == null) return;
+    adopt(t);
+    save(); render({}); schedulePreview(); syncUndo();
+  }
+  const entity = id => scene.actors.find(a => a.id === id) || scene.props.find(p => p.id === id) || null;
+  const isActor = id => scene.actors.some(a => a.id === id);
+
+  // ---------- Render ----------
+  function render(opts = {}) {
+    if (opts.cast !== false) renderCast();
+    renderTimeline();
+    if (opts.insp !== false) renderInspector();
+    if (opts.code !== false) renderCode();
+    renderAddBar();
+    renderOverlay();
+  }
+
+  // ---------- Tabs ----------
+  function showTab(name) {
+    for (const [t, p] of [['tab-cast', 'panel-cast'], ['tab-insp', 'panel-insp']]) {
+      const on = t === `tab-${name}`;
+      $(t).setAttribute('aria-selected', String(on));
+      $(p).hidden = !on;
+    }
+  }
+  $('tab-cast').addEventListener('click', () => showTab('cast'));
+  $('tab-insp').addEventListener('click', () => showTab('insp'));
+
+  // ---------- Small control builders ----------
+  function slider(label, value, min, max, step, onInput, onChange, fmt = v => MS.num(v, 2)) {
+    const row = document.createElement('div');
+    row.className = 'row';
+    const id = `s${Math.random().toString(36).slice(2, 8)}`;
+    row.innerHTML = `<label for="${id}">${esc(label)}</label><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${value}"><output>${esc(fmt(value))}</output>`;
+    const inp = row.querySelector('input'), out = row.querySelector('output');
+    inp.addEventListener('input', () => { const v = parseFloat(inp.value); out.textContent = fmt(v); onInput(v); });
+    inp.addEventListener('change', () => onChange && onChange(parseFloat(inp.value)));
+    return row;
+  }
+  function chipRow(label, options, current, onPick, opts = {}) {
+    const row = document.createElement('div');
+    row.className = 'row wide';
+    row.innerHTML = `<label>${esc(label)}</label><div class="chips" role="group" aria-label="${esc(label)}"></div>`;
+    const box = row.lastElementChild;
+    for (const o of options) {
+      const v = typeof o === 'object' ? o.value : o, text = typeof o === 'object' ? o.label : o;
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = `chip${opts.swatch ? ' sw' : ''}`;
+      const on = opts.multi ? !!(current && current[v]) : current === v;
+      b.setAttribute('aria-pressed', String(on));
+      if (opts.swatch) { b.title = v || 'theme colour'; b.innerHTML = v ? `<span class="dot" style="--c:${esc(v)}"></span>` : '<span class="dot" style="--c:var(--vz-line-strong)"></span>'; }
+      else b.innerHTML = (opts.dot ? `<span class="dot" style="--c:${opts.dot(v)}"></span>` : '') + esc(text);
+      b.addEventListener('click', () => onPick(v, !on));
+      box.append(b);
+    }
+    return row;
+  }
+  function textRow(label, value, onInput, placeholder = '') {
+    const row = document.createElement('div');
+    row.className = 'row wide';
+    const id = `t${Math.random().toString(36).slice(2, 8)}`;
+    row.innerHTML = `<label for="${id}">${esc(label)}</label><input class="txt" id="${id}" value="${esc(value)}" placeholder="${esc(placeholder)}" autocomplete="off">`;
+    row.querySelector('input').addEventListener('input', e => onInput(e.target.value));
+    return row;
+  }
+  function selectRow(label, options, value, onChange) {
+    const row = document.createElement('div');
+    row.className = 'row wide';
+    const id = `x${Math.random().toString(36).slice(2, 8)}`;
+    row.innerHTML = `<label for="${id}">${esc(label)}</label><select class="sel" id="${id}"></select>`;
+    const sel = row.querySelector('select');
+    fillSelect(sel, options, value);
+    sel.addEventListener('change', () => onChange(sel.value));
+    return row;
+  }
+  // options: [{ value, label }] or [{ group, items: [...] }]
+  function fillSelect(sel, options, value) {
+    sel.replaceChildren();
+    for (const o of options) {
+      if (o.group) {
+        const g = document.createElement('optgroup'); g.label = o.group;
+        for (const it of o.items) g.append(new Option(it.label, it.value, false, it.value === value));
+        sel.append(g);
+      } else sel.append(new Option(o.label, o.value, false, o.value === value));
+    }
+    sel.value = value;
+  }
+  const half = () => Math.round(scene.width / 2);
+  const live = (opts = {}) => commit(Object.assign({ history: 'soon' }, opts));
+
+  // ---------- 1. Cast & props ----------
+  function renderSceneCard() {
+    const c = $('scene-card');
+    c.replaceChildren();
+    c.insertAdjacentHTML('beforeend', '<h3>Scene</h3>');
+    c.append(
+      slider('Length', scene.dur, 1.5, 30, 0.5, v => { scene.dur = v; for (const b of scene.beats) { b.t1 = Math.min(b.t1, v); b.t0 = Math.min(b.t0, b.t1 - 0.1); } live({ cast: false }); }, null, v => `${MS.num(v, 1)} s`),
+      slider('Width', scene.width, 260, 900, 10, v => { scene.width = v; live({ cast: false }); }, null, v => `${v}`),
+      textRow('Caption', scene.label, v => { scene.label = v; live({ cast: false }); }, 'What happens (accessible description)'),
+    );
+  }
+  const draft = { name: '', tone: 'accent', color: '', size: 1, hat: false, bot: false, x: -150 };
+  function renderAddActor() {
+    const c = $('add-actor');
+    c.replaceChildren();
+    c.insertAdjacentHTML('beforeend', '<h3>Add an actor</h3>');
+    c.append(
+      textRow('Name', draft.name, v => { draft.name = v; }, 'e.g. Lan'),
+      chipRow('Tone', MS.TONES, draft.tone, v => { draft.tone = v; renderAddActor(); }, { dot: toneCss }),
+      chipRow('Color', SWATCHES, draft.color, v => { draft.color = v; renderAddActor(); }, { swatch: true }),
+      slider('Size', draft.size, 0.8, 1.4, 0.05, v => { draft.size = v; }),
+      chipRow('Look', [{ value: 'hat', label: 'Hat' }, { value: 'bot', label: 'Robot' }], draft, (v, on) => { draft[v] = on; renderAddActor(); }, { multi: true }),
+      slider('Start x', draft.x, -half(), half(), 5, v => { draft.x = v; }, null, v => `${v}`),
+    );
+    const row = document.createElement('div');
+    row.className = 'add-row';
+    row.innerHTML = '<button type="button" class="btn primary" id="add-actor-btn">Add actor</button>';
+    row.firstChild.addEventListener('click', () => {
+      const name = draft.name.trim() || `Actor ${scene.actors.length + 1}`;
+      const a = MS.addActor(scene, { name, label: name, tone: draft.tone, color: draft.color, size: draft.size, hat: draft.hat, bot: draft.bot, x: draft.x });
+      selEnt = a.id;
+      draft.name = '';
+      draft.x = Math.min(half(), draft.x + 80);
+      commit({});
+      VZ.toast(`Added ${a.label}`);
+    });
+    c.append(row);
+  }
+  function entHeader(e, actor) {
+    const h = document.createElement('div');
+    h.className = 'ent-h';
+    const col = actor ? (e.color || toneCss(e.tone || 'accent')) : '';
+    h.innerHTML = actor
+      ? `<span class="avatar" style="--c:${esc(col)}">${esc((e.label || e.id).slice(0, 1).toUpperCase())}</span><span class="grow"><b>${esc(e.label || e.id)}</b> <code>${esc(e.id)}</code></span>`
+      : `<span class="thumb"></span><span class="grow"><b>${esc(e.label || e.id)}</b> <code>${esc(e.kind)}</code></span>`;
+    if (!actor) paintArt(h.querySelector('.thumb'), e.kind);
+    const del = document.createElement('button');
+    del.type = 'button'; del.className = 'btn sm danger'; del.textContent = 'Remove';
+    del.title = 'Remove it and its beats';
+    del.addEventListener('click', ev => { ev.stopPropagation(); MS.removeEntity(scene, e.id); if (selEnt === e.id) selEnt = null; if (selBeat && !MS.findBeat(scene, selBeat)) selBeat = null; commit({}); });
+    h.append(del);
+    h.addEventListener('click', () => { selEnt = selEnt === e.id ? null : e.id; renderCast(); renderTimeline(); renderOverlay(); });
+    return h;
+  }
+  function renderCast() {
+    renderSceneCard();
+    renderAddActor();
+    const list = $('cast-list');
+    list.replaceChildren();
+    if (!scene.actors.length && !scene.props.length) list.innerHTML = '<p class="hint">No actors or props yet.</p>';
+    for (const a of scene.actors) {
+      const box = document.createElement('div');
+      box.className = 'ent';
+      box.setAttribute('aria-current', String(selEnt === a.id));
+      box.append(entHeader(a, true));
+      if (selEnt === a.id) {
+        const b = document.createElement('div');
+        b.className = 'ent-b';
+        b.append(
+          textRow('Label', a.label, v => { a.label = v; live({ cast: false }); }),
+          chipRow('Tone', MS.TONES, a.tone || 'accent', v => { a.tone = v === 'accent' ? '' : v; commit({}); }, { dot: toneCss }),
+          chipRow('Color', SWATCHES, a.color, v => { a.color = v; commit({}); }, { swatch: true }),
+          slider('Start x', a.x, -half(), half(), 1, v => { a.x = v; live({ cast: false }); }, null, v => `${v}`),
+          slider('Height', a.y, 0, 200, 1, v => { a.y = v; live({ cast: false }); }, null, v => `${v}`),
+          chipRow('Depth', [{ value: 0, label: 'Front' }, { value: 1, label: 'Middle' }, { value: 2, label: 'Back' }], Math.round(a.z), v => { a.z = v; commit({}); }),
+          slider('Size', a.size, 0.8, 1.4, 0.05, v => { a.size = v; live({ cast: false }); }),
+          chipRow('Faces', [{ value: 1, label: 'Right' }, { value: -1, label: 'Left' }], a.face, v => { a.face = v; commit({}); }),
+          chipRow('Look', [{ value: 'hat', label: 'Hat' }, { value: 'bot', label: 'Robot' }], a, (v, on) => { a[v] = on; commit({}); }, { multi: true }),
+        );
+        box.append(b);
+      }
+      list.append(box);
+    }
+    for (const p of scene.props) {
+      const box = document.createElement('div');
+      box.className = 'ent';
+      box.setAttribute('aria-current', String(selEnt === p.id));
+      box.append(entHeader(p, false));
+      if (selEnt === p.id) {
+        const m = meta(p.kind);
+        const b = document.createElement('div');
+        b.className = 'ent-b';
+        b.append(
+          textRow('Label', p.label, v => { p.label = v; live({ cast: false }); }, 'name under it'),
+          slider('Start x', p.x, -half(), half(), 1, v => { p.x = v; live({ cast: false }); }, null, v => `${v}`),
+          slider('Height', p.y, 0, 200, 1, v => { p.y = v; live({ cast: false }); }, null, v => `${v}`),
+          chipRow('Depth', [{ value: 0, label: 'Front' }, { value: 1, label: 'Middle' }, { value: 2, label: 'Back' }], Math.round(p.z), v => { p.z = v; commit({}); }),
+          chipRow('Faces', [{ value: 1, label: 'Right' }, { value: -1, label: 'Left' }], p.face, v => { p.face = v; commit({}); }),
+        );
+        if (MS.isAsset(p.kind)) b.append(slider('Size', p.size || 0, 0, 200, 2, v => { p.size = v; live({ cast: false }); }, null, v => (v ? `${v}` : 'auto')));
+        const states = (m && m.states && m.states.length ? m.states : []).concat(MS.GENERIC_STATES.filter(s => !(m && m.states.includes(s))));
+        b.append(chipRow('Starts', states, p.states, (v, on) => { if (on) p.states[v] = true; else delete p.states[v]; commit({}); }, { multi: true }));
+        if (m && m.rig) b.insertAdjacentHTML('beforeend', `<p class="hint" style="margin:4px 0 0">Rig: ${esc(Object.keys(m.rig).join(', '))} (${MS.isVehicle(m) ? 'actors can mount and drive it' : MS.hasSeat(m) ? 'actors can sit on it' : 'hands go to its touch point'})</p>`);
+        box.append(b);
+      }
+      list.append(box);
+    }
+  }
+  $('add-prop').addEventListener('click', () => openPicker('prop'));
+
+  // ---------- 2. Timeline ----------
+  const groupOf = v => (VERB.get(v) || { group: 'More' }).group.toLowerCase();
+  const tracks = () => [...scene.actors.map(a => ({ id: a.id, actor: a })), ...scene.props.map(p => ({ id: p.id, prop: p })), { id: 'camera', camera: true }];
+  function beatLabel(b) {
+    const parts = [`<b>${esc(b.verb)}</b>`];
+    if (b.target) parts.push(`&rarr; ${esc(b.target)}`);
+    if (b.verb === 'state') parts.push(esc(Object.keys(b.args).filter(k => k !== 'keep').join(' ')));
+    if (b.verb === 'tween' || b.verb === 'camera') parts.push(esc(Object.entries(b.args).filter(([k]) => k !== 'ease').map(([k, v]) => `${k}=${v}`).join(' ')));
+    if (b.args && b.args.item) parts.push(esc(String(b.args.item).split(/[:/]/).pop()));
+    if (b.text) parts.push(`"${esc(b.text)}"`);
+    return parts.join(' ');
+  }
+  function renderTimeline() {
+    const body = $('tl-body');
+    const keepX = body.scrollLeft, keepY = body.scrollTop;
+    const W = scene.dur * pps;
+    const grid = document.createElement('div');
+    grid.className = 'tl-grid';
+    grid.style.setProperty('--gut', `${GUT}px`);
+    grid.style.setProperty('--sec', `${pps}px`);
+    grid.style.width = `${GUT + W + 30}px`;
+    // ruler
+    const ruler = document.createElement('div');
+    ruler.className = 'tl-ruler';
+    ruler.innerHTML = `<div class="tl-corner">${scene.actors.length + scene.props.length} tracks</div>`;
+    const scale = document.createElement('div');
+    scale.className = 'tl-scale';
+    scale.style.width = `${W}px`;
+    const step = pps >= 120 ? 0.25 : pps >= 60 ? 0.5 : 1;
+    let ticks = '';
+    for (let t = 0; t <= scene.dur + 1e-6; t += step) {
+      const whole = Math.abs(t - Math.round(t)) < 1e-6;
+      ticks += `<i class="${whole ? 's' : ''}" style="left:${t * pps}px"></i>`;
+      if (whole) ticks += `<span style="left:${t * pps}px">${Math.round(t)}s</span>`;
+    }
+    scale.innerHTML = ticks;
+    ruler.append(scale);
+    grid.append(ruler);
+    // rows
+    for (const tr of tracks()) {
+      const row = document.createElement('div');
+      row.className = `tl-row${selEnt === tr.id ? ' sel' : ''}`;
+      row.dataset.who = tr.id;
+      const head = document.createElement('div');
+      head.className = 'tl-head';
+      if (tr.actor) head.innerHTML = `<span class="avatar" style="--c:${esc(tr.actor.color || toneCss(tr.actor.tone || 'accent'))}">${esc((tr.actor.label || tr.id).slice(0, 1).toUpperCase())}</span><span class="grow" title="${esc(tr.id)}">${esc(tr.actor.label || tr.id)}</span>`;
+      else if (tr.prop) { head.innerHTML = `<span class="thumb"></span><span class="grow" title="${esc(tr.prop.kind)}">${esc(tr.prop.label || tr.id)}</span>`; paintArt(head.querySelector('.thumb'), tr.prop.kind); }
+      else head.innerHTML = '<span class="thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="13" height="10" rx="2"/><path d="m16 11 5-3v8l-5-3"/></svg></span><span class="grow">Camera</span>';
+      const add = document.createElement('button');
+      add.type = 'button'; add.className = 'btn sm add'; add.textContent = '+';
+      add.title = `Add a beat to ${tr.id}`;
+      add.dataset.add = tr.id;
+      head.append(add);
+      const lane = document.createElement('div');
+      lane.className = 'tl-lane';
+      lane.style.width = `${W}px`;
+      lane.dataset.who = tr.id;
+      for (const b of scene.beats.filter(x => x.who === tr.id)) {
+        const el = document.createElement('div');
+        el.className = `tl-beat g-${groupOf(b.verb)}${b.id === selBeat ? ' sel' : ''}`;
+        if (b.tone) el.style.setProperty('--c', toneCss(b.tone));
+        el.dataset.id = b.id;
+        el.style.left = `${b.t0 * pps}px`;
+        el.style.width = `${Math.max(6, (b.t1 - b.t0) * pps)}px`;
+        el.title = `${MS.num(b.t0)}..${MS.num(b.t1)} s  ${MS.beatLine(b).replace(/^[^:]+:\s*/, '')}`;
+        el.innerHTML = `<span class="ed" data-edge="start"></span><span class="tx">${beatLabel(b)}</span><span class="ed" data-edge="end"></span>`;
+        lane.append(el);
+      }
+      row.append(head, lane);
+      grid.append(row);
+    }
+    if (!scene.actors.length && !scene.props.length) grid.insertAdjacentHTML('beforeend', '<p class="tl-empty">Add an actor or a prop in step 1, then add beats here.</p>');
+    grid.insertAdjacentHTML('beforeend', '<div class="tl-play" id="tl-play"></div><div class="tl-guide" id="tl-guide" hidden></div>');
+    body.replaceChildren(grid);
+    body.scrollLeft = keepX; body.scrollTop = keepY;
+    paintPlayhead(currentT());
+  }
+  function paintPlayhead(t) {
+    const ph = $('tl-play');
+    if (ph) ph.style.left = `${GUT + t * pps}px`;
+    $('time').textContent = `${t.toFixed(2)} / ${MS.num(scene.dur, 2)} s`;
+  }
+  const currentT = () => (motionEl && motionEl.isConnected ? motionEl.currentTime || 0 : 0);
+  function seek(t) {
+    t = Math.max(0, Math.min(scene.dur, t));
+    if (motionEl) { motionEl.seek(t); }
+    playing = false;
+    $('play').textContent = 'Play';
+    paintPlayhead(t);
+  }
+  function togglePlay() {
+    if (!motionEl) return;
+    if (playing) { motionEl.pause(); playing = false; }
+    else { motionEl.play(); playing = true; }
+    $('play').textContent = playing ? 'Pause' : 'Play';
+  }
+  $('play').addEventListener('click', togglePlay);
+  (function loop() {
+    if (motionEl && playing) paintPlayhead(currentT());
+    requestAnimationFrame(loop);
+  })();
+
+  // Pointer work on the timeline: drag beats (move / resize), scrub the ruler, select, double-click to add.
+  const tlBody = $('tl-body');
+  const timeAt = clientX => {
+    const r = tlBody.getBoundingClientRect();
+    return (clientX - r.left + tlBody.scrollLeft - GUT) / pps;
+  };
+  let drag = null;
+  tlBody.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    const addBtn = e.target.closest('[data-add]');
+    if (addBtn) { $('add-who').value = addBtn.dataset.add; renderAddVerbs(); $('add-verb').focus(); selEnt = addBtn.dataset.add; renderTimeline(); return; }
+    const head = e.target.closest('.tl-head');
+    if (head) { const who = head.parentElement.dataset.who; selEnt = who; $('add-who').value = who; renderAddVerbs(); if (who !== 'camera') showTab('cast'); renderCast(); renderTimeline(); renderOverlay(); return; }
+    if (e.target.closest('.tl-scale')) {
+      drag = { kind: 'scrub' };
+      tlBody.setPointerCapture(e.pointerId);
+      seek(timeAt(e.clientX));
+      return;
+    }
+    const el = e.target.closest('.tl-beat');
+    if (!el) return;
+    const b = MS.findBeat(scene, el.dataset.id);
+    if (!b) return;
+    const edge = e.target.dataset.edge || '';
+    drag = { kind: edge || 'move', b, el, x0: e.clientX, t0: b.t0, t1: b.t1, moved: false };
+    el.classList.add('drag');
+    tlBody.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+  tlBody.addEventListener('pointermove', e => {
+    if (!drag) return;
+    if (drag.kind === 'scrub') { seek(timeAt(e.clientX)); return; }
+    const dt = (e.clientX - drag.x0) / pps;
+    if (!drag.moved && Math.abs(e.clientX - drag.x0) < 3) return;
+    drag.moved = true;
+    const opts = { snap: snapOn && !e.altKey, extra: [currentT()], threshold: 8 / pps };
+    const before = [drag.b.t0, drag.b.t1];
+    if (drag.kind === 'move') MS.moveBeat(scene, drag.b.id, drag.t0 + dt, opts);
+    else MS.resizeBeat(scene, drag.b.id, drag.kind, (drag.kind === 'start' ? drag.t0 : drag.t1) + dt, opts);
+    drag.el.style.left = `${drag.b.t0 * pps}px`;
+    drag.el.style.width = `${Math.max(6, (drag.b.t1 - drag.b.t0) * pps)}px`;
+    const guide = $('tl-guide');
+    const edgeT = drag.kind === 'end' ? drag.b.t1 : drag.kind === 'start' ? drag.b.t0 : null;
+    const edges = MS.snapEdges(scene, drag.b.id, [currentT()]);
+    const hit = (edgeT != null ? [edgeT] : [drag.b.t0, drag.b.t1]).find(t => edges.some(x => Math.abs(x - t) < 1e-6));
+    guide.hidden = hit == null || !opts.snap;
+    if (hit != null) guide.style.left = `${GUT + hit * pps}px`;
+    if (before[0] !== drag.b.t0 || before[1] !== drag.b.t1) $('time').textContent = `${drag.b.t0.toFixed(2)} .. ${drag.b.t1.toFixed(2)} s`;
+  });
+  const endDrag = () => {
+    if (!drag) return;
+    const d = drag;
+    drag = null;
+    const guide = $('tl-guide');
+    if (guide) guide.hidden = true;
+    if (d.kind === 'scrub') return;
+    d.el.classList.remove('drag');
+    selBeat = d.b.id;
+    selEnt = d.b.who;
+    if (d.moved) commit({});
+    else { render({ code: false }); highlightBeatLine(); }
+    showTab('insp');
+  };
+  tlBody.addEventListener('pointerup', endDrag);
+  tlBody.addEventListener('pointercancel', endDrag);
+  tlBody.addEventListener('dblclick', e => {
+    const lane = e.target.closest('.tl-lane');
+    if (!lane || e.target.closest('.tl-beat')) return;
+    const who = lane.dataset.who;
+    const verbs = MS.verbsFor(scene, who, meta, catalog);
+    if (!verbs.length) return;
+    const pref = who === 'camera' ? 'camera' : isActor(who) ? 'say' : 'state';
+    const v = (verbs.find(x => x.verb === pref) || verbs[0]).verb;
+    const b = MS.addBeat(scene, who, v, timeAt(e.clientX), meta);
+    selBeat = b.id; selEnt = who;
+    commit({});
+    showTab('insp');
+  });
+  $('zoom').addEventListener('input', e => { pps = Number(e.target.value); renderTimeline(); });
+  $('fit').addEventListener('click', () => {
+    pps = Math.max(30, Math.min(260, Math.floor((tlBody.clientWidth - GUT - 40) / scene.dur)));
+    $('zoom').value = String(pps);
+    renderTimeline();
+  });
+  $('snap').addEventListener('click', () => { snapOn = !snapOn; $('snap').setAttribute('aria-pressed', String(snapOn)); });
+
+  // Add-beat bar: track select + verb select filtered to what makes sense on that track
+  function renderAddBar() {
+    const sel = $('add-who');
+    const cur = sel.value || selEnt || (scene.actors[0] || {}).id || 'camera';
+    fillSelect(sel, [
+      scene.actors.length ? { group: 'Actors', items: scene.actors.map(a => ({ value: a.id, label: a.label || a.id })) } : null,
+      scene.props.length ? { group: 'Props', items: scene.props.map(p => ({ value: p.id, label: p.label || p.id })) } : null,
+      { value: 'camera', label: 'Camera' },
+    ].filter(Boolean), tracks().some(t => t.id === cur) ? cur : 'camera');
+    renderAddVerbs();
+  }
+  function verbOptions(who) {
+    const groups = new Map();
+    for (const v of MS.verbsFor(scene, who, meta, catalog)) {
+      if (!groups.has(v.group)) groups.set(v.group, []);
+      groups.get(v.group).push({ value: v.verb, label: v.hint ? `${v.verb}: ${v.hint}` : v.verb });
+    }
+    return [...groups].map(([group, items]) => ({ group, items }));
+  }
+  function renderAddVerbs() {
+    const sel = $('add-verb');
+    const opts = verbOptions($('add-who').value);
+    const all = opts.flatMap(g => g.items.map(i => i.value));
+    fillSelect(sel, opts, all.includes(sel.value) ? sel.value : all[0]);
+  }
+  $('add-who').addEventListener('change', renderAddVerbs);
+  $('add-beat').addEventListener('click', () => {
+    const who = $('add-who').value, verb = $('add-verb').value;
+    if (!who || !verb) return;
+    const b = MS.addBeat(scene, who, verb, currentT(), meta);
+    selBeat = b.id; selEnt = who;
+    commit({});
+    showTab('insp');
+  });
+
+  // ---------- 3. Inspector ----------
+  function renderInspector() {
+    const box = $('insp');
+    box.replaceChildren();
+    const b = selBeat && MS.findBeat(scene, selBeat);
+    if (!b) { box.innerHTML = '<p class="insp-empty">Select a beat on the timeline (or add one with <b>+</b> on a track) to edit it here.</p>'; return; }
+    const def = VERB.get(b.verb) || { target: 'opt', targets: 'any x', text: true, fields: [] };
+    const fields = def.fields || [];
+    const head = document.createElement('div');
+    head.className = 'insp-head';
+    const who = entity(b.who);
+    head.innerHTML = `<b>${esc(b.who === 'camera' ? 'Camera' : (who && (who.label || who.id)) || b.who)}</b><select class="sel" aria-label="Verb"></select>`;
+    const vsel = head.querySelector('select');
+    const vopts = verbOptions(b.who);
+    if (!vopts.some(g => g.items.some(i => i.value === b.verb))) vopts.push({ group: 'Current', items: [{ value: b.verb, label: b.verb }] });
+    fillSelect(vsel, vopts, b.verb);
+    vsel.addEventListener('change', () => {
+      const nb = MS.defaultBeat(scene, b.who, vsel.value, b.t0, meta);
+      Object.assign(b, { verb: nb.verb, target: nb.target || (MS.targetsFor(scene, nb, meta).some(t => t.id === b.target) ? b.target : ''), args: nb.args, text: b.text || nb.text });
+      commit({});
+    });
+    box.append(head);
+    if (def.hint) box.insertAdjacentHTML('beforeend', `<p class="hint" style="margin:-4px 0 8px">${esc(def.hint)}</p>`);
+
+    const card = (title) => { const c = document.createElement('div'); c.className = 'card'; c.innerHTML = `<h3>${esc(title)}</h3>`; box.append(c); return c; };
+    const time = card('When');
+    time.append(
+      slider('Start', b.t0, 0, scene.dur, 0.1, v => { b.t0 = Math.min(v, b.t1 - 0.1); live({ insp: false }); }, () => renderInspector(), v => `${MS.num(v, 1)} s`),
+      slider('End', b.t1, 0, scene.dur, 0.1, v => { b.t1 = Math.max(v, b.t0 + 0.1); live({ insp: false }); }, () => renderInspector(), v => `${MS.num(v, 1)} s`),
+    );
+
+    if (def.target) {
+      const c = card(def.target === 'req' ? 'Target' : 'Target (optional)');
+      const choices = MS.targetsFor(scene, b, meta);
+      const isX = b.target && MS.COORD_RE.test(b.target);
+      const opts = [];
+      if (def.target !== 'req') opts.push({ value: '', label: '(none)' });
+      const act = choices.filter(t => t.type === 'actor'), prp = choices.filter(t => t.type === 'prop');
+      if (act.length) opts.push({ group: 'Actors', items: act.map(t => ({ value: t.id, label: `${t.label} (${t.id})` })) });
+      if (prp.length) opts.push({ group: 'Props', items: prp.map(t => ({ value: t.id, label: `${t.label} (${t.id})` })) });
+      if (MS.allowsX(b.verb)) opts.push({ value: '@x', label: 'A position on the floor (x)' });
+      const known = isX ? '@x' : b.target;
+      if (known && known !== '@x' && !choices.some(t => t.id === known)) opts.push({ value: known, label: `${known} (not a usual target)` });
+      c.append(selectRow('To', opts, known || '', v => {
+        if (v === '@x') { const self = entity(b.who); b.target = MS.num(Math.max(-half(), Math.min(half(), (self ? self.x : 0) + 100)), 0); }
+        else b.target = v;
+        commit({});
+      }));
+      if (isX) {
+        const [tx, ty] = b.target.split(',').map(Number);
+        c.append(slider('x', tx, -half(), half(), 1, v => { b.target = `${MS.num(v, 0)}${ty ? `,${ty}` : ''}`; live({ insp: false }); }, null, v => `${v}`));
+        if (b.verb === 'point' || b.verb === 'toss' || b.verb === 'reach') c.append(slider('Height', ty || 0, 0, 200, 1, v => { b.target = `${MS.num(tx, 0)}${v ? `,${MS.num(v, 0)}` : ''}`; live({ insp: false }); }, null, v => `${v}`));
+      }
+      if (fields.includes('passenger')) {
+        const m = meta((entity(b.target) || {}).kind);
+        if (m && m.rig && m.rig.passenger) c.append(chipRow('Seat', [{ value: false, label: 'Driver' }, { value: true, label: 'Passenger' }], !!b.args.passenger, v => { if (v) b.args.passenger = true; else delete b.args.passenger; commit({}); }));
+      }
+    }
+
+    if (fields.includes('item')) {
+      const c = card('Item in the hand');
+      const ref = b.args.item || '';
+      const im = meta(ref);
+      const row = document.createElement('div');
+      row.className = 'item-pick';
+      row.innerHTML = `<span class="thumb"></span><span style="flex:1;min-width:0"><b>${esc(ref ? (im ? im.label : ref) : 'Automatic')}</b><br><span class="hint">${ref ? esc(ref) : 'a known word in the text (pho, coffee) becomes its picture, else a text card'}</span></span>`;
+      if (ref) paintArt(row.querySelector('.thumb'), ref); else row.querySelector('.thumb').innerHTML = '<span class="hint">Aa</span>';
+      const pick = document.createElement('button');
+      pick.type = 'button'; pick.className = 'btn sm'; pick.textContent = 'Choose...';
+      pick.addEventListener('click', () => openPicker('item'));
+      row.append(pick);
+      c.append(row);
+      const extra = document.createElement('div');
+      extra.className = 'add-row';
+      if (ref) {
+        const clr = document.createElement('button');
+        clr.type = 'button'; clr.className = 'btn sm'; clr.textContent = 'Clear item';
+        clr.addEventListener('click', () => { delete b.args.item; delete b.args.state; commit({}); });
+        extra.append(clr);
+      }
+      c.append(extra);
+      if (im && im.states.length) c.append(chipRow('Item state', ['', ...im.states].map(s => ({ value: s, label: s || 'default' })), b.args.state || '', v => { if (v) b.args.state = v; else delete b.args.state; commit({}); }));
+      c.append(chipRow('Draw as', [{ value: false, label: 'Picture if known' }, { value: true, label: 'Text card' }], !!b.args.card, v => { if (v) b.args.card = true; else delete b.args.card; commit({}); }));
+    }
+
+    if (fields.includes('states')) {
+      const c = card('Prop state during the beat');
+      const p = entity(b.who);
+      const m = p && meta(p.kind);
+      const own = m ? m.states : [];
+      if (own.length) c.append(chipRow('Its states', own, b.args, (v, on) => { if (on) b.args[v] = true; else delete b.args[v]; commit({}); }, { multi: true }));
+      else c.insertAdjacentHTML('beforeend', '<p class="hint" style="margin:0 0 4px">This prop has no picture states; the generic overlays below still apply.</p>');
+      c.append(chipRow('Overlays', MS.GENERIC_STATES.filter(s => !own.includes(s)), b.args, (v, on) => { if (on) b.args[v] = true; else delete b.args[v]; commit({}); }, { multi: true }));
+      if (p && (p.kind === 'queue' || p.kind === 'shelf' || 'count' in b.args)) c.append(slider('Count', Number(b.args.count) || 0, 0, 12, 1, v => { if (v) b.args.count = v; else delete b.args.count; live({ insp: false }); }, null, v => `${v}`));
+      c.append(chipRow('After', [{ value: false, label: 'Revert at the end' }, { value: true, label: 'Keep it' }], !!b.args.keep, v => { if (v) b.args.keep = true; else delete b.args.keep; commit({}); }));
+    }
+
+    const keyCard = (title, keys) => {
+      const c = card(title);
+      for (const [k, [mn, mx, st]] of Object.entries(keys)) {
+        const on = typeof b.args[k] === 'number';
+        const row = document.createElement('div');
+        row.className = 'kv';
+        const lo = k === 'x' ? -half() : mn, hi = k === 'x' ? half() : mx;
+        const v0 = on ? b.args[k] : (k === 'scale' || k === 'opacity' || k === 'zoom' ? 1 : 0);
+        row.innerHTML = `<input type="checkbox" ${on ? 'checked' : ''} aria-label="Animate ${k}"><label>${k}</label><input type="range" min="${lo}" max="${hi}" step="${st}" value="${v0}" ${on ? '' : 'disabled'} aria-label="${k}"><input type="number" min="${lo}" max="${hi}" step="${st}" value="${v0}" ${on ? '' : 'disabled'} aria-label="${k} value">`;
+        const [cb, , rg, nm] = row.children;
+        cb.addEventListener('change', () => {
+          if (cb.checked) b.args[k] = Number(rg.value);
+          else if (Object.keys(b.args).filter(x => x !== 'ease' && typeof b.args[x] === 'number').length > 1) delete b.args[k];
+          else { cb.checked = true; VZ.toast('Keep at least one value'); return; }
+          commit({});
+        });
+        const set = v => { b.args[k] = v; rg.value = v; nm.value = v; live({ insp: false }); };
+        rg.addEventListener('input', () => set(Number(rg.value)));
+        nm.addEventListener('change', () => set(Number(nm.value)));
+        c.append(row);
+      }
+      return c;
+    };
+    let motionCard = null;
+    if (fields.includes('tween')) motionCard = keyCard('Animate to', MS.TWEEN_KEYS);
+    if (fields.includes('camera')) motionCard = keyCard('Camera', MS.CAMERA_KEYS);
+    if (fields.includes('ease')) {
+      const c = motionCard || card('Motion');
+      c.append(chipRow('Ease', ['', ...EASES].map(e => ({ value: e, label: e || 'default' })), b.args.ease || '', v => { if (v) b.args.ease = v; else delete b.args.ease; commit({}); }));
+    }
+
+    if (def.text || b.text) {
+      const c = card(b.verb === 'say' || b.verb === 'think' ? 'Bubble' : 'Caption');
+      c.append(textRow('Text', b.text, v => { b.text = v; live({ insp: false }); }, b.verb === 'say' ? 'What they say' : 'optional'));
+      c.append(chipRow('Tone', ['', ...MS.TONES].map(t => ({ value: t, label: t || 'default' })), b.tone || '', v => { b.tone = v; commit({}); }, { dot: v => (v ? toneCss(v) : 'var(--vz-line-strong)') }));
+    }
+
+    // Anything the table does not cover (custom verbs, hand-written keys) stays visible and removable
+    const known = new Set(['item', 'card', 'state', 'passenger', 'ease', 'keep', 'count', ...Object.keys(MS.TWEEN_KEYS), ...Object.keys(MS.CAMERA_KEYS)]);
+    const ownStates = new Set(b.verb === 'state' ? [...((meta((entity(b.who) || {}).kind) || {}).states || []), ...MS.GENERIC_STATES] : []);
+    const rest = Object.entries(b.args).filter(([k]) => !known.has(k) && !ownStates.has(k));
+    if (rest.length) {
+      const c = card('Other keys');
+      const chips = document.createElement('div');
+      chips.className = 'chips';
+      for (const [k, v] of rest) {
+        const x = document.createElement('button');
+        x.type = 'button'; x.className = 'chip'; x.title = 'Remove';
+        x.textContent = `${v === true ? k : `${k}=${v}`}  ×`;
+        x.addEventListener('click', () => { delete b.args[k]; commit({}); });
+        chips.append(x);
+      }
+      c.append(chips);
+    }
+
+    const foot = document.createElement('div');
+    foot.className = 'add-row';
+    foot.innerHTML = '<button type="button" class="btn sm" data-a="dup">Duplicate</button><button type="button" class="btn sm" data-a="seek">Play from here</button><span style="flex:1"></span><button type="button" class="btn sm danger" data-a="del">Delete beat</button>';
+    foot.addEventListener('click', e => {
+      const a = e.target.closest('[data-a]');
+      if (!a) return;
+      if (a.dataset.a === 'del') { MS.deleteBeat(scene, b.id); selBeat = null; commit({}); }
+      if (a.dataset.a === 'dup') {
+        const len = b.t1 - b.t0;
+        const c = Object.assign(MS.clone(b), { id: `d${Date.now().toString(36)}` });
+        c.t0 = +Math.min(scene.dur - len, b.t1).toFixed(2); c.t1 = +(c.t0 + len).toFixed(2);
+        scene.beats.push(c); selBeat = c.id; commit({});
+      }
+      if (a.dataset.a === 'seek') { seek(b.t0); togglePlay(); }
+    });
+    box.append(foot);
+    box.insertAdjacentHTML('beforeend', `<p class="hint" style="margin-top:10px">DSL line: <code>${esc(MS.beatLine(b))}</code></p>`);
+  }
+
+  // ---------- 5. DSL pane ----------
+  const ta = $('dsl');
+  function renderCode() {
+    if (document.activeElement !== ta || ta.value !== dslText) {
+      if (ta.value !== dslText) ta.value = dslText;
+    }
+    renderGutter();
+    renderWarnings();
+  }
+  function selectedLine() {
+    if (!selBeat) return 0;
+    if (dslText !== MS.toDSL(scene)) return 0;
+    for (const [n, id] of MS.beatLines(scene)) if (id === selBeat) return n;
+    return 0;
+  }
+  function renderGutter() {
+    const n = dslText.split('\n').length;
+    const bad = new Set(warnings.map(w => w.line));
+    const sl = selectedLine();
+    let html = '';
+    for (let i = 1; i <= n; i++) html += `<span class="${bad.has(i) ? 'w' : ''}${i === sl ? ' sel' : ''}">${i}</span>`;
+    $('gutter').innerHTML = html;
+    $('gutter').scrollTop = ta.scrollTop;
+  }
+  ta.addEventListener('scroll', () => { $('gutter').scrollTop = ta.scrollTop; });
+  let assetGen = 0;
+  function renderWarnings(skipAssetCheck) {
+    const ul = $('warns');
+    ul.replaceChildren();
+    if (!warnings.length) ul.innerHTML = `<li class="ok">No warnings: ${scene.actors.length} actor${scene.actors.length === 1 ? '' : 's'}, ${scene.props.length} prop${scene.props.length === 1 ? '' : 's'}, ${scene.beats.length} beat${scene.beats.length === 1 ? '' : 's'}.</li>`;
+    for (const w of warnings) {
+      const li = document.createElement('li');
+      li.innerHTML = `<b>line ${w.line}</b><span>${esc(w.message.replace(/^line \d+: /, ''))}</span>`;
+      li.addEventListener('click', () => gotoLine(w.line));
+      ul.append(li);
+    }
+    // Asset checks (missing refs, unknown state names) arrive once the pack has loaded
+    if (skipAssetCheck === true) return;
+    const gen = ++assetGen, text = dslText;
+    if (typeof VZ.checkMotionAssets === 'function') {
+      VZ.checkMotionAssets(text).then(extra => {
+        if (gen !== assetGen || text !== dslText || !extra.length) return;
+        warnings = warnings.concat(extra).sort((a, b) => a.line - b.line);
+        renderWarnings(true);
+      }, () => {});
+    }
+  }
+  function gotoLine(n) {
+    const lines = ta.value.split('\n');
+    let pos = 0;
+    for (let i = 0; i < n - 1 && i < lines.length; i++) pos += lines[i].length + 1;
+    ta.focus();
+    ta.setSelectionRange(pos, pos + (lines[n - 1] || '').length);
+    const lh = parseFloat(getComputedStyle(ta).lineHeight) || 19;
+    ta.scrollTop = Math.max(0, (n - 4) * lh);
+    const id = MS.beatLines(scene).get(n);
+    if (id && dslText === MS.toDSL(scene)) { selBeat = id; render({ code: false }); showTab('insp'); }
+  }
+  function highlightBeatLine() { renderGutter(); }
+  ta.addEventListener('input', () => {
+    clearTimeout(textTimer);
+    textTimer = setTimeout(() => {
+      const text = ta.value;
+      adopt(text, { keepSel: false });
+      hist.push(text); save();
+      render({ code: false });
+      renderGutter(); renderWarnings();
+      schedulePreview();
+      syncUndo();
+    }, 380);
+  });
+  $('format').addEventListener('click', () => { commit({}); VZ.toast('Formatted'); });
+  $('copy-dsl').addEventListener('click', () => VZ.copy(dslText).then(() => VZ.toast('DSL copied')));
+  const embed = () => `<vz-motion play="loop" height="320"${scene.label ? ` caption="${esc(scene.label)}"` : ''}>\n  <script type="text/plain">\n${dslText.replace(/<\/(script)/gi, '<\\/$1').split('\n').map(l => `    ${l}`).join('\n')}\n  <\/script>\n</vz-motion>`;
+  $('copy-html').addEventListener('click', () => VZ.copy(embed()).then(() => VZ.toast('<vz-motion> copied (needs core.js on the page)')));
+  $('download').addEventListener('click', () => {
+    const html = MS.standaloneHTML(dslText, { version: VZ.version, title: scene.label || 'Animated scene', caption: scene.label });
+    const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+    const a = Object.assign(document.createElement('a'), { href: url, download: `${MS.slugId(scene.label || 'motion-scene').slice(0, 20) || 'motion-scene'}.html` });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  });
+
+  // ---------- 4. Preview ----------
+  function schedulePreview(now) {
+    clearTimeout(previewTimer);
+    previewTimer = setTimeout(buildPreview, now ? 0 : 260);
+  }
+  let builtFor = '', builtH = 0;
+  function buildPreview() {
+    const host = $('stage-host');
+    const h = Math.max(170, Math.floor(host.clientHeight - 2));
+    if (builtFor === dslText && Math.abs(builtH - h) < 8 && motionEl && motionEl.isConnected) { renderOverlay(); return; }
+    const t = Math.min(currentT(), scene.dur);
+    const el = document.createElement('vz-motion');
+    el.setAttribute('play', 'loop');
+    el.setAttribute('height', String(h));
+    el.setAttribute('label', scene.label || 'Scene preview');
+    const sc = document.createElement('script');
+    sc.type = 'text/plain';
+    sc.textContent = dslText;
+    el.append(sc);
+    if (motionEl) motionEl.remove();
+    host.prepend(el);
+    motionEl = el;
+    builtFor = dslText; builtH = h;
+    requestAnimationFrame(() => {
+      if (motionEl !== el) return;
+      el.seek(t);
+      if (playing) el.play();
+      paintPlayhead(t);
+      renderOverlay();
+    });
+  }
+  if (typeof ResizeObserver === 'function') new ResizeObserver(() => schedulePreview()).observe($('stage-host'));
+
+  // Stage markers: one per actor and prop at its declared start position. Drag = x; Shift = height; Alt = depth lane.
+  function stageGeom() {
+    const canvas = motionEl && motionEl.querySelector('canvas');
+    if (!canvas) return null;
+    const host = $('stage-host').getBoundingClientRect(), r = canvas.getBoundingClientRect();
+    const R = VZ.motionRig || { H: 230, GY: 190 };
+    let top = R.GY;
+    try { const d = VZ.compileMotionDSL(dslText); if (Number.isFinite(d.top)) top = d.top; } catch {}
+    const worldH = Math.max(R.GY, top) + (R.H - R.GY);
+    const S = Math.min((r.width - 24) / scene.width, r.height / worldH);
+    const gy = r.height - (R.H - R.GY) * S;
+    return { left: r.left - host.left, top: r.top - host.top, w: r.width, h: r.height, S, gy };
+  }
+  function renderOverlay() {
+    const ov = $('overlay');
+    const G = stageGeom();
+    if (!G) { ov.replaceChildren(); return; }
+    Object.assign(ov.style, { left: `${G.left}px`, top: `${G.top}px`, width: `${G.w}px`, height: `${G.h}px` });
+    ov.replaceChildren();
+    const put = (e, actor) => {
+      const d = document.createElement('span');
+      d.className = `hd${actor ? '' : ' prop'}${selEnt === e.id ? ' on' : ''}`;
+      d.dataset.id = e.id;
+      d.innerHTML = `<b>${esc(e.label || e.id)} <span class="mono">x ${MS.num(e.x, 0)}</span></b>`;
+      d.style.setProperty('--c', actor ? (e.color || toneCss(e.tone || 'accent')) : 'var(--vz-muted)');
+      d.title = `${e.id}: drag to move (x ${MS.num(e.x, 0)}${e.y ? `, height ${MS.num(e.y, 0)}` : ''}${e.z ? `, lane ${e.z}` : ''})`;
+      place(d, e, G, actor);
+      ov.append(d);
+    };
+    scene.props.forEach(p => put(p, false));
+    scene.actors.forEach(a => put(a, true));
+  }
+  function place(d, e, G, actor) {
+    d.style.left = `${G.w / 2 + e.x * G.S}px`;
+    d.style.top = `${G.gy - (e.y + 14 * (e.z || 0)) * G.S + (actor ? 0 : 9)}px`;
+  }
+  let sdrag = null;
+  $('overlay').addEventListener('pointerdown', e => {
+    const d = e.target.closest('.hd');
+    if (!d) { togglePlay(); return; }
+    const ent = entity(d.dataset.id);
+    const G = stageGeom();
+    if (!ent || !G) return;
+    sdrag = { d, ent, G, x0: e.clientX, y0: e.clientY, ex: ent.x, ey: ent.y, ez: ent.z || 0, moved: false, actor: isActor(ent.id) };
+    d.classList.add('drag');
+    d.setPointerCapture(e.pointerId);
+    selEnt = ent.id;
+    e.preventDefault();
+  });
+  $('overlay').addEventListener('pointermove', e => {
+    if (!sdrag) return;
+    const { d, ent, G } = sdrag;
+    const dx = e.clientX - sdrag.x0, dy = e.clientY - sdrag.y0;
+    if (!sdrag.moved && Math.hypot(dx, dy) < 3) return;
+    sdrag.moved = true;
+    if (e.altKey) ent.z = Math.max(0, Math.min(2, Math.round(sdrag.ez - dy / 30)));
+    else if (e.shiftKey) ent.y = Math.max(0, Math.round(sdrag.ey - dy / G.S));
+    else ent.x = Math.max(-half(), Math.min(half(), Math.round(sdrag.ex + dx / G.S)));
+    place(d, ent, G, sdrag.actor);
+    d.querySelector('b').innerHTML = `${esc(ent.label || ent.id)} <span class="mono">x ${ent.x}${ent.y ? ` h ${ent.y}` : ''}${ent.z ? ` z ${ent.z}` : ''}</span>`;
+    $('time').textContent = `${ent.id}: x ${ent.x}${ent.y ? ` h ${ent.y}` : ''}${ent.z ? ` z ${ent.z}` : ''}`;
+  });
+  const endStage = () => {
+    if (!sdrag) return;
+    const s = sdrag;
+    sdrag = null;
+    s.d.classList.remove('drag');
+    showTab('cast');
+    if (s.moved) commit({});
+    else { renderCast(); renderTimeline(); renderOverlay(); }
+  };
+  $('overlay').addEventListener('pointerup', endStage);
+  $('overlay').addEventListener('pointercancel', endStage);
+
+  // ---------- Asset picker ----------
+  const pk = { mode: 'prop', src: 'everyday', cat: 'all', q: '', lucide: null };
+  const fold = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\u0111/g, 'd');
+  function pkItems() {
+    if (pk.src === 'everyday') return [...META.values()].map(m => ({ ref: m.ref, label: m.label, category: m.category, tags: m.tags, states: m.states, rig: m.rig }));
+    if (pk.src === 'lucide') return pk.lucide || [];
+    const reg = VZ.motionRig && VZ.motionRig.props ? [...VZ.motionRig.props.keys()] : [];
+    return [...MS.SHAPE_KINDS, ...MS.CLASSIC_KINDS, ...reg].map(k => ({ ref: k, label: k, category: MS.SHAPE_KINDS.includes(k) ? 'composable' : MS.CLASSIC_KINDS.includes(k) ? 'classic' : 'registered', tags: [], states: [], rig: null }));
+  }
+  function pkScore(it, terms) {
+    let total = 0;
+    const id = fold(it.ref.split(/[:/]/).pop()), label = fold(it.label);
+    for (const t of terms) {
+      let s = 0;
+      if (id === t || label === t) s = 100;
+      else if (id.startsWith(t) || label.startsWith(t) || id.split('-').some(w => w.startsWith(t))) s = 60;
+      else if (it.tags.includes(t)) s = 45;
+      else if (id.includes(t) || label.includes(t)) s = 30;
+      else if (it.tags.some(g => g.startsWith(t) || g.split('-').some(w => w.startsWith(t)))) s = 20;
+      else if (fold(it.category).startsWith(t)) s = 10;
+      if (!s) return 0;
+      total += s;
+    }
+    return total;
+  }
+  const pkIo = new IntersectionObserver(entries => {
+    for (const e of entries) if (e.isIntersecting) { pkIo.unobserve(e.target); paintArt(e.target.querySelector('.pk-art'), e.target.dataset.ref); }
+  }, { root: $('pk-grid'), rootMargin: '300px 0px' });
+  function renderPicker() {
+    const items = pkItems();
+    const srcs = [['everyday', `Everyday objects`, META.size], ['lucide', 'Lucide icons', pk.lucide ? pk.lucide.length : '...']];
+    if (pk.mode === 'prop') srcs.push(['shapes', 'Shapes', MS.SHAPE_KINDS.length + MS.CLASSIC_KINDS.length]);
+    $('pk-src').replaceChildren(...srcs.map(([k, label, n]) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip'; b.setAttribute('aria-pressed', String(pk.src === k));
+      b.innerHTML = `${esc(label)} <span class="hint">${n}</span>`;
+      b.addEventListener('click', async () => { pk.src = k; pk.cat = 'all'; if (k === 'lucide') await loadLucide(); renderPicker(); });
+      return b;
+    }));
+    const cats = {};
+    for (const it of items) cats[it.category] = (cats[it.category] || 0) + 1;
+    const names = Object.keys(cats).sort();
+    const catChip = (k, label, n) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip'; b.setAttribute('aria-pressed', String(pk.cat === k));
+      b.innerHTML = `${esc(label)} <span class="hint">${n}</span>`;
+      b.addEventListener('click', () => { pk.cat = k; renderPicker(); });
+      return b;
+    };
+    const extraCats = pk.src === 'everyday' ? [catChip('rig', 'Ride or sit', items.filter(i => i.rig && i.rig.seat).length), catChip('states', 'Has states', items.filter(i => i.states.length).length)] : [];
+    $('pk-cat').replaceChildren(...(names.length > 1 && names.length < 30 ? [catChip('all', 'All', items.length), ...extraCats, ...names.map(c => catChip(c, c, cats[c]))] : []));
+    const terms = fold(pk.q).split(/[\s,]+/).filter(Boolean);
+    let list = items.filter(it => pk.cat === 'all' || it.category === pk.cat || (pk.cat === 'rig' && it.rig && it.rig.seat) || (pk.cat === 'states' && it.states.length));
+    if (terms.length) list = list.map(it => [pkScore(it, terms), it]).filter(x => x[0]).sort((a, b) => b[0] - a[0]).map(x => x[1]);
+    const grid = $('pk-grid');
+    pkIo.disconnect();
+    grid.replaceChildren();
+    const shown = list.slice(0, 600);
+    for (const it of shown) {
+      const c = document.createElement('button');
+      c.type = 'button'; c.className = 'pk-cell'; c.dataset.ref = it.ref;
+      c.title = `${it.label} (${it.ref})${it.states.length ? `\nStates: ${it.states.join(', ')}` : ''}${it.rig ? `\nRig: ${Object.keys(it.rig).join(', ')}` : ''}`;
+      const rigBadge = it.rig ? (MS.isVehicle(it) ? 'ride' : it.rig.seat ? 'sit' : it.rig.touch ? 'touch' : 'rig') : '';
+      c.innerHTML = `<span class="pk-art${pk.src === 'lucide' ? ' icon' : ''}"></span><span class="pk-name">${esc(it.label)}</span><span class="pk-badges">${it.states.length ? `<span>+${it.states.length}</span>` : ''}${rigBadge ? `<span class="rig">${rigBadge}</span>` : ''}</span>`;
+      grid.append(c);
+      pkIo.observe(c);
+    }
+    if (!shown.length) grid.innerHTML = `<p class="hint">Nothing matches "${esc(pk.q)}".</p>`;
+    $('pk-count').textContent = `${list.length} match${list.length === 1 ? '' : 'es'}${list.length > shown.length ? ` (first ${shown.length} shown, refine the search)` : ''}`;
+  }
+  async function loadLucide() {
+    if (pk.lucide) return;
+    try { await VZ.lib('lucide'); } catch {}
+    try { pk.lucide = (await A.list('lucide:')).map(r => ({ ref: r.ref, label: r.label || r.ref.slice(7), category: 'icon', tags: (r.tags || []).map(t => String(t).toLowerCase()), states: [], rig: null })); }
+    catch { pk.lucide = []; }
+  }
+  function openPicker(mode) {
+    pk.mode = mode;
+    if (mode === 'item' && pk.src === 'shapes') pk.src = 'everyday';
+    $('picker').setAttribute('aria-label', mode === 'item' ? 'Pick the item in the hand' : 'Pick a prop');
+    renderPicker();
+    $('picker').showModal();
+    $('pk-q').focus();
+    $('pk-q').select();
+  }
+  let pkTimer = 0;
+  $('pk-q').addEventListener('input', e => { clearTimeout(pkTimer); pkTimer = setTimeout(() => { pk.q = e.target.value.trim(); renderPicker(); }, 90); });
+  $('pk-close').addEventListener('click', () => $('picker').close());
+  $('pk-grid').addEventListener('click', e => {
+    const c = e.target.closest('.pk-cell');
+    if (!c) return;
+    const ref = c.dataset.ref;
+    $('picker').close();
+    if (pk.mode === 'item') {
+      const b = selBeat && MS.findBeat(scene, selBeat);
+      if (!b) return;
+      b.args.item = MS.shortKind(ref);
+      delete b.args.state;
+      commit({});
+      return;
+    }
+    const m = meta(ref);
+    const free = () => { const xs = scene.props.map(p => p.x).concat(scene.actors.map(a => a.x)); let x = 0; for (let i = 0; i < 12 && xs.some(v => Math.abs(v - x) < 50); i++) x = (i % 2 ? -1 : 1) * Math.ceil((i + 1) / 2) * 60; return x; };
+    const p = MS.addProp(scene, { kind: ref, x: free(), label: m ? m.label : '', size: ref.startsWith('lucide:') ? 40 : 0 });
+    selEnt = p.id;
+    showTab('cast');
+    commit({});
+    VZ.toast(`Added ${p.label || p.id}`);
+  });
+
+  // ---------- Templates, persistence, share ----------
+  fillSelect($('tpl'), [{ value: '', label: 'Choose a template...' }, ...MS.TEMPLATES.map(t => ({ value: t.id, label: t.name })), { value: 'empty', label: 'Empty scene' }], '');
+  $('tpl').addEventListener('change', e => {
+    const id = e.target.value;
+    e.target.value = '';
+    if (!id) return;
+    const text = id === 'empty' ? MS.toDSL(MS.emptyScene()) : MS.TEMPLATES.find(t => t.id === id).dsl;
+    selBeat = null; selEnt = null;
+    loadText(text, { keepSel: false });
+    requestAnimationFrame(() => $('fit').click());
+    VZ.toast(id === 'empty' ? 'Empty scene' : `Template: ${MS.TEMPLATES.find(t => t.id === id).name}`);
+  });
+  async function deflate(text) {
+    if (typeof CompressionStream !== 'function') return `s=${MS.encodeText(text)}`;
+    const stream = new Blob([new TextEncoder().encode(text)]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+    return `z=${MS.bytesToB64url(new Uint8Array(await new Response(stream).arrayBuffer()))}`;
+  }
+  async function inflate(hash) {
+    const m = /(?:^#|&)([zs])=([A-Za-z0-9_-]+)/.exec(hash);
+    if (!m) return null;
+    if (m[1] === 's') return MS.decodeText(m[2]);
+    const stream = new Blob([MS.b64urlToBytes(m[2])]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    return new Response(stream).text();
+  }
+  $('share').addEventListener('click', async () => {
+    const h = await deflate(dslText);
+    const url = `${location.href.split('#')[0]}#${h}`;
+    try { history.replaceState(null, '', `#${h}`); } catch {}
+    VZ.copy(url).then(ok => VZ.toast(ok === false ? 'Link is in the address bar' : `Share link copied (${url.length} characters)`));
+  });
+  $('undo').addEventListener('click', () => undoRedo(false));
+  $('redo').addEventListener('click', () => undoRedo(true));
+
+  // ---------- Keyboard ----------
+  document.addEventListener('keydown', e => {
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable;
+    const mod = e.ctrlKey || e.metaKey;
+    if (mod && !typing && e.key.toLowerCase() === 'z') { e.preventDefault(); undoRedo(e.shiftKey); return; }
+    if (mod && !typing && e.key.toLowerCase() === 'y') { e.preventDefault(); undoRedo(true); return; }
+    if (typing || mod || $('picker').open) return;
+    if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); togglePlay(); return; }
+    if ((e.key === 'Delete' || e.key === 'Backspace') && selBeat) { e.preventDefault(); MS.deleteBeat(scene, selBeat); selBeat = null; commit({}); return; }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      const d = (e.key === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 1 : 0.1);
+      e.preventDefault();
+      if (selBeat) { MS.nudgeBeat(scene, selBeat, d); commit({ history: 'soon' }); }
+      else seek(currentT() + d);
+    }
+    if (e.key === 'Escape' && selBeat) { selBeat = null; render({ code: false }); renderGutter(); }
+  });
+
+  // ---------- Boot ----------
+  let initial = null;
+  try { initial = await inflate(location.hash); } catch { initial = null; }
+  if (!initial) { try { initial = localStorage.getItem(STORE); } catch { initial = null; } }
+  if (!initial || !initial.trim()) initial = MS.TEMPLATES[0].dsl;
+  loadText(initial, { keepSel: false });
+  requestAnimationFrame(() => $('fit').click());
+  window.__studio = { get scene() { return scene; }, get dsl() { return dslText; }, get selBeat() { return selBeat; }, get pps() { return pps; }, commit, loadText, seek };
+});
+</script>
+</body>
+</html>

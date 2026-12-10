@@ -821,6 +821,7 @@
     ['vz-illust',     { path: 'tools/illustrate/illust',     needs: ['artPack'], eager: true,  aliases: [] }],
     ['vz-scene',      { path: 'tools/illustrate/scene',      needs: ['stamps', 'assets'], eager: true,  aliases: [] }],
     ['vz-motion',     { path: 'tools/illustrate/motion',     needs: ['assets'],  eager: false, aliases: [] }],
+    ['vz-film',       { path: 'tools/illustrate/film',       needs: [],          eager: false, aliases: [] }],
     ['vz-iso',        { path: 'tools/illustrate/iso',        needs: ['assets'],  eager: false, aliases: [] }],
     ['vz-diagram',    { path: 'tools/illustrate/diagram',    needs: [],          eager: true,  aliases: [] }],
     ['vz-mindmap',    { path: 'tools/illustrate/mindmap',    needs: [],          eager: false, aliases: [] }],

@@ -10,6 +10,8 @@
      pack:everyday/rice-cooker        item of a built-in pack (no loadPack needed: loads on first use) or of a pack
                                       registered with VZ.loadPack (pack:office-props/printer)
      everyday:rice-cooker             short alias of pack:everyday/rice-cooker
+     pack:sets/hanoi-old-quarter-street   a background set: three parallax layers (far, mid, near) in day, dusk and night
+     set:hanoi-old-quarter-street         short alias of pack:sets/hanoi-old-quarter-street
      emoji:🚀                         a glyph (also a bare emoji)
      svg:<path d="M0 0h24v24H0z"/>    inline markup (wrapped in viewBox 0 0 24 24 unless it starts with <svg)
      https://… | data:image/…         remote or inline image, kind "url"
@@ -22,6 +24,9 @@
        in the item's 64x64 box: where a person sits, holds, rests the feet or touches it (vz-motion ride / sit / grab).
      svg is always a full <svg xmlns viewBox …> string, sanitized, using currentColor or var(--vz-*) where possible.
      scale (0.1..2.5) is the size an engine should use next to a stick figure of height 1.0 (pack items only).
+     Set assets (pack:sets/<id>, set:<id>) also carry set = { layers: {far, mid, near}, states: {dusk: {far, mid, near}, night: ...},
+       ground: 300 } (viewBox 0 0 640 360; the characters' ground line is y = ground). Their svg is the three layers stacked, so the
+       asset also works as one picture; states are { dusk, night } of stacked pictures. See assets/packs/SETS-STYLE.md.
 
    Built-in packs: "everyday" (about a hundred everyday objects of Vietnamese and world daily life: kitchen, home,
      office, transport, street food, health, nature; side view, viewBox 0 0 64 64, many with states such as on, open,
@@ -29,6 +34,10 @@
      bin/build-packs.py and validated against assets/packs/STYLE.md. It loads lazily from the kit base URL (the folder
      of core.js: file://, a local server or the jsDelivr CDN; from file:// the generated everyday.js is used instead).
      Its colors are --vz-pack-* tokens (tokens/core.css) with fallbacks, so items follow all six themes.
+   Built-in pack "sets": about twenty wide background scenes of Vietnamese life and the wider world (streets, markets, homes,
+     offices, schools, parks, fields, beach, airport, station, courtyard, city, snow, Tet), each drawn as three layers that an
+     engine can move at different speeds (parallax) behind the characters, in day, dusk and night. Built from assets/packs/sets/*.json
+     into assets/packs/sets.json like everyday; colours are --vz-pack-* and --vz-set-* tokens with fallbacks.
      Browse and search every resolvable asset (everyday, stamps, illustrations, all Lucide icons) in portal/assets.html.
 
    API:
@@ -36,10 +45,15 @@
      VZ.assets.resolve(ref)                 cached by ref (misses are not cached)
      VZ.assets.list(prefix?)                -> Promise<[{ ref, label, category, license, tags?, scale?, anchor?, states?, rig? }]>
                                             ("pack:" lists built-in and loaded packs, "pack:name" filters one pack)
-     VZ.assets.toImage(ref, { color, size, state }) -> Promise<HTMLImageElement|null>  (for canvas; currentColor and
+     VZ.assets.toImage(ref, { color, size, state, layer }) -> Promise<HTMLImageElement|null>  (for canvas; currentColor and
                                             var(--x, fallback) are replaced by real colors: the page token when defined,
-                                            else the fallback, nested var() included; null on any load error)
-     VZ.assets.canonical(ref)               everyday:tv -> pack:everyday/tv (no I/O)
+                                            else the fallback, nested var() included; null on any load error).
+                                            For a set, layer: 'far'|'mid'|'near' renders that one layer (transparent where
+                                            nothing is drawn; size defaults to 640 wide) and state: 'dusk'|'night' picks the time of day.
+     VZ.assets.setLayers(ref, state?, { color, size }?) -> Promise<{ far, mid, near, ground }|null>
+                                            the three layer images of a set (state defaults to day) and its ground line y (300),
+                                            ready to draw back to front with parallax; null when ref is not a set
+     VZ.assets.canonical(ref)               everyday:tv -> pack:everyday/tv, set:park -> pack:sets/park (no I/O)
      VZ.assets.builtinPacks() / loadBuiltin(name)   names of the built-in packs / load one now -> { name, license, count }
      VZ.assets.parse(ref)                   -> { ref, form, prefix, id, … } | null  (no I/O)
      VZ.assets.sanitize(svgString)          strips <script>, <foreignObject>, on* attributes, javascript: URLs
@@ -215,6 +229,7 @@
     if (Number(raw.scale) > 0) a.scale = Number(raw.scale);
     const rig = cleanRig(raw.rig);
     if (rig) a.rig = rig;
+    if (raw.set && raw.set.layers) { a.set = raw.set; a.ground = raw.ground; }
     if (raw.states && typeof raw.states === 'object') {
       const st = {};
       for (const [k, v] of Object.entries(raw.states)) if (typeof v === 'string' && v.trim()) st[k] = normalizeSvg(v, (/viewBox="([^"]*)"/.exec(a.svg || '') || [])[1]);
@@ -281,6 +296,7 @@
         if (Array.isArray(r.states) && r.states.length) row.states = r.states.slice();
         const rig = cleanRig(r.rig);
         if (rig) row.rig = rig;
+        if (r.kind === 'set') { row.kind = 'set'; row.ground = Number(r.ground) || 300; }
         if (r.source) row.source = r.source;
         out.push(row);
       }
@@ -441,7 +457,7 @@
   // Built-in packs ship with the kit (assets/packs/<name>.json, built by bin/build-packs.py). They load on first use,
   // resolved against the kit base URL like every tool path: fetch() of <base>/assets/packs/<name>.json over http(s) and
   // the CDN, or the generated <name>.js script (window.VZ_PACKS[name]) when the page runs from file://, where fetch fails.
-  const BUILTIN_PACKS = ['everyday'];
+  const BUILTIN_PACKS = ['everyday', 'sets'];
   const builtinLoads = new Map();   // name -> Promise<Pack|null>
   const kitBase = () => String((VZ && (VZ.base || VZ.shared)) || '').replace(/\/+$/, '');
   const packUrl = (name, ext) => { const b = kitBase(); return `${b ? b + '/' : ''}assets/packs/${name}.${ext}`; };
@@ -491,13 +507,14 @@
     if (!item) return null;
     const base = { label: item.label, license: pack.license, anchor: item.anchor, category: item.category, tags: item.tags, scale: item.scale, ...(item.rig ? { rig: item.rig } : {}) };
     return item.svg
-      ? { ...base, kind: 'svg', svg: item.svg, states: item.states }
+      ? { ...base, kind: 'svg', svg: item.svg, states: item.states, ...(item.set ? { set: item.set, ground: item.ground } : {}) }
       : { ...base, kind: 'url', url: item.url, relative: true };
   }
   const packRow = (pack, it) => ({
     ref: `pack:${pack.name}/${it.id}`, label: it.label, category: it.category, license: pack.license,
     ...(it.tags ? { tags: it.tags } : {}), ...(it.scale ? { scale: it.scale } : {}), ...(it.anchor ? { anchor: it.anchor } : {}),
-    ...(it.states ? { states: Object.keys(it.states) } : {}), ...(it.rig ? { rig: it.rig } : {}), source: pack.name,
+    ...(it.states ? { states: Object.keys(it.states) } : {}), ...(it.rig ? { rig: it.rig } : {}),
+    ...(it.kind === 'set' ? { kind: 'set', ground: it.ground } : {}), source: pack.name,
   });
   async function listPacks(sub) {
     const want = sub ? [sub] : BUILTIN_PACKS;
@@ -511,6 +528,43 @@
   }
   // everyday:<id> is a short alias of pack:everyday/<id> (same item, same states).
   const resolveEveryday = id => resolvePackItem(`everyday/${id}`, { pack: 'everyday', name: String(id).trim() });
+  // set:<id> is a short alias of pack:sets/<id> (a background set with far, mid and near layers).
+  const resolveSet = id => resolvePackItem(`sets/${id}`, { pack: 'sets', name: String(id).trim() });
+
+  // ---------- Sets (assets/packs/SETS-STYLE.md): three layers x day / dusk / night ----------
+  const SET_LAYERS = ['far', 'mid', 'near'];
+  const rootAttrs = svg => {
+    const open = /<svg\b((?:"[^"]*"|'[^']*'|[^'">])*)>/i.exec(svg);
+    return open ? open[1].replace(/\s(?:xmlns|viewBox)\s*=\s*(?:"[^"]*"|'[^']*')/gi, '').trim() : '';
+  };
+  const layerInner = svg => {
+    const open = /<svg\b(?:"[^"]*"|'[^']*'|[^'">])*>/i.exec(svg);
+    if (!open) return '';
+    const end = svg.toLowerCase().lastIndexOf('</svg>');
+    const attrs = rootAttrs(svg);
+    return `<g${attrs ? ' ' + attrs : ''}>${svg.slice(open.index + open[0].length, end > 0 ? end : undefined)}</g>`;
+  };
+  const SET_VB = '0 0 640 360';
+  const composeSet = layers => `<svg xmlns="${SVG_NS}" viewBox="${SET_VB}">${SET_LAYERS.map(k => layerInner(layers[k])).join('')}</svg>`;
+  function cleanLayers(raw, what, err) {
+    if (!raw || typeof raw !== 'object') err(`${what} needs { far, mid, near }`);
+    const out = {};
+    for (const k of SET_LAYERS) {
+      if (typeof raw[k] !== 'string' || !raw[k].trim()) err(`${what} is missing the "${k}" layer`);
+      out[k] = normalizeSvg(raw[k], SET_VB);
+    }
+    return out;
+  }
+  function cleanSet(it, err) {
+    const id = it.id;
+    const layers = cleanLayers(it.layers, `set "${id}" layers`, err);
+    const states = {};
+    if (it.states && typeof it.states === 'object') {
+      for (const [k, v] of Object.entries(it.states)) states[k] = cleanLayers(v, `set "${id}" state "${k}"`, err);
+    }
+    const g = Number(it.ground);
+    return { layers, states, ground: g >= 0 && g <= 360 && it.ground != null ? g : 300 };
+  }
 
   function validatePack(raw, opts = {}) {
     const err = msg => { throw new Error(`VZ.loadPack: ${msg}`); };
@@ -529,7 +583,15 @@
       if (!id) err(`pack "${name}" item #${i + 1} has no id`);
       if (byId.has(id)) err(`pack "${name}" has duplicate item id "${id}"`);
       const row = { id, label: String(it.label || id), category: String(it.category || 'pack') };
-      if (typeof it.svg === 'string' && it.svg.trim()) {
+      if (it.kind === 'set' || (it.layers && typeof it.layers === 'object' && !it.svg)) {
+        const set = cleanSet({ ...it, id }, err);
+        row.kind = 'set';
+        row.set = { layers: set.layers, states: set.states };
+        row.ground = set.ground;
+        row.svg = composeSet(set.layers);
+        const names = Object.keys(set.states);
+        if (names.length) { row.states = {}; for (const k of names) row.states[k] = composeSet(set.states[k]); }
+      } else if (typeof it.svg === 'string' && it.svg.trim()) {
         row.svg = normalizeSvg(it.svg);
         if (it.states && typeof it.states === 'object') {
           row.states = {};
@@ -635,22 +697,29 @@
   }
   const themeKey = () => { try { return document.documentElement.dataset.theme || ''; } catch { return ''; } };
 
+  // One layer of a set in a state: the dusk / night group when it exists, else the day layers.
+  const setLayerSvg = (asset, state, layer) => ((state && asset.set.states[state]) || asset.set.layers)[layer];
+
   function toImage(ref, opts = {}) {
     const color = opts.color || tokenValue('--vz-ink') || '#111827';
-    const size = Number(opts.size) > 0 ? Number(opts.size) : 64;
+    const sizeOpt = Number(opts.size) > 0 ? Number(opts.size) : 0;
     const state = opts.state || '';
-    const key = `${String(ref ?? '').trim()}|${color}|${size}|${state}|${themeKey()}`;
+    const layer = SET_LAYERS.includes(opts.layer) ? opts.layer : '';
+    const key = `${String(ref ?? '').trim()}|${color}|${sizeOpt}|${state}|${layer}|${themeKey()}`;
     if (imgCache.has(key)) return imgCache.get(key);
     const p = (async () => {
       const asset = await resolve(ref);
       if (!asset) return null;
+      const size = sizeOpt || (asset.set ? 640 : 64);
       let img = null;
       if (asset.kind === 'url') {
         img = await loadImage(asset.url, true);
       } else {
         const svg = asset.kind === 'emoji'
           ? wrapSvg(`<text x="12" y="12" text-anchor="middle" dominant-baseline="central" font-size="20">${esc(asset.emoji)}</text>`)
-          : ((state && asset.states && asset.states[state]) || asset.svg);
+          : asset.set && layer
+            ? setLayerSvg(asset, state, layer)
+            : ((state && asset.states && asset.states[state]) || asset.svg);
         img = await loadImage('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(sizeSvg(concretize(svg, color), size)), false);
       }
       if (img) { try { img.width = size; } catch {} }
@@ -661,16 +730,29 @@
     return p;
   }
 
+  // The three layer images of a set, back to front, plus the ground line: what an engine needs for parallax.
+  async function setLayers(ref, state, opts = {}) {
+    const asset = await resolve(ref);
+    if (!asset || !asset.set) return null;
+    const st = state && asset.set.states[state] ? state : '';
+    const imgs = await Promise.all(SET_LAYERS.map(layer => toImage(ref, { ...opts, state: st, layer })));
+    return { far: imgs[0], mid: imgs[1], near: imgs[2], ground: asset.ground };
+  }
+
   // ---------- Wire up ----------
   VZ.assets = {
-    register, resolve, list, toImage, parse,
+    register, resolve, list, toImage, setLayers, parse,
     sanitize: sanitizeSvg,
     prefixes: () => [...registry.keys()],
     packs: () => [...packs.values()].map(p => ({ name: p.name, label: p.label, license: p.license, source: p.source, count: p.items.length })),
     builtinPacks: () => BUILTIN_PACKS.slice(),
     loadBuiltin: name => ensureBuiltin(name).then(p => (p ? { name: p.name, license: p.license, count: p.items.length } : null)),
     // Normalize a short alias to its canonical ref: everyday:tv -> pack:everyday/tv (other refs are returned trimmed).
-    canonical: ref => { const s = String(ref ?? '').trim(); const m = /^everyday:(.+)$/i.exec(s); return m ? `pack:everyday/${m[1].trim()}` : s; },
+    canonical: ref => {
+      const s = String(ref ?? '').trim();
+      const m = /^(everyday|set):(.+)$/i.exec(s);
+      return m ? `pack:${m[1].toLowerCase() === 'set' ? 'sets' : 'everyday'}/${m[2].trim()}` : s;
+    },
     licenses: LICENSES.slice(),
     clearCache() { cache.clear(); imgCache.clear(); },
   };
@@ -684,8 +766,9 @@
   register('lucide', resolveLucide, { label: 'Lucide icons', license: 'ISC', list: listLucide });
   register('stamp', resolveStamp, { label: 'VizBox scene props', license: 'Apache-2.0', list: listStamps });
   register('illust', resolveIllust, { label: 'VizBox illustrations', license: 'CC0-1.0 / MIT / Apache-2.0', list: listIllusts });
-  register('pack', resolvePackItem, { label: 'Asset packs (built-in everyday + loaded)', license: '', list: listPacks });
+  register('pack', resolvePackItem, { label: 'Asset packs (built-in everyday, sets + loaded)', license: '', list: listPacks });
   register('everyday', resolveEveryday, { label: 'Everyday objects (alias of pack:everyday/)', license: 'Apache-2.0' });
+  register('set', resolveSet, { label: 'Background sets (alias of pack:sets/)', license: 'Apache-2.0' });
   register('emoji', resolveEmoji, { label: 'Emoji', license: '' });
   register('svg', resolveInlineSvg, { label: 'Inline SVG', license: '' });
 })();

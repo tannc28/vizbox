@@ -80,6 +80,33 @@
     --vz-pack-metal: #cbd5e1;
     --vz-pack-dark: #334155;
     --vz-pack-glass: #e0f2fe;
+
+    /* Sets pack (assets/packs/SETS-STYLE.md): sky, haze, ground and body tones for day, dusk and night, with the fallbacks written in every layer */
+    --vz-set-sky-day: #cfe6f3;
+    --vz-set-sky-dusk: #f2cfae;
+    --vz-set-sky-night: #56668f;
+    --vz-set-haze-day: #b5d0e2;
+    --vz-set-haze-dusk: #e2b79c;
+    --vz-set-haze-night: #4a5983;
+    --vz-set-dusk-1: #f1d8c4;
+    --vz-set-dusk-2: #e1bca3;
+    --vz-set-dusk-3: #bf9489;
+    --vz-set-night-1: #7e8db3;
+    --vz-set-night-2: #6c7ba3;
+    --vz-set-night-3: #5a6a93;
+    --vz-set-ground: #dcd3c3;
+    --vz-set-ground-dusk: #d2b8a2;
+    --vz-set-ground-night: #5e6c95;
+    --vz-set-ground-line: #bdb19c;
+    --vz-set-leaf: #8fc9a0;
+    --vz-set-leaf-dusk: #a3b894;
+    --vz-set-water: #a6d0ea;
+    --vz-set-water-dusk: #e6b9a8;
+    --vz-set-water-night: #62729c;
+    --vz-set-window-lit: #fde68a;
+    --vz-set-snow: #f6f8fb;
+    --vz-set-snow-dusk: #f3e0da;
+    --vz-set-snow-night: #b4bfdb;
   }
 
   @media (prefers-color-scheme: dark) {
@@ -99,6 +126,33 @@
       --vz-pack-metal: #7d8a9c;
       --vz-pack-dark: #1f2733;
       --vz-pack-glass: #5f7f99;
+
+      /* Sets pack (assets/packs/SETS-STYLE.md): deeper tones */
+      --vz-set-sky-day: #35607d;
+      --vz-set-sky-dusk: #6a4a52;
+      --vz-set-sky-night: #172036;
+      --vz-set-haze-day: #2d526c;
+      --vz-set-haze-dusk: #583f47;
+      --vz-set-haze-night: #111a2c;
+      --vz-set-dusk-1: #8c6a66;
+      --vz-set-dusk-2: #75575a;
+      --vz-set-dusk-3: #5e4650;
+      --vz-set-night-1: #33425f;
+      --vz-set-night-2: #2a3753;
+      --vz-set-night-3: #212c46;
+      --vz-set-ground: #4d5058;
+      --vz-set-ground-dusk: #4a3f45;
+      --vz-set-ground-night: #1c2438;
+      --vz-set-ground-line: #6a6e78;
+      --vz-set-leaf: #3f7a58;
+      --vz-set-leaf-dusk: #4a6a52;
+      --vz-set-water: #3f7096;
+      --vz-set-water-dusk: #7a5a66;
+      --vz-set-water-night: #243350;
+      --vz-set-window-lit: #f1c75b;
+      --vz-set-snow: #aeb9c8;
+      --vz-set-snow-dusk: #a3949a;
+      --vz-set-snow-night: #7d8bb0;
       color-scheme: dark;
       --vz-bg: #0c0d0f;
       --vz-surface: #141519;
@@ -154,6 +208,33 @@
     --vz-pack-metal: #7d8a9c;
     --vz-pack-dark: #1f2733;
     --vz-pack-glass: #5f7f99;
+
+    /* Sets pack (assets/packs/SETS-STYLE.md): deeper tones */
+    --vz-set-sky-day: #35607d;
+    --vz-set-sky-dusk: #6a4a52;
+    --vz-set-sky-night: #172036;
+    --vz-set-haze-day: #2d526c;
+    --vz-set-haze-dusk: #583f47;
+    --vz-set-haze-night: #111a2c;
+    --vz-set-dusk-1: #8c6a66;
+    --vz-set-dusk-2: #75575a;
+    --vz-set-dusk-3: #5e4650;
+    --vz-set-night-1: #33425f;
+    --vz-set-night-2: #2a3753;
+    --vz-set-night-3: #212c46;
+    --vz-set-ground: #4d5058;
+    --vz-set-ground-dusk: #4a3f45;
+    --vz-set-ground-night: #1c2438;
+    --vz-set-ground-line: #6a6e78;
+    --vz-set-leaf: #3f7a58;
+    --vz-set-leaf-dusk: #4a6a52;
+    --vz-set-water: #3f7096;
+    --vz-set-water-dusk: #7a5a66;
+    --vz-set-water-night: #243350;
+    --vz-set-window-lit: #f1c75b;
+    --vz-set-snow: #aeb9c8;
+    --vz-set-snow-dusk: #a3949a;
+    --vz-set-snow-night: #7d8bb0;
     color-scheme: dark;
     --vz-bg: #0c0d0f;
     --vz-surface: #141519;
@@ -332,6 +413,33 @@
     --vz-pack-metal: #7c93b5;
     --vz-pack-dark: #0f1d33;
     --vz-pack-glass: #4f7bb0;
+
+    /* Sets pack (assets/packs/SETS-STYLE.md): deeper tones */
+    --vz-set-sky-day: #35607d;
+    --vz-set-sky-dusk: #6a4a52;
+    --vz-set-sky-night: #172036;
+    --vz-set-haze-day: #2d526c;
+    --vz-set-haze-dusk: #583f47;
+    --vz-set-haze-night: #111a2c;
+    --vz-set-dusk-1: #8c6a66;
+    --vz-set-dusk-2: #75575a;
+    --vz-set-dusk-3: #5e4650;
+    --vz-set-night-1: #33425f;
+    --vz-set-night-2: #2a3753;
+    --vz-set-night-3: #212c46;
+    --vz-set-ground: #4d5058;
+    --vz-set-ground-dusk: #4a3f45;
+    --vz-set-ground-night: #1c2438;
+    --vz-set-ground-line: #6a6e78;
+    --vz-set-leaf: #3f7a58;
+    --vz-set-leaf-dusk: #4a6a52;
+    --vz-set-water: #3f7096;
+    --vz-set-water-dusk: #7a5a66;
+    --vz-set-water-night: #243350;
+    --vz-set-window-lit: #f1c75b;
+    --vz-set-snow: #aeb9c8;
+    --vz-set-snow-dusk: #a3949a;
+    --vz-set-snow-night: #7d8bb0;
     color-scheme: dark;
     --vz-bg: #0a1628;
     --vz-surface: #10203a;
