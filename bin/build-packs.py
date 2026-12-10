@@ -379,7 +379,7 @@ def main(argv):
         if pack == "sets":
             for it in items:
                 kb = set_size(it)
-                print(f"  {it['id']:28s} {kb / 1024:5.1f} KB" + ("  (over the 12 KB aim)" if kb > SET_SOFT_BUDGET else ""))
+                print(f"  {it['id']:28s} {kb / 1024:5.1f} KB" + (f"  (over the {SET_SOFT_BUDGET // 1024} KB aim)" if kb > SET_SOFT_BUDGET else ""))
         if size > PACK_BUDGET:
             errs.append(f"assets/packs/{pack}.json: {size / 1024:.1f} KB is over the {PACK_BUDGET // 1024} KB pack budget")
         for e in errs:
