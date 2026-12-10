@@ -15,7 +15,7 @@ const plain = x => JSON.parse(JSON.stringify(x));
 
 // ---------- bin/build-packs.py ----------
 const box = (inner, vb = '0 0 64 64') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}">${inner}</svg>`;
-const BODY = '<rect x="8" y="20" width="48" height="40" rx="4" fill="var(--vz-pack-metal, #cbd5e1)" stroke="var(--vz-ink)" stroke-width="2.5"/>';
+const BODY = '<rect x="8" y="20" width="48" height="40" rx="4" fill="var(--vz-pack-metal, #cbd5e1)"/>';
 const good = (over = {}) => ({
   id: 'rice-cooker', label: 'Rice cooker', category: 'kitchen', tags: ['rice', 'cooker'], scale: 0.45, anchor: 'bottom',
   svg: box(BODY), states: { on: box(BODY.replace('metal, #cbd5e1', 'red, #f87171')) }, ...over,
@@ -49,11 +49,12 @@ test('build-packs: a valid item builds, sorted by category then id, and --check 
 
 for (const [name, item, pattern] of [
   ['a <text> element', good({ svg: box(`${BODY}<text x="4" y="10">Hi</text>`) }), /element <text> is not allowed/],
-  ['a foreign color', good({ svg: box(BODY.replace('var(--vz-pack-metal, #cbd5e1)', '#ff0000')) }), /fill="#ff0000" is not a pack color/],
+  ['an ink outline', good({ svg: box(BODY.replace('/>', ' stroke="var(--vz-ink)"/>')) }), /stroke="var\(--vz-ink\)" is not a pack color/],
+  ['a named colour', good({ svg: box(BODY.replace('var(--vz-pack-metal, #cbd5e1)', 'red')) }), /fill="red" is not a pack color/],
   ['a palette var with the wrong fallback', good({ svg: box(BODY.replace('#cbd5e1', '#cccccc')) }), /is not a pack color/],
   ['a bad viewBox', good({ svg: box(BODY, '0 0 24 24') }), /viewBox must be "0 0 64 64"/],
   ['a scale out of range', good({ scale: 0.05 }), /scale 0\.05 must be a number in 0\.1\.\.2\.5/],
-  ['an external reference', good({ svg: box('<path d="M0 0" fill="url(#g)"/>') }), /external reference|not a pack color/],
+  ['an external reference', good({ svg: box('<path d="M0 0" fill="url(https://x.test/a.svg#g)"/>') }), /external reference|not a pack color/],
   ['a bad state svg', good({ states: { on: box('<image/>') } }), /state on: element <image> is not allowed/],
 ]) {
   test(`build-packs: ${name} fails with a per-item error and nothing is written`, () => {
@@ -242,7 +243,7 @@ const sbox = inner => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 
 const SKY = '<rect width="640" height="300" fill="var(--vz-set-sky-day, #cfe6f3)"/>';
 const layerSet = (tag, fill = 'var(--vz-pack-cream, #fef3c7)') => ({
   far: sbox(`${SKY}<path id="far-${tag}" fill="var(--vz-set-haze-day, #b5d0e2)" d="M0 200h640v100h-640z"/>`),
-  mid: sbox(`<path id="mid-${tag}" fill="${fill}" stroke="var(--vz-ink)" stroke-opacity=".28" d="M40 160h60v140h-60z"/>`),
+  mid: sbox(`<path id="mid-${tag}" fill="${fill}" d="M40 160h60v140h-60z"/>`),
   near: sbox(`<g fill="var(--vz-set-leaf, #8fc9a0)"><circle id="near-${tag}" cx="20" cy="280" r="20"/></g>`),
 });
 const goodSet = (over = {}) => ({
@@ -277,7 +278,7 @@ for (const [name, item, pattern] of [
   ['a missing night state', goodSet({ states: { dusk: layerSet('d') } }), /states must include "night"/],
   ['a missing layer', goodSet({ layers: { far: layerSet('x').far, mid: layerSet('x').mid } }), /layers is missing layer\(s\) near/],
   ['a ground line outside the range', goodSet({ ground: 120 }), /ground 120 must be a number in 260\.\.330/],
-  ['a foreign colour', goodSet({ layers: layerSet('x', '#ff0000') }), /is not a pack color/],
+  ['an ink outline colour', goodSet({ layers: layerSet('x', 'var(--vz-ink)') }), /is not a pack color/],
   ['a set colour with the wrong fallback', goodSet({ layers: layerSet('x', 'var(--vz-set-sky-day, #000000)') }), /is not a pack color/],
   ['an opacity out of range', goodSet({ layers: { ...layerSet('x'), near: sbox('<path fill="none" opacity="2" d="M0 0"/>') } }), /opacity="2" must be a number in 0\.\.1/],
   ['a text element', goodSet({ layers: { ...layerSet('x'), near: sbox('<text>Hi</text>') } }), /element <text> is not allowed/],
@@ -291,10 +292,10 @@ for (const [name, item, pattern] of [
 }
 
 test('build-packs: the set size budget is a hard limit', () => {
-  const fat = sbox(`<path fill="var(--vz-pack-cream, #fef3c7)" d="${'M0 0h1v1h-1z'.repeat(4000)}"/>`);
+  const fat = sbox(`<path fill="var(--vz-pack-cream, #fef3c7)" d="${'M0 0h1v1h-1z'.repeat(7000)}"/>`);
   const { res } = buildSets([goodSet({ layers: { ...layerSet('x'), mid: fat } })]);
   assert.equal(res.status, 1);
-  assert.match(res.stdout, /KB is over the 40 KB set budget/);
+  assert.match(res.stdout, /KB is over the 64 KB set budget/);
 });
 
 const SETS_PACK = { name: 'sets', license: 'Apache-2.0', source: 'https://github.com/tannc28/vizbox', items: [goodSet()] };

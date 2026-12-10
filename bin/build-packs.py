@@ -30,21 +30,25 @@ LICENSE = "Apache-2.0"
 SOURCE = "https://github.com/tannc28/vizbox"
 
 SVG_NS = "http://www.w3.org/2000/svg"
-ALLOWED_TAGS = {"svg", "g", "path", "rect", "circle", "ellipse", "line", "polyline", "polygon"}
+ALLOWED_TAGS = {"svg", "g", "path", "rect", "circle", "ellipse", "line", "polyline", "polygon",
+                "defs", "linearGradient", "radialGradient", "stop"}   # gradients: soft light in painted sets
 PALETTE = {
     "red": "#f87171", "orange": "#fb923c", "yellow": "#fcd34d", "green": "#4ade80", "teal": "#2dd4bf",
     "blue": "#60a5fa", "purple": "#a78bfa", "pink": "#f9a8d4", "brown": "#b45309", "wood": "#e7c9a0",
     "cream": "#fef3c7", "skin": "#f5c9a0", "metal": "#cbd5e1", "dark": "#334155", "glass": "#e0f2fe",
 }
-ALLOWED_COLORS = {f"var(--vz-pack-{k}, {v})" for k, v in PALETTE.items()} | {"var(--vz-ink)", "var(--vz-surface)", "none"}
-COLOR_ATTRS = {"fill", "stroke"}
+ALLOWED_COLORS = {f"var(--vz-pack-{k}, {v})" for k, v in PALETTE.items()} | {"var(--vz-surface)", "none", "white", "black"}
+# The film house style (STYLE.md): flat fills in fixed colours (Fluent Emoji Flat hues), no ink outlines.
+HEX_COLOR = re.compile(r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$")
+LOCAL_URL = re.compile(r"^url\(#[A-Za-z][\w-]*\)$")   # a gradient defined in the same svg
+COLOR_ATTRS = {"fill", "stroke", "stop-color"}
 FORBIDDEN_ATTRS = {"style", "class", "href", "src", "filter", "mask", "clip-path", "marker-start", "marker-mid", "marker-end"}
 ID_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 STATE_RE = re.compile(r"^[a-z][a-z0-9-]*$")
 ASCII_PRINTABLE = re.compile(r"^[\x20-\x7e]*$")
 SCALE_MIN, SCALE_MAX = 0.1, 2.5
 ITEM_BUDGET = 12 * 1024      # bytes per item, default svg plus every state svg
-PACK_BUDGET = 900 * 1024     # bytes per built pack JSON
+PACK_BUDGET = 1400 * 1024    # bytes per built pack JSON
 BUILTIN_PACKS = ["everyday", "sets"]  # always built, even before any fragment exists
 SET_COLORS = {   # --vz-set-* tokens of tokens/core.css, with the exact fallbacks written in every set layer
     "sky-day": "#cfe6f3", "sky-dusk": "#f2cfae", "sky-night": "#56668f",
@@ -60,10 +64,10 @@ SET_VIEWBOX = "0 0 640 360"
 SET_LAYERS = ("far", "mid", "near")
 SET_KEYS = {"id", "label", "category", "tags", "kind", "layers", "states", "ground"}
 SET_GROUND = (260, 330)
-SET_ELEMENTS = 160           # elements per layer svg
-SET_SOFT_BUDGET = 12 * 1024  # bytes per set (all layers of every state): above this the build reports a warning
-SET_BUDGET = 40 * 1024       # hard limit
-OPACITY_ATTRS = {"opacity", "fill-opacity", "stroke-opacity"}
+SET_ELEMENTS = 220           # elements per layer svg
+SET_SOFT_BUDGET = 48 * 1024  # bytes per set (all layers of every state): above this the build reports a warning
+SET_BUDGET = 64 * 1024       # hard limit
+OPACITY_ATTRS = {"opacity", "fill-opacity", "stroke-opacity", "stop-opacity"}
 ITEM_KEYS = {"id", "label", "category", "tags", "scale", "anchor", "svg", "states", "rig"}
 RIG_POINTS = ("seat", "grip", "feet", "passenger", "touch")   # [x, y] in the item's 64x64 box
 RIG_KEYS = set(RIG_POINTS) | {"pedal", "occlude", "wheels"}
@@ -120,7 +124,7 @@ def check_svg(markup, where, viewbox="0 0 64 64", colors=None, max_elements=60):
                 errs.append(f"{where}: <{tag}> has an event handler {name}")
             elif lname in FORBIDDEN_ATTRS or "href" in lname:
                 errs.append(f"{where}: <{tag}> attribute {name} is not allowed")
-            if re.search(r"url\s*\(|https?:|javascript:|data:", value, re.I):
+            if re.search(r"url\s*\(|https?:|javascript:|data:", value, re.I) and not (lname in COLOR_ATTRS and LOCAL_URL.match(value.strip())):
                 errs.append(f"{where}: <{tag}> {name} has an external reference: {value[:60]}")
             if lname in OPACITY_ATTRS:
                 try:
@@ -129,9 +133,10 @@ def check_svg(markup, where, viewbox="0 0 64 64", colors=None, max_elements=60):
                     ok = False
                 if not ok:
                     errs.append(f"{where}: <{tag}> {name}=\"{value}\" must be a number in 0..1")
-            if lname in COLOR_ATTRS and value.strip() not in colors:
+            v = value.strip()
+            if lname in COLOR_ATTRS and v not in colors and not HEX_COLOR.match(v) and not LOCAL_URL.match(v):
                 errs.append(f'{where}: <{tag}> {name}="{value}" is not a pack color '
-                            f"(use var(--vz-pack-<name>, <fallback>) exactly as in STYLE.md, var(--vz-ink), var(--vz-surface) or none)")
+                            f"(use #rrggbb, a gradient url(#id), var(--vz-pack-<name>, <fallback>) as in STYLE.md, or none; no var(--vz-ink) outlines)")
             elif lname not in COLOR_ATTRS and "var(" in value:
                 errs.append(f"{where}: <{tag}> {name} uses var() outside fill/stroke")
     if count > max_elements:

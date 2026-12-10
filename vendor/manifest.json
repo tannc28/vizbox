@@ -702,6 +702,391 @@
           "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Person%20walking%20facing%20right/Medium/Flat/person_walking_facing_right_flat_medium.svg",
           "to": "people/person_walking_facing_right_flat_medium.svg",
           "sha256": "8f198a3a101e5630144ab97c82cce171a7b93c9c48769214b844bedc24c27ff8"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Steaming%20bowl/Flat/steaming_bowl_flat.svg",
+          "to": "objects/steaming_bowl_flat.svg",
+          "sha256": "3aede2bd98b87da9f951314237c4b9f80320c43e32937e8d27b811d10c3ce7de"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Baguette%20bread/Flat/baguette_bread_flat.svg",
+          "to": "objects/baguette_bread_flat.svg",
+          "sha256": "f65ae926257cfc775bfc0239d7bf4404b75fc6765a24747044f60f4227053f91"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Hot%20beverage/Flat/hot_beverage_flat.svg",
+          "to": "objects/hot_beverage_flat.svg",
+          "sha256": "1fd0ed706ba85841193fffc9d2382c533486e41f7d1b9ec90d8eb6748c397183"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Tumbler%20glass/Flat/tumbler_glass_flat.svg",
+          "to": "objects/tumbler_glass_flat.svg",
+          "sha256": "6ea9ace1c51d70a9fc43d70e236aef4e7a49eba3b28ea165341754e404553a4e"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Bubble%20tea/Flat/bubble_tea_flat.svg",
+          "to": "objects/bubble_tea_flat.svg",
+          "sha256": "0c035d16f4559222696120059c255147e00bccb13a99bc67f049b75f4e11d681"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Basket/Flat/basket_flat.svg",
+          "to": "objects/basket_flat.svg",
+          "sha256": "ba3325690df45f79d0254dd290b72432c6799977be42d6818caf7f0bd4fedb75"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Red%20apple/Flat/red_apple_flat.svg",
+          "to": "objects/red_apple_flat.svg",
+          "sha256": "bc69f7c89a3621fb564482f9e13818019c6eac3a9d16fe996852514f3b19a073"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Banana/Flat/banana_flat.svg",
+          "to": "objects/banana_flat.svg",
+          "sha256": "40047ed9d10462ba41457b0c55beb05b6fde4ce590e6c1f88577539e46c2f20d"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Tangerine/Flat/tangerine_flat.svg",
+          "to": "objects/tangerine_flat.svg",
+          "sha256": "c820b266373b52bb1854213b08801c8d582d60dae06d380fdb4beaf89d569ea3"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Watermelon/Flat/watermelon_flat.svg",
+          "to": "objects/watermelon_flat.svg",
+          "sha256": "33ce86d2784776504191684fd34495c68ac54be7b98e100ef18c3a19297c735e"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Coconut/Flat/coconut_flat.svg",
+          "to": "objects/coconut_flat.svg",
+          "sha256": "6fb7ab7eb745efdd2e89d22e15b2011efd167ec286e12ced0aa18d94fd95facf"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Thermometer/Flat/thermometer_flat.svg",
+          "to": "objects/thermometer_flat.svg",
+          "sha256": "3db178db4cfd28a1488948b5ae94ec07ded473c85f9f4dac6218d223aff130ab"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Manual%20wheelchair/Flat/manual_wheelchair_flat.svg",
+          "to": "objects/manual_wheelchair_flat.svg",
+          "sha256": "7a74cf21d18be81d5c14d57e6eac7729115f380637d2aab078b50783dcee63ec"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Stethoscope/Flat/stethoscope_flat.svg",
+          "to": "objects/stethoscope_flat.svg",
+          "sha256": "0fc113046a5f3e6f2898d3af54e958896227170b33fa18d3044336114363351f"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Potted%20plant/Flat/potted_plant_flat.svg",
+          "to": "objects/potted_plant_flat.svg",
+          "sha256": "9305371ce7ffd696cee2a47746ead59c9f99fdabde7d9e4f0b6d91e4bcc17417"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Deciduous%20tree/Flat/deciduous_tree_flat.svg",
+          "to": "objects/deciduous_tree_flat.svg",
+          "sha256": "0dd734acc351486d31824d85d7aec4004e3392a00a44ca2f3129603f1d6a0040"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Sun/Flat/sun_flat.svg",
+          "to": "objects/sun_flat.svg",
+          "sha256": "a51d98e68ac038b917584d43b7729174f035a94ed7cd694802a3a7160f0b08f2"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Cloud/Flat/cloud_flat.svg",
+          "to": "objects/cloud_flat.svg",
+          "sha256": "b679020aa5321149bad0a7f4dd0f0362a570a1ba1e3ddfeccac94064c4e87955"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Cloud%20with%20rain/Flat/cloud_with_rain_flat.svg",
+          "to": "objects/cloud_with_rain_flat.svg",
+          "sha256": "7a3def011fdc07eeb8050d74a32a26e4c6247fbee7756494af07c3617e0154a8"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Umbrella/Flat/umbrella_flat.svg",
+          "to": "objects/umbrella_flat.svg",
+          "sha256": "7a8ad98481ebff883a216200a0228b84f0679d609c85158afcfe5ce45f9bd52c"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Red%20paper%20lantern/Flat/red_paper_lantern_flat.svg",
+          "to": "objects/red_paper_lantern_flat.svg",
+          "sha256": "8aa35e020bff355e7816ea4fb6bc8d2ece5f56131c53adf07dc25774b04d1326"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Cherry%20blossom/Flat/cherry_blossom_flat.svg",
+          "to": "objects/cherry_blossom_flat.svg",
+          "sha256": "eb1ec221824f85581b5dc685e2a8d31bf9f6113c08d0940ee361234173336e62"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Moon%20cake/Flat/moon_cake_flat.svg",
+          "to": "objects/moon_cake_flat.svg",
+          "sha256": "75c3acb5ec079d68532ed120b32cfadb54f6bfde514ede6793a16d60727b2908"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Fireworks/Flat/fireworks_flat.svg",
+          "to": "objects/fireworks_flat.svg",
+          "sha256": "317e235cc20b99cb06f2c5f28ba30292e9eadfd2093b97903d2c4a5cfc551125"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Wrapped%20gift/Flat/wrapped_gift_flat.svg",
+          "to": "objects/wrapped_gift_flat.svg",
+          "sha256": "326da81790739066b77219b1a84dbcdb2efb4fddbf4d1767c7097c6ab9b7634b"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Birthday%20cake/Flat/birthday_cake_flat.svg",
+          "to": "objects/birthday_cake_flat.svg",
+          "sha256": "62409cda2ac2799bf4679d5fff502235fd43c0a2fa98e7905793f3b379e1eaaa"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Christmas%20tree/Flat/christmas_tree_flat.svg",
+          "to": "objects/christmas_tree_flat.svg",
+          "sha256": "6225e2abfbeb584a77689519654d5a9da6de64f981542e3dff3dd7d9595978e8"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Soccer%20ball/Flat/soccer_ball_flat.svg",
+          "to": "objects/soccer_ball_flat.svg",
+          "sha256": "ca792d91995ac20dc37be0c1bd1f9f46d2f7ea4aea3bd4d0c69df1083bd641c9"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Guitar/Flat/guitar_flat.svg",
+          "to": "objects/guitar_flat.svg",
+          "sha256": "f02523439d0f910c533c21aa1f93b89a1c809a310b5b385ef966643225c4ccf8"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Cooked%20rice/Flat/cooked_rice_flat.svg",
+          "to": "objects/cooked_rice_flat.svg",
+          "sha256": "e0c90595db3d7575f7e887012ec32dc6c6895ea200f636473dc12cfbe541e85c"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Pot%20of%20food/Flat/pot_of_food_flat.svg",
+          "to": "objects/pot_of_food_flat.svg",
+          "sha256": "6595d6b8d7dbab2003dc9a3524358c5dd78e39871c0d3a59c9aa0f3787531354"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Teapot/Flat/teapot_flat.svg",
+          "to": "objects/teapot_flat.svg",
+          "sha256": "361686ee042ae1f473385551b3598fc562c400b1a587d1f5e1d48cb48c469009"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Teacup%20without%20handle/Flat/teacup_without_handle_flat.svg",
+          "to": "objects/teacup_without_handle_flat.svg",
+          "sha256": "7b409aa4f404087594385635b789feeb616aa7f2f0720b73f2bad30ca01bc5d2"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Chopsticks/Flat/chopsticks_flat.svg",
+          "to": "objects/chopsticks_flat.svg",
+          "sha256": "c931e0ab4c296a4ef0d5a6fc319261057f1f9b48ede300515b3f5cdeeb7ae573"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Bowl%20with%20spoon/Flat/bowl_with_spoon_flat.svg",
+          "to": "objects/bowl_with_spoon_flat.svg",
+          "sha256": "562b461a8f1ca694b9f0cda2fac460e7b0a27606594b4228b4fa9555749c985c"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Television/Flat/television_flat.svg",
+          "to": "objects/television_flat.svg",
+          "sha256": "169ecf2f4b21e644be50094cce9348881bbaf6a920af52804c0fcde0d6e0bbcc"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Couch%20and%20lamp/Flat/couch_and_lamp_flat.svg",
+          "to": "objects/couch_and_lamp_flat.svg",
+          "sha256": "abc972c728856afd5c365221636fe98d0fb727c64365ca469366a3fcb88254a3"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Bed/Flat/bed_flat.svg",
+          "to": "objects/bed_flat.svg",
+          "sha256": "80fecebffc4efb24e8b83033d27d601969eac3edc6cc9a2a197c98b095aab0d3"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Light%20bulb/Flat/light_bulb_flat.svg",
+          "to": "objects/light_bulb_flat.svg",
+          "sha256": "3e746a9b94051287b263e518e1f156cbfbffb45b5e0a6db6570b99d4c8c56484"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Broom/Flat/broom_flat.svg",
+          "to": "objects/broom_flat.svg",
+          "sha256": "a0d9f525a3a2b02f847f378cec0b1242a323e027a58e9abad6028b8ee07e6795"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Wastebasket/Flat/wastebasket_flat.svg",
+          "to": "objects/wastebasket_flat.svg",
+          "sha256": "28f5656260b783ade62fbd892327b1f90c5dab6e995ea3d05c71fee50fbe92e9"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Chair/Flat/chair_flat.svg",
+          "to": "objects/chair_flat.svg",
+          "sha256": "9701521075e86b0e9b99e79daa8de065598f17bf3c2d597616057c086c7cb399"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Mobile%20phone/Flat/mobile_phone_flat.svg",
+          "to": "objects/mobile_phone_flat.svg",
+          "sha256": "46d491e10b70419637c10823d55a5af38f504a8e0e1d0f6ac4ff44de80b12e05"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Laptop/Flat/laptop_flat.svg",
+          "to": "objects/laptop_flat.svg",
+          "sha256": "c8fa307ed2c3e7e9e4267cff317caff6f0789a0601dabebde8380a0f0a7671b5"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Desktop%20computer/Flat/desktop_computer_flat.svg",
+          "to": "objects/desktop_computer_flat.svg",
+          "sha256": "85c27f4de051ce1cac4f19cb73d673b1f9728f6901c7616540e582f82cb68d67"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Watch/Flat/watch_flat.svg",
+          "to": "objects/watch_flat.svg",
+          "sha256": "3aeeff635582191d2506a55203d8cfeb69be89a3d3dfe96e0eb2e76a878a6a00"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Printer/Flat/printer_flat.svg",
+          "to": "objects/printer_flat.svg",
+          "sha256": "216c63f3907b6ca68c4b4c5c2432f9a79068cb1cc9c4a7d02bc0702d5115e5f4"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Video%20game/Flat/video_game_flat.svg",
+          "to": "objects/video_game_flat.svg",
+          "sha256": "72e72f324aea8c19f4eac430d377be8a33b0c3fa12495d74e886625568b4af60"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Headphone/Flat/headphone_flat.svg",
+          "to": "objects/headphone_flat.svg",
+          "sha256": "cda2447d8063692b29056d0cb1a2ea38a66d9f6ac787f380bc88c7b30735ca8a"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Backpack/Flat/backpack_flat.svg",
+          "to": "objects/backpack_flat.svg",
+          "sha256": "9a3ea2d79e670de01c0f6e742b80d5b679c172edc4532c08a7c3083d703b4f23"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Books/Flat/books_flat.svg",
+          "to": "objects/books_flat.svg",
+          "sha256": "41e2686cdc526bfa41ea599e2a74378f3a02788ff7e8cd1b9ad0a39ea157000c"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Identification%20card/Flat/identification_card_flat.svg",
+          "to": "objects/identification_card_flat.svg",
+          "sha256": "b71ce5e0fa21efcb8ef67a8033edb49c803343e604a587dc281e6b486700c92c"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Electric%20plug/Flat/electric_plug_flat.svg",
+          "to": "objects/electric_plug_flat.svg",
+          "sha256": "18f96c4dac913737ef6acfb6b612952116a264a8bb973009c12fc2a3bc73109a"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Microphone/Flat/microphone_flat.svg",
+          "to": "objects/microphone_flat.svg",
+          "sha256": "fc26fde67149e368178c4e5db7cc66ce0311942ada5a0d4315149e03393f6e01"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Keyboard/Flat/keyboard_flat.svg",
+          "to": "objects/keyboard_flat.svg",
+          "sha256": "21eb6065c35f9c0fb84180f15b3244a27192d5f56b570257a6ed48bb2394f244"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Computer%20mouse/Flat/computer_mouse_flat.svg",
+          "to": "objects/computer_mouse_flat.svg",
+          "sha256": "450a66a5136e6d8cdf5ec17f579053510ae84bd21da97790fa6cebc61ed7e812"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Motor%20scooter/Flat/motor_scooter_flat.svg",
+          "to": "objects/motor_scooter_flat.svg",
+          "sha256": "cee7e900386d029914fa30b2a60a5cd1818318b2dcb2467c5046c1a0bf31e42d"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Kick%20scooter/Flat/kick_scooter_flat.svg",
+          "to": "objects/kick_scooter_flat.svg",
+          "sha256": "058187b2f9f12654226bcf96f53ce1b1b9a362a7dc732e17c073781dc5f0f584"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Bicycle/Flat/bicycle_flat.svg",
+          "to": "objects/bicycle_flat.svg",
+          "sha256": "0241c712d2ea30a7ab0253422f94f1687838f6312a7a628f6d9c8da509faadf9"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Automobile/Flat/automobile_flat.svg",
+          "to": "objects/automobile_flat.svg",
+          "sha256": "1d12961ada570f692b9ce495a9c531b0d56edcf1136be5823bb7bd8a3112907c"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Bus/Flat/bus_flat.svg",
+          "to": "objects/bus_flat.svg",
+          "sha256": "d31dafdba29476b40fccca7c157a9913c8bc469b46b420eac6597050e17a8352"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Delivery%20truck/Flat/delivery_truck_flat.svg",
+          "to": "objects/delivery_truck_flat.svg",
+          "sha256": "eb6c8e547c6d4b97ac94796a390bdb603699a3489c61df1446f1658f8932b89e"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Railway%20car/Flat/railway_car_flat.svg",
+          "to": "objects/railway_car_flat.svg",
+          "sha256": "e3d430f0ae173ce970b4432a629a6c1d45929c79cd4d598bd772dec0bef2a7c4"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Airplane/Flat/airplane_flat.svg",
+          "to": "objects/airplane_flat.svg",
+          "sha256": "712be925e9ba02fa9dfa86d2b8e53a0a7205b5dfb5bfd9322a53ed2a99fe9013"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Ferry/Flat/ferry_flat.svg",
+          "to": "objects/ferry_flat.svg",
+          "sha256": "3c082f514fbb390a80f7812acae2e6ff726d58f916aeb403ff37d9e23f16af13"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Vertical%20traffic%20light/Flat/vertical_traffic_light_flat.svg",
+          "to": "objects/vertical_traffic_light_flat.svg",
+          "sha256": "2e81a3f4b103c05294de50b292fed1cea65a0497825b33ba2f744cf56055d99f"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Fuel%20pump/Flat/fuel_pump_flat.svg",
+          "to": "objects/fuel_pump_flat.svg",
+          "sha256": "6d0357b8142ba87d9394adbc52b6890cb86db97cbdaeaad922f8ffbfbb12e525"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Convenience%20store/Flat/convenience_store_flat.svg",
+          "to": "objects/convenience_store_flat.svg",
+          "sha256": "31e792ff7b50bb6b5e2c7dc41dbb54a9bf0cd2b7abb0b2139d7a178c90ca5a48"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Shopping%20cart/Flat/shopping_cart_flat.svg",
+          "to": "objects/shopping_cart_flat.svg",
+          "sha256": "eb3ccc40394a1e9b0a550e3ebaf238941d72db849ae3c75151829dba664d3896"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Dollar%20banknote/Flat/dollar_banknote_flat.svg",
+          "to": "objects/dollar_banknote_flat.svg",
+          "sha256": "fe02a2698be50cff58528b132fcae2376a367e506e1859f986b63d1aa69d8340"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Coin/Flat/coin_flat.svg",
+          "to": "objects/coin_flat.svg",
+          "sha256": "ea473ad6d7d38f5476c13c3bd32c15393f8e59503e2269f724f70f4e5c107f4f"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Purse/Flat/purse_flat.svg",
+          "to": "objects/purse_flat.svg",
+          "sha256": "c0b96076e1f8d02d6cabe3b609737637a07f2b830527e9232cbf7176be701887"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Package/Flat/package_flat.svg",
+          "to": "objects/package_flat.svg",
+          "sha256": "82a5591c465302b009a3681ac2f45d21fac61d1b48e6d7fc956cc8a723dae14d"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Red%20envelope/Flat/red_envelope_flat.svg",
+          "to": "objects/red_envelope_flat.svg",
+          "sha256": "d390a3aab558bd7e45742bc488db8444d550893a47e084e7dde636d8d1e35741"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Postbox/Flat/postbox_flat.svg",
+          "to": "objects/postbox_flat.svg",
+          "sha256": "cc030ee422b6511bd568bc82753c02ea632c1d4fe2a0cf0cc93dbd7552cb67d7"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Credit%20card/Flat/credit_card_flat.svg",
+          "to": "objects/credit_card_flat.svg",
+          "sha256": "52ea60562d254c180436d1b8ff5f53bdceeae9347e374eceb1da77cb2bc342f1"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/Fire/Flat/fire_flat.svg",
+          "to": "objects/fire_flat.svg",
+          "sha256": "00184d516421223782fc5efd67af64641ee8044af9613a3674ce5899cd38583d"
         }
       ]
     }
