@@ -4,6 +4,21 @@ All notable changes to **VizBox** (`vizbox`) are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`VZ.assets` shared asset registry (`tools/illustrate/assets.js`)**: one reference string (`lucide:`, `stamp:`, `illust:<pack>:<id>`, `pack:<name>/<id>`, `emoji:`, `svg:`, URL, `#id`) resolves to a sanitized SVG or image for every engine; `VZ.loadPack()` / `VZ.registerAssetPack()` load license-checked JSON packs (CC0-1.0, MIT, Apache-2.0, CC-BY-4.0, OFL-1.1, ISC, BSD-2/3-Clause); lazy stubs in `core.js`; `VZ.resolveIllust()` exported by `vz-illust`.
+- **`<vz-motion>`**: composable prop kinds (`box|tall|wide|cylinder|screen|panel|platform|image`) with `icon= color= tone= w= h= label= z= src=`; actors with `color= size= z= face= hat bot`; verbs `grab place toss point type say think shrug celebrate cheer wave sit stand`; `state`, `tween` and `camera` beats; timeline (`t=`, `play="none"`, scrubber, Pause/Replay, PNG and WebM export, `seek/play/pause/replay/duration/currentTime`); `VZ.registerMotionProp()`, `VZ.registerMotionAction()`, `VZ.parseMotionDSL()` / `VZ.compileMotionDSL()` with a `.vz-dsl-warn` warnings panel.
+- **`<vz-iso>`**: `step "T" inherit` plus `remove`; `at x,y,z` elevation; edge `via=` waypoints and `curve`; `[image] src=`; prefixed `icon=` through `VZ.assets`; `el.goto()`, `el.step`, `el.stepCount`, `vz:iso-step` event, `step=`, `hash-steps` and `tokens` attributes; `registerIsoKind` context gains `drawImage`, `resolveAsset`, `z`; `VZ.parseIsoDSL(src).warnings` and `VZ.isoUtil`.
+- `core.js` queues `VZ.registerMotion`, `registerMotionProp`, `registerMotionAction`, `registerIsoKind` and `registerIsoIcon` calls made before the engine loads and replays them (`VZ.__pending`).
+- Markdown fences: ```` ```motion ```` accepts the `none` play flag and `t=`; Copy Markdown serializes `t=` (motion) and `step=` (iso).
+- TypeScript definitions for all of the above; demos `assets-demo.html`, `motion-lab.html`, `iso-lab.html`; tests `assets`, `motion-ext`, `iso-ext`.
+
+### Fixed
+
+- Corrected the `VZ.registerIsoKind` example in the encyclopedia recipe (`ctx.drawBlock(opts)`).
+
 ## [0.2.0] - 2026-12-09
 
 Visual Encyclopedia Pack release (**56 → 66 on-demand `<vz-*>` tools**), tactile 2.5D extensible `<vz-iso>`, authentic 60fps IK `<vz-motion>`, 8-pack permissive `<vz-illust>` expansion, and first-class Claude Code / Antigravity / Codex guides.

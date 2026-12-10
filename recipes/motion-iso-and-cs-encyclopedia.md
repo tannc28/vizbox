@@ -27,6 +27,29 @@ prop db kind=db at 150 label="Postgres" tone=info
 ```
 ````
 
+### Composable props, state / tween / camera
+
+````markdown
+```motion play=view height=240
+dur: 7
+actor dev at -150 label="Dev" tone=accent
+prop box1 kind=box at -20 label="Queue" icon="lucide:inbox" tone=warn w=60
+prop scr kind=screen at 140 label="Dashboard" tone=info
+0.0..1.5 : dev walk -> box1
+1.0..2.5 : state box1 hot "filling up" (warn)
+2.5..4.0 : dev point -> scr
+3.0..5.0 : camera zoom=1.6 x=140 ease=io
+3.0..5.0 : tween scr scale=1.2 ease=back
+```
+````
+
+Prop kinds `box|tall|wide|cylinder|screen|panel|platform|image` take `icon= color= tone= w= h= label= z= src=`. Beats `state`, `tween` and `camera` change props, actors and the view over time. Extend with `VZ.registerMotionProp(kind, (g, ctx) => ({ top }))` and `VZ.registerMotionAction(name, { pose, draw, bubble })`. Bad lines show in a `.vz-dsl-warn` panel (`VZ.parseMotionDSL(text).warnings`).
+
+### Timeline: still frames, scrubber, WebM
+
+- `play="none"` (or `play=none` in a fence) renders a static still; `t="2.5"` picks the frame at 2.5 s.
+- The toolbar has Pause/Replay, a scrubber, PNG and WebM (one full loop) export. From JS: `el.seek(sec)`, `el.play()`, `el.pause()`, `el.replay()`, `el.duration`, `el.currentTime`.
+
 ## 2. Tactile 2.5D Isometric Architecture & Interactive Walkthroughs (`vz-iso`)
 
 Pure-SVG tactile 2.5D isometric blocks on an isometric diamond grid with soft drop shadows, bespoke icons (`crowd`, `cluster`, `laptop`, `phone`, `gateway`, `server`, `service`, `cart`, `card`, `db`, `cache`, `queue`, `cdn`, `shield`, `llm`, `bucket`), custom extensibility (`icon="cpu|svg:<path/>|#dom-id|emoji:🚀|https://…"`, `shape=cube|slab|cylinder|stack|tall|wide|pill`, `color="#hex"` on nodes & groups, plus JS hooks `VZ.registerIsoIcon()` & `VZ.registerIsoKind()`), animated packet traffic (`request`, `response`, `write`, `failed`, `handshake`), node `load=` bars, floating `badge=` pills, `kpi` metric cards, docked `note` cards, and optional multi-step walkthroughs (`step`, `explain`, `tip`, `change +|-|~`).
@@ -127,10 +150,49 @@ Register reusable icons or full custom 2.5D node renderers in JS:
 ```js
 VZ.registerIsoIcon('my-bot', '<circle cx="12" cy="12" r="7"/><path d="M9 11h.01M15 11h.01"/>');
 VZ.registerIsoKind('gpu-rack', (g, ctx) => {
-  ctx.drawBlock(g, ctx.cx, ctx.cy, { shape: 'tall', tone: ctx.tone });
-  ctx.drawIcon(g, ctx.cx, ctx.cy, 'cpu', ctx.tone.glyph);
+  ctx.drawBlock({ shape: 'tall' });            // g is the node group; ctx.drawBlock(opts) draws on it
+  ctx.drawIcon('cpu', ctx.cx, ctx.cy);         // drawIcon(spec, x, y, opts)
 });
 ```
+
+Both registration calls are safe at page start, before `vz-iso` loads: `core.js` queues them (`VZ.__pending`) and the engine replays them. The same holds for `VZ.registerMotion`, `VZ.registerMotionProp` and `VZ.registerMotionAction`.
+
+### Step inherit / remove, z, via, curve, image
+
+````markdown
+```iso title="Scale out" step=2
+step "Baseline"
+node web [gateway] "Web" at 0,1
+node api [service] "API" at 2,1 z=1
+web -> api : "call" (request) via=1,0;2,0 curve
+step "Add cache" inherit
+node cache [cache] "Redis" at 2,3
+node logo [image] "Logo" at 4,1 src="https://example.com/logo.png"
+api -> cache : "read" (request)
+remove web -> api
+```
+````
+
+- `step "T" inherit` starts from the previous step; redeclare an id to override it, `remove <id>` or `remove a -> b` to drop it. `+/-/~` change lines are generated.
+- `at x,y,z` raises a node on a pillar (also `z=` on groups); `via=x,y;x,y` routes an edge through waypoints, `curve` smooths it; `[image] src=` lays a picture on the top face.
+- Jump around with `el.goto(2)` / `el.goto("Add cache")`, read `el.step` / `el.stepCount`, listen for `vz:iso-step` (`detail: {step, total, title}`), or set `step="2"`, `hash-steps` (URL hash), `tokens` (follow page theme tokens).
+- Mistakes show in a `.vz-dsl-warn` panel; `VZ.parseIsoDSL(src).warnings` returns the same list.
+
+### Shared assets: `VZ.assets` refs and `VZ.loadPack`
+
+One reference string works in `icon=`/`src=` of `vz-motion`, `vz-iso` and your own canvas code: `lucide:cpu`, `stamp:qr`, `illust:doodle:coffee`, `pack:<name>/<id>`, `emoji:🚀`, `svg:<path/>`, an image URL, or `#dom-id`.
+
+```js
+await VZ.loadPack({
+  name: 'office-props', license: 'CC0-1.0', source: 'https://example.com/pack',
+  items: [{ id: 'printer', label: 'Printer', category: 'office',
+            svg: '<svg viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="8" fill="currentColor"/></svg>' }],
+});
+const asset = await VZ.assets.resolve('pack:office-props/printer');   // { kind: 'svg', svg: '<svg …>' }
+const img = await VZ.assets.toImage('lucide:printer', { color: '#2563eb', size: 48 });
+```
+
+Pack `license` is mandatory: CC0-1.0, MIT, Apache-2.0, CC-BY-4.0, OFL-1.1, ISC, BSD-2-Clause or BSD-3-Clause. Pass a URL instead of an object to fetch the JSON. Use `VZ.assets.list()`, `.prefixes()`, `.packs()` to browse.
 
 ## 3. Animated Code Evolution (`vz-magic-code`)
 

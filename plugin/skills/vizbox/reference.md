@@ -2,6 +2,51 @@
 
 Generated from `tools/*/*.js` headers.
 
+### assets
+
+```text
+vz-assets — Shared asset registry: resolve ONE reference string to an SVG or image for every illustration engine
+(<vz-motion>, <vz-iso>, <vz-scene>, canvas renderers, your own code). Not an element; it adds VZ.assets + VZ.loadPack.
+Loaded on demand as lib "assets" (core.js LIBS; engines list it in `needs`). VZ.assets / VZ.loadPack also exist as
+tiny stubs in core.js that load this file on first call, so a page may use them before any engine element exists.
+
+Ref syntax (resolve(ref) -> Promise<Asset|null>, never rejects):
+  lucide:printer | printer         Lucide icon (curated icons-pack first, full Lucide library on demand), ISC
+  stamp:qr                         one of the <vz-scene> props (door, desk, gate, camera, phone, laptop, ... qr), serialized to SVG
+  illust:doodle:coffee             any <vz-illust> art (offline art-pack + CDN packs), also illust:<pack>:<id>
+  pack:office-props/printer        item of a pack registered with VZ.loadPack
+  emoji:🚀                         a glyph (also a bare emoji)
+  svg:<path d="M0 0h24v24H0z"/>    inline markup (wrapped in viewBox 0 0 24 24 unless it starts with <svg)
+  https://… | data:image/…         remote or inline image, kind "url"
+  #dom-id                          an inline <svg> or <template> already in the page (never cached, so edits show up)
+  <prefix>:<id>                    any prefix added with VZ.assets.register()
+
+Asset = { ref, kind:'svg'|'url'|'emoji', svg?, url?, emoji?, label?, license?, anchor?:'bottom'|'center', states?:{name:svg} }
+  svg is always a full <svg xmlns viewBox …> string, sanitized, using currentColor or var(--vz-*) where possible.
+
+API:
+  VZ.assets.register(prefix, resolver(id) -> Promise<Asset|null>, { label, license, list?: () => Item[] })
+  VZ.assets.resolve(ref)                 cached by ref (misses are not cached)
+  VZ.assets.list(prefix?)                -> Promise<[{ ref, label, category, license }]>  ("pack:name" filters one pack)
+  VZ.assets.toImage(ref, { color, size, state }) -> Promise<HTMLImageElement|null>  (for canvas; currentColor and
+                                         var(--vz-*) are replaced by real colors; null on any load error)
+  VZ.assets.parse(ref)                   -> { ref, form, prefix, id, … } | null  (no I/O)
+  VZ.assets.sanitize(svgString)          strips <script>, <foreignObject>, on* attributes, javascript: URLs
+  VZ.loadPack(urlOrObject)  (= VZ.registerAssetPack(obj))  -> Promise<Pack>
+
+Pack JSON (license is mandatory and must be CC0-1.0, MIT, Apache-2.0, CC-BY-4.0, OFL-1.1, ISC, BSD-2-Clause or BSD-3-Clause):
+  { "name": "office-props", "license": "CC0-1.0", "source": "https://example.com/pack",
+    "items": [ { "id": "printer", "label": "Printer", "category": "office", "svg": "<svg viewBox=\"0 0 24 24\">…</svg>",
+                 "anchor": "bottom", "states": { "busy": "<svg …>…</svg>" } },
+               { "id": "logo", "label": "Logo", "url": "https://example.com/logo.png" } ] }
+
+Example:
+  await VZ.loadPack({ name: 'demo', license: 'MIT', items: [{ id: 'dot', svg: '<svg viewBox="0 0 8 8"><circle cx="4" cy="4" r="3" fill="currentColor"/></svg>' }] });
+  const a = await VZ.assets.resolve('pack:demo/dot');           // { kind: 'svg', svg: '<svg …>', … }
+  const img = await VZ.assets.toImage('lucide:printer', { color: '#2563eb', size: 48 });
+  ctx.drawImage(img, x, y);
+```
+
 ### vz-diagram
 
 ```text
@@ -58,37 +103,81 @@ API: VZ.listIllusts(), VZ.listIllustPacks(), VZ.registerIllust(name, { vb, svg, 
 
 ```text
 vz-iso — Pure-SVG tactile 2.5D isometric architecture & interactive multi-step explainer engine.
-<vz-iso [title="Capacity Scaling"] [caption="…"] [exportable] [no-tools]>
+<vz-iso [title="Capacity Scaling"] [caption="…"] [exportable] [no-tools] [step="2"] [hash-steps] [tokens]>
   <script type="text/plain">
     kpi "DAILY USERS" "12M" accent
     note "THE BRIEF" : 12M daily users | Peak 5x traffic | Zero downtime
-    group vpc "Cloud VPC" 1,0..4,2 tone=accent [color="#2563eb"]
+    group vpc "Cloud VPC" 1,0..4,2 tone=accent [color="#2563eb"] [z=1]
     node users [crowd]   "Shoppers"   at 0,1 tone=muted
     node gw    [gateway] "API Gate"   at 2,1 tone=accent load=45%
     node gpu   [custom]  "H100 Pod"   at 3,0 shape=tall icon="cpu" color="#7c3aed" load=78% badge="hot!"
     node pay   [card]    "Payments"   at 3,2 tone=idea sub="Stripe"
-    node db    [db]      "Postgres"   at 4,1 tone=ok
+    node db    [db]      "Postgres"   at 4,1,1 tone=ok
     users -> gw  : "HTTPS" (request)
     gw    -> gpu : "Infer" (request)
-    gpu   -> db  : "Write TX" (write)
+    gpu   -> db  : "Write TX" (write) via=4,0;4,1 curve
     db    -> gpu : "200 OK" (response)
   </script>
 </vz-iso>
 Built-in kinds: crowd|users, cluster|k8s (count=N), db, laptop|client, phone|mobile, gateway|lb, server, service|api,
-cart|orders, card|payments, cache|redis, queue|kafka, cdn|dns, shield|auth, llm|ai, bucket|storage.
-Custom node attrs:
+cart|orders, card|payments, cache|redis, queue|kafka, cdn|dns, shield|auth, llm|ai, bucket|storage, image (src=…), custom.
+Node attrs:
   - icon="…"   : Lucide name ("cpu", "rocket", auto-loads iconsPack/lucide), inline SVG ("svg:<path .../>"),
                  DOM ref ("#my-icon-id"), emoji ("emoji:🚀" or "🚀"), image URL ("https://…", "data:image/…"),
-                 or custom name registered via VZ.registerIsoIcon(name, svgInnerOrFn).
+                 a custom name registered via VZ.registerIsoIcon(name, svgInnerOrFn), or a shared-registry reference
+                 with a prefix ("lucide:cpu", "stamp:…", "illust:…", "pack:…") resolved through VZ.assets.resolve(ref)
+                 (async: a placeholder shows until it arrives, then that icon is re-rendered; without VZ.assets a
+                 "lucide:" prefix still falls back to the local Lucide lookup).
   - shape=…    : cube | slab | cylinder | stack | tall | wide | pill.
   - color="#…" : custom hex override (auto-generates harmonious 2-tone Light & Dark jewel gradients; works on group too).
   - tone=accent|info|ok|warn|bad|idea|muted, load=80%, badge="…", sub="…", count=6.
+  - at x,y,z   : z = floors above the ground (fractions allowed; 1 floor = 1.6 block heights). The block is drawn raised
+                 on a soft pillar with a ground shadow; its label plate and edges follow it. `z=2` also works as an attribute.
+  - src="…"    : for [image] nodes: the picture is laid on the top face as an isometric decal (https URL, relative path
+                 or data:image URI). A dashed placeholder shows while loading and stays if the load fails.
+Group attrs: tone, color, z=N (a raised platform with corner posts to the ground).
+Edge syntax: a -> b : "Label" (flags) [via=x,y;x,y] [curve]
+  - flags: request|response|write|failed|handshake, a tone name, dashed (also --> dashed, <-> bidirectional), curve.
+  - via=x,y;x,y : waypoints in grid coordinates (an optional third number is a floor): the edge becomes a rounded
+                 polyline through them; the label sits on the middle segment and the packets follow the same path.
+  - curve      : smooth bezier through the waypoints (or a gentle arc / bend when there are none).
+Multi-step walkthrough: add 1+ blocks starting with `step "Title" [badge=PROBLEM|TECHNIQUE|SOLUTION] [inherit]`,
+plus `explain "…"`, `tip "…"`, `change +|-|~ …`, `kpi "LABEL" "VALUE" [tone]`, `note "TITLE" : Line 1 | Line 2`.
+  - `step "Title" inherit` starts from the previous step's nodes, edges, groups, kpis and notes. Inside it:
+    redeclaring a node/group/edge (same id, or same from->to) overrides it, a new kpi/note with the same label/title
+    replaces it, `remove <id>` drops a node (and its edges) or a group, `remove a -> b` drops an edge,
+    `remove node <id>` / `remove group <id>` / `remove kpi "LABEL"` / `remove note "TITLE"` are the explicit forms.
+    The +/-/~ `change` lines for what was added, removed or changed are generated automatically unless the step has
+    its own `change` lines. Switching steps animates the difference (fade in, fade out, slide) unless the reader
+    prefers reduced motion (read live).
+Deep links: `step="2"` (1-based number or step title) opens that step; el.goto(2) / el.goto("Title") switches
+(also el.step, el.stepCount, and a bubbling `vz:iso-step` event with {step,total,title}); with the `hash-steps`
+attribute the step number is kept in the URL hash as #<element-id>.step=2 (several elements join with &).
+DSL diagnostics: every line that cannot be used (unknown statement, unquoted label, unknown node id in an edge, unknown
+kind/shape/tone/attribute/flag, bad color, bad via) is listed in a <details class="vz-dsl-warn"> under the diagram as
+"line N: <text>: <reason> (did you mean …?)" and in console.warn; everything that parsed still renders. An unknown
+kind is drawn as a plain cube. Line numbers count from the first line of the block (blank lines at the start are
+dropped). VZ.parseIsoDSL(src).warnings returns the same list.
+Text: labels are measured with a canvas 2D context (NFC-normalized, so Vietnamese capitals, combining marks and
+emoji get real widths) and wrap to 2 lines with an ellipsis; without a canvas a heuristic is used.
+Theme: the tone palettes keep their built-in look. To follow the page tokens set the `tokens` attribute (or
+`--vz-iso-tokens: 1`) to derive tones from --vz-accent/ok/warn/bad/idea/accent2/muted, or set any of
+--vz-iso-accent|info|ok|warn|bad|idea|muted to a hex color to override one tone.
 JS Extension APIs:
   - VZ.registerIsoIcon(name, svgInnerOrFn)
-  - VZ.registerIsoKind(name, (g, ctx) => …)  // ctx: { proj, node, tone, palette, el, cx, cy, drawBlock, drawCylinder, drawIcon }
-Edge flags: request|response|write|failed|handshake, tone, dashed (also --> dashed, <-> bidirectional).
-Multi-step walkthrough: add 1+ blocks starting with `step "Title" [badge=PROBLEM|TECHNIQUE|SOLUTION]`,
-plus `explain "…"`, `tip "…"`, `change +|-|~ …`, `kpi "LABEL" "VALUE" [tone]`, `note "TITLE" : Line 1 | Line 2`.
+  - VZ.registerIsoKind(name, (g, ctx) => …)
+      ctx: { proj, node, tone, palette, el, cx, cy, fpScale, z, drawBlock(opts), drawCylinder(opts), drawIcon(spec, x, y, opts),
+             drawImage(src, opts), resolveAsset(ref) }
+      proj is already shifted by the node's elevation. drawImage(src = node.src, { x, y, z, sx, sy, fit }) lays a picture
+      on a face of the block (default: its top); resolveAsset(ref) returns a Promise of
+      { ref, kind: 'svg'|'image', markup | href } (or null) and warms the cache, so a following ctx.drawIcon(ref) draws
+      synchronously. Example:
+        VZ.registerIsoKind('badge-card', (g, ctx) => {
+          ctx.drawBlock({ shape: 'slab' });
+          if (ctx.node.src) ctx.drawImage(ctx.node.src, { sx: 0.5, sy: 0.5 });
+          else ctx.resolveAsset('stamp:rocket').then(a => { if (a) ctx.drawIcon('stamp:rocket'); });
+        });
+      A node `node c1 [badge-card] "Card" at 1,1 src="logo.png"` then draws through it.
 In Markdown: ```iso [title="…"]. Zero dependencies, animated packets, 6 themes, crisp SVG & 2x PNG export.
 ```
 
@@ -118,8 +207,10 @@ live 6-theme adaptation, lightbox zoom, and standalone SVG / 2x PNG export.
 vz-motion — 60fps living hand-drawn IK animated explainer stage on Retina Canvas.
 Core 2-bone IK rig, Hermite zero-slip foot cycle, walk integration, figure/robot/prop drawing helpers adapted from
 nilbuild/stick-scene by Kamran Ahmed (MIT License, Copyright (c) 2026 Kamran Ahmed), extended with
-VizBox 6-theme live token adaptation, 6 engineering presets, compact declarative choreography DSL & VZ.registerMotion().
-Presets: <vz-motion preset="cache|queue|binary-search|ci-pipeline|auth-cookie|retry-storm" play="view|click|hover|loop|idle" height="230"></vz-motion>
+VizBox 6-theme live token adaptation, 6 engineering presets, an open choreography DSL and JS extension API.
+Presets: <vz-motion preset="cache|queue|binary-search|ci-pipeline|auth-cookie|retry-storm" play="view|click|hover|loop|idle|none" height="230"></vz-motion>
+Attributes: preset | play=view|click|hover|loop|idle|none (none = static still) | t="2.5" (still frame at 2.5s)
+  | height (stage px) | caption | label (accessible name) | title (corner pill) | no-floor | no-frame.
 Declarative DSL:
   <vz-motion play="view" height="240" caption="Cache hit">
     <script type="text/plain">
@@ -135,8 +226,54 @@ Declarative DSL:
       4.3..5.6 : dev celebrate "2ms HIT!" (ok)
     </script>
   </vz-motion>
-In Markdown: ```motion [preset] [play=view|loop|click|hover|idle] [height=230].
-Extensible via VZ.registerMotion(name, { dur, width, label, draw(g, S, R) }).
+Header lines: dur: <sec 1.5..30> | width: <world units 260..900> | label: <accessible description>.
+Actors: actor <id> at x[,y] [label="..."] [tone=accent|ok|warn|bad|info|muted|idea] [color="#hex"] [size=0.8..1.4]
+  [z=0..2] [face=left] [hat] [bot]. y = elevation above the floor (an elevated actor stands on a plank).
+Props: prop <id> kind=<kind> at x[,y] [label="..."] [tone=...] [color="#hex"] [icon="..."] [src="..."] [w=..] [h=..]
+  [z=0..2] [hot|open|lit|busy|count=3|item="x" ... initial state]. y > 0 puts the prop on a pedestal.
+  Composable kinds: box | tall | wide | cylinder | screen | panel | platform | image (src=).
+  Classic kinds: db | shelf | server | queue | gate | door | lever | desk. Unknown kinds draw a box and warn.
+  icon= / src= accept "emoji:🚀", "svg:<path d='...'/>" (24x24 stroke icon), an image URL or data: URI,
+  any VZ.assets reference (e.g. "stamp:qr", "lucide:printer") and plain VZ.icon names. Images load with
+  crossOrigin="anonymous"; a failed or CORS-blocked image shows a placeholder with a red "!" so PNG/WebM export never taints.
+Beats: <start>..<end> : <who> <verb> [-> target] [key=value ...] ["text"] [(tone)]   (decimals everywhere)
+  target = prop id | actor id | x | x,y. Beats whose time ranges overlap run in parallel, so grouping is just
+  giving several beats the same range.
+  walk -> target        walk there (x,y or a platform prop climbs to that elevation)
+  grab ["item"]         reach and pick up an item card (it grows with its text)
+  place [-> target]     put the carried item into that prop (filled state) or hand it to that actor;
+                        with no target, the nearest prop
+  toss -> target "msg"  throw a paper plane at the target, the text pops up there
+  point -> target       point with an arrow at the target
+  type | say "..." | think | shrug | celebrate | cheer | wave | sit | stand
+  state <prop> key=value ... ["caption"]   (or: <prop> state ...) set prop state inside the range:
+                        hot, busy, open, lit, off, count=N, filled, item="x", active=N (db), pull=0..1 (lever),
+                        plus any custom key for registered props; add keep to hold it after the range ends
+  tween <id> x=.. y=.. scale=.. opacity=.. rot=.. z=.. [ease=soft|io|back|lin]   animate a prop or actor
+                        (actors: x, y, scale, opacity, z)
+  camera zoom=1.5 x=.. y=.. [ease=...]   pan and zoom the whole world: (x, y) is the world point kept at the
+                        floor centre, so y > 0 follows something elevated (holds after the range)
+Depth: z=0 is the front lane; z=1 and z=2 sit further back, drawn first, smaller and faded.
+Mistakes are never silent: bad lines, unknown verbs, ids, kinds, keys or tones are listed in a
+<details class="vz-dsl-warn"> under the stage ("line N: text: reason (did you mean ...?)") and in console.warn;
+everything that did parse still renders.
+Controls: Pause/Play (Space), Replay (Enter or click), timeline scrubber (Left/Right seek 0.5s, Home/End),
+PNG snapshot, WebM export of one full loop (shown only where MediaRecorder + canvas.captureStream exist).
+prefers-reduced-motion (live): no autoplay, no idle motion, a representative still frame; Play still works on request.
+Element methods: el.seek(sec), el.play(), el.pause(), el.replay(), el.duration, el.currentTime.
+In Markdown: ```motion [preset] [play=view|loop|click|hover|idle|none] [height=230] [t=2.5].
+JS API:
+  VZ.registerMotion(name, { dur, width, label, draw(g, S, R), camera?(S) })   whole custom scene
+  VZ.registerMotionProp(kind, (g, ctx) => { ... return { top } })            new prop kind (checked first)
+    ctx = { R: VZ.motionRig, pal, bg, fg, tone, state, T, t, w, h, kind, x, icon, src, attrs, drawIcon(ref, x, y, size) }
+    draw with the floor at y=0 and the prop centred on x=0; return { top } (height) for bubbles and overlays.
+  VZ.registerMotionAction(name, { pose?, draw?(g, ctx, k), bubble? })        new verb for actors
+    pose = a partial pose object (mixed in and out over the beat) or (k, ctx) => pose; draw runs after the figure
+    with ctx = { R, pal, T, t, k, arc, text, tone, args, target, actor: { id, x, y, sx, size }, J (joints) }.
+  VZ.parseMotionDSL(text) -> { dur, width, actors, props, beats, warnings }; VZ.compileMotionDSL(text) -> scene def
+    with def.stateAt(sec) -> { props: { id: { x, y, z, scale, opacity, rot, state } }, actors: { id: { x, y, carry, ... } }, camera }.
+  VZ.motionRig: drawing kit + poses (POSES.REST, CHIN, POINT, REACH, CARRY, CELEBRATE, SHRUG, TYPE_A, TYPE_B, SIT, WAVE),
+    P(), mix(), fig(), bubble(), drawProp(), drawIcon(), toneColors(), EASES, SHAPES.
 ```
 
 ### vz-scene

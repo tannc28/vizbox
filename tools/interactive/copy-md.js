@@ -464,14 +464,16 @@
       const preset = node.getAttribute?.('preset') || '';
       const play = node.getAttribute?.('play') || '';
       const raw = readRawScript(node);
-      const info = ['motion', preset, play ? `play=${play}` : ''].filter(Boolean).join(' ');
+      const t = node.getAttribute?.('t');
+      const info = ['motion', preset, play ? `play=${play}` : '', t ? `t=${t}` : ''].filter(Boolean).join(' ');
       if (raw.trim()) return fence(info, raw);
       return preset ? fence(info, `preset: ${preset}`) : '';
     }
     if (tag === 'VZ-ISO') {
       const title = node.getAttribute?.('title');
+      const step = node.getAttribute?.('step');
       const raw = readRawScript(node);
-      return raw.trim() ? fence(`iso${title ? ` title="${title}"` : ''}`, raw) : '';
+      return raw.trim() ? fence(`iso${title ? ` title="${title}"` : ''}${step ? ` step=${step}` : ''}`, raw) : '';
     }
     if (tag === 'VZ-MAGIC-CODE') {
       const lang = node.getAttribute?.('lang') || '';

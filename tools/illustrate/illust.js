@@ -1138,5 +1138,57 @@
     }
   }
 
+  // Shared resolution used by VZ.assets (ref "illust:<pack>:<id>"). Mirrors the element's own lookup order
+  // (registered > offline art-pack > on-demand CDN pack) but returns data instead of mounting DOM.
+  // Resolves { name, pack, label, license, vb, inner, rootFill, colorScene } or null when unknown / unreachable.
+  VZ.resolveIllust = async (rawName) => {
+    let key = String(rawName || '').trim();
+    if (!key) return null;
+    if (!window.VZ_ART_PACK) { try { await VZ.lib('artPack'); } catch {} }
+    const pack = window.VZ_ART_PACK || {};
+    if (!VZ.illusts.has(key) && !pack[key] && !key.includes(':')) {
+      for (const pfx of ['doodle:', 'human:', 'spot:']) {
+        if (pack[pfx + key]) { key = pfx + key; break; }
+      }
+    }
+    const uid = `i${++UID}`;
+    const local = VZ.illusts.get(key) || pack[key];
+    if (local) {
+      const pk = local.pack || key.slice(0, Math.max(key.indexOf(':'), 0)) || 'custom';
+      return {
+        name: key, pack: pk, label: local.label || key,
+        license: local.license || (OFFLINE_META[pk] || {}).license || 'CC0-1.0',
+        vb: local.vb || '0 0 400 300', inner: String(local.svg || '').replace(/__ID__/g, uid),
+        rootFill: 'none', colorScene: false,
+      };
+    }
+    const colon = key.indexOf(':');
+    if (colon <= 0) return null;
+    const prefix = key.slice(0, colon).toLowerCase();
+    const slug = key.slice(colon + 1).trim();
+    const reg = PACK_REGISTRY.get(prefix);
+    if (!reg) return null;
+    const dark = isDarkTheme();
+    const remoteUrl = reg.resolveUrl(slug, { isDark: dark, name: key, prefix });
+    if (!remoteUrl || !isSafeSrcUrl(remoteUrl)) return null;
+    try {
+      let text = await fetchRemoteText(remoteUrl);
+      if (reg.transform) text = reg.transform(text, { slug, isDark: dark, uid, name: key });
+      if (!text) return null;
+      const parsed = sanitizeSvgString(text, uid, {
+        recolorInk: reg.recolorInk, colorScene: reg.colorScene,
+        rootFill: reg.rootFill, fallbackFill: reg.fallbackFill || 'none',
+      });
+      if (!parsed) return null;
+      const hit = reg.items.find(it => it.name === key);
+      return {
+        name: key, pack: prefix, label: hit?.label || key, license: reg.license,
+        vb: parsed.vb, inner: parsed.inner, rootFill: parsed.rootFill || 'none', colorScene: !!parsed.colorScene,
+      };
+    } catch {
+      return null;
+    }
+  };
+
   VZ.define('vz-illust', VzIllust);
 })();

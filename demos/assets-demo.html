@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VZ.assets — one reference, any asset</title>
+<!-- Headless mode: core.js only. VZ.assets loads itself on the first call, no engine element is needed. -->
+<script src="../core.js" defer></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: 24px clamp(14px, 3vw, 44px); font: 15px/1.5 system-ui, sans-serif; background: var(--vz-bg, #fff); color: var(--vz-ink, #111); }
+  h1 { margin: 0 0 4px; font-size: 1.4rem; }
+  p.lead { margin: 0 0 20px; color: var(--vz-muted, #666); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
+  .cell { border: 1px solid var(--vz-line, #ddd); border-radius: 10px; padding: 12px; background: var(--vz-surface, #fafafa); display: flex; flex-direction: column; gap: 8px; }
+  .stage { height: 96px; display: grid; place-items: center; color: var(--vz-accent, #2563eb); }
+  .stage svg, .stage img { max-width: 100%; max-height: 96px; width: auto; height: 96px; }
+  .stage .emoji { font-size: 56px; line-height: 1; }
+  code { font-size: 12px; word-break: break-all; }
+  .meta { font-size: 12px; color: var(--vz-muted, #666); }
+  .err { color: #b91c1c; font-size: 12px; }
+</style>
+</head>
+<body>
+  <h1>VZ.assets</h1>
+  <p class="lead">Each cell below is one reference string resolved by <code>VZ.assets.resolve(ref)</code>. The last cell is drawn on a canvas through <code>VZ.assets.toImage(ref)</code>.</p>
+
+  <div class="grid" id="grid"></div>
+
+  <svg id="inline-badge" viewBox="0 0 24 24" width="0" height="0" aria-hidden="true" style="position:absolute">
+    <path d="M12 2 2 7l10 5 10-5-10-5Zm-10 10 10 5 10-5M2 17l10 5 10-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+  </svg>
+
+  <script>
+  document.addEventListener('DOMContentLoaded', async () => {
+    const grid = document.getElementById('grid');
+    const svgDot = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="currentColor"/></svg>';
+
+    // A tiny pack, registered at runtime. License is mandatory and checked against an allowlist.
+    await VZ.loadPack({
+      name: 'demo-pack', license: 'CC0-1.0', source: 'https://example.com/demo-pack',
+      items: [{ id: 'dot', label: 'Dot', category: 'shapes', svg: svgDot }],
+    });
+
+    const refs = [
+      ['lucide:printer', 'Lucide icon'],
+      ['rocket', 'Bare Lucide name'],
+      ['stamp:qr', 'Scene prop'],
+      ['illust:doodle:coffee', 'Offline illustration'],
+      ['pack:demo-pack/dot', 'Loaded pack item'],
+      ['emoji:🚀', 'Emoji'],
+      ['svg:<rect x="3" y="3" width="18" height="18" rx="4" fill="currentColor"/>', 'Inline SVG markup'],
+      ['data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 12h18M12 3v18" stroke="#0f766e" stroke-width="3"/></svg>'), 'data: image URL'],
+      ['#inline-badge', 'Element in the page'],
+    ];
+
+    for (const [ref, title] of refs) {
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      const stage = document.createElement('div');
+      stage.className = 'stage';
+      const label = document.createElement('div');
+      label.innerHTML = `<strong></strong><br><code></code>`;
+      label.querySelector('strong').textContent = title;
+      label.querySelector('code').textContent = ref.length > 60 ? ref.slice(0, 57) + '...' : ref;
+      cell.append(stage, label);
+      grid.append(cell);
+
+      const asset = await VZ.assets.resolve(ref);
+      if (!asset) { stage.innerHTML = '<span class="err">not found</span>'; continue; }
+      if (asset.kind === 'svg') stage.innerHTML = asset.svg;
+      else if (asset.kind === 'emoji') stage.innerHTML = `<span class="emoji">${asset.emoji}</span>`;
+      else { const img = new Image(); img.src = asset.url; img.alt = title; stage.append(img); }
+      const meta = document.createElement('div');
+      meta.className = 'meta';
+      meta.textContent = `${asset.kind}${asset.license ? ' / ' + asset.license : ''}${asset.anchor ? ' / anchor ' + asset.anchor : ''}`;
+      cell.append(meta);
+    }
+
+    // Canvas engines get an HTMLImageElement with real colors baked in (no currentColor, no var()).
+    const cell = document.createElement('div');
+    cell.className = 'cell';
+    const canvas = document.createElement('canvas');
+    canvas.width = 190; canvas.height = 96;
+    cell.append(canvas);
+    const cap = document.createElement('div');
+    cap.innerHTML = '<strong>toImage on canvas</strong><br><code>lucide:printer, stamp:qr</code>';
+    cell.append(cap);
+    grid.append(cell);
+    const ctx = canvas.getContext('2d');
+    const a = await VZ.assets.toImage('lucide:printer', { color: '#2563eb', size: 64 });
+    const b = await VZ.assets.toImage('stamp:qr', { size: 72 });
+    if (a) ctx.drawImage(a, 10, 16, 64, 64);
+    if (b) ctx.drawImage(b, 100, 12, 72, 72);
+  });
+  </script>
+</body>
+</html>

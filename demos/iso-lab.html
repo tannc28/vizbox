@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vz-iso lab — inherit, elevation, routed edges, image nodes, diagnostics</title>
+<!-- Headless mode: core.js only. <vz-iso> is loaded on demand; use ?eager to load everything at once. -->
+<script src="../core.js" defer></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: 28px clamp(14px, 3vw, 44px) 60px; font: 15px/1.55 var(--vz-sans, system-ui, sans-serif); background: var(--vz-bg, #fff); color: var(--vz-ink, #111); }
+  h1 { margin: 0 0 4px; font-size: 1.55rem; }
+  h2 { margin: 2.2rem 0 .25rem; font-size: 1.12rem; }
+  p.lead { margin: 0 0 12px; color: var(--vz-muted, #666); max-width: 78ch; }
+  p.note { margin: 0 0 10px; color: var(--vz-ink2, #444); max-width: 78ch; font-size: 14px; }
+  code { font: 12.5px var(--vz-mono, ui-monospace, monospace); background: var(--vz-code, #f4f4f1); padding: 0 .3em; border-radius: 4px; }
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 18px; align-items: start; }
+</style>
+</head>
+<body>
+  <h1>vz-iso lab</h1>
+  <p class="lead">Five things the isometric engine can now do: steps that build on each other, floors, routed and curved edges, pictures on blocks, and a diagnostics panel instead of silent failures.</p>
+
+  <h2>1. A walkthrough that inherits</h2>
+  <p class="note">Each step after the first says <code>inherit</code>, so it only lists what changes: a node with the same id overrides, <code>remove</code> drops one, and the +/-/~ list is generated. Use Next and watch the blocks fade in, fade out and slide. The step lives in the URL hash (<code>hash-steps</code>), and <code>el.goto(2)</code> opens a step from script.</p>
+  <vz-iso id="walk" title="Scaling a shop" hash-steps>
+    <script type="text/plain">
+      step "One server" badge=PROBLEM
+      explain "A single web server handles the average day, then the evening burst pushes its CPU into the red."
+      tip "Size for the peak, not the average."
+      kpi "SERVER LOAD" "88%" bad
+      kpi "DAILY USERS" "12M" info
+      note "THE BRIEF" : 12M daily users | Evening bursts 3x
+      node users [crowd]  "Shoppers"   at 0,1 tone=info
+      node srv   [server] "Web Server" at 3,1 tone=warn load=88% badge="saturated"
+      node db    [db]     "Postgres"   at 6,1 tone=ok load=60%
+      users -> srv : "HTTPS" (request)
+      srv   -> db  : "SQL" (write)
+
+      step "Add a cache" badge=TECHNIQUE inherit
+      explain "Redis answers the hot reads, so the server and the database both breathe again."
+      kpi "SERVER LOAD" "46%" ok
+      node srv   [server] "Web Server" at 3,1 tone=accent load=46%
+      node cache [cache]  "Redis"      at 5,0 tone=ok load=30% sub="TTL 5 min"
+      srv -> cache : "hot reads" (response)
+
+      step "Scale out" badge=SOLUTION inherit
+      explain "A load balancer spreads traffic over a stateless web tier. The old single server is gone."
+      kpi "SERVER LOAD" "31%" ok
+      remove srv
+      node lb    [gateway] "Load Balancer" at 2,1 tone=accent
+      node web   [cluster] "Web Tier"      at 4,1 tone=accent count=6 load=31%
+      node cache [cache]   "Redis"         at 6,0 tone=ok load=34% sub="TTL 5 min"
+      node db    [db]      "Postgres"      at 6,2 tone=ok load=38%
+      users -> lb    : "HTTPS" (request)
+      lb    -> web   : "round-robin" (request)
+      web   -> cache : "hot reads" (response)
+      web   -> db    : "SQL" (write)
+    </script>
+  </vz-iso>
+
+  <h2>2. Floors: <code>at x,y,z</code></h2>
+  <p class="note">The third number is a floor. Raised blocks stand on a soft pillar with a ground shadow, groups accept <code>z=</code> and become platforms with posts down to the ground, and edges and labels follow the raised blocks.</p>
+  <vz-iso title="Three floors" caption="Edge, services and data on three platforms climbing the same stair">
+    <script type="text/plain">
+      group ground "Floor 0 · edge"     0,0..1,2 tone=info
+      group floor1 "Floor 1 · services" 2,0..3,2 tone=accent z=1
+      group floor2 "Floor 2 · data"     4,0..5,2 tone=ok z=2
+      node users [crowd]   "Visitors"   at 0,1 tone=info
+      node gw    [gateway] "Gateway"    at 1,1 tone=info
+      node api   [service] "Orders API" at 2,1,1 tone=accent
+      node cat   [service] "Catalog"    at 3,1,1 tone=accent
+      node db    [db]      "Orders DB"  at 4,1,2 tone=ok
+      node cache [cache]   "Cache"      at 5,1,2 tone=ok
+      users -> gw    : "HTTPS" (request)
+      gw    -> api   : "route" (request)
+      api   -> cat   : "lookup" (request)
+      api   -> db    : "write" (write)
+      cat   -> cache : "read" (response)
+    </script>
+  </vz-iso>
+
+  <h2>3. Waypoints and curves</h2>
+  <p class="note"><code>via=x,y;x,y</code> sends an edge through grid points as a rounded polyline, <code>curve</code> makes it a smooth bezier, and the label sits on the middle segment. The packets follow the same path.</p>
+  <vz-iso title="Routed edges">
+    <script type="text/plain">
+      node src   [laptop]  "Client"  at 0,0
+      node api   [service] "API"      at 2,2 tone=accent
+      node db    [db]      "Primary"  at 5,0 tone=ok
+      node audit [queue]   "Audit"    at 5,3 tone=idea
+      src   -> api   : "default elbow" (request)
+      src   -> db    : "via waypoints" (request) via=2,-1;5,-1
+      api   -> db    : "curve" (write) curve
+      api   -> audit : "via + curve" (write) via=3.5,2;3.5,3 curve
+      audit -> src   : "long way back" (failed) via=3,4;-1,3 curve
+    </script>
+  </vz-iso>
+
+  <h2>4. Images and shared-registry icons</h2>
+  <p class="note">An <code>[image]</code> node lays <code>src</code> on the top face. The third block points at a missing file and keeps its placeholder. The last two nodes use <code>icon="lucide:…"</code> and <code>icon="stamp:…"</code>, resolved through <code>VZ.assets</code>.</p>
+  <vz-iso title="Decals and asset icons">
+    <script type="text/plain">
+      node logo    [image]  "Brand mark"   at 0,1 src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232563eb'/><circle cx='50' cy='50' r='26' fill='%23ffffff'/><circle cx='50' cy='50' r='12' fill='%232563eb'/></svg>" shape=slab tone=info
+      node hero    [image]  "Hero picture"  at 2,1 src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 100'><rect width='160' height='100' fill='%23fde68a'/><circle cx='122' cy='30' r='16' fill='%23f59e0b'/><path d='M0 100 L50 40 L90 80 L120 55 L160 100 Z' fill='%2316a34a'/></svg>" shape=cube tone=warn
+      node missing [image]  "Missing file"  at 4,1 src="./missing-logo.png" shape=slab tone=muted badge="404"
+      node rocket  [custom] "Lucide ref"    at 6,0 shape=pill icon="lucide:rocket" tone=idea
+      node camera  [custom] "Stamp ref"     at 6,2 shape=pill icon="stamp:camera" tone=ok
+      logo -> hero    : "render" (request)
+      hero -> missing : "fetch" (failed)
+      hero -> rocket  : "ship" (request)
+      hero -> camera  : "capture" (response)
+    </script>
+  </vz-iso>
+
+  <h2>5. Mistakes are reported, not swallowed</h2>
+  <p class="note">This block is broken on purpose. What parsed is drawn, and every other line is listed below with its line number and a suggestion. The same list goes to <code>console.warn</code>.</p>
+  <vz-iso title="A diagram with typos">
+    <script type="text/plain">
+      node users [crowd] "Shoppers" at 0,1 tone=info
+      node db [db] Postgres at 3,1
+      node gw [gatewy] "API Gate" at 2,1 tone=acent shape=cub
+      node cache [cache] "Redis" at 3,0 lod=40%
+      users -> gw : "HTTPS" (request)
+      gw -> dbb : "SQL" (write)
+      gw -> cache : "hot reads" (respnse)
+      cache gw
+      stap "Oops"
+    </script>
+  </vz-iso>
+
+  <script>
+    // Deep link from script: open the third step of the walkthrough once it is ready.
+    document.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(location.search);
+      const want = params.get('walk');
+      if (want) {
+        customElements.whenDefined('vz-iso').then(() => {
+          setTimeout(() => document.getElementById('walk')?.goto(want), 400);
+        });
+      }
+    });
+  </script>
+</body>
+</html>

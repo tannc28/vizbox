@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vz-motion lab: open props, images, states, tweens, depth, camera, custom verbs, timeline, export</title>
+<!-- Headless mode: core.js only. <vz-motion> is loaded on demand; use ?eager to load everything at once. -->
+<script src="../core.js" defer></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: 28px clamp(14px, 3vw, 44px) 60px; font: 15px/1.55 var(--vz-sans, system-ui, sans-serif); background: var(--vz-bg, #fff); color: var(--vz-ink, #111); }
+  h1 { margin: 0 0 4px; font-size: 1.55rem; }
+  h2 { margin: 2rem 0 .25rem; font-size: 1.12rem; }
+  p.lead { margin: 0 0 12px; color: var(--vz-muted, #666); max-width: 82ch; }
+  p.note { margin: 0 0 10px; color: var(--vz-ink2, #444); max-width: 82ch; font-size: 14px; }
+  code { font: 12.5px var(--vz-mono, ui-monospace, monospace); background: var(--vz-code, #f4f4f1); padding: 0 .3em; border-radius: 4px; }
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(520px, 1fr)); gap: 18px 22px; align-items: start; }
+  .row3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 14px 18px; align-items: start; }
+  pre.dsl { margin: 0; padding: 10px 12px; font: 12px/1.5 var(--vz-mono, ui-monospace, monospace); background: var(--vz-code, #f4f4f1); border: 1px solid var(--vz-line, #e5e5e5); border-radius: 8px; overflow: auto; white-space: pre; }
+  .tools { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 0; }
+</style>
+</head>
+<body>
+  <h1>vz-motion lab</h1>
+  <svg class="tl-hint" width="220" height="22" viewBox="0 0 220 22" role="img" aria-label="Timeline: beats on a scrubber" style="display:block;margin:4px 0 8px">
+    <line x1="6" y1="11" x2="214" y2="11" stroke="currentColor" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>
+    <line x1="6" y1="11" x2="120" y2="11" stroke="var(--vz-accent, #2563eb)" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="120" cy="11" r="6" fill="var(--vz-accent, #2563eb)"/>
+  </svg>
+  <p class="lead">The motion engine is open now: composable props with icons and real images, prop states, a registry for new prop kinds and new verbs, tweens, depth lanes, elevation, a camera, a timeline you can scrub, still frames, WebM export, and a warning panel instead of silent failures. Hover a stage for the controls; focus it and press Space to pause, arrow keys to seek.</p>
+
+  <h2>1. Composable props, a registered prop kind, prop state and a hand-off</h2>
+  <p class="note"><code>kind=screen|tall</code> with <code>icon=</code> composes a prop without code. <code>kind=printer</code> is not in the kit: this page adds it with <code>VZ.registerMotionProp('printer', fn)</code> and drives it with <code>state prn busy</code>. <code>toss</code> throws a paper plane and <code>place -&gt; buyer</code> hands the receipt to another actor.</p>
+  <div class="row">
+    <vz-motion id="order" play="loop" height="260" title="registerMotionProp + state" caption="Order flow: toss, hot API, busy printer, receipt hand-off">
+      <script type="text/plain">
+        dur: 8
+        label: A customer orders in the app, the API heats up, a printer prints the receipt and the cashier hands it over.
+        actor buyer at -215 label="Customer" tone=info
+        actor staff at 75 label="Cashier" tone=accent
+        prop app kind=screen icon="emoji:📱" at -105 label="App" tone=info
+        prop api kind=tall icon="svg:<path d='M4 6h16M4 12h16M4 18h16'/>" at -10 label="Order API" tone=accent
+        prop prn kind=printer at 175 label="Printer"
+        0.2..1.0 : buyer type
+        1.0..1.8 : buyer toss -> api "POST /order" (accent)
+        1.8..3.4 : state api hot "processing..." (bad)
+        2.2..3.6 : prn state busy
+        1.8..3.0 : staff walk -> prn
+        3.6..4.2 : staff grab "Receipt #42" (warn)
+        4.2..6.0 : staff walk -> buyer
+        6.0..6.6 : staff place -> buyer
+        6.6..7.8 : buyer celebrate "Thanks!" (ok)
+      </script>
+    </vz-motion>
+    <pre class="dsl">prop app kind=screen icon="emoji:📱" at -105 label="App"
+prop api kind=tall icon="svg:&lt;path d='M4 6h16...'/&gt;" at -10
+prop prn kind=printer at 175 label="Printer"
+1.0..1.8 : buyer toss -&gt; api "POST /order" (accent)
+1.8..3.4 : state api hot "processing..." (bad)
+2.2..3.6 : prn state busy
+4.2..6.0 : staff walk -&gt; buyer
+6.0..6.6 : staff place -&gt; buyer
+
+VZ.registerMotionProp('printer', (g, { R, pal, state, T }) =&gt; {
+  R.rr(g, -34, -52, 68, 40, 6); R.inkFill(g, pal.steel, 1.8);
+  ...
+  return { top: 62 };
+});</pre>
+  </div>
+
+  <h2>2. Real images, icon fallbacks and a failed image</h2>
+  <p class="note"><code>kind=image src=</code> draws a picture. A <code>data:</code> SVG never taints the canvas. The CDN logo points at a host that does not exist, so it shows a placeholder with a red mark instead of breaking the scene, and PNG export keeps working. <code>icon="printer"</code> resolves through <code>VZ.assets</code> when present, else the kit icon set.</p>
+  <div class="row">
+    <vz-motion id="images" play="loop" height="260" title="kind=image + icons" caption="Upload a photo to storage; the broken CDN image degrades to a placeholder">
+      <script type="text/plain">
+        dur: 7
+        actor dev at -205 label="Dev" tone=accent
+        prop pic kind=image src="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%278%27%20fill%3D%27%23bfdbfe%27%2F%3E%3Ccircle%20cx%3D%2746%27%20cy%3D%2718%27%20r%3D%277%27%20fill%3D%27%23fde68a%27%2F%3E%3Cpath%20d%3D%27M0%2052%20L20%2030%20L34%2044%20L44%2036%20L64%2054%20V64%20H0Z%27%20fill%3D%27%232f855a%27%2F%3E%3C%2Fsvg%3E" at -110 label="photo.svg"
+        prop s3 kind=cylinder icon="emoji:🪣" at 25 label="Storage" tone=ok
+        prop prn kind=panel icon="printer" at 120 label="Print queue" tone=info w=64 h=44
+        prop cdn kind=image src="https://cors-blocked.invalid/logo.png" at 210 label="CDN logo"
+        0.2..1.0 : dev walk -> pic
+        1.0..1.6 : dev grab "photo.svg" (warn)
+        1.6..3.2 : dev walk -> s3
+        3.2..3.8 : dev place -> s3
+        3.8..6.6 : state s3 count=3 lit
+        4.0..5.4 : dev point -> cdn "broken image: placeholder" (bad)
+        5.4..6.6 : dev shrug
+      </script>
+    </vz-motion>
+    <pre class="dsl">prop pic kind=image src="data:image/svg+xml,..." at -110
+prop s3  kind=cylinder icon="emoji:🪣" at 25 tone=ok
+prop prn kind=panel icon="printer" at 120 w=64 h=44
+prop cdn kind=image src="https://cors-blocked.invalid/logo.png" at 210
+3.2..3.8 : dev place -&gt; s3
+3.8..6.6 : state s3 count=3 lit
+4.0..5.4 : dev point -&gt; cdn "broken image: placeholder" (bad)</pre>
+  </div>
+
+  <h2>3. Depth lanes, elevation, tweens and the camera</h2>
+  <p class="note"><code>z=1</code> and <code>z=2</code> push objects back: smaller, fainter, drawn first. <code>at x,y</code> raises a prop onto a pedestal; <code>walk -&gt; stage</code> climbs onto a platform. <code>tween</code> slides, rotates, scales and fades props; <code>camera</code> zooms and pans the whole world. Beats that share a time range run in parallel.</p>
+  <div class="row">
+    <vz-motion id="depth" play="loop" height="300" title="z lanes + camera + tween" caption="Climb, zoom in, slide the crate, fade the satellite, zoom out">
+      <script type="text/plain">
+        dur: 9
+        width: 540
+        actor ops at -230 label="Ops" color="#0f766e" size=1.15
+        actor bot at 120 bot label="Bot" tone=warn z=1
+        actor far at 225 label="Far lane" tone=muted z=2
+        prop stage kind=platform at -70 w=110 h=46 label="Platform"
+        prop rack kind=tall icon="emoji:🗄️" at 50,40 label="Raised rack" tone=info
+        prop sat kind=box icon="emoji:🛰️" at 190,80 z=2 label="Satellite" tone=idea
+        prop crate kind=box icon="emoji:📦" at 140 label="Crate" tone=warn
+        0.3..1.8 : ops walk -> stage
+        1.8..2.8 : ops wave "up here!"
+        2.6..4.0 : camera zoom=1.5 x=-60 y=30 ease=io
+        3.0..4.4 : tween crate x=200 rot=-14 ease=back
+        4.2..5.6 : tween sat x=110 scale=1.3 opacity=0.55
+        4.0..5.4 : bot walk -> 0
+        5.6..6.6 : camera zoom=1 x=0 y=0 ease=io
+        6.0..7.2 : ops walk -> -230,0
+        7.0..8.4 : far celebrate "back lane" (info)
+      </script>
+    </vz-motion>
+    <pre class="dsl">actor ops at -230 color="#0f766e" size=1.15
+actor bot at 120 bot z=1
+prop stage kind=platform at -70 w=110 h=46
+prop rack  kind=tall icon="emoji:🗄️" at 50,40
+prop sat   kind=box icon="emoji:🛰️" at 190,80 z=2
+0.3..1.8 : ops walk -&gt; stage
+2.6..4.0 : camera zoom=1.5 x=-60 y=30 ease=io
+3.0..4.4 : tween crate x=200 rot=-14 ease=back
+4.2..5.6 : tween sat x=110 scale=1.3 opacity=0.55
+5.6..6.6 : camera zoom=1 x=0 y=0 ease=io</pre>
+  </div>
+
+  <h2>4. Custom verbs and the new built-in verbs</h2>
+  <p class="note"><code>juggle</code> and <code>nod</code> do not exist in the kit: <code>VZ.registerMotionAction</code> adds them with a pose and a draw hook. The rest are built in: <code>sit</code>, <code>type</code>, <code>stand</code>, <code>think</code>, <code>shrug</code>, <code>wave</code>, <code>celebrate</code>, plus <code>hat</code>, <code>size=</code> and <code>color=</code> on actors.</p>
+  <div class="row">
+    <vz-motion id="verbs" play="loop" height="260" title="registerMotionAction" caption="Custom juggle and nod verbs next to sit, type, stand, think, shrug and wave">
+      <script type="text/plain">
+        dur: 9
+        actor ana at -175 label="Ana" tone=accent hat
+        actor ben at 20 label="Ben" tone=info
+        actor cam at 195 label="Cam" color="#be185d" size=0.85
+        prop desk kind=desk at 100 label="Desk"
+        0.3..2.3 : ana juggle
+        0.3..1.6 : ben walk -> 66
+        1.6..2.6 : ben sit
+        2.6..4.6 : ben type
+        4.6..5.4 : ben stand
+        2.4..3.6 : cam think
+        3.6..4.6 : cam shrug "hmm"
+        4.8..6.2 : ana nod "yes"
+        5.6..7.0 : cam wave "bye!"
+        6.4..8.4 : ben celebrate "shipped" (ok)
+      </script>
+    </vz-motion>
+    <pre class="dsl">VZ.registerMotionAction('juggle', {
+  pose: { hF: [18, -118], hB: [-10, -116] },
+  draw(g, { R, pal, T, J }) { /* three balls over J.w.head */ },
+});
+VZ.registerMotionAction('nod', {
+  pose: (k, { R }) =&gt; R.mix(R.REST, R.P({ head: [9, -110] }),
+                           Math.abs(Math.sin(k * Math.PI * 3))),
+});
+0.3..2.3 : ana juggle
+1.6..2.6 : ben sit
+4.6..5.4 : ben stand</pre>
+  </div>
+
+  <h2>5. Timeline: still frames, scrubbing and seek()</h2>
+  <p class="note"><code>t="3.2"</code> renders one still frame; <code>play="none"</code> stays static on a representative frame. Both keep the scrubber and PNG export. The buttons call <code>el.seek(sec)</code> on the order scene above.</p>
+  <div class="row3">
+    <vz-motion preset="cache" t="4.9" height="220" caption='preset="cache" t="4.9" (still frame)'></vz-motion>
+    <vz-motion preset="auth-cookie" play="none" height="220" caption='preset="auth-cookie" play="none"'></vz-motion>
+  </div>
+  <div class="tools">
+    <button type="button" class="vz-btn sm" data-seek="1.4">order.seek(1.4)</button>
+    <button type="button" class="vz-btn sm" data-seek="2.6">order.seek(2.6)</button>
+    <button type="button" class="vz-btn sm" data-seek="6.3">order.seek(6.3)</button>
+    <button type="button" class="vz-btn sm" data-play>order.play()</button>
+  </div>
+
+  <h2>6. A broken script: warnings instead of silence</h2>
+  <p class="note">Every line that cannot be used is listed under the stage with its line number and a suggestion, and logged with <code>console.warn</code>. Everything that did parse still renders.</p>
+  <div class="row">
+    <vz-motion id="broken" play="loop" height="230" title="diagnostics" caption="Typos are reported, not dropped">
+      <script type="text/plain">
+        dur: 6
+        actor dev at -150 label="Dev"
+        prop db kind=db at 150 label="Postgres"
+        prop shelf kind=shelff at -20 label="Cache"
+        actr ops at 0
+        0.0..1.4 : dev wlak -> db
+        0.0..1.4 : dev walk -> dbb
+        1.4..2.2 : deb grab "row"
+        2.2..3.0 : db walk -> dev
+        3.0..4.0 : dev say "still renders" (warm)
+        4.0..5.0 : tween db sacle=2
+        dev celebrate
+      </script>
+    </vz-motion>
+    <pre class="dsl" id="broken-log"></pre>
+  </div>
+
+  <h2>7. The six presets, unchanged</h2>
+  <div class="row3">
+    <vz-motion preset="cache" height="210"></vz-motion>
+    <vz-motion preset="queue" height="210"></vz-motion>
+    <vz-motion preset="binary-search" height="210"></vz-motion>
+    <vz-motion preset="ci-pipeline" height="210"></vz-motion>
+    <vz-motion preset="auth-cookie" height="210"></vz-motion>
+    <vz-motion preset="retry-storm" height="210"></vz-motion>
+  </div>
+
+  <script>
+    // Extensions are registered once vz-motion is defined (core.js loads it on demand).
+    // Live elements re-parse automatically, so a kind or verb registered late still works.
+    customElements.whenDefined('vz-motion').then(() => {
+      const R = VZ.motionRig;
+      VZ.registerMotionProp('printer', (g, { R, pal, state, T }) => {
+        R.rr(g, -34, -52, 68, 40, 6); R.inkFill(g, pal.steel, 1.8);
+        R.rr(g, -24, -62, 48, 12, 3); R.inkFill(g, pal.paper, 1.4);
+        R.ln(g, -30, -12, -32, 0, 2); R.ln(g, 30, -12, 32, 0, 2);
+        const blink = state.busy && Math.floor(T * 6) % 2 === 0;
+        R.circle(g, 24, -40, 3.2); g.fillStyle = blink ? pal.greenInk : pal.muted; g.fill();
+        if (state.busy) {
+          const k = (T % 1.2) / 1.2;
+          R.rr(g, -14, -24 + k * 10, 28, 6 + k * 8, 1.5); R.inkFill(g, pal.paper, 1.2);
+        }
+        return { top: 62 };
+      });
+      VZ.registerMotionAction('juggle', {
+        pose: { hF: [18, -118], hB: [-10, -116], head: [2, -117] },
+        draw(g, { R, pal, T, J }) {
+          const [hx, hy] = J.w.head;
+          for (let i = 0; i < 3; i++) {
+            const a = T * 5 + i * 2.1;
+            R.circle(g, hx + Math.cos(a) * 16, hy - 24 - Math.abs(Math.sin(a)) * 18, 4);
+            R.inkFill(g, [pal.butter, pal.green, pal.red][i], 1.2);
+          }
+        },
+      });
+      VZ.registerMotionAction('nod', {
+        pose: k => R.mix(R.REST, R.P({ head: [9, -110] }), Math.abs(Math.sin(k * Math.PI * 3))),
+      });
+      const order = document.getElementById('order');
+      document.querySelectorAll('[data-seek]').forEach(b => b.addEventListener('click', () => order.seek(Number(b.dataset.seek))));
+      document.querySelector('[data-play]').addEventListener('click', () => order.play());
+      const items = [...document.querySelectorAll('#broken .vz-dsl-warn li')].map(li => li.textContent);
+      document.getElementById('broken-log').textContent = items.length ? items.join('\n') : 'no warnings';
+    });
+  </script>
+</body>
+</html>

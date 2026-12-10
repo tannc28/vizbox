@@ -678,6 +678,32 @@ sequenceDiagram
 
     <vz-motion preset="cache" play="loop" height="230" caption="Living 60fps 2-bone IK hand-drawn motion stage (6 presets + choreography DSL)"></vz-motion>
 
+    <vz-motion play="loop" height="240" caption="Composable props, state, tween &amp; camera; scrub the timeline or export WebM">
+      <script type="text/plain">
+        dur: 6
+        actor dev at -150 label="Dev" tone=accent
+        prop q kind=box at -10 label="Queue" icon="lucide:inbox" tone=warn
+        prop scr kind=screen at 150 label="Dashboard" tone=info
+        0.0..1.5 : dev walk -> q
+        1.0..2.5 : state q hot "filling up" (warn)
+        2.5..3.5 : dev point -> scr
+        3.0..5.0 : camera zoom=1.5 x=120 ease=io
+        3.0..4.5 : tween scr scale=1.2 ease=back
+      </script>
+    </vz-motion>
+
+    <vz-iso title="Step inherit, z, via &amp; curve (VZ.assets icons)" step="2" exportable>
+      <script type="text/plain">
+        step "Baseline"
+        node web [gateway] "Web" at 0,1
+        node api [service] "API" at 2,1,1 icon="lucide:cpu"
+        web -> api : "call" (request) via=1,0;2,0 curve
+        step "Add cache" inherit
+        node cache [cache] "Redis" at 3,2
+        api -> cache : "read" (request)
+      </script>
+    </vz-iso>
+
     <vz-iso title="Commerce Microservices (Tactile 2.5D)" exportable>
       <script type="text/plain">
         group mesh "Commerce Mesh" 3,0..5,4 tone=accent

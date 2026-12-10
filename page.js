@@ -228,8 +228,8 @@
       return `<vz-3d${type ? ` type="${VZ.esc(type.toLowerCase())}"` : ''}${rot}${attrs}><script type="text/plain">${scriptText(text)}</script></vz-3d>`;
     }
     if (kind === 'motion') {
-      const play = !/\bplay=/.test(attrs) ? flags.find(f => ['view', 'click', 'hover', 'loop', 'idle'].includes(f.toLowerCase())) : '';
-      const preset = !/\bpreset=/.test(attrs) ? flags.find(f => !['view', 'click', 'hover', 'loop', 'idle'].includes(f.toLowerCase())) : '';
+      const play = !/\bplay=/.test(attrs) ? flags.find(f => ['view', 'click', 'hover', 'loop', 'idle', 'none'].includes(f.toLowerCase())) : '';
+      const preset = !/\bpreset=/.test(attrs) ? flags.find(f => !['view', 'click', 'hover', 'loop', 'idle', 'none'].includes(f.toLowerCase())) : '';
       const body = text.trim() ? `<script type="text/plain">${scriptText(text)}</script>` : '';
       return `<vz-motion${preset ? ` preset="${VZ.esc(preset.toLowerCase())}"` : ''}${play ? ` play="${VZ.esc(play.toLowerCase())}"` : ''}${attrs}>${body}</vz-motion>`;
     }

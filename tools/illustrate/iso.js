@@ -1,35 +1,79 @@
 /* vz-iso — Pure-SVG tactile 2.5D isometric architecture & interactive multi-step explainer engine.
-   <vz-iso [title="Capacity Scaling"] [caption="…"] [exportable] [no-tools]>
+   <vz-iso [title="Capacity Scaling"] [caption="…"] [exportable] [no-tools] [step="2"] [hash-steps] [tokens]>
      <script type="text/plain">
        kpi "DAILY USERS" "12M" accent
        note "THE BRIEF" : 12M daily users | Peak 5x traffic | Zero downtime
-       group vpc "Cloud VPC" 1,0..4,2 tone=accent [color="#2563eb"]
+       group vpc "Cloud VPC" 1,0..4,2 tone=accent [color="#2563eb"] [z=1]
        node users [crowd]   "Shoppers"   at 0,1 tone=muted
        node gw    [gateway] "API Gate"   at 2,1 tone=accent load=45%
        node gpu   [custom]  "H100 Pod"   at 3,0 shape=tall icon="cpu" color="#7c3aed" load=78% badge="hot!"
        node pay   [card]    "Payments"   at 3,2 tone=idea sub="Stripe"
-       node db    [db]      "Postgres"   at 4,1 tone=ok
+       node db    [db]      "Postgres"   at 4,1,1 tone=ok
        users -> gw  : "HTTPS" (request)
        gw    -> gpu : "Infer" (request)
-       gpu   -> db  : "Write TX" (write)
+       gpu   -> db  : "Write TX" (write) via=4,0;4,1 curve
        db    -> gpu : "200 OK" (response)
      </script>
    </vz-iso>
    Built-in kinds: crowd|users, cluster|k8s (count=N), db, laptop|client, phone|mobile, gateway|lb, server, service|api,
-   cart|orders, card|payments, cache|redis, queue|kafka, cdn|dns, shield|auth, llm|ai, bucket|storage.
-   Custom node attrs:
+   cart|orders, card|payments, cache|redis, queue|kafka, cdn|dns, shield|auth, llm|ai, bucket|storage, image (src=…), custom.
+   Node attrs:
      - icon="…"   : Lucide name ("cpu", "rocket", auto-loads iconsPack/lucide), inline SVG ("svg:<path .../>"),
                     DOM ref ("#my-icon-id"), emoji ("emoji:🚀" or "🚀"), image URL ("https://…", "data:image/…"),
-                    or custom name registered via VZ.registerIsoIcon(name, svgInnerOrFn).
+                    a custom name registered via VZ.registerIsoIcon(name, svgInnerOrFn), or a shared-registry reference
+                    with a prefix ("lucide:cpu", "stamp:…", "illust:…", "pack:…") resolved through VZ.assets.resolve(ref)
+                    (async: a placeholder shows until it arrives, then that icon is re-rendered; without VZ.assets a
+                    "lucide:" prefix still falls back to the local Lucide lookup).
      - shape=…    : cube | slab | cylinder | stack | tall | wide | pill.
      - color="#…" : custom hex override (auto-generates harmonious 2-tone Light & Dark jewel gradients; works on group too).
      - tone=accent|info|ok|warn|bad|idea|muted, load=80%, badge="…", sub="…", count=6.
+     - at x,y,z   : z = floors above the ground (fractions allowed; 1 floor = 1.6 block heights). The block is drawn raised
+                    on a soft pillar with a ground shadow; its label plate and edges follow it. `z=2` also works as an attribute.
+     - src="…"    : for [image] nodes: the picture is laid on the top face as an isometric decal (https URL, relative path
+                    or data:image URI). A dashed placeholder shows while loading and stays if the load fails.
+   Group attrs: tone, color, z=N (a raised platform with corner posts to the ground).
+   Edge syntax: a -> b : "Label" (flags) [via=x,y;x,y] [curve]
+     - flags: request|response|write|failed|handshake, a tone name, dashed (also --> dashed, <-> bidirectional), curve.
+     - via=x,y;x,y : waypoints in grid coordinates (an optional third number is a floor): the edge becomes a rounded
+                    polyline through them; the label sits on the middle segment and the packets follow the same path.
+     - curve      : smooth bezier through the waypoints (or a gentle arc / bend when there are none).
+   Multi-step walkthrough: add 1+ blocks starting with `step "Title" [badge=PROBLEM|TECHNIQUE|SOLUTION] [inherit]`,
+   plus `explain "…"`, `tip "…"`, `change +|-|~ …`, `kpi "LABEL" "VALUE" [tone]`, `note "TITLE" : Line 1 | Line 2`.
+     - `step "Title" inherit` starts from the previous step's nodes, edges, groups, kpis and notes. Inside it:
+       redeclaring a node/group/edge (same id, or same from->to) overrides it, a new kpi/note with the same label/title
+       replaces it, `remove <id>` drops a node (and its edges) or a group, `remove a -> b` drops an edge,
+       `remove node <id>` / `remove group <id>` / `remove kpi "LABEL"` / `remove note "TITLE"` are the explicit forms.
+       The +/-/~ `change` lines for what was added, removed or changed are generated automatically unless the step has
+       its own `change` lines. Switching steps animates the difference (fade in, fade out, slide) unless the reader
+       prefers reduced motion (read live).
+   Deep links: `step="2"` (1-based number or step title) opens that step; el.goto(2) / el.goto("Title") switches
+   (also el.step, el.stepCount, and a bubbling `vz:iso-step` event with {step,total,title}); with the `hash-steps`
+   attribute the step number is kept in the URL hash as #<element-id>.step=2 (several elements join with &).
+   DSL diagnostics: every line that cannot be used (unknown statement, unquoted label, unknown node id in an edge, unknown
+   kind/shape/tone/attribute/flag, bad color, bad via) is listed in a <details class="vz-dsl-warn"> under the diagram as
+   "line N: <text>: <reason> (did you mean …?)" and in console.warn; everything that parsed still renders. An unknown
+   kind is drawn as a plain cube. Line numbers count from the first line of the block (blank lines at the start are
+   dropped). VZ.parseIsoDSL(src).warnings returns the same list.
+   Text: labels are measured with a canvas 2D context (NFC-normalized, so Vietnamese capitals, combining marks and
+   emoji get real widths) and wrap to 2 lines with an ellipsis; without a canvas a heuristic is used.
+   Theme: the tone palettes keep their built-in look. To follow the page tokens set the `tokens` attribute (or
+   `--vz-iso-tokens: 1`) to derive tones from --vz-accent/ok/warn/bad/idea/accent2/muted, or set any of
+   --vz-iso-accent|info|ok|warn|bad|idea|muted to a hex color to override one tone.
    JS Extension APIs:
      - VZ.registerIsoIcon(name, svgInnerOrFn)
-     - VZ.registerIsoKind(name, (g, ctx) => …)  // ctx: { proj, node, tone, palette, el, cx, cy, drawBlock, drawCylinder, drawIcon }
-   Edge flags: request|response|write|failed|handshake, tone, dashed (also --> dashed, <-> bidirectional).
-   Multi-step walkthrough: add 1+ blocks starting with `step "Title" [badge=PROBLEM|TECHNIQUE|SOLUTION]`,
-   plus `explain "…"`, `tip "…"`, `change +|-|~ …`, `kpi "LABEL" "VALUE" [tone]`, `note "TITLE" : Line 1 | Line 2`.
+     - VZ.registerIsoKind(name, (g, ctx) => …)
+         ctx: { proj, node, tone, palette, el, cx, cy, fpScale, z, drawBlock(opts), drawCylinder(opts), drawIcon(spec, x, y, opts),
+                drawImage(src, opts), resolveAsset(ref) }
+         proj is already shifted by the node's elevation. drawImage(src = node.src, { x, y, z, sx, sy, fit }) lays a picture
+         on a face of the block (default: its top); resolveAsset(ref) returns a Promise of
+         { ref, kind: 'svg'|'image', markup | href } (or null) and warms the cache, so a following ctx.drawIcon(ref) draws
+         synchronously. Example:
+           VZ.registerIsoKind('badge-card', (g, ctx) => {
+             ctx.drawBlock({ shape: 'slab' });
+             if (ctx.node.src) ctx.drawImage(ctx.node.src, { sx: 0.5, sy: 0.5 });
+             else ctx.resolveAsset('stamp:rocket').then(a => { if (a) ctx.drawIcon('stamp:rocket'); });
+           });
+         A node `node c1 [badge-card] "Card" at 1,1 src="logo.png"` then draws through it.
    In Markdown: ```iso [title="…"]. Zero dependencies, animated packets, 6 themes, crisp SVG & 2x PNG export. */
 (() => {
   const NS = 'http://www.w3.org/2000/svg';
@@ -169,6 +213,48 @@
     return null;
   }
 
+  // ---------- Shared asset registry bridge (VZ.assets.resolve) ----------
+  const ASSET_RE = /^(lucide|stamp|illust|pack):/i;
+  const ASSET_CACHE = new Map(); // ref -> normalized asset, or false when it could not be resolved
+  const ASSET_INFLIGHT = new Map();
+  const hasAssetApi = () => typeof VZ !== 'undefined' && Boolean(VZ.assets) && typeof VZ.assets.resolve === 'function';
+
+  // Accepts the shapes a registry can hand back (markup string, url, { svg | markup | inner+vb | href | url }).
+  function normalizeAsset(res, ref) {
+    if (!res) return null;
+    const svgOut = (markup, colored) => (markup ? { ref, kind: 'svg', markup, colored: Boolean(colored) || /\b(?:fill|stroke)=["'](?!none|currentColor)/i.test(markup) } : null);
+    if (typeof res === 'string') {
+      const t = res.trim();
+      if (t.startsWith('<')) return svgOut(t, false);
+      return isSafeImageUrl(t) ? { ref, kind: 'image', href: t } : null;
+    }
+    if (typeof res !== 'object') return null;
+    if (res.kind === 'emoji' && res.emoji) return { ref, kind: 'emoji', emoji: String(res.emoji) };
+    const markup = [res.markup, res.svg, res.html, res.outerHTML].find(v => typeof v === 'string' && v.includes('<'));
+    if (markup) return svgOut(markup, res.colorScene === true || res.colored === true);
+    if (typeof res.inner === 'string') {
+      const vb = res.vb || res.viewBox || '0 0 24 24';
+      return svgOut(`<svg xmlns="${NS}" viewBox="${vb}">${res.inner}</svg>`, res.colorScene === true || res.colored === true);
+    }
+    const href = [res.href, res.url, res.dataUrl, res.src].find(v => typeof v === 'string' && isSafeImageUrl(v));
+    return href ? { ref, kind: 'image', href } : null;
+  }
+
+  // Async lookup through VZ.assets; results are cached so later draws are synchronous.
+  function resolveAssetRef(ref) {
+    const key = String(ref || '').trim();
+    if (!key) return Promise.resolve(null);
+    if (ASSET_CACHE.has(key)) return Promise.resolve(ASSET_CACHE.get(key) || null);
+    if (!hasAssetApi()) return Promise.resolve(null);
+    if (!ASSET_INFLIGHT.has(key)) {
+      ASSET_INFLIGHT.set(key, Promise.resolve()
+        .then(() => VZ.assets.resolve(key))
+        .then(res => normalizeAsset(res, key), () => null)
+        .then(asset => { ASSET_CACHE.set(key, asset || false); ASSET_INFLIGHT.delete(key); return asset; }));
+    }
+    return ASSET_INFLIGHT.get(key);
+  }
+
   // ---------- Theme-Adaptive Tactile 2.5D Palettes (All 6 Themes) ----------
   const LIGHT_TONES = {
     accent: { top0: '#e2eeff', top1: '#bdd8fe', side0: '#91befb', side1: '#5c9cf5', glyph: '#1d3f8a', edge: '#2563eb', groupFill: '#eff6ff', groupStroke: '#3b82f6' },
@@ -200,7 +286,62 @@
     muted:  { top0: '#2e3545', top1: '#232938', side0: '#1a1f2b', side1: '#121620', glyph: '#e2e8f0', edge: '#94a3b8', stroke: '#94a3b8', groupFill: '#181d29', groupStroke: '#64748b' },
   };
 
-  function getThemePalette() {
+  // Resolve any CSS color (hex, rgb(), hsl(), color-mix() result, named) to #rrggbb through the canvas parser.
+  function cssColorToHex(value) {
+    const v = String(value || '').trim();
+    if (!v) return '';
+    const direct = normalizeHex(v);
+    if (direct) return direct;
+    const cx = getMeasureCtx();
+    if (!cx) return '';
+    try {
+      const probe = c => { cx.fillStyle = c; cx.fillStyle = v; return String(cx.fillStyle); };
+      const a = probe('#000000');
+      const b = probe('#ffffff');
+      if (a !== b) return '';
+      const hex = normalizeHex(a);
+      if (hex) return hex;
+      const m = a.match(/rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/i);
+      return m ? `#${[m[1], m[2], m[3]].map(n => (+n).toString(16).padStart(2, '0')).join('')}` : '';
+    } catch { return ''; }
+  }
+
+  const TOKEN_TONES = { accent: '--vz-accent', info: '--vz-accent2', ok: '--vz-ok', warn: '--vz-warn', bad: '--vz-bad', idea: '--vz-idea', muted: '--vz-muted' };
+
+  // The built-in palettes are the default look. A host can opt in to its own tokens:
+  //   --vz-iso-<tone>: #hex      overrides one tone,
+  //   --vz-iso-tokens: 1 / <vz-iso tokens>   derives every tone and the stage colors from --vz-* tokens.
+  function applyTokenPalette(pal, host) {
+    if (!host || typeof getComputedStyle !== 'function') return pal;
+    let cs;
+    try { cs = getComputedStyle(host); } catch { return pal; }
+    const tok = name => cssColorToHex(cs.getPropertyValue(name));
+    const fromTokens = (typeof host.hasAttribute === 'function' && host.hasAttribute('tokens'))
+      || /^(1|true|on|yes)$/i.test(cs.getPropertyValue('--vz-iso-tokens').trim());
+    const out = { ...pal, tones: { ...pal.tones } };
+    let touched = false;
+    for (const key of Object.keys(TOKEN_TONES)) {
+      const hex = tok(`--vz-iso-${key}`) || (fromTokens ? tok(TOKEN_TONES[key]) : '');
+      if (hex) { out.tones[key] = makeCustomTone(hex, out); touched = true; }
+    }
+    if (fromTokens) {
+      const map = {
+        stageBg: '--vz-surface', gridStroke: '--vz-line', ink: '--vz-ink', inkSoft: '--vz-ink2', edgeInk: '--vz-ink',
+        pillBg: '--vz-surface-2', pillStroke: '--vz-ink', loadOk: '--vz-ok', loadWarn: '--vz-warn', loadBad: '--vz-bad',
+      };
+      for (const [k, t] of Object.entries(map)) {
+        const hex = tok(t);
+        if (hex) { out[k] = hex; touched = true; }
+      }
+    }
+    return touched ? out : pal;
+  }
+
+  function getThemePalette(host) {
+    return applyTokenPalette(basePalette(), host);
+  }
+
+  function basePalette() {
     const theme = (typeof VZ !== 'undefined' && typeof VZ.theme === 'function') ? VZ.theme() : 'light';
     if (theme === 'dark') {
       return {
@@ -286,21 +427,183 @@
     };
   }
 
-  function measureText(str, fontSize = 11.5, mono = false) {
-    const s = String(str || '');
-    if (mono) return s.length * fontSize * 0.62;
+  // ---------- Text measuring: real canvas metrics first, heuristic fallback ----------
+  const nfc = s => {
+    const t = String(s ?? '');
+    try { return t.normalize('NFC'); } catch { return t; }
+  };
+  let measureCtx; // undefined = not probed yet, null = no canvas available
+  const measureCache = new Map();
+  const fontCache = {};
+
+  function getMeasureCtx() {
+    if (measureCtx !== undefined) return measureCtx;
+    measureCtx = null;
+    try {
+      if (typeof document !== 'undefined' && typeof document.createElement === 'function') {
+        const cv = document.createElement('canvas');
+        const cx = cv && typeof cv.getContext === 'function' ? cv.getContext('2d') : null;
+        if (cx && typeof cx.measureText === 'function') measureCtx = cx;
+      }
+    } catch { measureCtx = null; }
+    return measureCtx;
+  }
+
+  // The label fonts are CSS variables, which a canvas cannot resolve by itself.
+  function fontFamily(mono) {
+    const key = mono ? 'mono' : 'sans';
+    if (fontCache[key]) return fontCache[key];
+    let fam = '';
+    try {
+      fam = getComputedStyle(document.documentElement).getPropertyValue(mono ? '--vz-mono' : '--vz-sans').trim();
+    } catch {}
+    fontCache[key] = fam || (mono ? 'ui-monospace, Menlo, Consolas, monospace' : 'system-ui, -apple-system, "Segoe UI", sans-serif');
+    return fontCache[key];
+  }
+
+  function heuristicWidth(s, fontSize, mono) {
     let units = 0;
-    for (let i = 0; i < s.length; i++) {
-      const ch = s[i];
-      if ('ilI1|.,:;!\'` '.includes(ch)) units += 0.36;
+    for (const ch of s) {
+      const cp = ch.codePointAt(0);
+      if (cp >= 0x300 && cp <= 0x36f) continue; // combining marks add no advance
+      if (mono) { units += 0.62; continue; }
+      if (cp >= 0x2e80 && cp < 0xd800) units += 1.0; // CJK
+      else if (cp >= 0x1f000 || (cp >= 0x2600 && cp <= 0x27bf)) units += 1.15; // emoji
+      else if ('ilI1|.,:;!\'` '.includes(ch)) units += 0.36;
       else if ('MWQO@#%&'.includes(ch)) units += 0.82;
-      else if (ch >= 'A' && ch <= 'Z') units += 0.67;
+      else if ((ch >= 'A' && ch <= 'Z') || (ch !== ch.toLowerCase() && ch === ch.toUpperCase())) units += 0.67;
       else units += 0.56;
     }
     return units * fontSize;
   }
 
+  // spacing = extra letter-spacing in px per character
+  function measureText(str, fontSize = 11.5, mono = false, weight = 600, spacing = 0) {
+    const s = nfc(str);
+    if (!s) return 0;
+    const extra = spacing ? spacing * [...s].length : 0;
+    const cx = getMeasureCtx();
+    if (cx) {
+      const key = `${mono ? 'm' : 's'}|${weight}|${fontSize}|${s}`;
+      let w = measureCache.get(key);
+      if (w === undefined) {
+        try {
+          cx.font = `${weight} ${fontSize}px ${fontFamily(mono)}`;
+          w = cx.measureText(s).width;
+        } catch { w = NaN; }
+        if (!Number.isFinite(w)) w = heuristicWidth(s, fontSize, mono);
+        measureCache.set(key, w);
+      }
+      return w + extra;
+    }
+    return heuristicWidth(s, fontSize, mono) + extra;
+  }
+
+  function ellipsize(str, maxW, fontSize, mono, weight) {
+    let s = nfc(str).trimEnd();
+    if (measureText(s, fontSize, mono, weight) <= maxW) return s;
+    const chars = [...s];
+    while (chars.length > 1) {
+      chars.pop();
+      const cand = `${chars.join('').trimEnd()}…`;
+      if (measureText(cand, fontSize, mono, weight) <= maxW) return cand;
+    }
+    return '…';
+  }
+
+  // Wrap a label to at most maxLines lines of maxW pixels; the last line ends with an ellipsis when text is cut.
+  function wrapLabel(text, maxW, fontSize = 12, mono = false, weight = 600, maxLines = 2) {
+    const s = nfc(text).replace(/\s+/g, ' ').trim();
+    const w = t => measureText(t, fontSize, mono, weight);
+    if (!s || w(s) <= maxW) return { lines: [s], truncated: false };
+    const items = [];
+    s.split(' ').forEach((word, wi) => {
+      if (w(word) <= maxW) { items.push({ t: word, sep: wi ? ' ' : '' }); return; }
+      let chunk = '';
+      let first = true;
+      for (const ch of word) {
+        if (chunk && w(chunk + ch) > maxW) {
+          items.push({ t: chunk, sep: first ? (wi ? ' ' : '') : '' });
+          first = false;
+          chunk = '';
+        }
+        chunk += ch;
+      }
+      if (chunk) items.push({ t: chunk, sep: first ? (wi ? ' ' : '') : '' });
+    });
+    const lines = [];
+    let cur = '';
+    let i = 0;
+    for (; i < items.length; i++) {
+      const it = items[i];
+      const cand = cur ? cur + it.sep + it.t : it.t;
+      if (w(cand) <= maxW) { cur = cand; continue; }
+      if (lines.length + 1 >= maxLines) break;
+      lines.push(cur);
+      cur = it.t;
+    }
+    let truncated = false;
+    if (i < items.length) {
+      let rest = cur;
+      for (let j = i; j < items.length; j++) rest += items[j].sep + items[j].t;
+      cur = ellipsize(rest, maxW, fontSize, mono, weight);
+      truncated = true;
+    }
+    lines.push(cur);
+    return { lines, truncated };
+  }
+
   // ---------- Shared DSL Parser (Strict Contract) ----------
+  const DSL_KEYWORDS = ['step', 'explain', 'tip', 'change', 'kpi', 'note', 'group', 'node', 'remove'];
+  const NODE_ATTRS = ['tone', 'load', 'badge', 'sub', 'count', 'icon', 'shape', 'color', 'src', 'z'];
+  const GROUP_ATTRS = ['tone', 'color', 'z'];
+  const EDGE_FLAG_WORDS = [
+    'request', 'response', 'write', 'failed', 'handshake', 'req', 'res', 'back', 'reply', 'fail', 'err', 'error',
+    'mutation', 'hs', 'sync', 'dashed', 'dash', 'both', 'bi', 'solid', 'curve',
+    'accent', 'info', 'ok', 'warn', 'bad', 'idea', 'muted',
+  ];
+  const KNOWN_KINDS = new Set([
+    'crowd', 'users', 'user', 'cluster', 'k8s', 'nodes', 'fleet',
+    'db', 'database', 'postgres', 'mysql', 'sql', 'vector',
+    'laptop', 'client', 'web', 'browser', 'phone', 'mobile', 'app',
+    'gateway', 'lb', 'loadbalancer', 'proxy', 'ingress', 'router',
+    'server', 'vm', 'host', 'compute', 'service', 'api', 'microservice', 'worker', 'fn',
+    'cart', 'orders', 'shop', 'commerce', 'card', 'payments', 'billing', 'stripe', 'wallet',
+    'cache', 'redis', 'kv', 'memcached', 'queue', 'kafka', 'mq', 'broker', 'bus', 'stream',
+    'cdn', 'dns', 'edge', 'globe', 'cloud', 'shield', 'auth', 'waf', 'firewall', 'security', 'iam',
+    'llm', 'ai', 'model', 'gpu', 'agent', 'bucket', 'storage', 's3', 'blob', 'disk',
+    'custom', 'image',
+  ]);
+
+  function editDistance(a, b) {
+    const m = a.length;
+    const n = b.length;
+    if (!m) return n;
+    if (!n) return m;
+    let prev = Array.from({ length: n + 1 }, (_, j) => j);
+    for (let i = 1; i <= m; i++) {
+      const row = [i];
+      for (let j = 1; j <= n; j++) {
+        row[j] = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      }
+      prev = row;
+    }
+    return prev[n];
+  }
+
+  // Closest candidate within a small edit distance, or ''.
+  function suggest(word, candidates) {
+    const w = String(word || '').toLowerCase();
+    if (!w) return '';
+    let best = '';
+    let bestD = Infinity;
+    for (const c of candidates) {
+      const d = editDistance(w, String(c).toLowerCase());
+      if (d < bestD) { bestD = d; best = String(c); }
+    }
+    return bestD <= Math.max(1, Math.min(3, Math.floor(w.length / 3))) ? best : '';
+  }
+
   function makeStep(title = '', badge = '') {
     return {
       title,
@@ -313,6 +616,8 @@
       groups: [],
       nodes: [],
       edges: [],
+      inherit: false,
+      autoChanges: false,
     };
   }
 
@@ -330,13 +635,158 @@
     return m ? (m[1] ?? m[2] ?? m[3] ?? '') : '';
   }
 
+  // Replace quoted strings by placeholders so structural regexes cannot see inside them.
+  function maskQuotes(s) {
+    const store = [];
+    const masked = String(s).replace(/"[^"]*"|'[^']*'/g, q => {
+      store.push(q);
+      return `\u0000${store.length - 1}\u0000`;
+    });
+    return { masked, restore: t => t.replace(/\u0000(\d+)\u0000/g, (_m, i) => store[+i]) };
+  }
+
+  // via=x,y;x,y[,z]  ->  [[x, y, z|null], ...]
+  function parseViaPoints(raw) {
+    const pts = [];
+    const bad = [];
+    for (const part of String(raw || '').split(';')) {
+      const p = part.trim();
+      if (!p) continue;
+      const m = p.match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)(?:\s*,\s*(-?\d+(?:\.\d+)?))?$/);
+      if (m) pts.push([+m[1], +m[2], m[3] !== undefined ? +m[3] : null]);
+      else bad.push(p);
+    }
+    return { pts, bad };
+  }
+
+  const NODE_DIFF_FIELDS = ['kind', 'label', 'sub', 'tone', 'load', 'badge', 'count', 'icon', 'shape', 'color', 'src'];
+  const EDGE_DIFF_FIELDS = ['label', 'type', 'tone', 'dashed', 'both', 'curve'];
+  const GROUP_DIFF_FIELDS = ['label', 'x1', 'y1', 'x2', 'y2', 'z', 'tone', 'color'];
+  const edgeKey = e => `${e.from}>${e.to}`;
+  const viaKey = e => JSON.stringify(e.via || []);
+
+  // Structural difference between two resolved steps (by node/group id and edge from>to).
+  function diffSteps(a, b) {
+    const out = {
+      nodes: { added: [], removed: [], changed: [], moved: [], detail: {} },
+      edges: { added: [], removed: [], changed: [], detail: {} },
+      groups: { added: [], removed: [], changed: [], detail: {} },
+      empty: true,
+    };
+    const A = a || makeStep();
+    const B = b || makeStep();
+    const an = new Map(A.nodes.map(n => [n.id, n]));
+    const bn = new Map(B.nodes.map(n => [n.id, n]));
+    for (const n of B.nodes) {
+      const o = an.get(n.id);
+      if (!o) { out.nodes.added.push(n.id); continue; }
+      const det = [];
+      for (const f of NODE_DIFF_FIELDS) {
+        if ((o[f] ?? '') !== (n[f] ?? '')) {
+          if (f === 'load') det.push(`load ${o.load ?? 'none'}${o.load !== null && o.load !== undefined ? '%' : ''} -> ${n.load ?? 'none'}${n.load !== null && n.load !== undefined ? '%' : ''}`);
+          else if (f === 'label') det.push(`renamed from "${o.label}"`);
+          else det.push(`${f} ${o[f] || 'none'} -> ${n[f] || 'none'}`);
+        }
+      }
+      const moved = o.x !== n.x || o.y !== n.y || (o.z || 0) !== (n.z || 0);
+      if (moved) {
+        const fmt = q => `${q.x},${q.y}${q.z ? `,${q.z}` : ''}`;
+        det.push(`moved ${fmt(o)} -> ${fmt(n)}`);
+        out.nodes.moved.push(n.id);
+      }
+      if (det.length) { out.nodes.changed.push(n.id); out.nodes.detail[n.id] = det; }
+    }
+    for (const n of A.nodes) if (!bn.has(n.id)) out.nodes.removed.push(n.id);
+
+    const mapEdges = list => {
+      const seen = new Map();
+      const m = new Map();
+      for (const e of list) {
+        const k = edgeKey(e);
+        const c = seen.get(k) || 0;
+        seen.set(k, c + 1);
+        m.set(`${k}#${c}`, e);
+      }
+      return m;
+    };
+    const ae = mapEdges(A.edges);
+    const be = mapEdges(B.edges);
+    for (const [k, e] of be) {
+      const o = ae.get(k);
+      if (!o) { out.edges.added.push({ from: e.from, to: e.to }); continue; }
+      const det = [];
+      for (const f of EDGE_DIFF_FIELDS) {
+        if ((o[f] ?? '') !== (e[f] ?? '')) det.push(f === 'label' ? `label "${o.label}" -> "${e.label}"` : `${f} ${o[f] || 'none'} -> ${e[f] || 'none'}`);
+      }
+      if (viaKey(o) !== viaKey(e)) det.push('rerouted');
+      if (det.length) { out.edges.changed.push({ from: e.from, to: e.to }); out.edges.detail[k] = det; }
+    }
+    for (const [k, e] of ae) if (!be.has(k)) out.edges.removed.push({ from: e.from, to: e.to });
+
+    const ag = new Map(A.groups.map(g => [g.id, g]));
+    const bg = new Map(B.groups.map(g => [g.id, g]));
+    for (const g of B.groups) {
+      const o = ag.get(g.id);
+      if (!o) { out.groups.added.push(g.id); continue; }
+      const det = [];
+      for (const f of GROUP_DIFF_FIELDS) {
+        if ((o[f] ?? '') !== (g[f] ?? '')) det.push(f === 'label' ? `renamed from "${o.label}"` : `${f} ${o[f] || 'none'} -> ${g[f] || 'none'}`);
+      }
+      if (det.length) { out.groups.changed.push(g.id); out.groups.detail[g.id] = det; }
+    }
+    for (const g of A.groups) if (!bg.has(g.id)) out.groups.removed.push(g.id);
+
+    out.empty = !(out.nodes.added.length || out.nodes.removed.length || out.nodes.changed.length
+      || out.edges.added.length || out.edges.removed.length || out.edges.changed.length
+      || out.groups.added.length || out.groups.removed.length || out.groups.changed.length);
+    return out;
+  }
+
+  // Human readable +/-/~ lines for what an inheriting step added, removed or changed.
+  function describeDiff(diff, prev, next) {
+    const label = id => (next.nodes.find(n => n.id === id) || prev.nodes.find(n => n.id === id) || { label: id }).label;
+    const lines = [];
+    for (const id of diff.nodes.added) lines.push({ op: '+', text: `Added ${label(id)}` });
+    for (const g of diff.groups.added) lines.push({ op: '+', text: `Added group ${(next.groups.find(x => x.id === g) || { label: g }).label}` });
+    for (const e of diff.edges.added) lines.push({ op: '+', text: `New flow ${label(e.from)} -> ${label(e.to)}` });
+    for (const id of diff.nodes.removed) lines.push({ op: '-', text: `Removed ${label(id)}` });
+    for (const g of diff.groups.removed) lines.push({ op: '-', text: `Removed group ${(prev.groups.find(x => x.id === g) || { label: g }).label}` });
+    for (const e of diff.edges.removed) lines.push({ op: '-', text: `Removed flow ${label(e.from)} -> ${label(e.to)}` });
+    for (const id of diff.nodes.changed) lines.push({ op: '~', text: `${label(id)}: ${diff.nodes.detail[id].join('; ')}` });
+    for (const g of diff.groups.changed) lines.push({ op: '~', text: `Group ${(next.groups.find(x => x.id === g) || { label: g }).label}: ${diff.groups.detail[g].join('; ')}` });
+    const seenEdge = new Set();
+    for (const e of diff.edges.changed) {
+      const k = edgeKey(e);
+      if (seenEdge.has(k)) continue;
+      seenEdge.add(k);
+      const det = Object.entries(diff.edges.detail).filter(([key]) => key.startsWith(`${k}#`)).map(([, d]) => d.join('; ')).join('; ');
+      lines.push({ op: '~', text: `Flow ${label(e.from)} -> ${label(e.to)}: ${det}` });
+    }
+    const MAX = 12;
+    if (lines.length > MAX) {
+      const extra = lines.length - (MAX - 1);
+      return lines.slice(0, MAX - 1).concat({ op: '~', text: `...and ${extra} more changes` });
+    }
+    return lines;
+  }
+
+  const fmtWarning = w => `line ${w.line}: ${w.text}: ${w.reason}${w.hint ? ` (did you mean ${w.hint}?)` : ''}`;
+
   function parseIsoDSL(raw) {
-    const text = (typeof VZ !== 'undefined' && typeof VZ.dedent === 'function')
+    const text = nfc((typeof VZ !== 'undefined' && typeof VZ.dedent === 'function')
       ? VZ.dedent(raw || '')
-      : String(raw || '');
+      : String(raw || ''));
     const steps = [];
+    const warnings = [];
     let cur = null;
     let curExplicit = false;
+    let lineNo = 0;
+    let lineText = '';
+
+    const warn = (reason, hint = '', line = lineNo, src = lineText) => {
+      warnings.push({ line, text: src.length > 90 ? `${src.slice(0, 87)}...` : src, reason, hint: hint || '' });
+    };
+    const quoteList = list => list.map(x => `'${x}'`).join(', ');
 
     const ensureStep = () => {
       if (!cur) {
@@ -346,43 +796,128 @@
       return cur;
     };
 
-    for (const lineRaw of text.split('\n')) {
-      const line = lineRaw.trim();
+    // Resolve per-step leftovers: dangling edges, auto change lines, internal bookkeeping.
+    const finishStep = st => {
+      if (!st || st._done) return;
+      st._done = true;
+      const ids = new Set(st.nodes.map(n => n.id));
+      for (const e of st.edges) {
+        if (e.inherited) continue;
+        for (const end of [e.from, e.to]) {
+          if (!ids.has(end)) warn(`edge refers to unknown node '${end}'`, suggest(end, [...ids]) ? `'${suggest(end, [...ids])}'` : '', e.line, e.src);
+        }
+      }
+      if (st.inherit && st._prev) {
+        st.diff = diffSteps(st._prev, st);
+        if (!st._ownChanges) {
+          st.changes = describeDiff(st.diff, st._prev, st);
+          st.autoChanges = st.changes.length > 0;
+        }
+      }
+      delete st._inh;
+      delete st._prev;
+      delete st._ownChanges;
+      delete st._done;
+    };
+
+    const adopt = (st, prev) => {
+      st.inherit = true;
+      st._prev = prev;
+      st._inh = new Set();
+      const own = { kpis: st.kpis, notes: st.notes };
+      const mark = list => list.map(o => {
+        const c = { ...o, inherited: true };
+        if (o.via) c.via = o.via.map(p => p.slice());
+        if (o.lines) c.lines = o.lines.slice();
+        st._inh.add(c);
+        return c;
+      });
+      st.nodes = mark(prev.nodes);
+      st.edges = mark(prev.edges);
+      st.groups = mark(prev.groups);
+      st.kpis = mark(prev.kpis);
+      st.notes = mark(prev.notes);
+      for (const k of own.kpis) upsertKpi(st, k);
+      for (const nt of own.notes) upsertNote(st, nt);
+    };
+
+    function upsertKpi(st, k) {
+      const i = st.inherit ? st.kpis.findIndex(x => x.label === k.label) : -1;
+      if (i >= 0) st.kpis[i] = k; else st.kpis.push(k);
+    }
+    function upsertNote(st, nt) {
+      const i = st.inherit ? st.notes.findIndex(x => x.title === nt.title) : -1;
+      if (i >= 0) st.notes[i] = nt; else st.notes.push(nt);
+    }
+
+    const openStep = (title, badge, inherit) => {
+      const reuse = cur && !curExplicit && !cur.nodes.length && !cur.edges.length;
+      let st;
+      let prev = null;
+      if (reuse) {
+        st = cur;
+        prev = steps.length > 1 ? steps[steps.length - 2] : null;
+        st.title = title;
+        st.badge = badge;
+      } else {
+        if (cur) finishStep(cur);
+        prev = cur;
+        st = makeStep(title, badge);
+        steps.push(st);
+        cur = st;
+      }
+      curExplicit = true;
+      if (inherit) {
+        if (prev) adopt(st, prev);
+        else warn('inherit has no previous step to start from; the keyword is ignored');
+      }
+      return st;
+    };
+
+    const stepFlags = rest => {
+      let inherit = false;
+      const out = rest.replace(/(?:^|\s)inherit(?:=(?:true|1|yes))?(?=\s|$)/i, () => { inherit = true; return ' '; });
+      return { inherit, rest: out };
+    };
+
+    const checkAttrs = (rest, allowed) => {
+      const { masked } = maskQuotes(rest);
+      const re = /(?:^|\s)([A-Za-z][\w-]*)=/g;
+      let am;
+      while ((am = re.exec(masked))) {
+        const key = am[1].toLowerCase();
+        if (!allowed.includes(key)) {
+          const hint = suggest(key, allowed);
+          warn(`unknown attribute '${key}='`, hint ? `'${hint}='` : '');
+        }
+      }
+    };
+
+    const srcLines = text.split('\n');
+    for (let li = 0; li < srcLines.length; li++) {
+      lineNo = li + 1;
+      const line = srcLines[li].trim();
+      lineText = line;
       if (!line || line.startsWith('#') || line.startsWith('//')) continue;
       let m;
 
-      // step "Title" [badge=PROBLEM|TECHNIQUE|SOLUTION]
+      // step "Title" [badge=PROBLEM|TECHNIQUE|SOLUTION] [inherit]
       if ((m = line.match(/^step\s+"([^"]*)"(.*)$/i))) {
-        const rest = m[2] || '';
-        const bm = rest.match(/badge=(?:"([^"]*)"|([\w-]+))/i);
+        const sf = stepFlags(m[2] || '');
+        const bm = sf.rest.match(/badge=(?:"([^"]*)"|([\w-]+))/i);
         const badge = (bm ? (bm[1] || bm[2] || '') : '').toUpperCase();
-        if (cur && !curExplicit && !cur.nodes.length && !cur.edges.length) {
-          cur.title = m[1].trim();
-          cur.badge = badge;
-          curExplicit = true;
-        } else {
-          cur = makeStep(m[1].trim(), badge);
-          curExplicit = true;
-          steps.push(cur);
-        }
+        openStep(m[1].trim(), badge, sf.inherit);
         continue;
       }
       if ((m = line.match(/^step\s+(.+)$/i))) {
-        let rest = m[1].trim();
+        const sf = stepFlags(m[1].trim());
+        let rest = sf.rest.trim();
         let badge = '';
         rest = rest.replace(/\s*badge=(?:"([^"]*)"|([\w-]+))/i, (_all, q, b) => {
           badge = (q || b || '').toUpperCase();
           return '';
         }).trim();
-        if (cur && !curExplicit && !cur.nodes.length && !cur.edges.length) {
-          cur.title = unquote(rest);
-          cur.badge = badge;
-          curExplicit = true;
-        } else {
-          cur = makeStep(unquote(rest), badge);
-          curExplicit = true;
-          steps.push(cur);
-        }
+        openStep(unquote(rest), badge, sf.inherit);
         continue;
       }
 
@@ -405,6 +940,7 @@
       // change +|-|~ Text
       if ((m = line.match(/^change\s+([+\-~])\s*(.+)$/i))) {
         const st = ensureStep();
+        st._ownChanges = true;
         st.changes.push({ op: m[1], text: unquote(m[2]) });
         continue;
       }
@@ -413,7 +949,11 @@
       if ((m = line.match(/^kpi\s+"([^"]+)"\s+(?:"([^"]+)"|(\S+))(?:\s+(?:tone=)?([\w-]+))?$/i))) {
         const st = ensureStep();
         const rawTone = (m[4] || '').toLowerCase();
-        st.kpis.push({
+        if (rawTone && !TONE_KEYS.has(rawTone)) {
+          const h = suggest(rawTone, [...TONE_KEYS]);
+          warn(`unknown tone '${rawTone}' (valid: ${[...TONE_KEYS].join(', ')})`, h ? `'${h}'` : '');
+        }
+        upsertKpi(st, {
           label: m[1].trim(),
           value: (m[2] !== undefined ? m[2] : m[3]).trim(),
           tone: TONE_KEYS.has(rawTone) ? rawTone : '',
@@ -426,51 +966,130 @@
         const st = ensureStep();
         const body = (m[2] !== undefined ? m[2] : m[3] || '').trim();
         const lines = body.split('|').map(s => s.trim()).filter(Boolean);
-        st.notes.push({ title: m[1].trim(), lines });
+        upsertNote(st, { title: m[1].trim(), lines });
         continue;
       }
 
-      // group id "Label" x1,y1..x2,y2 [tone=info] [color="#hex"]
+      // remove <id> | remove node <id> | remove group <id> | remove a -> b | remove kpi "LABEL" | remove note "TITLE"
+      if (/^remove(?:\s|$)/i.test(line)) {
+        const st = ensureStep();
+        let rm;
+        if ((rm = line.match(/^remove\s+([\w-]+)\s*(->|-->|<->)\s*([\w-]+)\s*$/i))) {
+          const [, a, op, b] = rm;
+          const before = st.edges.length;
+          st.edges = st.edges.filter(e => !((e.from === a && e.to === b) || (op === '<->' && e.from === b && e.to === a)));
+          if (st.edges.length === before) warn(`there is no edge ${a} -> ${b} to remove`);
+        } else if ((rm = line.match(/^remove\s+(kpi|note)\s+"([^"]+)"\s*$/i))) {
+          const kind = rm[1].toLowerCase() === 'kpi' ? 'kpis' : 'notes';
+          const key = kind === 'kpis' ? 'label' : 'title';
+          const before = st[kind].length;
+          st[kind] = st[kind].filter(x => x[key] !== rm[2]);
+          if (st[kind].length === before) warn(`there is no ${rm[1].toLowerCase()} named "${rm[2]}" to remove`);
+        } else if ((rm = line.match(/^remove\s+(?:(node|group)\s+)?([\w-]+)\s*$/i))) {
+          const which = (rm[1] || '').toLowerCase();
+          const id = rm[2];
+          const hasNode = st.nodes.some(n => n.id === id);
+          const hasGroup = st.groups.some(g => g.id === id);
+          if ((which === 'node' || !which) && hasNode) {
+            st.nodes = st.nodes.filter(n => n.id !== id);
+            st.edges = st.edges.filter(e => e.from !== id && e.to !== id);
+          } else if ((which === 'group' || !which) && hasGroup) {
+            st.groups = st.groups.filter(g => g.id !== id);
+          } else {
+            const pool = which === 'group' ? st.groups.map(g => g.id)
+              : which === 'node' ? st.nodes.map(n => n.id)
+              : [...st.nodes.map(n => n.id), ...st.groups.map(g => g.id)];
+            const h = suggest(id, pool);
+            warn(`nothing named '${id}' to remove in this step`, h ? `'${h}'` : '');
+          }
+        } else {
+          warn('malformed remove; expected: remove <id> | remove a -> b | remove group <id> | remove kpi "LABEL"');
+        }
+        continue;
+      }
+
+      // group id "Label" x1,y1..x2,y2 [tone=info] [color="#hex"] [z=1]
       if ((m = line.match(/^group\s+([\w-]+)\s+"([^"]+)"\s+(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)\.\.(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)(.*)$/i))) {
         const st = ensureStep();
         const rest = m[7] || '';
-        const rawTone = (extractAttr(rest, 'tone') || 'info').toLowerCase();
-        const color = normalizeHex(extractAttr(rest, 'color'));
-        st.groups.push({
+        checkAttrs(rest, GROUP_ATTRS);
+        const toneRaw = extractAttr(rest, 'tone').toLowerCase();
+        if (toneRaw && !TONE_KEYS.has(toneRaw)) {
+          const h = suggest(toneRaw, [...TONE_KEYS]);
+          warn(`unknown tone '${toneRaw}' (valid: ${[...TONE_KEYS].join(', ')})`, h ? `'${h}'` : '');
+        }
+        const rawTone = toneRaw || 'info';
+        const colorRaw = extractAttr(rest, 'color');
+        const color = normalizeHex(colorRaw);
+        if (colorRaw && !color) warn(`color '${colorRaw}' must be #rgb or #rrggbb`);
+        const zRaw = extractAttr(rest, 'z');
+        const z = zRaw === '' ? 0 : parseFloat(zRaw);
+        if (zRaw !== '' && !Number.isFinite(z)) warn(`z '${zRaw}' must be a number of floors`);
+        const grp = {
           id: m[1],
           label: m[2],
           x1: +m[3],
           y1: +m[4],
           x2: +m[5],
           y2: +m[6],
+          z: Number.isFinite(z) ? z : 0,
           tone: TONE_KEYS.has(rawTone) ? rawTone : 'info',
           color,
-        });
+          line: lineNo,
+          src: line,
+        };
+        const gi = st.groups.findIndex(g => g.id === grp.id);
+        if (gi >= 0) {
+          if (!st.inherit || !st._inh.has(st.groups[gi])) warn(`duplicate group id '${grp.id}'; the later declaration wins`);
+          st.groups[gi] = grp;
+        } else {
+          st.groups.push(grp);
+        }
         continue;
       }
 
-      // node id [kind] "Label" at x,y [tone=...] [load=80%] [badge="..."] [sub="..."] [count=10] [icon="..."] [shape=...] [color="#hex"]
-      if ((m = line.match(/^node\s+([\w-]+)(?:\s+\[([\w-]+)\])?\s+"([^"]+)"\s+(?:at|@)\s*(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)(.*)$/i))) {
+      // node id [kind] "Label" at x,y[,z] [tone=...] [load=80%] [badge="..."] [sub="..."] [count=10] [icon="..."] [shape=...] [color="#hex"] [src="..."]
+      if ((m = line.match(/^node\s+([\w-]+)(?:\s+\[([\w-]+)\])?\s+"([^"]+)"\s+(?:at|@)\s*(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)(?:,(-?\d+(?:\.\d+)?))?(.*)$/i))) {
         const st = ensureStep();
-        const rest = m[6] || '';
-        const rawTone = (extractAttr(rest, 'tone') || 'accent').toLowerCase();
+        const rest = m[7] || '';
+        checkAttrs(rest, NODE_ATTRS);
+        const toneRaw = extractAttr(rest, 'tone').toLowerCase();
+        if (toneRaw && !TONE_KEYS.has(toneRaw)) {
+          const h = suggest(toneRaw, [...TONE_KEYS]);
+          warn(`unknown tone '${toneRaw}' (valid: ${[...TONE_KEYS].join(', ')})`, h ? `'${h}'` : '');
+        }
+        const rawTone = toneRaw || 'accent';
         const sub = extractAttr(rest, 'sub');
         const badge = extractAttr(rest, 'badge');
         const icon = extractAttr(rest, 'icon');
+        const src = extractAttr(rest, 'src');
         const rawShape = extractAttr(rest, 'shape').toLowerCase();
+        if (rawShape && !SHAPE_KEYS.has(rawShape)) {
+          const h = suggest(rawShape, [...SHAPE_KEYS]);
+          warn(`unknown shape '${rawShape}' (valid: ${[...SHAPE_KEYS].join(', ')})`, h ? `'${h}'` : '');
+        }
         const shape = SHAPE_KEYS.has(rawShape) ? rawShape : '';
-        const color = normalizeHex(extractAttr(rest, 'color'));
+        const colorRaw = extractAttr(rest, 'color');
+        const color = normalizeHex(colorRaw);
+        if (colorRaw && !color) warn(`color '${colorRaw}' must be #rgb or #rrggbb`);
         const lm = rest.match(/\bload=(\d+(?:\.\d+)?)%?/i);
         const load = lm ? clamp(Math.round(+lm[1]), 0, 100) : null;
         const cm = rest.match(/\bcount=(\d+)/i);
         const count = cm ? Math.max(1, parseInt(cm[1], 10)) : null;
+        const zAttr = extractAttr(rest, 'z');
+        let z = m[6] !== undefined ? +m[6] : 0;
+        if (zAttr !== '') {
+          const zv = parseFloat(zAttr);
+          if (Number.isFinite(zv)) z = zv; else warn(`z '${zAttr}' must be a number of floors`);
+        }
 
-        st.nodes.push({
+        const node = {
           id: m[1],
           kind: (m[2] || 'service').toLowerCase(),
           label: m[3],
           x: +m[4],
           y: +m[5],
+          z,
           sub,
           tone: TONE_KEYS.has(rawTone) ? rawTone : 'accent',
           load,
@@ -479,64 +1098,135 @@
           icon,
           shape,
           color,
-        });
+          src,
+          line: lineNo,
+          src_line: line,
+        };
+        const ni = st.nodes.findIndex(n => n.id === node.id);
+        if (ni >= 0) {
+          if (!st.inherit || !st._inh.has(st.nodes[ni])) warn(`duplicate node id '${node.id}'; the later declaration wins`);
+          st.nodes[ni] = node;
+        } else {
+          st.nodes.push(node);
+        }
         continue;
       }
 
-      // from -> to [: "Label"] [(request|response|write|failed|handshake, tone, dashed)]
-      if ((m = line.match(/^([\w-]+)\s*(->|-->|<->)\s*([\w-]+)(?:\s*:\s*(?:"([^"]*)"|([^()]+?)))?(?:\s*\(([^)]*)\))?$/))) {
+      // from -> to [: "Label"] [(request|response|write|failed|handshake, tone, dashed, curve)] [via=x,y;x,y] [curve]
+      if (/^[\w-]+\s*(?:->|-->|<->)/.test(line)) {
         const st = ensureStep();
-        const flags = (m[6] || '').split(/[\s,]+/).map(s => s.trim().toLowerCase()).filter(Boolean);
-        let explicitType = '';
-        let explicitTone = '';
-        let dashed = m[2] === '-->';
-        let both = m[2] === '<->';
+        const mq = maskQuotes(line);
+        let work = mq.masked;
+        let viaRaw = '';
+        let curve = false;
+        work = work.replace(/(?:^|\s)via=(\S+)/i, (_all, v) => { viaRaw = unquote(mq.restore(v)); return ' '; });
+        for (;;) {
+          const t = work.replace(/\s+curve(?:=(?:true|1|yes))?\s*$/i, () => { curve = true; return ''; });
+          if (t === work) break;
+          work = t;
+        }
+        const clean = mq.restore(work).replace(/\s{2,}/g, ' ').trim();
 
-        for (const fl of flags) {
-          const kv = fl.match(/^(type|tone)=([\w-]+)$/);
-          if (kv) {
-            if (kv[1] === 'type' && PACKET_ALIASES[kv[2]]) explicitType = PACKET_ALIASES[kv[2]];
-            if (kv[1] === 'tone' && TONE_KEYS.has(kv[2])) explicitTone = kv[2];
-            continue;
+        if ((m = clean.match(/^([\w-]+)\s*(->|-->|<->)\s*([\w-]+)(?:\s*:\s*(?:"([^"]*)"|([^()]+?)))?(?:\s*\(([^)]*)\))?$/))) {
+          const flags = (m[6] || '').split(/[\s,]+/).map(s => s.trim().toLowerCase()).filter(Boolean);
+          let explicitType = '';
+          let explicitTone = '';
+          let dashed = m[2] === '-->';
+          let both = m[2] === '<->';
+
+          for (const fl of flags) {
+            const kv = fl.match(/^(type|tone)=([\w-]+)$/);
+            if (kv) {
+              if (kv[1] === 'type' && PACKET_ALIASES[kv[2]]) explicitType = PACKET_ALIASES[kv[2]];
+              else if (kv[1] === 'tone' && TONE_KEYS.has(kv[2])) explicitTone = kv[2];
+              else warn(`unknown ${kv[1]} '${kv[2]}'`, suggest(kv[2], kv[1] === 'type' ? Object.keys(PACKET_ALIASES) : [...TONE_KEYS]) ? `'${suggest(kv[2], kv[1] === 'type' ? Object.keys(PACKET_ALIASES) : [...TONE_KEYS])}'` : '');
+              continue;
+            }
+            if (fl === 'dashed' || fl === 'dash') { dashed = true; continue; }
+            if (fl === 'both' || fl === 'bi') { both = true; continue; }
+            if (fl === 'curve') { curve = true; continue; }
+            if (fl === 'solid') continue;
+            if (PACKET_ALIASES[fl]) { if (!explicitType) explicitType = PACKET_ALIASES[fl]; continue; }
+            if (TONE_KEYS.has(fl)) { if (!explicitTone) explicitTone = fl; continue; }
+            const h = suggest(fl, EDGE_FLAG_WORDS);
+            warn(`unknown edge flag '${fl}'`, h ? `'${h}'` : '');
           }
-          if (fl === 'dashed' || fl === 'dash') { dashed = true; continue; }
-          if (fl === 'both' || fl === 'bi') { both = true; continue; }
-          if (PACKET_ALIASES[fl] && !explicitType) { explicitType = PACKET_ALIASES[fl]; continue; }
-          if (TONE_KEYS.has(fl) && !explicitTone) { explicitTone = fl; continue; }
-        }
 
-        let type = explicitType;
-        if (!type) {
-          if (explicitTone === 'bad') type = 'failed';
-          else if (explicitTone === 'idea') type = 'write';
-          else if (dashed) type = 'handshake';
-          else if (explicitTone === 'ok') type = 'response';
-          else type = 'request';
-        }
-        if (type === 'handshake' && !flags.includes('solid')) dashed = true;
+          let type = explicitType;
+          if (!type) {
+            if (explicitTone === 'bad') type = 'failed';
+            else if (explicitTone === 'idea') type = 'write';
+            else if (dashed) type = 'handshake';
+            else if (explicitTone === 'ok') type = 'response';
+            else type = 'request';
+          }
+          if (type === 'handshake' && !flags.includes('solid')) dashed = true;
 
-        let tone = explicitTone;
-        if (!tone) {
-          if (type === 'response' || type === 'handshake') tone = 'ok';
-          else if (type === 'failed') tone = 'bad';
-          else if (type === 'write') tone = 'idea';
-          else tone = 'accent';
-        }
+          let tone = explicitTone;
+          if (!tone) {
+            if (type === 'response' || type === 'handshake') tone = 'ok';
+            else if (type === 'failed') tone = 'bad';
+            else if (type === 'write') tone = 'idea';
+            else tone = 'accent';
+          }
 
-        st.edges.push({
-          from: m[1],
-          to: m[3],
-          label: (m[4] !== undefined ? m[4] : (m[5] || '')).trim(),
-          type,
-          tone,
-          dashed,
-          both,
-        });
+          let via = [];
+          if (viaRaw) {
+            const vp = parseViaPoints(viaRaw);
+            via = vp.pts;
+            if (vp.bad.length) warn(`bad via point ${quoteList(vp.bad)}; expected via=x,y;x,y`);
+          }
+
+          const edge = {
+            from: m[1],
+            to: m[3],
+            label: (m[4] !== undefined ? m[4] : (m[5] || '')).trim(),
+            type,
+            tone,
+            dashed,
+            both,
+            curve,
+            via,
+            line: lineNo,
+            src: line,
+          };
+          const ei = st.inherit ? st.edges.findIndex(e => e.from === edge.from && e.to === edge.to && st._inh.has(e)) : -1;
+          if (ei >= 0) st.edges[ei] = edge; else st.edges.push(edge);
+        } else {
+          warn('malformed edge; expected: from -> to [: "label"] [(flags)] [via=x,y;x,y] [curve]');
+        }
+        continue;
+      }
+
+      // Anything else: report instead of silently dropping it.
+      const first = (line.match(/^[A-Za-z][\w-]*/) || [''])[0].toLowerCase();
+      if (first === 'node') {
+        if (!/"[^"]+"/.test(line)) warn('the label must be quoted; expected: node id [kind] "Label" at x,y');
+        else if (!/\b(?:at|@)\s*-?\d/.test(line)) warn('missing position; expected: node id [kind] "Label" at x,y[,z]');
+        else warn('malformed node; expected: node id [kind] "Label" at x,y[,z] [attr=value ...]');
+      } else if (first === 'group') {
+        warn('malformed group; expected: group id "Label" x1,y1..x2,y2 [tone=info] [z=1]');
+      } else if (first === 'kpi') {
+        warn('malformed kpi; expected: kpi "LABEL" "VALUE" [tone]');
+      } else if (first === 'note') {
+        warn('malformed note; expected: note "TITLE" : line 1 | line 2');
+      } else if (first === 'change') {
+        warn('malformed change; expected: change + text | change - text | change ~ text');
+      } else if (first === 'explain' || first === 'tip') {
+        warn(`malformed ${first}; expected: ${first} "text"`);
+      } else if (DSL_KEYWORDS.includes(first)) {
+        warn(`malformed ${first} statement`);
+      } else {
+        const h = suggest(first, DSL_KEYWORDS);
+        warn('unrecognized statement', h ? `'${h}'` : '');
       }
     }
 
+    if (cur) finishStep(cur);
+    steps.forEach(st => { delete st._done; });
+
     const s0 = steps[0];
-    return {
+    const out = {
       steps,
       groups: s0 ? s0.groups : [],
       nodes: s0 ? s0.nodes : [],
@@ -544,11 +1234,52 @@
       kpis: s0 ? s0.kpis : [],
       notes: s0 ? s0.notes : [],
     };
+    Object.defineProperty(out, 'syntaxWarnings', { value: warnings, enumerable: false });
+    out.warnings = validateIso(out);
+    return out;
+  }
+
+  // Semantic checks that depend on registries (custom kinds and icons registered after parsing still count).
+  function validateIso(parsed) {
+    const out = [...(parsed.syntaxWarnings || parsed.warnings || [])];
+    const seen = new Set();
+    for (const st of parsed.steps || []) {
+      for (const n of st.nodes) {
+        if (n.inherited) continue;
+        const key = `${n.line}:${n.id}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const src = n.src_line || `node ${n.id}`;
+        const shown = src.length > 90 ? `${src.slice(0, 87)}...` : src;
+        if (!KNOWN_KINDS.has(n.kind) && !ISO_KINDS.has(n.kind) && !ISO_ICONS.has(n.kind)) {
+          const pool = [...KNOWN_KINDS, ...ISO_KINDS.keys(), ...ISO_ICONS.keys()];
+          const h = suggest(n.kind, pool);
+          out.push({
+            line: n.line,
+            text: shown,
+            reason: `unknown kind '${n.kind}'; drawn as a plain cube (valid kinds: ${[...new Set(pool)].sort().join(', ')})`,
+            hint: h ? `'${h}'` : '',
+          });
+        }
+        if (n.kind === 'image' && !n.src) {
+          out.push({ line: n.line, text: shown, reason: 'an [image] node needs src="https://..." ; a placeholder is drawn', hint: '' });
+        } else if (n.kind === 'image' && !isSafeImageUrl(n.src)) {
+          out.push({ line: n.line, text: shown, reason: 'src must be an http(s) URL, a relative path or a data:image URI; a placeholder is drawn', hint: '' });
+        } else if (n.kind !== 'image' && n.src && !ISO_KINDS.has(n.kind)) {
+          out.push({ line: n.line, text: shown, reason: "src= is only used by [image] nodes (or custom kinds that call ctx.drawImage)", hint: '' });
+        }
+      }
+    }
+    out.sort((a, b) => a.line - b.line);
+    return out;
   }
 
   // ---------- Isometric Geometry & Tactile 2.5D Primitives ----------
   const BASE_TW = 110;
   const ZH = 36;
+  // One floor of elevation (`at x,y,z`) in grid height units; enough to clear the tallest block of the floor below.
+  const FLOOR_H = 1.6;
+  const elev = n => (n && Number.isFinite(n.z) ? n.z : 0) * FLOOR_H;
 
   function computeGridScale(nodes) {
     if (nodes.length < 2) return { tw: 100, th: 50, fpScale: 1.08 };
@@ -581,6 +1312,7 @@
     else if (shape === 'tall') base = { sx: 0.58, sy: 0.58, h: 0.96, cr: 8, shape: 'tall', isTall: true };
     else if (shape === 'wide') base = { sx: 0.92, sy: 0.66, h: 0.30, cr: 11, shape: 'wide' };
     else if (shape === 'pill') base = { sx: 0.78, sy: 0.56, h: 0.34, cr: 24, shape: 'pill', isPill: true };
+    else if (kind === 'image') base = { sx: 0.80, sy: 0.80, h: 0.26, cr: 10 };
     else if (kind === 'crowd' || kind === 'users' || kind === 'user') base = { sx: 0.88, sy: 0.70, h: 0.28, cr: 11 };
     else if (kind === 'cluster' || kind === 'k8s' || kind === 'nodes' || kind === 'fleet') base = { sx: 1.02, sy: 0.78, h: 0.20, cr: 12 };
     else if (kind === 'db' || kind === 'database' || kind === 'postgres' || kind === 'mysql' || kind === 'sql' || kind === 'vector') base = { sx: 0.62, sy: 0.62, h: 0.92, cr: 10, isCyl: true };
@@ -767,6 +1499,72 @@
     return proj(gx, gy, 0.70);
   }
 
+  // ---------- Image decals & elevation pillars ----------
+  // Lay a picture on a horizontal face: an affine map of a square <image> onto the isometric diamond.
+  function drawImageDecal(parent, proj, gx, gy, gz, size, src, pal, opts = {}) {
+    const hx = size.sx / 2;
+    const hy = size.sy / 2;
+    const T = proj(gx - hx, gy - hy, gz);
+    const R = proj(gx + hx, gy - hy, gz);
+    const B = proj(gx + hx, gy + hy, gz);
+    const L = proj(gx - hx, gy + hy, gz);
+    const g = el('g', { class: 'vziso-decal', 'data-state': 'loading' });
+    const ink = pal.dark ? '#94a3b8' : pal.inkSoft;
+    const ph = el('g', { class: 'vziso-decal-ph' });
+    ph.append(el('path', {
+      d: `M${ptStr(T)} L${ptStr(R)} L${ptStr(B)} L${ptStr(L)} Z`,
+      fill: pal.dark ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.6)',
+      stroke: ink, 'stroke-width': 1.1, 'stroke-dasharray': '3 3', 'stroke-linejoin': 'round',
+    }));
+    ph.append(el('path', {
+      d: `M${ptStr(T)} L${ptStr(B)} M${ptStr(R)} L${ptStr(L)}`,
+      fill: 'none', stroke: ink, 'stroke-width': 1, opacity: 0.4,
+    }));
+    g.append(ph);
+
+    const fail = () => {
+      g.setAttribute('data-state', 'error');
+      const [mx, my] = proj(gx, gy, gz);
+      g.append(el('text', {
+        x: f1(mx), y: f1(my + 4.5), 'text-anchor': 'middle',
+        'font-family': 'var(--vz-mono)', 'font-size': 13, 'font-weight': 800, fill: pal.loadBad,
+      }, '!'));
+    };
+    parent.append(g);
+    if (!src || !isSafeImageUrl(String(src))) { fail(); return g; }
+
+    const W = 100;
+    const img = el('image', {
+      href: src, x: 0, y: 0, width: W, height: W,
+      preserveAspectRatio: opts.fit || 'xMidYMid meet',
+      transform: `matrix(${((R[0] - T[0]) / W).toFixed(5)} ${((R[1] - T[1]) / W).toFixed(5)} ${((L[0] - T[0]) / W).toFixed(5)} ${((L[1] - T[1]) / W).toFixed(5)} ${f1(T[0])} ${f1(T[1])})`,
+    });
+    img.addEventListener('load', () => { g.setAttribute('data-state', 'loaded'); ph.remove(); });
+    img.addEventListener('error', () => { img.remove(); fail(); });
+    g.append(img);
+    return g;
+  }
+
+  // Soft pillar from the ground up to a raised block, with a ground shadow and a dashed footprint.
+  function drawPillar(parent, gproj, n, fp, zu, id, gradKey, pal, tv, stroke) {
+    const wrap = el('g', { class: 'vziso-pillar' });
+    const sh = buildDiamondCorners(gproj, n.x + 0.03, n.y + 0.05, -0.12, fp.sx * 1.03, fp.sy * 1.03, fp.cr);
+    wrap.append(el('path', { d: sh.topPath, fill: pal.shadow, opacity: pal.shadowOp, filter: `url(#${id}-blur)` }));
+    const foot = buildDiamondCorners(gproj, n.x, n.y, 0, fp.sx, fp.sy, fp.cr);
+    wrap.append(el('path', {
+      d: foot.topPath, fill: 'none', stroke: tv.groupStroke || stroke,
+      'stroke-width': 1, 'stroke-dasharray': '3.5 3', opacity: 0.55,
+    }));
+    const col = el('g', { opacity: 0.62 });
+    drawRoundedSlab(col, gproj, n.x, n.y, 0, 0.16, 0.16, zu, {
+      topFill: `url(#${id}-top-${gradKey})`,
+      sideFill: `url(#${id}-side-${gradKey})`,
+      stroke, sw: 1, cr: 3, shadowId: null,
+    });
+    wrap.append(col);
+    parent.append(wrap);
+  }
+
   // ---------- Bespoke 2.5D Sculpted Figurines & Monoline Vector Icons ----------
   function drawCrowdBusts(parent, cx, cy, pal) {
     const shirts = ['#fb923c', '#60a5fa', '#34d399', '#f472b6', '#a78bfa', '#facc15', '#38bdf8'];
@@ -905,7 +1703,7 @@
   }
 
   function drawCustomIcon(parent, iconSpec, cx, cy, pal, tone, pendingIcons, node, compact = false) {
-    const spec = String(iconSpec || '').trim();
+    let spec = String(iconSpec || '').trim();
     if (!spec) return false;
 
     const g = el('g', { transform: `translate(${f1(cx)}, ${f1(cy - (compact ? 0 : 1))})` });
@@ -920,7 +1718,7 @@
     const col = tone.glyph;
     const sz = compact ? 16 : 21;
     const half = sz / 2;
-    const low = spec.toLowerCase();
+    let low = spec.toLowerCase();
 
     const mountSvgBox = (vb, strokeMode = true) => el('svg', {
       x: f1(-half), y: f1(-half), width: sz, height: sz,
@@ -952,6 +1750,46 @@
       }
       parent.append(g);
       return true;
+    }
+
+    // 1b. Shared registry reference (lucide: / stamp: / illust: / pack:) through VZ.assets.resolve
+    const assetMatch = spec.match(ASSET_RE);
+    if (assetMatch) {
+      const cached = ASSET_CACHE.get(spec);
+      if (cached) {
+        if (cached.kind === 'emoji') {
+          g.append(el('text', { x: 0, y: compact ? 5.2 : 6.4, 'text-anchor': 'middle', 'font-size': compact ? 14 : 17.5 }, cached.emoji));
+          parent.append(g);
+          return true;
+        }
+        if (cached.kind === 'image') {
+          g.append(el('image', {
+            href: cached.href, x: f1(-sz / 2), y: f1(-sz / 2), width: sz, height: sz, preserveAspectRatio: 'xMidYMid meet',
+          }));
+          parent.append(g);
+          return true;
+        }
+        const parsed = parseSafeSvgMarkup(cached.markup);
+        if (parsed) {
+          const innerSvg = parsed.childElementCount === 1 && parsed.firstElementChild.localName === 'svg'
+            ? parsed.firstElementChild : null;
+          const vb = innerSvg?.getAttribute('viewBox') || '0 0 24 24';
+          const box = cached.colored
+            ? el('svg', { x: f1(-half), y: f1(-half), width: sz, height: sz, viewBox: vb, color: col })
+            : mountSvgBox(vb, true);
+          importSafeSvgNodes(box, innerSvg || parsed);
+          g.append(box);
+          parent.append(g);
+          return true;
+        }
+      }
+      const bare = spec.slice(assetMatch[0].length).trim();
+      if (assetMatch[1].toLowerCase() === 'lucide' && (resolveLucideEntry(bare.toLowerCase()) || cached === false || !hasAssetApi())) {
+        spec = bare;
+        low = bare.toLowerCase();
+      } else if (hasAssetApi() && cached === undefined) {
+        if (pendingIcons) pendingIcons.add(spec);
+      }
     }
 
     // 2. Inline SVG markup: icon="svg:<path .../>"
@@ -1032,7 +1870,7 @@
     }
 
     // Graceful fallback while loading or for unknown literal
-    const tag = spec.replace(/^#/, '').slice(0, 3).toUpperCase();
+    const tag = spec.replace(/^#/, '').replace(ASSET_RE, '').slice(0, 3).toUpperCase();
     g.append(el('text', {
       x: 0, y: 4.2, 'text-anchor': 'middle',
       'font-family': 'var(--vz-mono)', 'font-size': 10, 'font-weight': 750, fill: col,
@@ -1152,7 +1990,137 @@
     return !(a.x + a.w + pad <= b.x || b.x + b.w + pad <= a.x || a.y + a.h + pad <= b.y || b.y + b.h + pad <= a.y);
   }
 
-  // ---------- Orthogonal Isometric Edge Router ----------
+  // ---------- Isometric Edge Router (orthogonal elbows, via waypoints, smooth curves) ----------
+  // Point on a node footprint boundary in the direction of (tx, ty), pushed out by margin.
+  function boundaryPoint(n, fp, tx, ty, margin) {
+    const dx = tx - n.x;
+    const dy = ty - n.y;
+    const adx = Math.abs(dx);
+    const ady = Math.abs(dy);
+    if (adx < 1e-6 && ady < 1e-6) return [n.x, n.y];
+    const hx = fp.sx / 2 + margin;
+    const hy = fp.sy / 2 + margin;
+    const t = Math.min(1, adx > 1e-6 ? hx / adx : Infinity, ady > 1e-6 ? hy / ady : Infinity);
+    return [n.x + dx * t, n.y + dy * t];
+  }
+
+  function roundedPolylinePath(S) {
+    let d = `M${ptStr(S[0])}`;
+    for (let i = 1; i < S.length - 1; i++) {
+      const r = Math.min(18, distPt(S[i - 1], S[i]) * 0.4, distPt(S[i], S[i + 1]) * 0.4);
+      d += ` L${ptStr(stepToward(S[i], S[i - 1], r))} Q${ptStr(S[i])} ${ptStr(stepToward(S[i], S[i + 1], r))}`;
+    }
+    return `${d} L${ptStr(S[S.length - 1])}`;
+  }
+
+  // Smooth cubic bezier through every point (Catmull-Rom converted to bezier segments); also returns a flattened copy.
+  function smoothPath(S) {
+    let d = `M${ptStr(S[0])}`;
+    const flat = [S[0]];
+    for (let i = 0; i < S.length - 1; i++) {
+      const p0 = S[i - 1] || S[i];
+      const p1 = S[i];
+      const p2 = S[i + 1];
+      const p3 = S[i + 2] || S[i + 1];
+      const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+      const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+      d += ` C${ptStr(c1)} ${ptStr(c2)} ${ptStr(p2)}`;
+      for (let k = 1; k <= 10; k++) {
+        const t = k / 10;
+        const u = 1 - t;
+        flat.push([
+          u * u * u * p1[0] + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t * t * t * p2[0],
+          u * u * u * p1[1] + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t * t * t * p2[1],
+        ]);
+      }
+    }
+    return { d, flat };
+  }
+
+  // Point at a fraction of the total length of a polyline, with the index of the segment it falls on.
+  function polylineAt(pts, frac) {
+    let total = 0;
+    const lens = [];
+    for (let i = 0; i < pts.length - 1; i++) { const l = distPt(pts[i], pts[i + 1]); lens.push(l); total += l; }
+    let want = total * frac;
+    for (let i = 0; i < lens.length; i++) {
+      if (want <= lens[i] || i === lens.length - 1) {
+        return { pt: lerpPt(pts[i], pts[i + 1], lens[i] ? clamp(want / lens[i], 0, 1) : 0, ), seg: i };
+      }
+      want -= lens[i];
+    }
+    return { pt: pts[0], seg: 0 };
+  }
+
+  // Edge with user waypoints (via=x,y;x,y) and/or the curve flag. Grid coordinates, optional z in floors.
+  function routeCustomEdge(ed, a, b, fpA, fpB, proj, fpScale, za, zb) {
+    const ez = 0.16;
+    const margin = 0.06 * fpScale;
+    const via = ed.via || [];
+
+    if (!via.length) {
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const aligned = Math.abs(dx) <= 0.08 || Math.abs(dy) <= 0.08;
+      let ctrl;
+      if (!aligned) {
+        ctrl = dy < 0 ? [a.x, b.y] : [b.x, a.y];
+      } else {
+        const len = Math.hypot(dx, dy) || 1;
+        const bulge = Math.min(0.9, len * 0.28);
+        ctrl = [(a.x + b.x) / 2 - (dy / len) * bulge, (a.y + b.y) / 2 + (dx / len) * bulge];
+      }
+      const s = boundaryPoint(a, fpA, ctrl[0], ctrl[1], margin);
+      const e = boundaryPoint(b, fpB, ctrl[0], ctrl[1], margin * 1.5);
+      const p1 = proj(s[0], s[1], za + ez);
+      const p2 = proj(e[0], e[1], zb + ez);
+      const pc = proj(ctrl[0], ctrl[1], (za + zb) / 2 + ez);
+      const q = t => [
+        (1 - t) * (1 - t) * p1[0] + 2 * (1 - t) * t * pc[0] + t * t * p2[0],
+        (1 - t) * (1 - t) * p1[1] + 2 * (1 - t) * t * pc[1] + t * t * p2[1],
+      ];
+      return {
+        pathD: `M${ptStr(p1)} Q${ptStr(pc)} ${ptStr(p2)}`,
+        midPt: q(0.5),
+        samplePts: [q(0.5), q(0.36), q(0.64)],
+        waypoints: [p1, q(0.5), p2],
+      };
+    }
+
+    const n = via.length + 1;
+    const vp = via.map((v, i) => [v[0], v[1], v[2] !== null && v[2] !== undefined ? v[2] * FLOOR_H : za + (zb - za) * ((i + 1) / n)]);
+    const s = boundaryPoint(a, fpA, vp[0][0], vp[0][1], margin);
+    const e = boundaryPoint(b, fpB, vp[vp.length - 1][0], vp[vp.length - 1][1], margin * 1.5);
+    const S = [
+      proj(s[0], s[1], za + ez),
+      ...vp.map(p => proj(p[0], p[1], p[2] + ez)),
+      proj(e[0], e[1], zb + ez),
+    ];
+
+    if (ed.curve) {
+      const sm = smoothPath(S);
+      const mid = polylineAt(sm.flat, 0.5).pt;
+      return {
+        pathD: sm.d,
+        midPt: mid,
+        samplePts: [mid, polylineAt(sm.flat, 0.36).pt, polylineAt(sm.flat, 0.64).pt],
+        waypoints: [...S, mid],
+      };
+    }
+
+    // Straight polyline with rounded corners: the label sits on the middle segment (the one holding half the length).
+    const half = polylineAt(S, 0.5);
+    const segMid = i => lerpPt(S[i], S[i + 1], 0.5);
+    const order = S.slice(0, -1).map((_, i) => i).sort((p, q) => distPt(S[q], S[q + 1]) - distPt(S[p], S[p + 1]));
+    const midPt = segMid(half.seg);
+    return {
+      pathD: roundedPolylinePath(S),
+      midPt,
+      samplePts: [midPt, ...order.filter(i => i !== half.seg).map(segMid)],
+      waypoints: S,
+    };
+  }
+
   function routeEdges(edges, nodes, proj, fpScale = 1) {
     const nodeMap = new Map(nodes.map(n => [n.id, n]));
     const pairCount = new Map();
@@ -1176,6 +2144,13 @@
       const fpA = nodeFootprint(a, fpScale);
       const fpB = nodeFootprint(b, fpScale);
       const ez = 0.16;
+      const za = elev(a);
+      const zb = elev(b);
+
+      if ((ed.via && ed.via.length) || ed.curve) {
+        results.push({ ed, ...routeCustomEdge(ed, a, b, fpA, fpB, proj, fpScale, za, zb) });
+        continue;
+      }
 
       const dx = b.x - a.x;
       const dy = b.y - a.y;
@@ -1187,15 +2162,24 @@
       let samplePts = [];
       let waypoints = [];
 
-      if (alignedX || alignedY) {
+      if (alignedX && alignedY && Math.abs(za - zb) > 0.01) {
+        // Stacked on different floors: a straight vertical link between the two blocks.
+        const up = zb > za;
+        const p1 = proj(a.x, a.y, za + (up ? Math.max(0.5, fpA.h) : 0.1));
+        const p2 = proj(b.x, b.y, zb + (up ? 0.04 : Math.max(0.5, fpB.h)));
+        pathD = `M${ptStr(p1)} L${ptStr(p2)}`;
+        midPt = lerpPt(p1, p2, 0.5);
+        samplePts = [lerpPt(p1, p2, 0.5), lerpPt(p1, p2, 0.36), lerpPt(p1, p2, 0.64)];
+        waypoints = [p1, p2];
+      } else if (alignedX || alignedY) {
         let sx = 0, sy = 0;
         if (alignedX) sx = dx >= 0 ? 1 : -1;
         else sy = dy >= 0 ? 1 : -1;
 
         const padA = (alignedX ? fpA.sx : fpA.sy) / 2 + 0.06 * fpScale;
         const padB = (alignedX ? fpB.sx : fpB.sy) / 2 + 0.09 * fpScale;
-        let p1 = proj(a.x + sx * padA, a.y + sy * padA, ez);
-        let p2 = proj(b.x - sx * padB, b.y - sy * padB, ez);
+        let p1 = proj(a.x + sx * padA, a.y + sy * padA, za + ez);
+        let p2 = proj(b.x - sx * padB, b.y - sy * padB, zb + ez);
 
         // Separate parallel/reverse lanes cleanly
         if (totalPair > 1) {
@@ -1253,9 +2237,9 @@
         const padA = (chosen.firstX ? fpA.sx : fpA.sy) / 2 + 0.06 * fpScale;
         const padB = (chosen.firstX ? fpB.sy : fpB.sx) / 2 + 0.09 * fpScale;
 
-        const p1 = proj(a.x + dirAx * padA, a.y + dirAy * padA, ez);
-        const pk = proj(chosen.kx, chosen.ky, ez);
-        const p2 = proj(b.x + dirBx * padB, b.y + dirBy * padB, ez);
+        const p1 = proj(a.x + dirAx * padA, a.y + dirAy * padA, za + ez);
+        const pk = proj(chosen.kx, chosen.ky, (za + zb) / 2 + ez);
+        const p2 = proj(b.x + dirBx * padB, b.y + dirBy * padB, zb + ez);
 
         const l1 = distPt(p1, pk);
         const l2 = distPt(pk, p2);
@@ -1275,6 +2259,19 @@
       results.push({ ed, pathD, midPt, samplePts, waypoints });
     }
     return results;
+  }
+
+  // ---------- Label layout (wrapped, measured plates) ----------
+  const LABEL_MAX_W = 176;
+  function nodeLabelLayout(n) {
+    const title = wrapLabel(n.label, LABEL_MAX_W, 12, false, 700, 2);
+    const sub = n.sub ? wrapLabel(n.sub, LABEL_MAX_W, 10, false, 520, 1) : null;
+    const titleW = Math.max(...title.lines.map(l => measureText(l, 12, false, 700)));
+    const subW = sub ? measureText(sub.lines[0], 10, false, 520) : 0;
+    const pillW = Math.max(70, Math.max(titleW, subW) + 22, n.load !== null ? 102 : 0);
+    const pillH = 23 + (title.lines.length - 1) * 13.5 + (n.sub ? 13 : 0) + (n.load !== null ? 16 : 0);
+    const badge = n.badge ? wrapLabel(n.badge, 190, 10.4, true, 700, 1) : null;
+    return { title, sub, pillW, pillH, badge };
   }
 
   // ---------- Full SVG Stage Builder for One Step ----------
@@ -1312,13 +2309,15 @@
       const xHi = Math.max(g.x1, g.x2) + grpPad;
       const yLo = Math.min(g.y1, g.y2) - grpPad;
       const yHi = Math.max(g.y1, g.y2) + grpPad;
-      pts.push(rawProj(xLo, yLo, 0.1));
-      pts.push(rawProj(xHi, yLo, 0.1));
-      pts.push(rawProj(xHi, yHi, -0.35));
-      pts.push(rawProj(xLo, yHi, -0.35));
+      const gzu = elev(g);
+      pts.push(rawProj(xLo, yLo, 0.1 + gzu));
+      pts.push(rawProj(xHi, yLo, 0.1 + gzu));
+      pts.push(rawProj(xHi, yHi, -0.35 + gzu));
+      pts.push(rawProj(xLo, yHi, -0.35 + gzu));
+      if (gzu > 0) pts.push(rawProj(xLo, yHi, -0.35), rawProj(xHi, yHi, -0.35));
       // Account for group label pill at front-left
-      const [glx, gly] = rawProj(xLo, yHi, -0.05);
-      const gw = Math.max(60, measureText(g.label.toUpperCase(), 9.8, true) + 18);
+      const [glx, gly] = rawProj(xLo, yHi, -0.05 + gzu);
+      const gw = Math.max(60, measureText(g.label.toUpperCase(), 9.8, true, 700, 0.39) + 18);
       pts.push([glx - 6, gly + 30], [glx + gw, gly + 30]);
     }
 
@@ -1329,24 +2328,26 @@
         : fp.isStack ? 1.05
         : (n.kind === 'laptop' || n.kind === 'client' || n.kind === 'phone' || n.kind === 'mobile') && !n.shape ? 1.05
         : fp.h + 0.45;
-      const pT = rawProj(n.x - fp.sx / 2, n.y - fp.sy / 2, topZ);
-      const pR = rawProj(n.x + fp.sx / 2, n.y - fp.sy / 2, 0);
-      const pB = rawProj(n.x + fp.sx / 2, n.y + fp.sy / 2, 0);
-      const pL = rawProj(n.x - fp.sx / 2, n.y + fp.sy / 2, 0);
+      const zu = elev(n);
+      const pT = rawProj(n.x - fp.sx / 2, n.y - fp.sy / 2, topZ + zu);
+      const pR = rawProj(n.x + fp.sx / 2, n.y - fp.sy / 2, zu);
+      const pB = rawProj(n.x + fp.sx / 2, n.y + fp.sy / 2, zu);
+      const pL = rawProj(n.x - fp.sx / 2, n.y + fp.sy / 2, zu);
       const [cx] = rawProj(n.x, n.y, 0);
 
-      const titleW = measureText(n.label, 12, false);
-      const subW = n.sub ? measureText(n.sub, 10, false) : 0;
-      const pillW = Math.max(70, Math.max(titleW, subW) + 22, n.load !== null ? 102 : 0);
-      const pillH = 23 + (n.sub ? 13 : 0) + (n.load !== null ? 16 : 0);
+      const { pillW, pillH, badge: badgeLay } = nodeLabelLayout(n);
 
       pts.push([pL[0] - 8, pT[1] - (n.badge ? 36 : 10)]);
       pts.push([pR[0] + 8, pB[1] + pillH + 14]);
       pts.push([cx - pillW / 2 - 6, pB[1] + pillH + 14]);
       pts.push([cx + pillW / 2 + 6, pB[1] + pillH + 14]);
+      if (zu > 0) {
+        const ground = rawProj(n.x + fp.sx / 2, n.y + fp.sy / 2, 0);
+        pts.push([pL[0] - 8, ground[1] + 8], [pR[0] + 8, ground[1] + 8]);
+      }
 
       if (n.badge) {
-        const bw = Math.max(48, measureText(n.badge, 10.4, true) + 18);
+        const bw = Math.max(48, measureText(badgeLay.lines[0], 10.4, true, 700) + 18);
         pts.push([cx - bw / 2 - 4, pT[1] - 38], [cx + bw / 2 + 4, pT[1] - 38]);
       }
     }
@@ -1358,10 +2359,12 @@
         pts.push([wp[0] - 18, wp[1] - 16], [wp[0] + 18, wp[1] + 16]);
       }
       if (r.ed.label) {
-        const lw = Math.max(44, measureText(r.ed.label, 10.6, false) + 18);
+        const el2 = wrapLabel(r.ed.label, 190, 10.6, false, 650, 2);
+        const lw = Math.max(44, Math.max(...el2.lines.map(l => measureText(l, 10.6, false, 650))) + 18);
+        const lhh = (el2.lines.length - 1) * 6;
         pts.push(
-          [r.midPt[0] - lw / 2 - 8, r.midPt[1] - 14],
-          [r.midPt[0] + lw / 2 + 8, r.midPt[1] + 14]
+          [r.midPt[0] - lw / 2 - 8, r.midPt[1] - 14 - lhh],
+          [r.midPt[0] + lw / 2 + 8, r.midPt[1] + 14 + lhh]
         );
       }
     }
@@ -1399,17 +2402,17 @@
     const nodeMetrics = new Map();
     for (const n of nodes) {
       const fp = nodeFootprint(n, fpScale);
-      const topElev = fp.isStack ? 0.70 : fp.h;
+      const topElev = (fp.isStack ? 0.70 : fp.h) + elev(n);
+      const zu = elev(n);
       const [cx, cyTop] = proj(n.x, n.y, topElev);
-      const [bx, botY] = proj(n.x + fp.sx / 2, n.y + fp.sy / 2, 0);
-      const [, topBackY] = proj(n.x - fp.sx / 2, n.y - fp.sy / 2, fp.isCyl ? 1.0 : topElev);
-      const [leftX] = proj(n.x - fp.sx / 2, n.y + fp.sy / 2, 0);
-      const [rightX] = proj(n.x + fp.sx / 2, n.y - fp.sy / 2, 0);
+      const [bx, botY] = proj(n.x + fp.sx / 2, n.y + fp.sy / 2, zu);
+      const [, topBackY] = proj(n.x - fp.sx / 2, n.y - fp.sy / 2, (fp.isCyl ? 1.0 : (fp.isStack ? 0.70 : fp.h)) + zu);
+      const [leftX] = proj(n.x - fp.sx / 2, n.y + fp.sy / 2, zu);
+      const [rightX] = proj(n.x + fp.sx / 2, n.y - fp.sy / 2, zu);
 
-      const titleW = measureText(n.label, 12, false);
-      const subW = n.sub ? measureText(n.sub, 10, false) : 0;
-      const pillW = Math.round(Math.max(70, Math.max(titleW, subW) + 22, n.load !== null ? 102 : 0));
-      const pillH = 23 + (n.sub ? 13 : 0) + (n.load !== null ? 16 : 0);
+      const lay = nodeLabelLayout(n);
+      const pillW = Math.round(lay.pillW);
+      const pillH = lay.pillH;
       const pillX = cx - pillW / 2;
       const pillY = botY + 6;
 
@@ -1419,15 +2422,15 @@
 
       let badgeBox = null;
       if (n.badge) {
-        const bw = Math.round(Math.max(48, measureText(n.badge, 10.4, true) + 18));
+        const bw = Math.round(Math.max(48, measureText(lay.badge.lines[0], 10.4, true, 700) + 18));
         const bh = 22;
         const isDevice = !n.shape && (n.kind === 'laptop' || n.kind === 'client' || n.kind === 'phone' || n.kind === 'mobile');
-        const bTop = (fp.isCyl ? proj(n.x, n.y, 1.05)[1] : (isDevice ? cyTop - 30 : topBackY - 6)) - bh - 8;
+        const bTop = (fp.isCyl ? proj(n.x, n.y, 1.05 + zu)[1] : (isDevice ? cyTop - 30 : topBackY - 6)) - bh - 8;
         badgeBox = { x: cx - bw / 2, y: bTop, w: bw, h: bh };
         occupied.push(badgeBox);
       }
 
-      nodeMetrics.set(n.id, { fp, cx, cyTop, bx, botY, topBackY, pillBox, badgeBox });
+      nodeMetrics.set(n.id, { fp, cx, cyTop, bx, botY, topBackY, pillBox, badgeBox, lay, zu });
     }
 
     // Check active packet types for bottom-left legend
@@ -1441,11 +2444,13 @@
 
     // Pre-calculate floating Note card dimensions
     const noteCards = notes.map(nt => {
-      const titleW = measureText(nt.title.toUpperCase(), 10.2, true) + 28;
-      const maxLineW = nt.lines.reduce((mx, ln) => Math.max(mx, measureText(ln, 11.2, false) + 28), 0);
+      const titleW = measureText(nt.title.toUpperCase(), 10.2, true, 750, 0.5) + 28;
+      const maxLineW = nt.lines.reduce((mx, ln) => Math.max(mx, measureText(ln, 11.1, false, 540) + 28), 0);
       const nw = Math.round(clamp(Math.max(titleW, maxLineW, 156), 156, 258));
-      const nh = 27 + nt.lines.length * 16.5 + 10;
-      return { ...nt, w: nw, h: nh };
+      const rows = nt.lines.map(ln => wrapLabel(ln, nw - 29, 11.1, false, 540, 2).lines);
+      const extra = rows.reduce((a, r) => a + (r.length - 1), 0);
+      const nh = 27 + nt.lines.length * 16.5 + extra * 13 + 10;
+      return { ...nt, w: nw, h: nh, rows };
     });
 
     // Guarantee ZERO overlap for bottom-left legend & bottom-right note card(s) by expanding viewBox cleanly
@@ -1548,14 +2553,33 @@
 
     // Layer 1: Isometric Group Platforms
     const gLayer = el('g', { class: 'vziso-groups' });
-    for (const grp of groups) {
+    const groupsByFloor = [...groups].sort((a, b) => (a.z || 0) - (b.z || 0));
+    for (const grp of groupsByFloor) {
       const { tv } = toneFor(grp);
+      const gg = el('g', { class: 'vziso-group', 'data-id': grp.id });
+      gLayer.append(gg);
+      const gzu = elev(grp);
       const cx = (grp.x1 + grp.x2) / 2;
       const cy = (grp.y1 + grp.y2) / 2;
       const sx = Math.abs(grp.x2 - grp.x1) + grpPad * 2;
       const sy = Math.abs(grp.y2 - grp.y1) + grpPad * 2;
 
-      drawRoundedSlab(gLayer, proj, cx, cy, -0.18, sx, sy, 0.14, {
+      if (gzu > 0) {
+        // Raised platform: ground shadow plus four posts down to the floor
+        const shg = buildDiamondCorners(proj, cx + 0.03, cy + 0.05, -0.3, sx, sy, 14);
+        gg.append(el('path', { d: shg.topPath, fill: pal.shadow, opacity: pal.shadowOp * 0.55, filter: `url(#${id}-blur)` }));
+        const x0 = cx - sx / 2, x1 = cx + sx / 2, y0 = cy - sy / 2, y1 = cy + sy / 2;
+        for (const [px, py] of [[x1 - 0.12, y0 + 0.12], [x0 + 0.12, y1 - 0.12], [x1 - 0.12, y1 - 0.12]]) {
+          const top = proj(px, py, -0.18 + gzu);
+          const bot = proj(px, py, -0.18);
+          gg.append(el('line', {
+            x1: f1(top[0]), y1: f1(top[1]), x2: f1(bot[0]), y2: f1(bot[1]),
+            stroke: tv.groupStroke, 'stroke-width': 1.2, 'stroke-dasharray': '4 3', opacity: 0.5,
+          }));
+        }
+      }
+
+      drawRoundedSlab(gg, proj, cx, cy, -0.18 + gzu, sx, sy, 0.14, {
         topFill: tv.groupFill,
         sideFill: pal.dark ? tv.side1 : tv.top1,
         stroke: tv.groupStroke,
@@ -1564,9 +2588,9 @@
 
       const xLo = Math.min(grp.x1, grp.x2) - grpPad;
       const yHi = Math.max(grp.y1, grp.y2) + grpPad;
-      const [lx, ly] = proj(xLo, yHi, -0.04);
-      const grpTxt = grp.label.toUpperCase();
-      const gw = Math.round(Math.max(60, measureText(grpTxt, 9.8, true) + 16));
+      const [lx, ly] = proj(xLo, yHi, -0.04 + gzu);
+      const grpTxt = ellipsize(grp.label.toUpperCase(), 230, 9.8, true, 700);
+      const gw = Math.round(Math.max(60, measureText(grpTxt, 9.8, true, 700, 0.39) + 16));
       let gxPos = clamp(lx - 4, 10, W - gw - 10);
       let gyPos = clamp(ly + 8, 10, H - 28);
       // Avoid corner nodes sitting on the group's left-front corner
@@ -1578,11 +2602,11 @@
         }
       }
 
-      gLayer.append(el('rect', {
+      gg.append(el('rect', {
         x: f1(gxPos), y: f1(gyPos), width: gw, height: 19, rx: 5,
         fill: pal.pillBg, stroke: tv.groupStroke, 'stroke-width': 1.15, opacity: 0.96,
       }));
-      gLayer.append(el('text', {
+      gg.append(el('text', {
         x: f1(gxPos + gw / 2), y: f1(gyPos + 12.8), 'text-anchor': 'middle',
         'font-family': 'var(--vz-mono)', 'font-size': 9.8, 'font-weight': 700,
         fill: tv.edge, 'letter-spacing': '0.04em',
@@ -1655,8 +2679,9 @@
 
       // Floating Edge Label Pill (overlap-checked!)
       if (ed.label) {
-        const lw = Math.round(Math.max(44, measureText(ed.label, 10.6, false) + 18));
-        const lh = 20;
+        const wl = wrapLabel(ed.label, 190, 10.6, false, 650, 2);
+        const lw = Math.round(Math.max(44, Math.max(...wl.lines.map(l => measureText(l, 10.6, false, 650))) + 18));
+        const lh = 20 + (wl.lines.length - 1) * 12;
         let chosenPt = samplePts[0];
         let foundClear = false;
         const nudges = [[0, 0], [0, -15], [0, 15], [22, 0], [-22, 0], [18, -15], [-18, 15], [0, -26], [0, 26]];
@@ -1682,11 +2707,14 @@
           x: f1(chosenPt[0] - lw / 2), y: f1(chosenPt[1] - lh / 2), width: lw, height: lh, rx: 10,
           fill: pal.pillBg, stroke: strokeCol, 'stroke-width': 1.2,
         }));
-        lg.append(el('text', {
-          x: f1(chosenPt[0]), y: f1(chosenPt[1] + 3.6), 'text-anchor': 'middle',
+        const lblTxt = el('text', {
+          x: f1(chosenPt[0]), y: f1(chosenPt[1] + 3.6 - (wl.lines.length - 1) * 6), 'text-anchor': 'middle',
           'font-family': 'var(--vz-sans)', 'font-size': 10.6, 'font-weight': 650,
           fill: pal.ink,
-        }, ed.label));
+        });
+        wl.lines.forEach((ln, k) => lblTxt.append(el('tspan', { x: f1(chosenPt[0]), dy: k ? 12 : 0 }, ln)));
+        if (wl.truncated) lblTxt.append(el('title', {}, ed.label));
+        lg.append(lblTxt);
         eLabelLayer.append(lg);
         edgeEls.push(lg);
       }
@@ -1695,7 +2723,7 @@
 
     // Layer 3: Depth-Sorted 2.5D Isometric Nodes (painter's algorithm)
     const nLayer = el('g', { class: 'vziso-nodes' });
-    const sorted = [...nodes].sort((a, b) => (a.x + a.y) - (b.x + b.y));
+    const sorted = [...nodes].sort((a, b) => (a.x + a.y) - (b.x + b.y) || (a.z || 0) - (b.z || 0));
     const nodeEls = [];
 
     for (const n of sorted) {
@@ -1704,11 +2732,23 @@
       const fp = m.fp;
       const ng = el('g', { class: 'vziso-node', 'data-id': n.id, tabindex: '0', role: 'button', 'aria-label': n.label });
       const stroke = pal.dark ? (tv.stroke || pal.ink) : pal.ink;
+      // Everything a node draws goes through its own projection, raised by the node's floor.
+      const zu = m.zu;
+      const np = zu ? (gx, gy, gz = 0) => proj(gx, gy, gz + zu) : proj;
+      if (zu > 0) drawPillar(ng, proj, n, fp, zu, id, gradKey, pal, tv, stroke);
+      const decalZ = fp.isCyl ? 0.96 : fp.isStack ? 0.70 : fp.h;
+      const isImage = n.kind === 'image';
+      const decal = (opts = {}) => drawImageDecal(
+        ng, np, opts.x ?? n.x, opts.y ?? n.y, opts.z ?? decalZ,
+        { sx: opts.sx ?? fp.sx * 0.84, sy: opts.sy ?? fp.sy * 0.84 },
+        opts.src ?? n.src, pal, opts
+      );
 
       const customKindFn = ISO_KINDS.get(n.kind);
       if (customKindFn) {
         const ctx = {
-          proj,
+          proj: np,
+          z: zu,
           node: n,
           tone: tv,
           palette: pal,
@@ -1717,7 +2757,7 @@
           cy: m.cyTop,
           fpScale,
           drawBlock: (opts = {}) => drawRoundedSlab(
-            ng, proj,
+            ng, np,
             opts.x ?? n.x, opts.y ?? n.y, opts.z ?? 0,
             opts.sx ?? fp.sx, opts.sy ?? fp.sy, opts.h ?? fp.h,
             {
@@ -1734,24 +2774,30 @@
             }
           ),
           drawCylinder: (opts = {}) => drawCylinderNode(
-            ng, proj, opts.x ?? n.x, opts.y ?? n.y, opts.z ?? 0,
+            ng, np, opts.x ?? n.x, opts.y ?? n.y, opts.z ?? 0,
             id, gradKey, pal, tv, Boolean(opts.hasIcon || n.icon)
           ),
           drawIcon: (iconSpec = n.icon, ix = m.cx, iy = m.cyTop, opts = {}) => {
             if (iconSpec) return drawCustomIcon(ng, iconSpec, ix, iy, pal, tv, pendingIcons, n, Boolean(opts.compact));
             return drawTopMonolineIcon(ng, n.kind, ix, iy, pal, tv, pendingIcons, n);
           },
+          // Lay a picture on a face of the block (default: the top face of the node's own block).
+          drawImage: (src = n.src, opts = {}) => decal({ ...opts, src }),
+          // Async lookup in the shared asset registry; warms the cache so ctx.drawIcon(ref) is then synchronous.
+          resolveAsset: ref => resolveAssetRef(ref),
         };
         try { customKindFn(ng, ctx); } catch (e) { console.error('[vz-iso] custom kind', n.kind, e); }
       } else if (fp.isCyl) {
-        const [tx, ty] = drawCylinderNode(ng, proj, n.x, n.y, 0, id, gradKey, pal, tv, Boolean(n.icon));
-        if (n.icon) drawCustomIcon(ng, n.icon, tx, ty, pal, tv, pendingIcons, n, true);
+        const [tx, ty] = drawCylinderNode(ng, np, n.x, n.y, 0, id, gradKey, pal, tv, Boolean(n.icon) && !isImage);
+        if (isImage) decal();
+        else if (n.icon) drawCustomIcon(ng, n.icon, tx, ty, pal, tv, pendingIcons, n, true);
       } else if (fp.isStack) {
-        const [sxTop, syTop] = drawStackNode(ng, proj, n.x, n.y, fp, id, gradKey, pal, stroke);
-        if (n.icon) drawCustomIcon(ng, n.icon, sxTop, syTop, pal, tv, pendingIcons, n, false);
+        const [sxTop, syTop] = drawStackNode(ng, np, n.x, n.y, fp, id, gradKey, pal, stroke);
+        if (isImage) decal();
+        else if (n.icon) drawCustomIcon(ng, n.icon, sxTop, syTop, pal, tv, pendingIcons, n, false);
         else drawTopMonolineIcon(ng, n.kind, sxTop, syTop, pal, tv, pendingIcons, n);
       } else if (!n.shape && (n.kind === 'cluster' || n.kind === 'k8s' || n.kind === 'nodes' || n.kind === 'fleet')) {
-        drawRoundedSlab(ng, proj, n.x, n.y, 0, fp.sx, fp.sy, fp.h, {
+        drawRoundedSlab(ng, np, n.x, n.y, 0, fp.sx, fp.sy, fp.h, {
           topFill: tv.groupFill,
           sideFill: pal.dark ? tv.side1 : tv.top1,
           stroke: tv.groupStroke,
@@ -1759,10 +2805,10 @@
           shadowId: `${id}-blur`, shadowColor: pal.shadow, shadowOp: pal.shadowOp * 0.85,
           dashed: true,
         });
-        drawClusterMiniGrid(ng, proj, n, id, pal, fpScale, gradKey, tv);
+        drawClusterMiniGrid(ng, np, { ...n, x: n.x, y: n.y }, id, pal, fpScale, gradKey, tv);
         if (n.icon) drawCustomIcon(ng, n.icon, m.cx, m.cyTop - 4, pal, tv, pendingIcons, n, true);
       } else {
-        const geom = drawRoundedSlab(ng, proj, n.x, n.y, 0, fp.sx, fp.sy, fp.h, {
+        const geom = drawRoundedSlab(ng, np, n.x, n.y, 0, fp.sx, fp.sy, fp.h, {
           topFill: `url(#${id}-top-${gradKey})`,
           sideFill: `url(#${id}-side-${gradKey})`,
           stroke, sw: 1.6, cr: fp.cr,
@@ -1771,7 +2817,9 @@
         });
         if (fp.isTall) drawTallAccents(ng, geom, pal);
 
-        if (n.icon) {
+        if (isImage) {
+          decal();
+        } else if (n.icon) {
           drawCustomIcon(ng, n.icon, m.cx, m.cyTop, pal, tv, pendingIcons, n, false);
         } else if (!n.shape && (n.kind === 'crowd' || n.kind === 'users' || n.kind === 'user')) {
           drawCrowdBusts(ng, m.cx, m.cyTop - 2, pal);
@@ -1807,20 +2855,27 @@
         fill: pal.pillBg, stroke: pal.pillStroke, 'stroke-width': 1.25,
       }));
 
+      const lay = m.lay;
       let ty = pb.y + 15.2;
-      lg.append(el('text', {
+      const titleEl = el('text', {
         x: f1(pb.x + pb.w / 2), y: f1(ty), 'text-anchor': 'middle',
         'font-family': 'var(--vz-sans)', 'font-size': 12, 'font-weight': 700,
         fill: pal.ink,
-      }, n.label));
+      });
+      lay.title.lines.forEach((ln, k) => titleEl.append(el('tspan', { x: f1(pb.x + pb.w / 2), dy: k ? 13.5 : 0 }, ln)));
+      if (lay.title.truncated) titleEl.append(el('title', {}, n.label));
+      lg.append(titleEl);
+      ty += (lay.title.lines.length - 1) * 13.5;
 
       if (n.sub) {
         ty += 12.8;
-        lg.append(el('text', {
+        const subEl = el('text', {
           x: f1(pb.x + pb.w / 2), y: f1(ty), 'text-anchor': 'middle',
           'font-family': 'var(--vz-sans)', 'font-size': 10, 'font-weight': 520,
           fill: pal.inkSoft,
-        }, n.sub));
+        }, lay.sub.lines[0]);
+        if (lay.sub.truncated) subEl.append(el('title', {}, n.sub));
+        lg.append(subEl);
       }
 
       if (n.load !== null) {
@@ -1876,7 +2931,7 @@
           x: f1(bb.x + bb.w / 2), y: f1(bb.y + 14.5), 'text-anchor': 'middle',
           'font-family': 'var(--vz-mono)', 'font-size': 10.4, 'font-weight': 700,
           fill: bText,
-        }, n.badge));
+        }, lay.badge.lines[0]));
       }
 
       lblLayer.append(lg);
@@ -1948,62 +3003,107 @@
           fill: pal.ink, 'letter-spacing': '0.05em',
         }, nc.title.toUpperCase()));
 
-        nc.lines.forEach((ln, li) => {
-          const ly = ny + 38 + li * 16.5;
-          nWrap.append(el('circle', { cx: nx + 11, cy: ly - 3.4, r: 1.9, fill: pal.noteAccent, opacity: 0.85 }));
-          nWrap.append(el('text', {
-            x: nx + 18, y: ly,
-            'font-family': 'var(--vz-sans)', 'font-size': 11.1, 'font-weight': 540,
-            fill: pal.ink,
-          }, ln));
+        let rowY = ny + 38;
+        nc.rows.forEach(rowLines => {
+          nWrap.append(el('circle', { cx: nx + 11, cy: rowY - 3.4, r: 1.9, fill: pal.noteAccent, opacity: 0.85 }));
+          rowLines.forEach((ln, k) => {
+            nWrap.append(el('text', {
+              x: nx + 18, y: rowY + k * 13,
+              'font-family': 'var(--vz-sans)', 'font-size': 11.1, 'font-weight': 540,
+              fill: pal.ink,
+            }, ln));
+          });
+          rowY += 16.5 + (rowLines.length - 1) * 13;
         });
         bottomY = ny - 8;
       }
       svg.append(nWrap);
     }
 
-    return { svg, nodeEls, edgeEls, packetTracks, pendingIcons: [...pendingIcons] };
+    // Raw (frame independent) node positions let the element slide moved nodes between two steps.
+    const nodeRaw = new Map(nodes.map(n => [n.id, rawProj(n.x, n.y, elev(n))]));
+    return { svg, nodeEls, edgeEls, packetTracks, pendingIcons: [...pendingIcons], meta: { nodeRaw, minX, minY, W, H } };
   }
 
   // ---------- Interactive Custom Element (<vz-iso>) ----------
   let seq = 0;
+  const EASE_OUT = 'cubic-bezier(.22, 1, .36, 1)';
 
   class VzIso extends HTMLElement {
+    static get observedAttributes() { return ['step']; }
+
+    attributeChangedCallback(name, oldV, newV) {
+      if (name === 'step' && this._ready && oldV !== newV) this.goto(newV);
+    }
+
     connectedCallback() {
-      if (this._ready) return;
-      this._ready = true;
-      this._raw = VZ.payload(this).text;
-      this._stepIdx = 0;
-      this._paused = false;
-      this._visible = true;
-      this._selectedId = null;
-      this._rafId = 0;
-      this._lastTs = 0;
-      this._elapsed = 0;
-      this._tracks = [];
-      this._svg = null;
-      this._iconLoadTried = new Set();
+      if (!this._ready) {
+        this._ready = true;
+        this._raw = VZ.payload(this).text;
+        this._stepIdx = 0;
+        this._paused = false;
+        this._autoPaused = false;
+        this._visible = true;
+        this._selectedId = null;
+        this._rafId = 0;
+        this._lastTs = 0;
+        this._elapsed = 0;
+        this._tracks = [];
+        this._svg = null;
+        this._lastBuilt = null;
+        this._iconLoadTried = new Set();
+        this._warnLogged = new Set();
 
-      this._parsed = parseIsoDSL(this._raw);
-      this._isMulti = this._parsed.steps.length > 1 || Boolean(
-        this._parsed.steps[0] && (
-          this._parsed.steps[0].title ||
-          this._parsed.steps[0].badge ||
-          this._parsed.steps[0].explain ||
-          this._parsed.steps[0].tip ||
-          this._parsed.steps[0].changes.length
-        )
-      );
+        this._parsed = parseIsoDSL(this._raw);
+        this._isMulti = this._parsed.steps.length > 1 || Boolean(
+          this._parsed.steps[0] && (
+            this._parsed.steps[0].title ||
+            this._parsed.steps[0].badge ||
+            this._parsed.steps[0].explain ||
+            this._parsed.steps[0].tip ||
+            this._parsed.steps[0].changes.length
+          )
+        );
 
-      this._reducedMotion = typeof matchMedia === 'function'
-        && matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (this._reducedMotion) this._paused = true;
+        const hashIdx = this._readHashStep();
+        const attrIdx = this._resolveStep(this.getAttribute('step'));
+        this._stepIdx = hashIdx !== null ? hashIdx : (attrIdx !== null ? attrIdx : 0);
 
-      this._renderAll();
+        // Reduced motion is read live: toggling the OS setting pauses or resumes the packets without a reload.
+        this._mq = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+        this._reducedMotion = Boolean(this._mq && this._mq.matches);
+        if (this._reducedMotion) { this._paused = true; this._autoPaused = true; }
 
+        this._renderAll();
+      }
+      this._attach();
+    }
+
+    disconnectedCallback() {
+      this._stopAnim();
+      this._detach();
+    }
+
+    _attach() {
+      if (this._attached) return;
+      this._attached = true;
       this._onTheme = () => this._renderAll();
       document.addEventListener('vz:theme', this._onTheme);
       document.addEventListener('vz:iso-registry', this._onTheme);
+
+      if (this._mq) {
+        this._onMotion = e => this._applyMotionPref(Boolean(e.matches));
+        if (typeof this._mq.addEventListener === 'function') this._mq.addEventListener('change', this._onMotion);
+        else if (typeof this._mq.addListener === 'function') this._mq.addListener(this._onMotion);
+      }
+
+      if (this.hasAttribute('hash-steps') && typeof addEventListener === 'function') {
+        this._onHash = () => {
+          const i = this._readHashStep();
+          if (i !== null && i !== this._stepIdx) this._goTo(i, { fromHash: true });
+        };
+        addEventListener('hashchange', this._onHash);
+      }
 
       if (typeof IntersectionObserver === 'function') {
         this._io = new IntersectionObserver(entries => {
@@ -2014,31 +3114,108 @@
         }, { threshold: 0.05 });
         this._io.observe(this);
       }
+      if (this._visible && !this._paused) this._startAnim();
     }
 
-    disconnectedCallback() {
-      this._stopAnim();
+    _detach() {
+      if (!this._attached) return;
+      this._attached = false;
       if (this._onTheme) {
         document.removeEventListener('vz:theme', this._onTheme);
         document.removeEventListener('vz:iso-registry', this._onTheme);
       }
+      if (this._mq && this._onMotion) {
+        if (typeof this._mq.removeEventListener === 'function') this._mq.removeEventListener('change', this._onMotion);
+        else if (typeof this._mq.removeListener === 'function') this._mq.removeListener(this._onMotion);
+      }
+      if (this._onHash && typeof removeEventListener === 'function') removeEventListener('hashchange', this._onHash);
       if (this._io) { this._io.disconnect(); this._io = null; }
+    }
+
+    // ----- Public API: step deep-linking -----
+    get step() { return this._stepIdx + 1; }
+    set step(v) { this.goto(v); }
+    get stepCount() { return this._parsed ? this._parsed.steps.length : 0; }
+
+    // goto(2) | goto("Scale to Cluster"): 1-based step number or step title. Returns the element.
+    goto(ref) {
+      if (!this._ready) { this.setAttribute('step', String(ref)); return this; }
+      const idx = this._resolveStep(ref);
+      if (idx !== null) this._goTo(idx);
+      return this;
+    }
+
+    _resolveStep(ref) {
+      if (ref === null || ref === undefined || ref === '' || !this._parsed) return null;
+      const steps = this._parsed.steps;
+      if (!steps.length) return null;
+      const s = String(ref).trim();
+      if (/^-?\d+$/.test(s)) return clamp(parseInt(s, 10) - 1, 0, steps.length - 1);
+      const low = s.toLowerCase();
+      const i = steps.findIndex(st => (st.title || '').toLowerCase() === low);
+      return i >= 0 ? i : null;
+    }
+
+    _hashKey() {
+      if (this.id) return this.id;
+      const all = typeof document !== 'undefined' ? [...document.querySelectorAll('vz-iso')] : [];
+      return `iso${all.indexOf(this) + 1}`;
+    }
+
+    // The step lives in the URL hash only for <vz-iso hash-steps>: #<id>.step=2 (several elements join with &).
+    _readHashStep() {
+      if (!this.hasAttribute('hash-steps') || typeof location === 'undefined') return null;
+      const prefix = `${this._hashKey()}.step=`;
+      for (const part of String(location.hash || '').replace(/^#/, '').split('&')) {
+        if (part.startsWith(prefix)) return this._resolveStep(part.slice(prefix.length));
+      }
+      return null;
+    }
+
+    _syncHash() {
+      if (!this.hasAttribute('hash-steps') || typeof history === 'undefined' || typeof location === 'undefined') return;
+      const prefix = `${this._hashKey()}.step=`;
+      const parts = String(location.hash || '').replace(/^#/, '').split('&').filter(p => p && !p.startsWith(prefix));
+      if (this._stepIdx > 0) parts.push(`${prefix}${this._stepIdx + 1}`);
+      try {
+        history.replaceState(null, '', parts.length ? `#${parts.join('&')}` : `${location.pathname}${location.search}`);
+      } catch {}
+    }
+
+    _applyMotionPref(reduced) {
+      this._reducedMotion = reduced;
+      if (reduced) {
+        if (!this._paused) this._autoPaused = true;
+        this._paused = true;
+        this._stopAnim();
+      } else if (this._autoPaused) {
+        this._autoPaused = false;
+        this._paused = false;
+        this._startAnim();
+      }
+      this._syncPauseButton();
     }
 
     async _loadMissingIcons(names) {
       const fresh = names.filter(n => !this._iconLoadTried.has(n));
-      if (!fresh.length || typeof VZ === 'undefined' || typeof VZ.lib !== 'function') return;
+      if (!fresh.length) return;
       fresh.forEach(n => this._iconLoadTried.add(n));
+      let changed = false;
       try {
-        if (!window.VZ_ICONS) await VZ.lib('iconsPack');
-        const stillMissing = fresh.filter(n => !resolveLucideEntry(n));
-        if (stillMissing.length && !window.lucide) {
-          await VZ.lib('lucide');
+        const refs = fresh.filter(n => n.includes(':'));
+        const plain = fresh.filter(n => !n.includes(':'));
+        if (refs.length) {
+          const got = await Promise.all(refs.map(r => resolveAssetRef(r)));
+          if (got.some(Boolean)) changed = true;
         }
-        if (this.isConnected && fresh.some(n => resolveLucideEntry(n))) {
-          this._renderAll();
+        if (plain.length && typeof VZ !== 'undefined' && typeof VZ.lib === 'function') {
+          if (!window.VZ_ICONS) await VZ.lib('iconsPack');
+          const stillMissing = plain.filter(n => !resolveLucideEntry(n));
+          if (stillMissing.length && !window.lucide) await VZ.lib('lucide');
+          if (plain.some(n => resolveLucideEntry(n))) changed = true;
         }
       } catch {}
+      if (changed && this.isConnected) this._renderAll();
     }
 
     toSVG() { return this._svg || this.querySelector('svg:not(.ico)'); }
@@ -2100,18 +3277,28 @@
       }
     }
 
-    _goTo(idx) {
+    _goTo(idx, opts = {}) {
       const max = this._parsed.steps.length - 1;
       const next = clamp(idx, 0, max);
       if (next === this._stepIdx) return;
+      const prev = this._lastBuilt;
+      const prevStep = this._parsed.steps[this._stepIdx];
       this._stepIdx = next;
       this._selectedId = null;
       this._elapsed = 0;
-      this._renderAll();
+      this._renderAll({ animate: true, prev, prevStep });
+      if (!opts.fromHash) this._syncHash();
+      if (typeof CustomEvent === 'function') {
+        this.dispatchEvent(new CustomEvent('vz:iso-step', {
+          bubbles: true,
+          detail: { step: next + 1, total: max + 1, title: this._parsed.steps[next].title || '' },
+        }));
+      }
     }
 
     _togglePause() {
       this._paused = !this._paused;
+      this._autoPaused = false;
       if (this._paused) this._stopAnim();
       else this._startAnim();
       this._syncPauseButton();
@@ -2120,6 +3307,7 @@
     _replay() {
       this._elapsed = 0;
       this._paused = false;
+      this._autoPaused = false;
       this._positionPackets(0);
       this._syncPauseButton();
       this._startAnim();
@@ -2157,15 +3345,89 @@
       stageEl.classList.add('has-hover');
     }
 
-    _renderAll() {
+    // Fade in what a step added, fade out what it removed, slide what it moved. Skipped under reduced motion.
+    _animateTransition(prev, built, a, b) {
+      if (!prev || !prev.svg || !prev.meta || !a || !b || this._reducedMotion) return;
+      const svg = built.svg;
+      if (typeof svg.animate !== 'function') return;
+      const d = diffSteps(a, b);
+      if (d.empty) return;
+      const idsOf = (root, sel, ids) => (ids.length ? [...root.querySelectorAll(sel)].filter(e => ids.includes(e.dataset.id)) : []);
+      const parts = (root, ids) => [...idsOf(root, '.vziso-node', ids), ...idsOf(root, '.vziso-nlabel', ids)];
+      const fade = (els, from, delay = 0, ms = 420) => {
+        els.forEach(e => e.animate([{ opacity: from }, { opacity: 1 }], { duration: ms, delay, easing: 'ease-out', fill: 'backwards' }));
+      };
+      const edgePairs = list => list.map(e => `${e.from}>${e.to}`);
+      const edgeEls = (root, pairs, extraNodes = []) => [...root.querySelectorAll('.vziso-edge, .vziso-pkt-group')].filter(e => {
+        const k = `${e.dataset.from}>${e.dataset.to}`;
+        return pairs.includes(k) || extraNodes.includes(e.dataset.from) || extraNodes.includes(e.dataset.to);
+      });
+
+      fade(parts(svg, d.nodes.added), 0, 140);
+      fade(parts(svg, d.nodes.changed.filter(id => !d.nodes.moved.includes(id))), 0.35, 0, 520);
+      for (const id of d.nodes.moved) {
+        const p = prev.meta.nodeRaw.get(id);
+        const q = built.meta.nodeRaw.get(id);
+        if (!p || !q) continue;
+        const from = `translate(${f1(p[0] - q[0])}px, ${f1(p[1] - q[1])}px)`;
+        parts(svg, [id]).forEach(e => e.animate([{ transform: from }, { transform: 'translate(0px, 0px)' }], { duration: 560, easing: EASE_OUT }));
+      }
+      fade(edgeEls(svg, edgePairs(d.edges.added)), 0, 260);
+      fade(edgeEls(svg, edgePairs(d.edges.changed), d.nodes.moved), 0.15, 0, 520);
+      fade(idsOf(svg, '.vziso-group', [...d.groups.added]), 0, 80);
+      fade(idsOf(svg, '.vziso-group', [...d.groups.changed]), 0.4, 0, 520);
+
+      // Ghost copies of removed things fade out above the new stage.
+      const gone = [
+        ...parts(prev.svg, d.nodes.removed),
+        ...idsOf(prev.svg, '.vziso-group', d.groups.removed),
+        ...[...prev.svg.querySelectorAll('.vziso-edge')].filter(e => edgePairs(d.edges.removed).includes(`${e.dataset.from}>${e.dataset.to}`)
+          || d.nodes.removed.includes(e.dataset.from) || d.nodes.removed.includes(e.dataset.to)),
+      ];
+      if (!gone.length) return;
+      const layer = el('g', {
+        class: 'vziso-ghosts',
+        'pointer-events': 'none',
+        transform: `translate(${f1(prev.meta.minX - built.meta.minX)} ${f1(prev.meta.minY - built.meta.minY)})`,
+      });
+      gone.forEach(g => layer.append(g.cloneNode(true)));
+      const defs = svg.querySelector('defs');
+      if (defs) prev.svg.querySelectorAll('defs > *').forEach(c => defs.append(c.cloneNode(true)));
+      svg.append(layer);
+      const done = () => layer.remove();
+      const anim = layer.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, easing: 'ease-in', fill: 'forwards' });
+      anim.onfinish = done;
+      setTimeout(done, 900);
+    }
+
+    _warnPanel() {
+      const list = this._warnings || [];
+      if (!list.length) return null;
+      const box = document.createElement('details');
+      box.className = 'vz-dsl-warn';
+      if (list.length <= 12) box.open = true;
+      box.innerHTML = `<summary>${list.length} DSL warning${list.length === 1 ? '' : 's'}: the diagram shows what could be parsed</summary>`
+        + `<ul>${list.map(w => `<li><span class="vz-dsl-line">line ${w.line}</span>: <code>${VZ.esc(w.text)}</code>: ${VZ.esc(w.reason)}${w.hint ? ` <em>(did you mean ${VZ.esc(w.hint)}?)</em>` : ''}</li>`).join('')}</ul>`;
+      for (const w of list) {
+        const msg = fmtWarning(w);
+        if (!this._warnLogged.has(msg)) { this._warnLogged.add(msg); console.warn(`[vz-iso] ${msg}`); }
+      }
+      return box;
+    }
+
+    _renderAll(opts = {}) {
       this._stopAnim();
       const steps = this._parsed.steps;
+      this._warnings = validateIso(this._parsed);
       if (!steps.length || !steps.some(s => s.nodes.length)) {
-        return VZ.fail(this, 'vz-iso: add at least one node (e.g. node api [service] "Order API" at 1,1)');
+        VZ.fail(this, 'vz-iso: add at least one node (e.g. node api [service] "Order API" at 1,1)');
+        const wp = this._warnPanel();
+        if (wp) this.append(wp);
+        return;
       }
 
       const step = steps[clamp(this._stepIdx, 0, steps.length - 1)];
-      const pal = getThemePalette();
+      const pal = getThemePalette(this);
       const id = `vziso${++seq}`;
       const elTitle = this.getAttribute('title') || '';
       const heading = elTitle || (this._isMulti ? step.title : '');
@@ -2216,6 +3478,7 @@
 
       const built = buildStepSVG(step, pal, id, heading || step.title || 'Isometric architecture diagram');
       this._svg = built.svg;
+      this._lastBuilt = { svg: built.svg, meta: built.meta };
       stage.append(built.svg);
 
       const pktGroups = [...built.svg.querySelectorAll('.vziso-pkt-group')];
@@ -2344,13 +3607,17 @@
       const parts = [card];
       const cap = this.getAttribute('caption');
       if (cap) parts.push(Object.assign(document.createElement('figcaption'), { className: 'vziso-cap', textContent: cap }));
+      const wp = this._warnPanel();
+      if (wp) parts.push(wp);
       this.replaceChildren(...parts);
 
       // Initialize packet animation now that SVG is attached to DOM
       this._initPacketTracks(built.packetTracks);
       if (!this._paused && this._visible) this._startAnim();
 
-      // Auto-load Lucide iconsPack / lucide lazily if any node requested a Lucide icon
+      if (opts.animate) this._animateTransition(opts.prev, built, opts.prevStep, step);
+
+      // Lazily load Lucide packs and shared-registry assets that a node asked for
       if (built.pendingIcons && built.pendingIcons.length) {
         this._loadMissingIcons(built.pendingIcons);
       }
@@ -2358,6 +3625,7 @@
   }
 
   VZ.parseIsoDSL = parseIsoDSL;
+  VZ.isoUtil = { measureText, wrapLabel, diffSteps, validateIso, fmtWarning, suggest, editDistance, knownKinds: () => [...KNOWN_KINDS] };
   VZ.registerIsoIcon = (name, svgInnerOrFn) => {
     if (name) ISO_ICONS.set(String(name).trim().toLowerCase(), svgInnerOrFn);
     if (typeof document !== 'undefined' && typeof CustomEvent === 'function') {
@@ -2372,5 +3640,9 @@
     }
     return VZ;
   };
+  ['registerIsoIcon', 'registerIsoKind'].forEach(n => {
+    const q = VZ.__pending && VZ.__pending[n];
+    if (q) q.splice(0).forEach(a => VZ[n](...a));
+  });
   VZ.define('vz-iso', VzIso);
 })();

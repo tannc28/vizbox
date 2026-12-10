@@ -267,6 +267,7 @@
     iconsPack: { js: ['../tools/data/icons-pack.js'] },
     stamps: { js: ['../tools/illustrate/stamps.js'] },
     artPack: { js: ['../tools/illustrate/art-pack.js'] },
+    assets: { needs: ['iconsPack'], js: ['../tools/illustrate/assets.js'] },
     panzoom: { js: ['panzoom/4.6.2/panzoom.min.js'] },
     maplibre: { js: ['maplibre-gl/5.24.0/maplibre-gl.js'], css: ['maplibre-gl/5.24.0/maplibre-gl.css'] },
     turf: { js: ['turf/7.4.0/turf.min.js'] },
@@ -818,9 +819,9 @@
   const BUILTIN_TOOLS = [
     // Illustration & Visual Storytelling
     ['vz-illust',     { path: 'tools/illustrate/illust',     needs: ['artPack'], eager: true,  aliases: [] }],
-    ['vz-scene',      { path: 'tools/illustrate/scene',      needs: ['stamps'],  eager: true,  aliases: [] }],
-    ['vz-motion',     { path: 'tools/illustrate/motion',     needs: [],          eager: false, aliases: [] }],
-    ['vz-iso',        { path: 'tools/illustrate/iso',        needs: [],          eager: false, aliases: [] }],
+    ['vz-scene',      { path: 'tools/illustrate/scene',      needs: ['stamps', 'assets'], eager: true,  aliases: [] }],
+    ['vz-motion',     { path: 'tools/illustrate/motion',     needs: ['assets'],  eager: false, aliases: [] }],
+    ['vz-iso',        { path: 'tools/illustrate/iso',        needs: ['assets'],  eager: false, aliases: [] }],
     ['vz-diagram',    { path: 'tools/illustrate/diagram',    needs: [],          eager: true,  aliases: [] }],
     ['vz-mindmap',    { path: 'tools/illustrate/mindmap',    needs: [],          eager: false, aliases: [] }],
     ['vz-3d',         { path: 'tools/illustrate/scene3d',    needs: [],          eager: false, aliases: [] }],
@@ -1010,6 +1011,32 @@
     return Promise.all([...inflight, mermaidQueue]);
   }
 
+
+  // ---------- Asset registry stub (VZ.assets) ----------
+  // The real registry lives in tools/illustrate/assets.js (lib "assets"). Until it is loaded these thin stubs
+  // exist so a page can call VZ.assets / VZ.loadPack before any engine element is on the page: each call loads
+  // the lib once, then forwards to the real implementation, which replaces the stubs when it executes.
+  const assetStub = {};
+  const forwardAsset = (name, get, chain) => (...args) => lib('assets').then(() => {
+    const real = get();
+    if (real === assetStub[name] || typeof real !== 'function') throw new Error('VZ.assets failed to load');
+    return real(...args);
+  }).then(r => (chain ? VZ.assets : r));
+  ['register', 'resolve', 'list', 'toImage', 'parse'].forEach(name => {
+    assetStub[name] = forwardAsset(name, () => VZ.assets[name], name === 'register');
+  });
+  assetStub.stub = true;
+
+  // ---------- Engine registration queue ----------
+  // VZ.registerMotion / registerMotionProp / registerMotionAction / registerIsoKind / registerIsoIcon can be called at
+  // page start, before vz-motion / vz-iso load. Calls wait in VZ.__pending[name]; each engine replays them right after
+  // it assigns the real function (which overwrites the stub below).
+  const pendingReg = {};
+  const regStub = {};
+  ['registerMotion', 'registerMotionProp', 'registerMotionAction', 'registerIsoKind', 'registerIsoIcon'].forEach(name => {
+    regStub[name] = (...args) => { (pendingReg[name] || (pendingReg[name] = [])).push(args); return VZ; };
+  });
+
   // ---------- Public API (window.VZ) ----------
   const VZ = {
     _core: true,
@@ -1019,6 +1046,11 @@
     config: CONFIG,
     ready: false,
     stamps: STAMPS,
+    assets: assetStub,
+    __pending: pendingReg,
+    ...regStub,
+    loadPack: (...a) => lib('assets').then(() => VZ.loadPack(...a)),
+    registerAssetPack: (...a) => lib('assets').then(() => VZ.registerAssetPack(...a)),
     diagrams: DIAGRAMS,
     fences: FENCES,
     shells: SHELLS,

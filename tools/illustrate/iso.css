@@ -399,6 +399,48 @@
     .vziso-timeline { padding: .42rem .52rem; }
   }
 
+  /* DSL diagnostics panel: lists every line the parser could not use */
+  vz-iso .vz-dsl-warn {
+    margin: .5rem 0 0;
+    padding: .45rem .7rem;
+    border: 1px solid var(--vz-warn-line);
+    border-radius: var(--vz-radius, 8px);
+    background: var(--vz-warn-bg);
+    color: var(--vz-ink);
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+  vz-iso .vz-dsl-warn summary {
+    cursor: pointer;
+    font-weight: 650;
+    color: var(--vz-warn);
+  }
+  vz-iso .vz-dsl-warn ul {
+    margin: .4rem 0 .1rem;
+    padding-left: 1.1rem;
+  }
+  vz-iso .vz-dsl-warn li { margin: .15rem 0; }
+  vz-iso .vz-dsl-warn .vz-dsl-line {
+    font: 650 11.5px var(--vz-mono);
+    color: var(--vz-warn);
+  }
+  vz-iso .vz-dsl-warn code {
+    font: 500 11.5px var(--vz-mono);
+    background: var(--vz-code);
+    padding: 0 .3em;
+    border-radius: 4px;
+    word-break: break-word;
+  }
+  vz-iso .vz-dsl-warn em { color: var(--vz-ink2); font-style: normal; font-weight: 600; }
+
+  /* Step transition ghosts and image decals */
+  vz-iso .vziso-ghosts { pointer-events: none; }
+  vz-iso .vziso-decal[data-state="error"] .vziso-decal-ph { opacity: .9; }
+
+  @media (prefers-reduced-motion: reduce) {
+    vz-iso .vziso-ghosts { display: none; }
+  }
+
   @media print {
     .vziso-head-r,
     .vziso-nav,

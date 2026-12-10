@@ -139,6 +139,183 @@ export type VZDiagramRenderer = (
   opts: Record<string, unknown>,
 ) => void;
 
+// ---------- Shared asset registry (tools/illustrate/assets.js) ----------
+export type VZAssetLicense = 'CC0-1.0' | 'MIT' | 'Apache-2.0' | 'CC-BY-4.0' | 'OFL-1.1' | 'ISC' | 'BSD-2-Clause' | 'BSD-3-Clause';
+
+/** A resolved asset. svg is always a full sanitized <svg> string. */
+export interface VZAsset {
+  ref: string;
+  kind: 'svg' | 'url' | 'emoji';
+  svg?: string;
+  url?: string;
+  emoji?: string;
+  label?: string;
+  license?: string;
+  anchor?: 'bottom' | 'center';
+  states?: Record<string, string>;
+}
+
+export interface VZAssetItem {
+  ref: string;
+  label?: string;
+  category?: string;
+  license?: string;
+}
+
+export interface VZAssetPackItem {
+  id: string;
+  label?: string;
+  category?: string;
+  svg?: string;
+  url?: string;
+  anchor?: 'bottom' | 'center';
+  states?: Record<string, string>;
+}
+
+export interface VZAssetPack {
+  name: string;
+  license: VZAssetLicense;
+  source?: string;
+  label?: string;
+  items: VZAssetPackItem[];
+}
+
+export interface VZAssetPackSummary {
+  name: string;
+  label?: string;
+  license: string;
+  source?: string;
+  count: number;
+}
+
+export interface VZAssetParse {
+  ref: string;
+  form: string;
+  prefix?: string;
+  id?: string;
+  [key: string]: unknown;
+}
+
+export interface VZAssets {
+  register(prefix: string, resolver: (id: string) => Promise<VZAsset | null> | VZAsset | null, opts?: { label?: string; license?: string; list?: () => VZAssetItem[] | Promise<VZAssetItem[]> }): VZAssets | Promise<VZAssets>;
+  resolve(ref: string): Promise<VZAsset | null>;
+  list(prefix?: string): Promise<VZAssetItem[]>;
+  toImage(ref: string, opts?: { color?: string; size?: number; state?: string }): Promise<HTMLImageElement | null>;
+  parse(ref: string): VZAssetParse | null;
+  sanitize(svg: string): string;
+  prefixes(): string[];
+  packs(): VZAssetPackSummary[];
+  licenses: VZAssetLicense[];
+  clearCache(): void;
+}
+
+// ---------- vz-motion / vz-iso extension types ----------
+export interface VZMotionPropContext {
+  R: Record<string, unknown>;
+  pal: Record<string, string>;
+  bg: string;
+  fg: string;
+  tone: string;
+  state: Record<string, unknown>;
+  T: number;
+  t: number;
+  w: number;
+  h: number;
+  kind: string;
+  x: number;
+  icon?: string;
+  src?: string;
+  attrs: Record<string, string>;
+  drawIcon(ref: string, x: number, y: number, size: number): void;
+}
+
+export interface VZMotionActionDef {
+  pose?: Record<string, unknown> | ((k: number, ctx: Record<string, unknown>) => Record<string, unknown>);
+  draw?(g: CanvasRenderingContext2D, ctx: Record<string, unknown>, k: number): void;
+  bubble?: boolean | string;
+}
+
+export interface VZMotionWarning {
+  line: number;
+  text: string;
+  reason: string;
+  hint?: string;
+  message: string;
+}
+
+export interface VZMotionScene {
+  dur: number;
+  width: number;
+  actors: unknown[];
+  props: unknown[];
+  beats: unknown[];
+  warnings: VZMotionWarning[];
+}
+
+export interface VZMotionStateAt {
+  props: Record<string, { x: number; y: number; z: number; scale: number; opacity: number; rot: number; state: Record<string, unknown> }>;
+  actors: Record<string, Record<string, unknown>>;
+  camera: { zoom: number; x: number; y: number };
+}
+
+export interface VZMotionElement extends HTMLElement {
+  readonly duration: number;
+  readonly currentTime: number;
+  seek(sec: number): this;
+  play(): this;
+  pause(): this;
+  replay(): this;
+}
+
+export interface VZIsoKindContext {
+  proj: unknown;
+  node: Record<string, unknown>;
+  tone: string;
+  palette: Record<string, unknown>;
+  el: HTMLElement;
+  cx: number;
+  cy: number;
+  fpScale: number;
+  z: number;
+  drawBlock(opts?: { shape?: 'cube' | 'slab' | 'cylinder' | 'stack' | 'tall' | 'wide' | 'pill' | (string & {}); tone?: string; [key: string]: unknown }): void;
+  drawCylinder(opts?: Record<string, unknown>): void;
+  drawIcon(spec: string, x?: number, y?: number, opts?: Record<string, unknown>): void;
+  drawImage(src?: string, opts?: { x?: number; y?: number; z?: number; sx?: number; sy?: number; fit?: string }): void;
+  resolveAsset(ref: string): Promise<{ ref: string; kind: 'svg' | 'image'; markup?: string; href?: string } | null>;
+}
+
+export interface VZIsoWarning {
+  line: number;
+  text: string;
+  reason: string;
+  hint?: string;
+  message?: string;
+}
+
+export interface VZIsoStepEventDetail {
+  step: number;
+  total: number;
+  title: string;
+}
+
+export interface VZIsoElement extends HTMLElement {
+  step: number | string;
+  readonly stepCount: number;
+  goto(ref: number | string): this;
+  addEventListener(type: 'vz:iso-step', listener: (ev: CustomEvent<VZIsoStepEventDetail>) => void, options?: boolean | AddEventListenerOptions): void;
+}
+
+export interface VZIsoUtil {
+  measureText: (...args: unknown[]) => unknown;
+  wrapLabel: (...args: unknown[]) => unknown;
+  diffSteps: (...args: unknown[]) => unknown;
+  validateIso: (...args: unknown[]) => unknown;
+  fmtWarning: (w: VZIsoWarning) => string;
+  suggest: (word: string, options: string[]) => string | null;
+  editDistance: (a: string, b: string) => number;
+  knownKinds: () => string[];
+}
+
 export interface VZRuntime {
   readonly _core: boolean;
   readonly version: string;
@@ -168,10 +345,23 @@ export interface VZRuntime {
   registerIllustPack?(prefix: string, spec: VZIllustPackSpec): void;
   listIllusts?(): VZIllustItem[];
   listIllustPacks?(): VZIllustPackSummary[];
-  registerMotion?(name: string, def: { dur?: number; width?: number; label?: string; draw: (ctx: CanvasRenderingContext2D, state: Record<string, unknown>, rig: Record<string, unknown>) => void }): VZRuntime;
+  /** Shared asset registry. A lazy stub until tools/illustrate/assets.js loads (the first call loads it). */
+  assets: VZAssets;
+  loadPack(urlOrPack: string | VZAssetPack): Promise<VZAssetPack>;
+  registerAssetPack(pack: VZAssetPack): Promise<VZAssetPack>;
+  resolveIllust?(name: string): Promise<{ vb: string; svg: string } | null>;
+  /** Calls made before an engine loads are queued here and replayed by the engine. */
+  __pending?: Record<string, unknown[][]>;
+  registerMotion(name: string, def: { dur?: number; width?: number; label?: string; draw: (ctx: CanvasRenderingContext2D, state: Record<string, unknown>, rig: Record<string, unknown>) => void; camera?: (state: Record<string, unknown>) => unknown }): VZRuntime;
+  registerMotionProp(kind: string, draw: (g: CanvasRenderingContext2D, ctx: VZMotionPropContext) => { top?: number } | void): VZRuntime;
+  registerMotionAction(name: string, def: VZMotionActionDef | ((g: CanvasRenderingContext2D, ctx: Record<string, unknown>, k: number) => void)): VZRuntime;
+  parseMotionDSL?(text: string): VZMotionScene;
+  compileMotionDSL?(text: string): { dur: number; width: number; stateAt(sec: number): VZMotionStateAt; [key: string]: unknown };
   motionRig?: Record<string, unknown>;
-  registerIsoIcon?(name: string, svgInnerOrFn: string | ((ctx: Record<string, unknown>) => SVGElement | string | void)): VZRuntime;
-  registerIsoKind?(name: string, renderFn: (g: SVGGElement, ctx: Record<string, unknown>) => void): VZRuntime;
+  registerIsoIcon(name: string, svgInnerOrFn: string | ((ctx: Record<string, unknown>) => SVGElement | string | void)): VZRuntime;
+  registerIsoKind(name: string, renderFn: (g: SVGGElement, ctx: VZIsoKindContext) => void): VZRuntime;
+  parseIsoDSL?(src: string): { steps: unknown[]; warnings: VZIsoWarning[]; [key: string]: unknown };
+  isoUtil?: VZIsoUtil;
 
   theme(): VZTheme;
   isDark(): boolean;
@@ -848,8 +1038,8 @@ export interface VZIntrinsicElements {
   'vz-command': VZCommandAttributes;
 
   // Illustrate & 3D
-  'vz-motion': VZBaseAttributes & { preset?: 'cache' | 'queue' | 'binary-search' | 'ci-pipeline' | 'auth-cookie' | 'retry-storm' | (string & {}); play?: 'view' | 'click' | 'hover' | 'loop' | 'idle'; height?: number | string; width?: number | string; caption?: string };
-  'vz-iso': VZBaseAttributes & { title?: string; caption?: string; exportable?: boolean | string; 'no-tools'?: boolean | string };
+  'vz-motion': VZBaseAttributes & { preset?: 'cache' | 'queue' | 'binary-search' | 'ci-pipeline' | 'auth-cookie' | 'retry-storm' | (string & {}); play?: 'view' | 'click' | 'hover' | 'loop' | 'idle' | 'none'; t?: number | string; height?: number | string; width?: number | string; caption?: string; label?: string; title?: string; 'no-floor'?: boolean | string; 'no-frame'?: boolean | string };
+  'vz-iso': VZBaseAttributes & { title?: string; caption?: string; exportable?: boolean | string; 'no-tools'?: boolean | string; step?: number | string; 'hash-steps'?: boolean | string; tokens?: boolean | string };
   'vz-mindmap': VZBaseAttributes & { layout?: 'both' | 'right'; title?: string; caption?: string; exportable?: boolean | string };
   'vz-3d': VZBaseAttributes & { type?: 'layers' | 'surface' | 'globe' | 'model'; height?: number | string; title?: string; caption?: string; src?: string; rotate?: boolean | string; vector?: boolean | string; renderer?: 'webgl' | 'svg' };
   'vz-gantt': VZBaseAttributes & { title?: string; today?: string; caption?: string; exportable?: boolean | string };
@@ -969,8 +1159,8 @@ declare global {
     'vz-command': HTMLElement;
     'vz-mindmap': HTMLElement;
     'vz-3d': HTMLElement;
-    'vz-motion': HTMLElement;
-    'vz-iso': HTMLElement;
+    'vz-motion': VZMotionElement;
+    'vz-iso': VZIsoElement;
     'vz-gantt': HTMLElement;
     'vz-erd': HTMLElement;
     'vz-board': HTMLElement;
