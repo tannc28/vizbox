@@ -61,17 +61,21 @@ for f in core.js page.js bin/cli.mjs bin/mcp-server.mjs tools/*/*.js; do node --
 # 4. Run unit & CLI/MCP integration tests
 node --test tests/*.test.mjs
 
-# 5. Regenerate & verify llms.txt, llms/*.txt, llms-full.txt, and Claude skill files
+# 5. Build & validate the built-in object packs (assets/packs/<pack>/*.json -> assets/packs/<pack>.json, .js)
+python3 bin/build-packs.py
+python3 bin/build-packs.py --check
+
+# 6. Regenerate & verify llms.txt, llms/*.txt, llms-full.txt, and Claude skill files
 python3 bin/build-llms.py
 python3 bin/build-llms.py --check
 
-# 6. Render gallery, examples, starters, demos, and portal in headless Chrome
+# 7. Render gallery, examples, starters, demos, and portal in headless Chrome
 bash bin/gallery-check.sh
 
-# 7. Verify headless isolation and zero broken images / JS errors
+# 8. Verify headless isolation and zero broken images / JS errors
 python3 bin/check.py --headless starters/headless-blog.html demos/custom-portfolio.html
 python3 bin/check.py --expect-errors 1 gallery.html
-python3 bin/check.py index.html portal/builder.html starters/*.html demos/*.html examples/*.html
+python3 bin/check.py index.html portal/builder.html portal/assets.html starters/*.html demos/*.html examples/*.html
 ```
 
 If you modify files under `plugin/` or `.claude-plugin/`, also validate the Claude Code plugin manifest:
@@ -98,9 +102,15 @@ claude plugin validate plugin --strict
 - Add clean vector builders to `PROPS` or character layers in `tools/illustrate/stamps.js`, using `--vz-scene-*` tokens so characters remain crisp across Light, Dark, and Blueprint themes.
 - For project-specific stamps without modifying core, users can register custom stamps at runtime with `VZ.registerStamp(name, fn)`.
 
+### Adding Everyday Objects to a Built-In Pack
+
+- Draw each object by the rules in [`assets/packs/STYLE.md`](assets/packs/STYLE.md) (viewBox `0 0 64 64`, side view, pack palette only, optional `states`) and add it to a fragment in `assets/packs/<pack>/*.json`.
+- Run `python3 bin/build-packs.py`: it validates every item, prints a per-item error list, and rewrites `assets/packs/<pack>.json` and `.js`. Commit the fragment and both built files; CI runs `--check`.
+- Check the result in `portal/assets.html` in all six themes.
+
 ### Adding a Built-In Theme
 
-- Define `:root[data-theme="<name>"]` inside `@layer vz.tokens` in `tokens/core.css`.
+- Define `:root[data-theme="<name>"]` inside `@layer vz.tokens` in `tokens/core.css`, including the 15 `--vz-pack-*` object palette tokens.
 - Verify every foreground/background pair meets WCAG AA (`>= 4.5:1`), especially `--vz-muted` on `--vz-bg`, `--vz-surface`, and `--vz-code`, and `--vz-on-accent` on `--vz-accent`.
 - Add the theme name to `CONFIG.themes` in `core.js`, `AGENTS.md`, and `bin/build-llms.py`.
 

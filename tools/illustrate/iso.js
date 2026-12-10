@@ -21,7 +21,8 @@
      - icon="…"   : Lucide name ("cpu", "rocket", auto-loads iconsPack/lucide), inline SVG ("svg:<path .../>"),
                     DOM ref ("#my-icon-id"), emoji ("emoji:🚀" or "🚀"), image URL ("https://…", "data:image/…"),
                     a custom name registered via VZ.registerIsoIcon(name, svgInnerOrFn), or a shared-registry reference
-                    with a prefix ("lucide:cpu", "stamp:…", "illust:…", "pack:…") resolved through VZ.assets.resolve(ref)
+                    with a prefix ("lucide:cpu", "stamp:…", "illust:…", "pack:everyday/motorbike" or its alias "everyday:motorbike",
+                    any "pack:<name>/<id>") resolved through VZ.assets.resolve(ref)
                     (async: a placeholder shows until it arrives, then that icon is re-rendered; without VZ.assets a
                     "lucide:" prefix still falls back to the local Lucide lookup).
      - shape=…    : cube | slab | cylinder | stack | tall | wide | pill.
@@ -214,7 +215,7 @@
   }
 
   // ---------- Shared asset registry bridge (VZ.assets.resolve) ----------
-  const ASSET_RE = /^(lucide|stamp|illust|pack):/i;
+  const ASSET_RE = /^(lucide|stamp|illust|pack|everyday):/i;
   const ASSET_CACHE = new Map(); // ref -> normalized asset, or false when it could not be resolved
   const ASSET_INFLIGHT = new Map();
   const hasAssetApi = () => typeof VZ !== 'undefined' && Boolean(VZ.assets) && typeof VZ.assets.resolve === 'function';

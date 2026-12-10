@@ -14,22 +14,38 @@ Ref syntax (resolve(ref) -> Promise<Asset|null>, never rejects):
   lucide:printer | printer         Lucide icon (curated icons-pack first, full Lucide library on demand), ISC
   stamp:qr                         one of the <vz-scene> props (door, desk, gate, camera, phone, laptop, ... qr), serialized to SVG
   illust:doodle:coffee             any <vz-illust> art (offline art-pack + CDN packs), also illust:<pack>:<id>
-  pack:office-props/printer        item of a pack registered with VZ.loadPack
+  pack:everyday/rice-cooker        item of a built-in pack (no loadPack needed: loads on first use) or of a pack
+                                   registered with VZ.loadPack (pack:office-props/printer)
+  everyday:rice-cooker             short alias of pack:everyday/rice-cooker
   emoji:🚀                         a glyph (also a bare emoji)
   svg:<path d="M0 0h24v24H0z"/>    inline markup (wrapped in viewBox 0 0 24 24 unless it starts with <svg)
   https://… | data:image/…         remote or inline image, kind "url"
   #dom-id                          an inline <svg> or <template> already in the page (never cached, so edits show up)
   <prefix>:<id>                    any prefix added with VZ.assets.register()
 
-Asset = { ref, kind:'svg'|'url'|'emoji', svg?, url?, emoji?, label?, license?, anchor?:'bottom'|'center', states?:{name:svg} }
+Asset = { ref, kind:'svg'|'url'|'emoji', svg?, url?, emoji?, label?, license?, anchor?:'bottom'|'center', states?:{name:svg},
+          category?, tags?:string[], scale?:number }
   svg is always a full <svg xmlns viewBox …> string, sanitized, using currentColor or var(--vz-*) where possible.
+  scale (0.1..2.5) is the size an engine should use next to a stick figure of height 1.0 (pack items only).
+
+Built-in packs: "everyday" (about a hundred everyday objects of Vietnamese and world daily life: kitchen, home,
+  office, transport, street food, health, nature; side view, viewBox 0 0 64 64, many with states such as on, open,
+  ringing, moving). The pack ships as assets/packs/everyday.json, built from assets/packs/everyday/*.json by
+  bin/build-packs.py and validated against assets/packs/STYLE.md. It loads lazily from the kit base URL (the folder
+  of core.js: file://, a local server or the jsDelivr CDN; from file:// the generated everyday.js is used instead).
+  Its colors are --vz-pack-* tokens (tokens/core.css) with fallbacks, so items follow all six themes.
+  Browse and search every resolvable asset (everyday, stamps, illustrations, all Lucide icons) in portal/assets.html.
 
 API:
   VZ.assets.register(prefix, resolver(id) -> Promise<Asset|null>, { label, license, list?: () => Item[] })
   VZ.assets.resolve(ref)                 cached by ref (misses are not cached)
-  VZ.assets.list(prefix?)                -> Promise<[{ ref, label, category, license }]>  ("pack:name" filters one pack)
+  VZ.assets.list(prefix?)                -> Promise<[{ ref, label, category, license, tags?, scale?, anchor?, states? }]>
+                                         ("pack:" lists built-in and loaded packs, "pack:name" filters one pack)
   VZ.assets.toImage(ref, { color, size, state }) -> Promise<HTMLImageElement|null>  (for canvas; currentColor and
-                                         var(--vz-*) are replaced by real colors; null on any load error)
+                                         var(--x, fallback) are replaced by real colors: the page token when defined,
+                                         else the fallback, nested var() included; null on any load error)
+  VZ.assets.canonical(ref)               everyday:tv -> pack:everyday/tv (no I/O)
+  VZ.assets.builtinPacks() / loadBuiltin(name)   names of the built-in packs / load one now -> { name, license, count }
   VZ.assets.parse(ref)                   -> { ref, form, prefix, id, … } | null  (no I/O)
   VZ.assets.sanitize(svgString)          strips <script>, <foreignObject>, on* attributes, javascript: URLs
   VZ.loadPack(urlOrObject)  (= VZ.registerAssetPack(obj))  -> Promise<Pack>
@@ -125,7 +141,8 @@ Node attrs:
   - icon="…"   : Lucide name ("cpu", "rocket", auto-loads iconsPack/lucide), inline SVG ("svg:<path .../>"),
                  DOM ref ("#my-icon-id"), emoji ("emoji:🚀" or "🚀"), image URL ("https://…", "data:image/…"),
                  a custom name registered via VZ.registerIsoIcon(name, svgInnerOrFn), or a shared-registry reference
-                 with a prefix ("lucide:cpu", "stamp:…", "illust:…", "pack:…") resolved through VZ.assets.resolve(ref)
+                 with a prefix ("lucide:cpu", "stamp:…", "illust:…", "pack:everyday/motorbike" or its alias "everyday:motorbike",
+                 any "pack:<name>/<id>") resolved through VZ.assets.resolve(ref)
                  (async: a placeholder shows until it arrives, then that icon is re-rendered; without VZ.assets a
                  "lucide:" prefix still falls back to the local Lucide lookup).
   - shape=…    : cube | slab | cylinder | stack | tall | wide | pill.
@@ -236,6 +253,15 @@ Props: prop <id> kind=<kind> at x[,y] [label="..."] [tone=...] [color="#hex"] [i
   icon= / src= accept "emoji:🚀", "svg:<path d='...'/>" (24x24 stroke icon), an image URL or data: URI,
   any VZ.assets reference (e.g. "stamp:qr", "lucide:printer") and plain VZ.icon names. Images load with
   crossOrigin="anonymous"; a failed or CORS-blocked image shows a placeholder with a red "!" so PNG/WebM export never taints.
+  Asset kinds: a kind with ":" is a VZ.assets reference drawn as the prop itself, standing on the floor (its anchor)
+  and sized by the pack item's scale next to the stick figure; size= (box side), w= and h= override:
+    prop pot kind=pack:everyday/rice-cooker at -60 label="Rice cooker"     (or kind=everyday:rice-cooker)
+    prop prn kind=lucide:printer at 80 size=40
+    1.0..3.0 : state pot on "cooking..."      any state the item defines swaps in its state SVG (on, open, ringing,
+                                              moving, ...); a bare word on the prop line sets the initial state
+  Unknown asset refs and state names the item does not define are listed in the warning panel (with the item's
+  available states) once its pack has loaded; generic overlays (hot, busy, lit, count, filled, off) still apply.
+  Browse every object, its states and a ready-to-paste prop line in portal/assets.html.
 Beats: <start>..<end> : <who> <verb> [-> target] [key=value ...] ["text"] [(tone)]   (decimals everywhere)
   target = prop id | actor id | x | x,y. Beats whose time ranges overlap run in parallel, so grouping is just
   giving several beats the same range.
@@ -270,6 +296,7 @@ JS API:
   VZ.registerMotionAction(name, { pose?, draw?(g, ctx, k), bubble? })        new verb for actors
     pose = a partial pose object (mixed in and out over the beat) or (k, ctx) => pose; draw runs after the figure
     with ctx = { R, pal, T, t, k, arc, text, tone, args, target, actor: { id, x, y, sx, size }, J (joints) }.
+  VZ.checkMotionAssets(textOrSpec) -> Promise<warnings>   the async asset checks (missing refs, unknown states)
   VZ.parseMotionDSL(text) -> { dur, width, actors, props, beats, warnings }; VZ.compileMotionDSL(text) -> scene def
     with def.stateAt(sec) -> { props: { id: { x, y, z, scale, opacity, rot, state } }, actors: { id: { x, y, carry, ... } }, camera }.
   VZ.motionRig: drawing kit + poses (POSES.REST, CHIN, POINT, REACH, CARRY, CELEBRATE, SHRUG, TYPE_A, TYPE_B, SIT, WAVE),
@@ -293,6 +320,9 @@ Markdown fence (```scene clean strip cols=3):
     actor u body=editorial hair=short glasses pose=tired prop=phone @25,70 say="Just 5 minutes…" label="You"
     prop door kind=door @76,66 label="Charger shelf"
     u -> door : "Plug in here" (up)
+Asset props: kind= also takes any VZ.assets reference, drawn standing on the ground and sized by the item's scale:
+  <vz-prop id="tv" kind="pack:everyday/tv" state="on" at="70,66">TV</vz-prop>   (fence: prop tv kind=everyday:tv state=on @70,66)
+  state= picks one of the item's states (on, open, ringing, ...); see every object in portal/assets.html.
 Auto-measures Latin/Unicode speech bubbles (zero text clipping), adapts to all 6 themes, exports standalone SVG.
 ```
 

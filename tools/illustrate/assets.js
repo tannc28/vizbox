@@ -7,22 +7,38 @@
      lucide:printer | printer         Lucide icon (curated icons-pack first, full Lucide library on demand), ISC
      stamp:qr                         one of the <vz-scene> props (door, desk, gate, camera, phone, laptop, ... qr), serialized to SVG
      illust:doodle:coffee             any <vz-illust> art (offline art-pack + CDN packs), also illust:<pack>:<id>
-     pack:office-props/printer        item of a pack registered with VZ.loadPack
+     pack:everyday/rice-cooker        item of a built-in pack (no loadPack needed: loads on first use) or of a pack
+                                      registered with VZ.loadPack (pack:office-props/printer)
+     everyday:rice-cooker             short alias of pack:everyday/rice-cooker
      emoji:🚀                         a glyph (also a bare emoji)
      svg:<path d="M0 0h24v24H0z"/>    inline markup (wrapped in viewBox 0 0 24 24 unless it starts with <svg)
      https://… | data:image/…         remote or inline image, kind "url"
      #dom-id                          an inline <svg> or <template> already in the page (never cached, so edits show up)
      <prefix>:<id>                    any prefix added with VZ.assets.register()
 
-   Asset = { ref, kind:'svg'|'url'|'emoji', svg?, url?, emoji?, label?, license?, anchor?:'bottom'|'center', states?:{name:svg} }
+   Asset = { ref, kind:'svg'|'url'|'emoji', svg?, url?, emoji?, label?, license?, anchor?:'bottom'|'center', states?:{name:svg},
+             category?, tags?:string[], scale?:number }
      svg is always a full <svg xmlns viewBox …> string, sanitized, using currentColor or var(--vz-*) where possible.
+     scale (0.1..2.5) is the size an engine should use next to a stick figure of height 1.0 (pack items only).
+
+   Built-in packs: "everyday" (about a hundred everyday objects of Vietnamese and world daily life: kitchen, home,
+     office, transport, street food, health, nature; side view, viewBox 0 0 64 64, many with states such as on, open,
+     ringing, moving). The pack ships as assets/packs/everyday.json, built from assets/packs/everyday/*.json by
+     bin/build-packs.py and validated against assets/packs/STYLE.md. It loads lazily from the kit base URL (the folder
+     of core.js: file://, a local server or the jsDelivr CDN; from file:// the generated everyday.js is used instead).
+     Its colors are --vz-pack-* tokens (tokens/core.css) with fallbacks, so items follow all six themes.
+     Browse and search every resolvable asset (everyday, stamps, illustrations, all Lucide icons) in portal/assets.html.
 
    API:
      VZ.assets.register(prefix, resolver(id) -> Promise<Asset|null>, { label, license, list?: () => Item[] })
      VZ.assets.resolve(ref)                 cached by ref (misses are not cached)
-     VZ.assets.list(prefix?)                -> Promise<[{ ref, label, category, license }]>  ("pack:name" filters one pack)
+     VZ.assets.list(prefix?)                -> Promise<[{ ref, label, category, license, tags?, scale?, anchor?, states? }]>
+                                            ("pack:" lists built-in and loaded packs, "pack:name" filters one pack)
      VZ.assets.toImage(ref, { color, size, state }) -> Promise<HTMLImageElement|null>  (for canvas; currentColor and
-                                            var(--vz-*) are replaced by real colors; null on any load error)
+                                            var(--x, fallback) are replaced by real colors: the page token when defined,
+                                            else the fallback, nested var() included; null on any load error)
+     VZ.assets.canonical(ref)               everyday:tv -> pack:everyday/tv (no I/O)
+     VZ.assets.builtinPacks() / loadBuiltin(name)   names of the built-in packs / load one now -> { name, license, count }
      VZ.assets.parse(ref)                   -> { ref, form, prefix, id, … } | null  (no I/O)
      VZ.assets.sanitize(svgString)          strips <script>, <foreignObject>, on* attributes, javascript: URLs
      VZ.loadPack(urlOrObject)  (= VZ.registerAssetPack(obj))  -> Promise<Pack>
@@ -176,6 +192,9 @@
     const lic = raw.license || license;
     if (lic) a.license = String(lic);
     if (raw.anchor === 'bottom' || raw.anchor === 'center') a.anchor = raw.anchor;
+    if (raw.category) a.category = String(raw.category);
+    if (Array.isArray(raw.tags) && raw.tags.length) a.tags = raw.tags.map(String);
+    if (Number(raw.scale) > 0) a.scale = Number(raw.scale);
     if (raw.states && typeof raw.states === 'object') {
       const st = {};
       for (const [k, v] of Object.entries(raw.states)) if (typeof v === 'string' && v.trim()) st[k] = normalizeSvg(v, (/viewBox="([^"]*)"/.exec(a.svg || '') || [])[1]);
@@ -235,7 +254,13 @@
         const ref = r.ref || `${name}:${id}`;
         if (seen.has(ref)) continue;
         seen.add(ref);
-        out.push({ ref, label: r.label || r.name || String(id || ref), category: r.category || name, license: r.license || entry.meta.license || '' });
+        const row = { ref, label: r.label || r.name || String(id || ref), category: r.category || name, license: r.license || entry.meta.license || '' };
+        if (Array.isArray(r.tags) && r.tags.length) row.tags = r.tags.slice();
+        if (Number(r.scale) > 0) row.scale = Number(r.scale);
+        if (r.anchor) row.anchor = r.anchor;
+        if (Array.isArray(r.states) && r.states.length) row.states = r.states.slice();
+        if (r.source) row.source = r.source;
+        out.push(row);
       }
     }
     return out;
@@ -391,25 +416,81 @@
   }
 
   // ---------- Packs ----------
+  // Built-in packs ship with the kit (assets/packs/<name>.json, built by bin/build-packs.py). They load on first use,
+  // resolved against the kit base URL like every tool path: fetch() of <base>/assets/packs/<name>.json over http(s) and
+  // the CDN, or the generated <name>.js script (window.VZ_PACKS[name]) when the page runs from file://, where fetch fails.
+  const BUILTIN_PACKS = ['everyday'];
+  const builtinLoads = new Map();   // name -> Promise<Pack|null>
+  const kitBase = () => String((VZ && (VZ.base || VZ.shared)) || '').replace(/\/+$/, '');
+  const packUrl = (name, ext) => { const b = kitBase(); return `${b ? b + '/' : ''}assets/packs/${name}.${ext}`; };
+  function loadPackScript(name) {
+    const have = () => (window.VZ_PACKS && window.VZ_PACKS[name]) || null;
+    if (have()) return Promise.resolve(have());
+    if (typeof document === 'undefined' || !document.createElement || !document.head) return Promise.resolve(null);
+    return new Promise(done => {
+      const s = document.createElement('script');
+      s.src = packUrl(name, 'js');
+      s.onload = () => done(have());
+      s.onerror = () => done(null);
+      document.head.append(s);
+    });
+  }
+  async function fetchPackJson(name) {
+    if (typeof fetch !== 'function') return null;
+    try {
+      const res = await fetch(packUrl(name, 'json'));
+      return res && res.ok ? await res.json() : null;
+    } catch { return null; }
+  }
+  function ensureBuiltin(name) {
+    const key = String(name || '').toLowerCase();
+    if (packs.has(key) || !BUILTIN_PACKS.includes(key)) return Promise.resolve(packs.get(key) || null);
+    if (!builtinLoads.has(key)) builtinLoads.set(key, (async () => {
+      const fromFile = /^file:/i.test(kitBase()) || (typeof location !== 'undefined' && !kitBase() && location.protocol === 'file:');
+      let raw = (window.VZ_PACKS && window.VZ_PACKS[key]) || null;
+      if (!raw && !fromFile) raw = await fetchPackJson(key);
+      if (!raw) raw = await loadPackScript(key);
+      if (!raw) { builtinLoads.delete(key); return null; }
+      try {
+        const pack = validatePack(raw, { allowEmpty: true });
+        if (!packs.has(pack.name)) packs.set(pack.name, pack);
+        return packs.get(pack.name);
+      } catch (e) {
+        try { console.warn(`[vz-assets] built-in pack "${key}": ${e.message}`); } catch {}
+        return null;
+      }
+    })());
+    return builtinLoads.get(key);
+  }
   async function resolvePackItem(id, parsed) {
+    if (!packs.has(parsed.pack)) await ensureBuiltin(parsed.pack);
     const pack = packs.get(parsed.pack);
     const item = pack && pack.byId.get(parsed.name);
     if (!item) return null;
-    const base = { label: item.label, license: pack.license, anchor: item.anchor };
+    const base = { label: item.label, license: pack.license, anchor: item.anchor, category: item.category, tags: item.tags, scale: item.scale };
     return item.svg
       ? { ...base, kind: 'svg', svg: item.svg, states: item.states }
       : { ...base, kind: 'url', url: item.url, relative: true };
   }
-  function listPacks(sub) {
+  const packRow = (pack, it) => ({
+    ref: `pack:${pack.name}/${it.id}`, label: it.label, category: it.category, license: pack.license,
+    ...(it.tags ? { tags: it.tags } : {}), ...(it.scale ? { scale: it.scale } : {}), ...(it.anchor ? { anchor: it.anchor } : {}),
+    ...(it.states ? { states: Object.keys(it.states) } : {}), source: pack.name,
+  });
+  async function listPacks(sub) {
+    const want = sub ? [sub] : BUILTIN_PACKS;
+    await Promise.all(want.map(n => ensureBuiltin(n)));
     const rows = [];
     for (const pack of packs.values()) {
       if (sub && pack.name.toLowerCase() !== sub) continue;
-      for (const it of pack.items) rows.push({ ref: `pack:${pack.name}/${it.id}`, label: it.label, category: it.category, license: pack.license });
+      for (const it of pack.items) rows.push(packRow(pack, it));
     }
     return rows;
   }
+  // everyday:<id> is a short alias of pack:everyday/<id> (same item, same states).
+  const resolveEveryday = id => resolvePackItem(`everyday/${id}`, { pack: 'everyday', name: String(id).trim() });
 
-  function validatePack(raw) {
+  function validatePack(raw, opts = {}) {
     const err = msg => { throw new Error(`VZ.loadPack: ${msg}`); };
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) err('pack must be a JSON object { name, license, items }');
     const name = String(raw.name ?? '').trim();
@@ -418,7 +499,7 @@
     if (typeof raw.license !== 'string' || !raw.license.trim()) err(`pack "${name}" has no license. Packs must declare one of: ${allowed}`);
     const license = LICENSE_MAP.get(raw.license.trim().toLowerCase());
     if (!license) err(`pack "${name}" license "${raw.license}" is not allowed. Allowed licenses: ${allowed}`);
-    if (!Array.isArray(raw.items) || !raw.items.length) err(`pack "${name}" needs a non-empty "items" array`);
+    if (!Array.isArray(raw.items) || (!raw.items.length && !opts.allowEmpty)) err(`pack "${name}" needs a non-empty "items" array`);
     const byId = new Map(), items = [];
     raw.items.forEach((it, i) => {
       if (!it || typeof it !== 'object') err(`pack "${name}" item #${i + 1} is not an object`);
@@ -437,6 +518,8 @@
         row.url = it.url.trim();
       } else err(`pack "${name}" item "${id}" needs an "svg" string or a "url"`);
       if (it.anchor === 'bottom' || it.anchor === 'center') row.anchor = it.anchor;
+      if (Array.isArray(it.tags)) row.tags = it.tags.filter(t => typeof t === 'string' && t).map(String);
+      if (Number(it.scale) > 0) row.scale = Math.min(2.5, Math.max(0.3, Number(it.scale)));
       byId.set(id, row);
       items.push(row);
     });
@@ -460,7 +543,7 @@
     const pack = validatePack(raw);
     packs.set(pack.name, pack);
     for (const k of [...cache.keys()]) if (k.startsWith(`pack:${pack.name}/`)) cache.delete(k);
-    return { name: pack.name, label: pack.label, license: pack.license, source: pack.source, items: pack.items.map(({ id, label, category, anchor }) => ({ id, label, category, ...(anchor ? { anchor } : {}) })) };
+    return { name: pack.name, label: pack.label, license: pack.license, source: pack.source, items: pack.items.map(({ id, label, category, anchor, tags, scale, states }) => ({ id, label, category, ...(anchor ? { anchor } : {}), ...(tags ? { tags } : {}), ...(scale ? { scale } : {}), ...(states ? { states: Object.keys(states) } : {}) })) };
   }
 
   // ---------- toImage (canvas engines) ----------
@@ -469,15 +552,37 @@
   };
   // Replace var(--x, fallback) and currentColor with concrete colors. Variables defined in the root svg's own
   // style attribute (e.g. the --vz-ill-* defaults of illust assets) are resolved first, then page tokens.
-  const VAR_RE = /var\(\s*(--[\w-]+)\s*(?:,\s*((?:[^()]|\([^()]*\))*))?\)/g;
+  // A small scanner instead of one regex, so fallbacks nest to any depth: var(--a, var(--b, var(--c, #fff))).
+  function replaceVars(str, fn) {
+    let out = '', i = 0;
+    for (;;) {
+      const at = str.indexOf('var(', i);
+      if (at < 0) return out + str.slice(i);
+      let depth = 0, j = at + 3, end = -1;
+      for (; j < str.length; j++) {
+        if (str[j] === '(') depth++;
+        else if (str[j] === ')' && --depth === 0) { end = j; break; }
+      }
+      if (end < 0) return out + str.slice(i);
+      const inner = str.slice(at + 4, end);
+      const comma = inner.indexOf(',');
+      const name = (comma < 0 ? inner : inner.slice(0, comma)).trim();
+      const fb = comma < 0 ? null : inner.slice(comma + 1).trim();
+      out += str.slice(i, at) + (/^--[\w-]+$/.test(name) ? fn(name, fb) : str.slice(at, end + 1));
+      i = end + 1;
+    }
+  }
   function concretize(svg, color) {
     const defs = {};
     const root = /<svg\b[^>]*?\sstyle="([^"]*)"/i.exec(svg);
     if (root) root[1].replace(/(--[\w-]+)\s*:\s*([^;]+)/g, (m, k, v) => { defs[k] = v.trim(); return m; });
-    const sub = (str, depth) => str.replace(VAR_RE, (m, name, fb) => {
-      if (depth > 8) return fb ? fb.trim() : color;
+    // The token wins when the page defines it, else the fallback; either may itself hold var() (depth-capped).
+    const sub = (str, depth) => replaceVars(str, (name, fb) => {
+      if (depth > 8) return fb ? fb.replace(/var\([^)]*\)/g, '') || color : color;
       if (hasOwn(defs, name)) return sub(defs[name], depth + 1);
-      return tokenValue(name) || (fb ? sub(fb.trim(), depth + 1) : color);
+      const tv = tokenValue(name);
+      if (tv) return /var\(/.test(tv) ? sub(tv, depth + 1) : tv;
+      return fb ? sub(fb, depth + 1) : color;
     });
     return sub(svg, 0).replace(/currentColor/gi, color);
   }
@@ -538,6 +643,10 @@
     sanitize: sanitizeSvg,
     prefixes: () => [...registry.keys()],
     packs: () => [...packs.values()].map(p => ({ name: p.name, label: p.label, license: p.license, source: p.source, count: p.items.length })),
+    builtinPacks: () => BUILTIN_PACKS.slice(),
+    loadBuiltin: name => ensureBuiltin(name).then(p => (p ? { name: p.name, license: p.license, count: p.items.length } : null)),
+    // Normalize a short alias to its canonical ref: everyday:tv -> pack:everyday/tv (other refs are returned trimmed).
+    canonical: ref => { const s = String(ref ?? '').trim(); const m = /^everyday:(.+)$/i.exec(s); return m ? `pack:everyday/${m[1].trim()}` : s; },
     licenses: LICENSES.slice(),
     clearCache() { cache.clear(); imgCache.clear(); },
   };
@@ -551,7 +660,8 @@
   register('lucide', resolveLucide, { label: 'Lucide icons', license: 'ISC', list: listLucide });
   register('stamp', resolveStamp, { label: 'VizBox scene props', license: 'Apache-2.0', list: listStamps });
   register('illust', resolveIllust, { label: 'VizBox illustrations', license: 'CC0-1.0 / MIT / Apache-2.0', list: listIllusts });
-  register('pack', resolvePackItem, { label: 'Loaded asset packs', license: '', list: listPacks });
+  register('pack', resolvePackItem, { label: 'Asset packs (built-in everyday + loaded)', license: '', list: listPacks });
+  register('everyday', resolveEveryday, { label: 'Everyday objects (alias of pack:everyday/)', license: 'Apache-2.0' });
   register('emoji', resolveEmoji, { label: 'Emoji', license: '' });
   register('svg', resolveInlineSvg, { label: 'Inline SVG', license: '' });
 })();

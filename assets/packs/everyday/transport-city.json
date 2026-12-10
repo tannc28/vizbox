@@ -1,0 +1,517 @@
+{
+ "group": "transport-city",
+ "items": [
+  {
+   "id": "motorbike",
+   "label": "Motorbike",
+   "category": "transport",
+   "tags": [
+    "motorbike",
+    "scooter",
+    "xe-may",
+    "bike",
+    "vietnam",
+    "vehicle",
+    "underbone"
+   ],
+   "scale": 1.1,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><circle cx=\"14\" cy=\"52\" r=\"8\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"14\" cy=\"52\" r=\"3.2\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"50\" cy=\"52\" r=\"8\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"50\" cy=\"52\" r=\"3.2\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M10 46 Q10 37 20 37 L36 37 L38 46 Z\" fill=\"var(--vz-pack-red, #f87171)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"14\" y=\"31\" width=\"22\" height=\"6\" rx=\"3\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"34\" y=\"45\" width=\"10\" height=\"4\" rx=\"2\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polygon points=\"40,47 43,27 50,27 50,47\" fill=\"var(--vz-pack-red, #f87171)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"47\" y1=\"27\" x2=\"52\" y2=\"52\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"46\" y1=\"27\" x2=\"46\" y2=\"21\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"40\" y1=\"21\" x2=\"50\" y2=\"21\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"53\" cy=\"26\" r=\"3\" fill=\"var(--vz-pack-yellow, #fcd34d)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M43 47 Q51 40 58 47\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+   "states": {
+    "moving": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><line x1=\"3\" y1=\"24\" x2=\"9\" y2=\"24\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"2\" y1=\"30\" x2=\"8\" y2=\"30\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"5\" cy=\"48\" r=\"2.5\" fill=\"var(--vz-surface)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"2.6\" cy=\"43\" r=\"1.8\" fill=\"var(--vz-surface)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"14\" cy=\"52\" r=\"8\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"14\" cy=\"52\" r=\"3.2\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"50\" cy=\"52\" r=\"8\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"50\" cy=\"52\" r=\"3.2\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M10 46 Q10 37 20 37 L36 37 L38 46 Z\" fill=\"var(--vz-pack-red, #f87171)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"14\" y=\"31\" width=\"22\" height=\"6\" rx=\"3\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"34\" y=\"45\" width=\"10\" height=\"4\" rx=\"2\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polygon points=\"40,47 43,27 50,27 50,47\" fill=\"var(--vz-pack-red, #f87171)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"47\" y1=\"27\" x2=\"52\" y2=\"52\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"46\" y1=\"27\" x2=\"46\" y2=\"21\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"40\" y1=\"21\" x2=\"50\" y2=\"21\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"53\" cy=\"26\" r=\"3\" fill=\"var(--vz-pack-yellow, #fcd34d)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M43 47 Q51 40 58 47\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+   }
+  },
+  {
+   "id": "helmet",
+   "label": "Helmet",
+   "category": "transport",
+   "tags": [
+    "helmet",
+    "mu-bao-hiem",
+    "safety",
+    "motorbike",
+    "head"
+   ],
+   "scale": 0.3,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><path d=\"M8 52 Q8 18 32 18 Q56 18 56 42 L56 52 Q56 60 48 60 L16 60 Q8 60 8 52 Z\" fill=\"var(--vz-pack-red, #f87171)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M34 30 Q52 28 56 40 L56 46 L34 46 Z\" fill=\"var(--vz-pack-glass, #e0f2fe)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"14\" y1=\"34\" x2=\"28\" y2=\"24\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"12\" y1=\"44\" x2=\"26\" y2=\"32\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M34 46 L56 46\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"24\" y=\"52\" width=\"16\" height=\"5\" rx=\"2\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"46\" cy=\"52\" r=\"1\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+  },
+  {
+   "id": "electric-scooter",
+   "label": "Electric scooter",
+   "category": "transport",
+   "tags": [
+    "electric",
+    "scooter",
+    "kick-scooter",
+    "xe-dien",
+    "e-scooter"
+   ],
+   "scale": 0.8,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><circle cx=\"12\" cy=\"55\" r=\"5\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"12\" cy=\"55\" r=\"2\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"54\" cy=\"55\" r=\"5\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"54\" cy=\"55\" r=\"2\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M8 50 Q10 44 20 46 L20 50 Z\" fill=\"var(--vz-pack-blue, #60a5fa)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"10\" y=\"46\" width=\"38\" height=\"6\" rx=\"3\" fill=\"var(--vz-pack-blue, #60a5fa)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"52\" y1=\"53\" x2=\"47\" y2=\"11\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"42\" y=\"8\" width=\"12\" height=\"4\" rx=\"2\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"42\" y=\"28\" width=\"10\" height=\"6\" rx=\"2\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"52\" cy=\"20\" r=\"2.5\" fill=\"var(--vz-pack-yellow, #fcd34d)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"48\" y1=\"50\" x2=\"56\" y2=\"50\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+  },
+  {
+   "id": "bicycle",
+   "label": "Bicycle",
+   "category": "transport",
+   "tags": [
+    "bicycle",
+    "bike",
+    "xe-dap",
+    "cycle"
+   ],
+   "scale": 1.0,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><circle cx=\"15\" cy=\"49\" r=\"11\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"51\" cy=\"49\" r=\"11\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"15\" cy=\"49\" r=\"2\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"51\" cy=\"49\" r=\"2\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\"15,49 28,49 25,31 15,49\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\"28,49 44,29 25,31\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"44\" y1=\"29\" x2=\"51\" y2=\"49\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"44\" y1=\"29\" x2=\"42\" y2=\"21\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"38\" y1=\"21\" x2=\"47\" y2=\"20\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"21\" y1=\"29\" x2=\"29\" y2=\"29\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"28\" cy=\"49\" r=\"3.5\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"28\" y1=\"49\" x2=\"33\" y2=\"54\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+   "states": {
+    "moving": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><line x1=\"2\" y1=\"28\" x2=\"8\" y2=\"28\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"2\" y1=\"36\" x2=\"7\" y2=\"36\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"2\" y1=\"44\" x2=\"6\" y2=\"44\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"15\" cy=\"49\" r=\"11\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"51\" cy=\"49\" r=\"11\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"15\" cy=\"49\" r=\"2\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"51\" cy=\"49\" r=\"2\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\"15,49 28,49 25,31 15,49\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\"28,49 44,29 25,31\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"44\" y1=\"29\" x2=\"51\" y2=\"49\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"44\" y1=\"29\" x2=\"42\" y2=\"21\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"38\" y1=\"21\" x2=\"47\" y2=\"20\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"21\" y1=\"29\" x2=\"29\" y2=\"29\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"28\" cy=\"49\" r=\"3.5\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"28\" y1=\"49\" x2=\"33\" y2=\"54\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+   }
+  },
+  {
+   "id": "cyclo",
+   "label": "Cyclo",
+   "category": "transport",
+   "tags": [
+    "cyclo",
+    "pedicab",
+    "xich-lo",
+    "tricycle",
+    "vietnam",
+    "rickshaw"
+   ],
+   "scale": 1.7,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><circle cx=\"50\" cy=\"52\" r=\"8\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"50\" cy=\"52\" r=\"3\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"13\" cy=\"49\" r=\"11\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"13\" cy=\"49\" r=\"2\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"13\" y1=\"49\" x2=\"25\" y2=\"50\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"13\" y1=\"49\" x2=\"22\" y2=\"32\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"25\" y1=\"50\" x2=\"22\" y2=\"32\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"25\" y1=\"50\" x2=\"38\" y2=\"46\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"50\" y1=\"52\" x2=\"50\" y2=\"46\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"18\" y=\"29\" width=\"10\" height=\"4\" rx=\"2\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"33\" y1=\"40\" x2=\"31\" y2=\"27\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"27\" y1=\"26\" x2=\"35\" y2=\"26\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M36 46 L36 33 L58 33 L58 46 Z\" fill=\"var(--vz-pack-red, #f87171)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"38\" y=\"37\" width=\"18\" height=\"7\" rx=\"2\" fill=\"var(--vz-pack-yellow, #fcd34d)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M36 33 C36 14 54 12 58 33 Z\" fill=\"var(--vz-pack-orange, #fb923c)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M47 32 C46 24 47 18 48 15\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"25\" cy=\"50\" r=\"3.5\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"25\" y1=\"50\" x2=\"29\" y2=\"55\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"27\" y1=\"56\" x2=\"32\" y2=\"56\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+  },
+  {
+   "id": "car",
+   "label": "Car",
+   "category": "transport",
+   "tags": [
+    "car",
+    "sedan",
+    "oto",
+    "vehicle",
+    "auto"
+   ],
+   "scale": 2.4,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><path d=\"M6 50 L6 43 Q6 39 11 38 L20 36 L26 26 Q27 24 30 24 L42 24 Q45 24 47 27 L52 36 L56 38 Q60 39 60 44 L60 50 Q60 52 58 52 L8 52 Q6 52 6 50 Z\" fill=\"var(--vz-pack-red, #f87171)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M24 36 L28 28 L36 28 L36 36 Z\" fill=\"var(--vz-pack-glass, #e0f2fe)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M39 36 L39 28 L43 28 Q44 28 46 31 L49 36 Z\" fill=\"var(--vz-pack-glass, #e0f2fe)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"37\" y1=\"28\" x2=\"37\" y2=\"48\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"55\" y1=\"44\" x2=\"59\" y2=\"44\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"8\" y=\"42\" width=\"3\" height=\"4\" rx=\"1\" fill=\"var(--vz-pack-red, #f87171)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"55\" y=\"40\" width=\"4\" height=\"4\" rx=\"1\" fill=\"var(--vz-pack-yellow, #fcd34d)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"18\" cy=\"53\" r=\"7\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"18\" cy=\"53\" r=\"2.8\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"48\" cy=\"53\" r=\"7\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"48\" cy=\"53\" r=\"2.8\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+   "states": {
+    "moving": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><line x1=\"2\" y1=\"30\" x2=\"10\" y2=\"30\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"2\" y1=\"36\" x2=\"9\" y2=\"36\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M6 50 L6 43 Q6 39 11 38 L20 36 L26 26 Q27 24 30 24 L42 24 Q45 24 47 27 L52 36 L56 38 Q60 39 60 44 L60 50 Q60 52 58 52 L8 52 Q6 52 6 50 Z\" fill=\"var(--vz-pack-red, #f87171)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M24 36 L28 28 L36 28 L36 36 Z\" fill=\"var(--vz-pack-glass, #e0f2fe)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M39 36 L39 28 L43 28 Q44 28 46 31 L49 36 Z\" fill=\"var(--vz-pack-glass, #e0f2fe)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"37\" y1=\"28\" x2=\"37\" y2=\"48\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"55\" y1=\"44\" x2=\"59\" y2=\"44\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"8\" y=\"42\" width=\"3\" height=\"4\" rx=\"1\" fill=\"var(--vz-pack-red, #f87171)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"55\" y=\"40\" width=\"4\" height=\"4\" rx=\"1\" fill=\"var(--vz-pack-yellow, #fcd34d)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"18\" cy=\"53\" r=\"7\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"18\" cy=\"53\" r=\"2.8\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"48\" cy=\"53\" r=\"7\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"48\" cy=\"53\" r=\"2.8\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+   }
+  },
+  {
+   "id": "taxi",
+   "label": "Taxi",
+   "category": "transport",
+   "tags": [
+    "taxi",
+    "cab",
+    "vehicle",
+    "car"
+   ],
+   "scale": 2.4,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><path d=\"M6 50 L6 43 Q6 39 11 38 L20 36 L26 26 Q27 24 30 24 L42 24 Q45 24 47 27 L52 36 L56 38 Q60 39 60 44 L60 50 Q60 52 58 52 L8 52 Q6 52 6 50 Z\" fill=\"var(--vz-pack-yellow, #fcd34d)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M24 36 L28 28 L36 28 L36 36 Z\" fill=\"var(--vz-pack-glass, #e0f2fe)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M39 36 L39 28 L43 28 Q44 28 46 31 L49 36 Z\" fill=\"var(--vz-pack-glass, #e0f2fe)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"37\" y1=\"28\" x2=\"37\" y2=\"48\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"55\" y1=\"44\" x2=\"59\" y2=\"44\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"8\" y=\"42\" width=\"3\" height=\"4\" rx=\"1\" fill=\"var(--vz-pack-red, #f87171)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"55\" y=\"40\" width=\"4\" height=\"4\" rx=\"1\" fill=\"var(--vz-pack-yellow, #fcd34d)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"30\" y=\"18\" width=\"12\" height=\"6\" rx=\"2\" fill=\"var(--vz-pack-cream, #fef3c7)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"8\" y1=\"47\" x2=\"52\" y2=\"47\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"18\" cy=\"53\" r=\"7\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"18\" cy=\"53\" r=\"2.8\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"48\" cy=\"53\" r=\"7\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"48\" cy=\"53\" r=\"2.8\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+  },
+  {
+   "id": "bus",
+   "label": "Bus",
+   "category": "transport",
+   "tags": [
+    "bus",
+    "xe-buyt",
+    "public-transport",
+    "vehicle"
+   ],
+   "scale": 2.5,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><path d=\"M3 18 Q3 12 9 12 L55 12 Q61 12 61 18 L61 52 L3 52 Z\" fill=\"var(--vz-pack-blue, #60a5fa)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"7\" y=\"17\" width=\"12\" height=\"13\" rx=\"2\" fill=\"var(--vz-pack-glass, #e0f2fe)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"22\" y=\"17\" width=\"12\" height=\"13\" rx=\"2\" fill=\"var(--vz-pack-glass, #e0f2fe)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"37\" y=\"17\" width=\"10\" height=\"13\" rx=\"2\" fill=\"var(--vz-pack-glass, #e0f2fe)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M50 17 L58 17 L58 33 L50 33 Z\" fill=\"var(--vz-pack-glass, #e0f2fe)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"50\" y=\"36\" width=\"10\" height=\"13\" rx=\"1.5\" fill=\"var(--vz-pack-glass, #e0f2fe)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"5\" y1=\"35\" x2=\"48\" y2=\"35\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"56\" y=\"40\" width=\"5\" height=\"4\" rx=\"1\" fill=\"var(--vz-pack-yellow, #fcd34d)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"3\" y=\"42\" width=\"3\" height=\"4\" rx=\"1\" fill=\"var(--vz-pack-red, #f87171)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"3\" y1=\"52\" x2=\"61\" y2=\"52\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"16\" cy=\"53\" r=\"7\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"16\" cy=\"53\" r=\"2.8\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"48\" cy=\"53\" r=\"7\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"48\" cy=\"53\" r=\"2.8\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+  },
+  {
+   "id": "truck",
+   "label": "Truck",
+   "category": "transport",
+   "tags": [
+    "truck",
+    "lorry",
+    "xe-tai",
+    "cargo",
+    "delivery"
+   ],
+   "scale": 2.5,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect x=\"3\" y=\"12\" width=\"38\" height=\"38\" rx=\"3\" fill=\"var(--vz-pack-cream, #fef3c7)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"3\" y1=\"24\" x2=\"41\" y2=\"24\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M41 24 L53 24 Q56 24 57 27 L61 36 L61 50 L41 50 Z\" fill=\"var(--vz-pack-green, #4ade80)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M44 28 L52 28 L56 36 L44 36 Z\" fill=\"var(--vz-pack-glass, #e0f2fe)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"57\" y=\"42\" width=\"4\" height=\"4\" rx=\"1\" fill=\"var(--vz-pack-yellow, #fcd34d)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"3\" y=\"48\" width=\"58\" height=\"5\" rx=\"2\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"14\" cy=\"54\" r=\"6\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"14\" cy=\"54\" r=\"2.4\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"30\" cy=\"54\" r=\"6\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"30\" cy=\"54\" r=\"2.4\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"50\" cy=\"54\" r=\"6\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"50\" cy=\"54\" r=\"2.4\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+  },
+  {
+   "id": "delivery-motorbike",
+   "label": "Delivery motorbike",
+   "category": "transport",
+   "tags": [
+    "delivery",
+    "motorbike",
+    "xe-may",
+    "shipper",
+    "courier",
+    "box"
+   ],
+   "scale": 1.2,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><circle cx=\"14\" cy=\"52\" r=\"8\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"14\" cy=\"52\" r=\"3.2\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"50\" cy=\"52\" r=\"8\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"50\" cy=\"52\" r=\"3.2\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M10 46 Q10 37 18 37 L36 37 L38 46 Z\" fill=\"var(--vz-pack-red, #f87171)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"30\" y=\"31\" width=\"10\" height=\"6\" rx=\"3\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"3\" y=\"12\" width=\"26\" height=\"24\" rx=\"2\" fill=\"var(--vz-pack-orange, #fb923c)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"3\" y1=\"19\" x2=\"29\" y2=\"19\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"16\" y1=\"12\" x2=\"16\" y2=\"19\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"13\" y=\"26\" width=\"6\" height=\"4\" rx=\"1\" fill=\"var(--vz-pack-cream, #fef3c7)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"34\" y=\"45\" width=\"10\" height=\"4\" rx=\"2\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polygon points=\"40,47 43,27 50,27 50,47\" fill=\"var(--vz-pack-red, #f87171)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"47\" y1=\"27\" x2=\"52\" y2=\"52\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"46\" y1=\"27\" x2=\"46\" y2=\"21\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"40\" y1=\"21\" x2=\"50\" y2=\"21\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"53\" cy=\"26\" r=\"3\" fill=\"var(--vz-pack-yellow, #fcd34d)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M43 47 Q51 40 58 47\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+   "states": {
+    "moving": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><line x1=\"3\" y1=\"24\" x2=\"9\" y2=\"24\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"2\" y1=\"30\" x2=\"8\" y2=\"30\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"2\" y1=\"22\" x2=\"6\" y2=\"22\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"2\" y1=\"28\" x2=\"5\" y2=\"28\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"14\" cy=\"52\" r=\"8\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"14\" cy=\"52\" r=\"3.2\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"50\" cy=\"52\" r=\"8\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"50\" cy=\"52\" r=\"3.2\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M10 46 Q10 37 18 37 L36 37 L38 46 Z\" fill=\"var(--vz-pack-red, #f87171)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"30\" y=\"31\" width=\"10\" height=\"6\" rx=\"3\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"3\" y=\"12\" width=\"26\" height=\"24\" rx=\"2\" fill=\"var(--vz-pack-orange, #fb923c)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"3\" y1=\"19\" x2=\"29\" y2=\"19\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"16\" y1=\"12\" x2=\"16\" y2=\"19\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"13\" y=\"26\" width=\"6\" height=\"4\" rx=\"1\" fill=\"var(--vz-pack-cream, #fef3c7)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"34\" y=\"45\" width=\"10\" height=\"4\" rx=\"2\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polygon points=\"40,47 43,27 50,27 50,47\" fill=\"var(--vz-pack-red, #f87171)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"47\" y1=\"27\" x2=\"52\" y2=\"52\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"46\" y1=\"27\" x2=\"46\" y2=\"21\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"40\" y1=\"21\" x2=\"50\" y2=\"21\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"53\" cy=\"26\" r=\"3\" fill=\"var(--vz-pack-yellow, #fcd34d)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M43 47 Q51 40 58 47\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+   }
+  },
+  {
+   "id": "train",
+   "label": "Train",
+   "category": "transport",
+   "tags": [
+    "train",
+    "tau-hoa",
+    "railway",
+    "metro",
+    "rail"
+   ],
+   "scale": 2.5,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><path d=\"M3 18 Q3 13 8 13 L44 13 Q54 13 60 33 L61 48 L3 48 Z\" fill=\"var(--vz-pack-blue, #60a5fa)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"7\" y=\"18\" width=\"9\" height=\"10\" rx=\"2\" fill=\"var(--vz-pack-glass, #e0f2fe)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"19\" y=\"18\" width=\"9\" height=\"10\" rx=\"2\" fill=\"var(--vz-pack-glass, #e0f2fe)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"31\" y=\"18\" width=\"9\" height=\"10\" rx=\"2\" fill=\"var(--vz-pack-glass, #e0f2fe)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M44 18 L50 18 L56 32 L44 32 Z\" fill=\"var(--vz-pack-glass, #e0f2fe)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"3\" y1=\"36\" x2=\"58\" y2=\"36\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"58\" cy=\"42\" r=\"2.5\" fill=\"var(--vz-pack-yellow, #fcd34d)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"5\" y=\"48\" width=\"54\" height=\"4\" rx=\"2\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"12\" cy=\"55\" r=\"5\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"12\" cy=\"55\" r=\"2\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"24\" cy=\"55\" r=\"5\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"24\" cy=\"55\" r=\"2\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"44\" cy=\"55\" r=\"5\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"44\" cy=\"55\" r=\"2\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"54\" cy=\"55\" r=\"5\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"54\" cy=\"55\" r=\"2\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"2\" y1=\"60\" x2=\"62\" y2=\"60\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+  },
+  {
+   "id": "airplane",
+   "label": "Airplane",
+   "category": "transport",
+   "tags": [
+    "airplane",
+    "plane",
+    "aircraft",
+    "may-bay",
+    "flight"
+   ],
+   "scale": 2.5,
+   "anchor": "center",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><path d=\"M8 30 L3 12 L13 12 L24 28 Z\" fill=\"var(--vz-pack-blue, #60a5fa)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M4 31 Q4 26 10 26 L48 26 Q60 28 61 33 Q60 38 48 38 L10 38 Q4 38 4 33 Z\" fill=\"var(--vz-surface)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M27 33 L18 54 L28 54 L42 33 Z\" fill=\"var(--vz-pack-blue, #60a5fa)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"31\" cy=\"48\" rx=\"5\" ry=\"3\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M50 28 L56 28 Q59 30 59 31 L50 31 Z\" fill=\"var(--vz-pack-glass, #e0f2fe)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"14\" cy=\"31\" r=\"1.5\" fill=\"var(--vz-pack-glass, #e0f2fe)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"20\" cy=\"31\" r=\"1.5\" fill=\"var(--vz-pack-glass, #e0f2fe)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"26\" cy=\"31\" r=\"1.5\" fill=\"var(--vz-pack-glass, #e0f2fe)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"32\" cy=\"31\" r=\"1.5\" fill=\"var(--vz-pack-glass, #e0f2fe)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"8\" y1=\"36\" x2=\"46\" y2=\"36\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+  },
+  {
+   "id": "ferry-boat",
+   "label": "Ferry boat",
+   "category": "transport",
+   "tags": [
+    "ferry",
+    "boat",
+    "ship",
+    "pha",
+    "water",
+    "river"
+   ],
+   "scale": 2.5,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect x=\"26\" y=\"10\" width=\"5\" height=\"10\" rx=\"1\" fill=\"var(--vz-pack-red, #f87171)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"14\" y=\"18\" width=\"38\" height=\"14\" rx=\"2\" fill=\"var(--vz-pack-cream, #fef3c7)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"18\" y=\"22\" width=\"6\" height=\"6\" rx=\"1\" fill=\"var(--vz-pack-glass, #e0f2fe)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"30\" y=\"22\" width=\"6\" height=\"6\" rx=\"1\" fill=\"var(--vz-pack-glass, #e0f2fe)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"42\" y=\"22\" width=\"6\" height=\"6\" rx=\"1\" fill=\"var(--vz-pack-glass, #e0f2fe)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polygon points=\"6,34 60,34 52,52 14,52\" fill=\"var(--vz-pack-blue, #60a5fa)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"8\" y1=\"40\" x2=\"58\" y2=\"40\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\"40,18 40,8\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polygon points=\"40,8 48,10 40,13\" fill=\"var(--vz-pack-yellow, #fcd34d)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M2 54 Q8 50 14 54 T26 54 T38 54 T50 54 T62 54 L62 60 L2 60 Z\" fill=\"var(--vz-pack-teal, #2dd4bf)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+  },
+  {
+   "id": "traffic-light",
+   "label": "Traffic light",
+   "category": "city",
+   "tags": [
+    "traffic-light",
+    "den-giao-thong",
+    "signal",
+    "road"
+   ],
+   "scale": 1.6,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect x=\"30\" y=\"40\" width=\"4\" height=\"20\" rx=\"1\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"22\" y=\"56\" width=\"20\" height=\"4\" rx=\"1\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"21\" y=\"3\" width=\"22\" height=\"38\" rx=\"4\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"32\" cy=\"12\" r=\"5.5\" fill=\"var(--vz-pack-red, #f87171)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"32\" cy=\"22\" r=\"5.5\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"32\" cy=\"32\" r=\"5.5\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"21\" y1=\"8\" x2=\"18\" y2=\"8\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"43\" y1=\"8\" x2=\"46\" y2=\"8\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+   "states": {
+    "green": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect x=\"30\" y=\"40\" width=\"4\" height=\"20\" rx=\"1\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"22\" y=\"56\" width=\"20\" height=\"4\" rx=\"1\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"21\" y=\"3\" width=\"22\" height=\"38\" rx=\"4\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"32\" cy=\"12\" r=\"5.5\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"32\" cy=\"22\" r=\"5.5\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"32\" cy=\"32\" r=\"5.5\" fill=\"var(--vz-pack-green, #4ade80)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"21\" y1=\"8\" x2=\"18\" y2=\"8\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"43\" y1=\"8\" x2=\"46\" y2=\"8\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+   }
+  },
+  {
+   "id": "street-lamp",
+   "label": "Street lamp",
+   "category": "city",
+   "tags": [
+    "street-lamp",
+    "den-duong",
+    "light",
+    "lamp-post"
+   ],
+   "scale": 2.2,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect x=\"24\" y=\"54\" width=\"16\" height=\"6\" rx=\"2\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"30\" y=\"16\" width=\"4\" height=\"40\" rx=\"1\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M32 20 Q32 6 44 6 L50 6\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M44 4 L58 4 Q58 12 51 12 Q44 12 44 4 Z\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"51\" cy=\"15\" r=\"3\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+   "states": {
+    "lit": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><line x1=\"51\" y1=\"19\" x2=\"51\" y2=\"25\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"43\" y1=\"18\" x2=\"40\" y2=\"22\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"59\" y1=\"18\" x2=\"62\" y2=\"21\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"24\" y=\"54\" width=\"16\" height=\"6\" rx=\"2\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"30\" y=\"16\" width=\"4\" height=\"40\" rx=\"1\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M32 20 Q32 6 44 6 L50 6\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M44 4 L58 4 Q58 12 51 12 Q44 12 44 4 Z\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"51\" cy=\"15\" r=\"3\" fill=\"var(--vz-pack-yellow, #fcd34d)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+   }
+  },
+  {
+   "id": "fuel-pump",
+   "label": "Fuel pump",
+   "category": "city",
+   "tags": [
+    "fuel",
+    "petrol",
+    "gas-station",
+    "cay-xang",
+    "pump"
+   ],
+   "scale": 1.1,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect x=\"8\" y=\"56\" width=\"34\" height=\"4\" rx=\"1\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"12\" y=\"6\" width=\"26\" height=\"50\" rx=\"3\" fill=\"var(--vz-pack-red, #f87171)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"16\" y=\"11\" width=\"18\" height=\"11\" rx=\"1.5\" fill=\"var(--vz-pack-glass, #e0f2fe)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M25 29 Q30 36 25 40 Q20 36 25 29 Z\" fill=\"var(--vz-pack-yellow, #fcd34d)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"16\" y=\"44\" width=\"18\" height=\"6\" rx=\"1\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M38 22 Q52 22 52 36 L52 44\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"47\" y=\"42\" width=\"10\" height=\"4\" rx=\"1\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M47 46 L57 46 L57 50 L50 50 Z\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+  },
+  {
+   "id": "parking-barrier",
+   "label": "Parking barrier",
+   "category": "city",
+   "tags": [
+    "parking",
+    "barrier",
+    "gate",
+    "bai-do-xe",
+    "boom"
+   ],
+   "scale": 1.8,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect x=\"4\" y=\"34\" width=\"14\" height=\"26\" rx=\"2\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"7\" y=\"38\" width=\"8\" height=\"6\" rx=\"1\" fill=\"var(--vz-pack-glass, #e0f2fe)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"18\" y=\"34\" width=\"42\" height=\"6\" rx=\"1\" fill=\"var(--vz-pack-cream, #fef3c7)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"26\" y=\"34\" width=\"6\" height=\"6\" fill=\"var(--vz-pack-red, #f87171)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"38\" y=\"34\" width=\"6\" height=\"6\" fill=\"var(--vz-pack-red, #f87171)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"50\" y=\"34\" width=\"6\" height=\"6\" fill=\"var(--vz-pack-red, #f87171)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"57\" y=\"40\" width=\"5\" height=\"20\" rx=\"1\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"18\" cy=\"37\" r=\"3\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+   "states": {
+    "open": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect x=\"4\" y=\"34\" width=\"14\" height=\"26\" rx=\"2\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"7\" y=\"38\" width=\"8\" height=\"6\" rx=\"1\" fill=\"var(--vz-pack-glass, #e0f2fe)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"20\" y=\"3\" width=\"6\" height=\"32\" rx=\"1\" fill=\"var(--vz-pack-cream, #fef3c7)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"20\" y=\"7\" width=\"6\" height=\"6\" fill=\"var(--vz-pack-red, #f87171)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"20\" y=\"19\" width=\"6\" height=\"6\" fill=\"var(--vz-pack-red, #f87171)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"20\" cy=\"38\" r=\"3\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+   }
+  },
+  {
+   "id": "toll-booth",
+   "label": "Toll booth",
+   "category": "city",
+   "tags": [
+    "toll",
+    "booth",
+    "tram-thu-phi",
+    "highway",
+    "gate"
+   ],
+   "scale": 1.8,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect x=\"3\" y=\"22\" width=\"26\" height=\"38\" rx=\"2\" fill=\"var(--vz-pack-cream, #fef3c7)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"1\" y=\"13\" width=\"30\" height=\"9\" rx=\"2\" fill=\"var(--vz-pack-red, #f87171)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"7\" y=\"28\" width=\"18\" height=\"12\" rx=\"1.5\" fill=\"var(--vz-pack-glass, #e0f2fe)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"6\" y=\"44\" width=\"20\" height=\"4\" rx=\"1\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"34\" y=\"38\" width=\"26\" height=\"6\" rx=\"1\" fill=\"var(--vz-pack-cream, #fef3c7)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"40\" y=\"38\" width=\"6\" height=\"6\" fill=\"var(--vz-pack-red, #f87171)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"52\" y=\"38\" width=\"6\" height=\"6\" fill=\"var(--vz-pack-red, #f87171)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"33\" cy=\"41\" r=\"3\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"58\" y=\"44\" width=\"4\" height=\"16\" rx=\"1\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"8\" y1=\"52\" x2=\"24\" y2=\"52\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+  },
+  {
+   "id": "shop-front",
+   "label": "Shop front",
+   "category": "city",
+   "tags": [
+    "shop",
+    "store",
+    "awning",
+    "cua-hang",
+    "tap-hoa",
+    "shutter"
+   ],
+   "scale": 2.2,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect x=\"4\" y=\"16\" width=\"56\" height=\"44\" rx=\"2.5\" fill=\"var(--vz-pack-cream, #fef3c7)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"14\" y=\"4\" width=\"36\" height=\"10\" rx=\"2\" fill=\"var(--vz-pack-blue, #60a5fa)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M2 22 L62 22 L62 32 Q57 36 52 32 Q47 36 42 32 Q37 36 32 32 Q27 36 22 32 Q17 36 12 32 Q7 36 2 32 Z\" fill=\"var(--vz-pack-red, #f87171)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"12\" y1=\"22\" x2=\"12\" y2=\"31\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"32\" y1=\"22\" x2=\"32\" y2=\"31\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"52\" y1=\"22\" x2=\"52\" y2=\"31\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"9\" y=\"36\" width=\"46\" height=\"24\" rx=\"1\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"9\" y1=\"41\" x2=\"55\" y2=\"41\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"9\" y1=\"46\" x2=\"55\" y2=\"46\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"9\" y1=\"51\" x2=\"55\" y2=\"51\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"9\" y1=\"56\" x2=\"55\" y2=\"56\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"28\" y=\"54\" width=\"8\" height=\"3\" rx=\"1\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+   "states": {
+    "open": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect x=\"4\" y=\"16\" width=\"56\" height=\"44\" rx=\"2.5\" fill=\"var(--vz-pack-cream, #fef3c7)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"14\" y=\"4\" width=\"36\" height=\"10\" rx=\"2\" fill=\"var(--vz-pack-blue, #60a5fa)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M2 22 L62 22 L62 32 Q57 36 52 32 Q47 36 42 32 Q37 36 32 32 Q27 36 22 32 Q17 36 12 32 Q7 36 2 32 Z\" fill=\"var(--vz-pack-red, #f87171)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"12\" y1=\"22\" x2=\"12\" y2=\"31\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"32\" y1=\"22\" x2=\"32\" y2=\"31\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"52\" y1=\"22\" x2=\"52\" y2=\"31\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"9\" y=\"36\" width=\"46\" height=\"24\" rx=\"1\" fill=\"var(--vz-pack-wood, #e7c9a0)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"9\" y1=\"46\" x2=\"55\" y2=\"46\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"9\" y1=\"54\" x2=\"55\" y2=\"54\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"13\" y=\"39\" width=\"5\" height=\"7\" rx=\"1\" fill=\"var(--vz-pack-red, #f87171)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"21\" y=\"39\" width=\"5\" height=\"7\" rx=\"1\" fill=\"var(--vz-pack-green, #4ade80)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"30\" y=\"39\" width=\"5\" height=\"7\" rx=\"1\" fill=\"var(--vz-pack-yellow, #fcd34d)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"40\" y=\"39\" width=\"5\" height=\"7\" rx=\"1\" fill=\"var(--vz-pack-blue, #60a5fa)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"48\" y=\"39\" width=\"5\" height=\"7\" rx=\"1\" fill=\"var(--vz-pack-orange, #fb923c)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"15\" y=\"48\" width=\"6\" height=\"6\" rx=\"1\" fill=\"var(--vz-pack-blue, #60a5fa)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"25\" y=\"48\" width=\"6\" height=\"6\" rx=\"1\" fill=\"var(--vz-pack-orange, #fb923c)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"35\" y=\"48\" width=\"6\" height=\"6\" rx=\"1\" fill=\"var(--vz-pack-red, #f87171)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"46\" y=\"48\" width=\"6\" height=\"6\" rx=\"1\" fill=\"var(--vz-pack-green, #4ade80)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+   }
+  },
+  {
+   "id": "market-stall",
+   "label": "Market stall",
+   "category": "city",
+   "tags": [
+    "market",
+    "stall",
+    "cho",
+    "wet-market",
+    "vegetables",
+    "umbrella"
+   ],
+   "scale": 1.6,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><line x1=\"32\" y1=\"10\" x2=\"32\" y2=\"60\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"6\" y=\"40\" width=\"52\" height=\"5\" rx=\"2\" fill=\"var(--vz-pack-wood, #e7c9a0)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"10\" y1=\"45\" x2=\"10\" y2=\"60\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"54\" y1=\"45\" x2=\"54\" y2=\"60\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M3 26 Q6 8 32 8 Q58 8 61 26 Q55 31 46.5 26 Q39 31 32 26 Q25 31 17.5 26 Q9 31 3 26 Z\" fill=\"var(--vz-pack-orange, #fb923c)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"32\" y1=\"8\" x2=\"17.5\" y2=\"26\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"32\" y1=\"8\" x2=\"46.5\" y2=\"26\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"14\" cy=\"38\" rx=\"7\" ry=\"3.6\" fill=\"var(--vz-pack-green, #4ade80)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"26\" cy=\"37\" rx=\"6\" ry=\"4.5\" fill=\"var(--vz-pack-red, #f87171)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"40\" cy=\"37\" rx=\"6\" ry=\"4.5\" fill=\"var(--vz-pack-orange, #fb923c)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"51\" cy=\"38\" rx=\"5\" ry=\"3.6\" fill=\"var(--vz-pack-yellow, #fcd34d)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+  },
+  {
+   "id": "street-food-cart",
+   "label": "Street food cart",
+   "category": "city",
+   "tags": [
+    "food-cart",
+    "banh-mi",
+    "street-food",
+    "xe-banh-mi",
+    "vendor"
+   ],
+   "scale": 1.3,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><circle cx=\"18\" cy=\"53\" r=\"7\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"18\" cy=\"53\" r=\"2.8\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"46\" cy=\"53\" r=\"7\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"46\" cy=\"53\" r=\"2.8\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"6\" y=\"38\" width=\"48\" height=\"12\" rx=\"3\" fill=\"var(--vz-pack-brown, #b45309)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"8\" y=\"14\" width=\"44\" height=\"24\" rx=\"2.5\" fill=\"var(--vz-pack-glass, #e0f2fe)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"8\" y1=\"20\" x2=\"52\" y2=\"20\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"18\" cy=\"27\" rx=\"7\" ry=\"3\" fill=\"var(--vz-pack-wood, #e7c9a0)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"32\" cy=\"27\" rx=\"7\" ry=\"3\" fill=\"var(--vz-pack-wood, #e7c9a0)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"44\" cy=\"27\" rx=\"6\" ry=\"3\" fill=\"var(--vz-pack-wood, #e7c9a0)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"24\" cy=\"33\" rx=\"7\" ry=\"3\" fill=\"var(--vz-pack-wood, #e7c9a0)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"38\" cy=\"33\" rx=\"7\" ry=\"3\" fill=\"var(--vz-pack-wood, #e7c9a0)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"5\" y=\"10\" width=\"50\" height=\"5\" rx=\"2\" fill=\"var(--vz-pack-red, #f87171)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"54\" y1=\"40\" x2=\"62\" y2=\"32\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"10\" y=\"42\" width=\"12\" height=\"5\" rx=\"1\" fill=\"var(--vz-pack-cream, #fef3c7)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"8\" y1=\"50\" x2=\"8\" y2=\"60\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+  },
+  {
+   "id": "shopping-cart",
+   "label": "Shopping cart",
+   "category": "city",
+   "tags": [
+    "shopping",
+    "cart",
+    "trolley",
+    "supermarket",
+    "xe-day"
+   ],
+   "scale": 0.6,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><polyline points=\"3,8 10,8 15,44 50,44\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polygon points=\"12,20 59,20 52,42 17,42\" fill=\"var(--vz-pack-glass, #e0f2fe)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"14\" y1=\"30\" x2=\"57\" y2=\"30\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"24\" y1=\"20\" x2=\"26\" y2=\"42\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"36\" y1=\"20\" x2=\"36\" y2=\"42\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"47\" y1=\"20\" x2=\"44\" y2=\"42\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"18\" y1=\"48\" x2=\"48\" y2=\"48\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"22\" y1=\"44\" x2=\"22\" y2=\"52\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"46\" y1=\"44\" x2=\"46\" y2=\"52\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"22\" cy=\"56\" r=\"4\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"46\" cy=\"56\" r=\"4\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+   "states": {
+    "full": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect x=\"22\" y=\"6\" width=\"10\" height=\"14\" rx=\"1\" fill=\"var(--vz-pack-blue, #60a5fa)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"40\" cy=\"16\" rx=\"8\" ry=\"5\" fill=\"var(--vz-pack-wood, #e7c9a0)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"18\" cy=\"18\" r=\"5\" fill=\"var(--vz-pack-orange, #fb923c)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"48\" cy=\"20\" r=\"5\" fill=\"var(--vz-pack-red, #f87171)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"30\" y=\"10\" width=\"9\" height=\"9\" rx=\"1\" fill=\"var(--vz-pack-yellow, #fcd34d)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\"3,8 10,8 15,44 50,44\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polygon points=\"12,20 59,20 52,42 17,42\" fill=\"var(--vz-pack-cream, #fef3c7)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"14\" y1=\"30\" x2=\"57\" y2=\"30\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"24\" y1=\"20\" x2=\"26\" y2=\"42\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"36\" y1=\"20\" x2=\"36\" y2=\"42\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"47\" y1=\"20\" x2=\"44\" y2=\"42\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"18\" y1=\"48\" x2=\"48\" y2=\"48\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"22\" y1=\"44\" x2=\"22\" y2=\"52\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"46\" y1=\"44\" x2=\"46\" y2=\"52\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"22\" cy=\"56\" r=\"4\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"46\" cy=\"56\" r=\"4\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+   }
+  },
+  {
+   "id": "cash-register",
+   "label": "Cash register",
+   "category": "money",
+   "tags": [
+    "cash-register",
+    "till",
+    "checkout",
+    "pos",
+    "may-tinh-tien"
+   ],
+   "scale": 0.5,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect x=\"34\" y=\"5\" width=\"22\" height=\"17\" rx=\"3\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"37\" y=\"8\" width=\"16\" height=\"8\" rx=\"1\" fill=\"var(--vz-pack-glass, #e0f2fe)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"45\" y1=\"22\" x2=\"45\" y2=\"27\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polygon points=\"6,44 12,28 52,28 58,44\" fill=\"var(--vz-pack-red, #f87171)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"20\" y=\"32\" width=\"5\" height=\"3\" rx=\"1\" fill=\"var(--vz-pack-cream, #fef3c7)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"20\" y=\"38\" width=\"5\" height=\"3\" rx=\"1\" fill=\"var(--vz-pack-cream, #fef3c7)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"29\" y=\"32\" width=\"5\" height=\"3\" rx=\"1\" fill=\"var(--vz-pack-cream, #fef3c7)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"29\" y=\"38\" width=\"5\" height=\"3\" rx=\"1\" fill=\"var(--vz-pack-cream, #fef3c7)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"38\" y=\"32\" width=\"5\" height=\"3\" rx=\"1\" fill=\"var(--vz-pack-cream, #fef3c7)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"38\" y=\"38\" width=\"5\" height=\"3\" rx=\"1\" fill=\"var(--vz-pack-cream, #fef3c7)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"6\" y=\"44\" width=\"52\" height=\"16\" rx=\"3\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"24\" y=\"50\" width=\"16\" height=\"4\" rx=\"2\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+   "states": {
+    "open": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect x=\"34\" y=\"5\" width=\"22\" height=\"17\" rx=\"3\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"37\" y=\"8\" width=\"16\" height=\"8\" rx=\"1\" fill=\"var(--vz-pack-glass, #e0f2fe)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"45\" y1=\"22\" x2=\"45\" y2=\"27\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polygon points=\"6,44 12,28 52,28 58,44\" fill=\"var(--vz-pack-red, #f87171)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"20\" y=\"32\" width=\"5\" height=\"3\" rx=\"1\" fill=\"var(--vz-pack-cream, #fef3c7)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"20\" y=\"38\" width=\"5\" height=\"3\" rx=\"1\" fill=\"var(--vz-pack-cream, #fef3c7)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"29\" y=\"32\" width=\"5\" height=\"3\" rx=\"1\" fill=\"var(--vz-pack-cream, #fef3c7)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"29\" y=\"38\" width=\"5\" height=\"3\" rx=\"1\" fill=\"var(--vz-pack-cream, #fef3c7)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"38\" y=\"32\" width=\"5\" height=\"3\" rx=\"1\" fill=\"var(--vz-pack-cream, #fef3c7)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"38\" y=\"38\" width=\"5\" height=\"3\" rx=\"1\" fill=\"var(--vz-pack-cream, #fef3c7)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polygon points=\"6,44 58,44 62,60 2,60\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polygon points=\"10,48 54,48 57,57 7,57\" fill=\"var(--vz-pack-cream, #fef3c7)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polygon points=\"12,49 28,49 27,55 10,55\" fill=\"var(--vz-pack-green, #4ade80)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polygon points=\"30,49 46,49 48,55 30,55\" fill=\"var(--vz-pack-teal, #2dd4bf)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"52\" cy=\"53\" r=\"2.5\" fill=\"var(--vz-pack-yellow, #fcd34d)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+   }
+  },
+  {
+   "id": "banknotes",
+   "label": "Banknotes",
+   "category": "money",
+   "tags": [
+    "banknotes",
+    "cash",
+    "money",
+    "tien",
+    "bills"
+   ],
+   "scale": 0.3,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect x=\"4\" y=\"46\" width=\"54\" height=\"14\" rx=\"2\" fill=\"var(--vz-pack-teal, #2dd4bf)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"7\" y=\"38\" width=\"54\" height=\"14\" rx=\"2\" fill=\"var(--vz-pack-green, #4ade80)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"10\" y=\"28\" width=\"52\" height=\"14\" rx=\"2\" fill=\"var(--vz-pack-green, #4ade80)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"36\" cy=\"35\" r=\"4\" fill=\"var(--vz-pack-cream, #fef3c7)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"14\" y=\"31\" width=\"6\" height=\"3\" rx=\"1\" fill=\"var(--vz-pack-cream, #fef3c7)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"52\" y=\"36\" width=\"6\" height=\"3\" rx=\"1\" fill=\"var(--vz-pack-cream, #fef3c7)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"26\" y=\"24\" width=\"12\" height=\"38\" rx=\"2\" fill=\"var(--vz-pack-cream, #fef3c7)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"26\" y1=\"36\" x2=\"38\" y2=\"36\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+  },
+  {
+   "id": "coins",
+   "label": "Coins",
+   "category": "money",
+   "tags": [
+    "coins",
+    "money",
+    "change",
+    "tien-xu"
+   ],
+   "scale": 0.3,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect x=\"5\" y=\"54\" width=\"22\" height=\"6\" rx=\"3\" fill=\"var(--vz-pack-yellow, #fcd34d)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"5\" y=\"48\" width=\"22\" height=\"6\" rx=\"3\" fill=\"var(--vz-pack-yellow, #fcd34d)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"5\" y=\"42\" width=\"22\" height=\"6\" rx=\"3\" fill=\"var(--vz-pack-yellow, #fcd34d)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"5\" y=\"36\" width=\"22\" height=\"6\" rx=\"3\" fill=\"var(--vz-pack-yellow, #fcd34d)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"16\" cy=\"36\" rx=\"11\" ry=\"3.5\" fill=\"var(--vz-pack-yellow, #fcd34d)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"28\" y=\"54\" width=\"18\" height=\"6\" rx=\"3\" fill=\"var(--vz-pack-yellow, #fcd34d)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"28\" y=\"48\" width=\"18\" height=\"6\" rx=\"3\" fill=\"var(--vz-pack-yellow, #fcd34d)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"28\" y=\"42\" width=\"18\" height=\"6\" rx=\"3\" fill=\"var(--vz-pack-yellow, #fcd34d)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"37\" cy=\"42\" rx=\"9\" ry=\"3\" fill=\"var(--vz-pack-yellow, #fcd34d)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"49\" cy=\"50\" r=\"10\" fill=\"var(--vz-pack-yellow, #fcd34d)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"49\" cy=\"50\" r=\"6\" fill=\"var(--vz-pack-orange, #fb923c)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"49\" y1=\"47\" x2=\"49\" y2=\"53\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+  },
+  {
+   "id": "wallet",
+   "label": "Wallet",
+   "category": "money",
+   "tags": [
+    "wallet",
+    "purse",
+    "vi",
+    "money"
+   ],
+   "scale": 0.3,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect x=\"14\" y=\"14\" width=\"30\" height=\"16\" rx=\"2\" fill=\"var(--vz-pack-green, #4ade80)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"29\" cy=\"22\" r=\"3\" fill=\"var(--vz-pack-cream, #fef3c7)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"4\" y=\"24\" width=\"56\" height=\"36\" rx=\"5\" fill=\"var(--vz-pack-brown, #b45309)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"8\" y=\"30\" width=\"48\" height=\"24\" rx=\"3\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"40\" y=\"34\" width=\"20\" height=\"14\" rx=\"3\" fill=\"var(--vz-pack-wood, #e7c9a0)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"50\" cy=\"41\" r=\"2.5\" fill=\"var(--vz-pack-yellow, #fcd34d)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"10\" y=\"50\" width=\"18\" height=\"4\" rx=\"2\" fill=\"var(--vz-pack-cream, #fef3c7)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+  },
+  {
+   "id": "parcel-box",
+   "label": "Parcel box",
+   "category": "money",
+   "tags": [
+    "parcel",
+    "box",
+    "package",
+    "delivery",
+    "hang"
+   ],
+   "scale": 0.4,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect x=\"8\" y=\"30\" width=\"48\" height=\"30\" rx=\"2.5\" fill=\"var(--vz-pack-wood, #e7c9a0)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"5\" y=\"22\" width=\"54\" height=\"10\" rx=\"2.5\" fill=\"var(--vz-pack-wood, #e7c9a0)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"26\" y=\"22\" width=\"12\" height=\"38\" rx=\"1\" fill=\"var(--vz-pack-cream, #fef3c7)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"12\" y=\"44\" width=\"10\" height=\"8\" rx=\"1\" fill=\"var(--vz-surface)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+   "states": {
+    "open": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><circle cx=\"32\" cy=\"28\" r=\"6\" fill=\"var(--vz-pack-red, #f87171)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polygon points=\"10,32 15,26 49,26 54,32\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polygon points=\"10,32 2,20 14,15 15,26\" fill=\"var(--vz-pack-wood, #e7c9a0)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polygon points=\"54,32 62,20 50,15 49,26\" fill=\"var(--vz-pack-wood, #e7c9a0)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"8\" y=\"32\" width=\"48\" height=\"28\" rx=\"2.5\" fill=\"var(--vz-pack-wood, #e7c9a0)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"26\" y=\"32\" width=\"12\" height=\"28\" rx=\"1\" fill=\"var(--vz-pack-cream, #fef3c7)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"12\" y=\"44\" width=\"10\" height=\"8\" rx=\"1\" fill=\"var(--vz-surface)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+   }
+  },
+  {
+   "id": "lucky-money-envelope",
+   "label": "Lucky money envelope",
+   "category": "money",
+   "tags": [
+    "li-xi",
+    "lucky-money",
+    "red-envelope",
+    "tet",
+    "festival"
+   ],
+   "scale": 0.3,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect x=\"14\" y=\"4\" width=\"36\" height=\"56\" rx=\"3\" fill=\"var(--vz-pack-red, #f87171)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M14 6 L32 24 L50 6\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"18\" y=\"8\" width=\"28\" height=\"3\" fill=\"var(--vz-pack-yellow, #fcd34d)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"18\" y=\"53\" width=\"28\" height=\"3\" fill=\"var(--vz-pack-yellow, #fcd34d)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"32\" cy=\"36\" r=\"9\" fill=\"var(--vz-pack-yellow, #fcd34d)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"32\" cy=\"36\" r=\"4\" fill=\"var(--vz-pack-orange, #fb923c)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"32\" y1=\"24\" x2=\"32\" y2=\"28\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"32\" y1=\"44\" x2=\"32\" y2=\"48\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"20\" y1=\"36\" x2=\"24\" y2=\"36\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"40\" y1=\"36\" x2=\"44\" y2=\"36\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+  },
+  {
+   "id": "mailbox",
+   "label": "Mailbox",
+   "category": "city",
+   "tags": [
+    "mailbox",
+    "post",
+    "letter",
+    "hop-thu",
+    "mail"
+   ],
+   "scale": 0.9,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect x=\"24\" y=\"40\" width=\"8\" height=\"20\" rx=\"1\" fill=\"var(--vz-pack-brown, #b45309)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"18\" y=\"56\" width=\"20\" height=\"4\" rx=\"1\" fill=\"var(--vz-pack-brown, #b45309)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M6 38 L6 24 Q6 10 24 10 Q42 10 42 24 L42 38 Z\" fill=\"var(--vz-pack-blue, #60a5fa)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"12\" y=\"22\" width=\"18\" height=\"3\" rx=\"1\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"36\" cy=\"31\" r=\"2\" fill=\"var(--vz-pack-yellow, #fcd34d)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"46\" y=\"12\" width=\"5\" height=\"26\" rx=\"1\" fill=\"var(--vz-pack-yellow, #fcd34d)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"46\" y=\"12\" width=\"12\" height=\"8\" rx=\"1\" fill=\"var(--vz-pack-red, #f87171)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"42\" y1=\"34\" x2=\"48\" y2=\"34\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+  },
+  {
+   "id": "traffic-cone",
+   "label": "Traffic cone",
+   "category": "city",
+   "tags": [
+    "cone",
+    "traffic-cone",
+    "road",
+    "warning"
+   ],
+   "scale": 0.4,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><polygon points=\"26,6 38,6 52,52 12,52\" fill=\"var(--vz-pack-orange, #fb923c)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polygon points=\"23.3,22 40.7,22 43.5,32 20.5,32\" fill=\"var(--vz-pack-cream, #fef3c7)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"6\" y=\"52\" width=\"52\" height=\"8\" rx=\"2\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+  },
+  {
+   "id": "credit-card",
+   "label": "Credit card",
+   "category": "money",
+   "tags": [
+    "card",
+    "credit-card",
+    "bank-card",
+    "the-ngan-hang",
+    "payment"
+   ],
+   "scale": 0.3,
+   "anchor": "center",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect x=\"4\" y=\"12\" width=\"56\" height=\"38\" rx=\"5\" fill=\"var(--vz-pack-blue, #60a5fa)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"4\" y=\"18\" width=\"56\" height=\"8\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"10\" y=\"32\" width=\"11\" height=\"9\" rx=\"2\" fill=\"var(--vz-pack-yellow, #fcd34d)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"28\" y1=\"38\" x2=\"52\" y2=\"38\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"40\" y1=\"44\" x2=\"52\" y2=\"44\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+  },
+  {
+   "id": "piggy-bank",
+   "label": "Piggy bank",
+   "category": "money",
+   "tags": [
+    "piggy-bank",
+    "savings",
+    "heo-dat",
+    "money",
+    "tiet-kiem"
+   ],
+   "scale": 0.4,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><path d=\"M6 36 Q1 32 5 27\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"13\" y=\"50\" width=\"9\" height=\"10\" rx=\"2\" fill=\"var(--vz-pack-pink, #f9a8d4)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"38\" y=\"50\" width=\"9\" height=\"10\" rx=\"2\" fill=\"var(--vz-pack-pink, #f9a8d4)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"31\" cy=\"38\" rx=\"25\" ry=\"17\" fill=\"var(--vz-pack-pink, #f9a8d4)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polygon points=\"40,24 46,14 50,26\" fill=\"var(--vz-pack-pink, #f9a8d4)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"54\" cy=\"40\" rx=\"6\" ry=\"7\" fill=\"var(--vz-pack-pink, #f9a8d4)\" stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"52\" cy=\"38\" r=\"1\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"56\" cy=\"42\" r=\"1\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"44\" cy=\"33\" r=\"2\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"var(--vz-ink)\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"22\" y1=\"23\" x2=\"34\" y2=\"23\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"28\" cy=\"13\" r=\"6\" fill=\"var(--vz-pack-yellow, #fcd34d)\" stroke=\"var(--vz-ink)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+  }
+ ]
+}

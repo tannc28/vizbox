@@ -204,7 +204,43 @@ VZ.registerMotionAction('nod', {
     <pre class="dsl" id="broken-log"></pre>
   </div>
 
-  <h2>7. The six presets, unchanged</h2>
+  <h2>7. Morning in Hanoi: everyday objects with states</h2>
+  <p class="note">Every prop here is an object from the built-in <code>everyday</code> pack: <code>kind=pack:everyday/&lt;id&gt;</code> (or the alias <code>kind=everyday:&lt;id&gt;</code>) draws it standing on the floor at its own size next to the figure, and <code>state &lt;prop&gt; &lt;name&gt;</code> swaps in the item's state drawing. Nothing is registered by this page. Browse all objects and their states in the <a href="../portal/assets.html">asset gallery</a>.</p>
+  <div class="row">
+    <vz-motion id="hanoi" play="loop" height="270" title="everyday pack" caption="Morning in Hanoi: a motorbike passes, the pho is served, the phone rings">
+      <script type="text/plain">
+        dur: 8
+        width: 560
+        label: A motorbike drives past a street food cart; Lan orders pho with a coffee, then her phone rings.
+        actor lan at -235 label="Lan" tone=info
+        prop bike kind=pack:everyday/motorbike at -250 z=1
+        prop cart kind=everyday:street-food-cart at 175 label="Pho cart"
+        prop pho kind=pack:everyday/noodle-soup-bowl at 60,30 label="Pho"
+        prop cup kind=pack:everyday/coffee-cup at -20,30 label="Coffee"
+        prop phone kind=pack:everyday/smartphone at -110,30 label="Phone"
+        0.0..3.6 : state bike moving
+        0.0..3.6 : tween bike x=250 ease=io
+        0.4..2.2 : lan walk -> 10
+        2.2..3.0 : lan say "One pho, please!"
+        3.0..5.0 : state pho on "steaming hot" (warn) keep
+        3.4..4.4 : lan point -> cup
+        4.6..6.4 : state phone ringing "ring ring" (bad)
+        5.0..6.2 : lan shrug "Not now!"
+        6.4..7.8 : lan celebrate "Breakfast!" (ok)
+      </script>
+    </vz-motion>
+    <pre class="dsl">prop bike kind=pack:everyday/motorbike at -250 z=1
+prop cart kind=everyday:street-food-cart at 175
+prop pho kind=pack:everyday/noodle-soup-bowl at 60,30
+prop cup kind=pack:everyday/coffee-cup at -20,30
+prop phone kind=pack:everyday/smartphone at -110,30
+0.0..3.6 : state bike moving
+0.0..3.6 : tween bike x=250 ease=io
+3.0..5.0 : state pho on "steaming hot" (warn) keep
+4.6..6.4 : state phone ringing "ring ring" (bad)</pre>
+  </div>
+
+  <h2>8. The six presets, unchanged</h2>
   <div class="row3">
     <vz-motion preset="cache" height="210"></vz-motion>
     <vz-motion preset="queue" height="210"></vz-motion>

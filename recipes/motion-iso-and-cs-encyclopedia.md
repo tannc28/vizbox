@@ -180,7 +180,7 @@ remove web -> api
 
 ### Shared assets: `VZ.assets` refs and `VZ.loadPack`
 
-One reference string works in `icon=`/`src=` of `vz-motion`, `vz-iso` and your own canvas code: `lucide:cpu`, `stamp:qr`, `illust:doodle:coffee`, `pack:<name>/<id>`, `emoji:🚀`, `svg:<path/>`, an image URL, or `#dom-id`.
+One reference string works in `icon=`/`src=` of `vz-motion`, `vz-iso` and your own canvas code: `lucide:cpu`, `stamp:qr`, `illust:doodle:coffee`, `pack:<name>/<id>` (the built-in `pack:everyday/<id>` needs no loading), `emoji:🚀`, `svg:<path/>`, an image URL, or `#dom-id`.
 
 ```js
 await VZ.loadPack({
@@ -193,6 +193,33 @@ const img = await VZ.assets.toImage('lucide:printer', { color: '#2563eb', size: 
 ```
 
 Pack `license` is mandatory: CC0-1.0, MIT, Apache-2.0, CC-BY-4.0, OFL-1.1, ISC, BSD-2-Clause or BSD-3-Clause. Pass a URL instead of an object to fetch the JSON. Use `VZ.assets.list()`, `.prefixes()`, `.packs()` to browse.
+
+### Everyday objects: the built-in `everyday` pack
+
+The kit ships a pack of everyday objects from Vietnamese and world daily life (kitchen, home, office, transport, street food, festivals, health, nature), all drawn in one style on a `0 0 64 64` side view. No `VZ.loadPack()` is needed: `pack:everyday/<id>` (or the alias `everyday:<id>`) loads the pack on first use from the kit's own folder. In `vz-motion` an asset ref as `kind=` draws the object itself, standing on the floor at its real size next to the figure; `state <prop> <name>` swaps in one of the item's states. Search every object, its states and ready-to-paste lines in [`portal/assets.html`](../portal/assets.html).
+
+```html
+<vz-motion play="view" height="260" caption="Saturday morning at home">
+  <script type="text/plain">
+    dur: 7
+    actor mom at -200 label="Mom" tone=info
+    prop cooker kind=pack:everyday/rice-cooker at -60,30 label="Rice cooker"
+    prop tv kind=everyday:television at 90 label="TV"
+    prop phone kind=pack:everyday/smartphone at 190,30 label="Phone"
+    0.3..1.6 : mom walk -> cooker
+    1.6..3.6 : state cooker on "cooking..." (warn) keep
+    2.4..4.2 : state tv on "morning news"
+    4.2..5.6 : state phone ringing "ring ring" (bad)
+    4.4..5.6 : mom walk -> phone
+    5.6..6.8 : mom wave "Hello?"
+  </script>
+</vz-motion>
+```
+
+- `size=` (box side in world units), `w=` and `h=` override the item's own `scale`.
+- A state name the item does not define, or a ref that does not resolve, is listed in the warning panel with the item's available states once the pack has loaded.
+- The same refs work as `icon="pack:everyday/motorbike"` in `vz-iso` and as `<vz-prop kind="pack:everyday/television" state="on">` in `vz-scene`.
+- Colors come from the `--vz-pack-*` tokens, so objects follow all six themes. New items follow [`assets/packs/STYLE.md`](../assets/packs/STYLE.md) and are checked by `python3 bin/build-packs.py`.
 
 ## 3. Animated Code Evolution (`vz-magic-code`)
 

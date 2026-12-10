@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vizbox: asset gallery (everyday objects, stamps, illustrations, Lucide icons)</title>
+<meta name="description" content="Search every object and icon VZ.assets can resolve: the built-in everyday pack, scene stamps, illustrations and all Lucide icons. Click to copy the ref; get ready-to-paste vz-motion, vz-iso and vz-scene snippets.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%231d4ed8'/%3E%3Ctext x='12' y='16.5' text-anchor='middle' font-family='ui-monospace,monospace' font-size='12' font-weight='700' fill='%23ffffff'%3Evz%3C/text%3E%3C/svg%3E">
+<script src="../core.js" defer></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; font: 14px/1.5 var(--vz-sans, system-ui, sans-serif); background: var(--vz-bg, #fff); color: var(--vz-ink, #111); }
+  .ag-top { position: sticky; top: 0; z-index: 5; display: grid; grid-template-columns: auto minmax(220px, 1fr) auto auto; gap: 10px 16px; align-items: center;
+    padding: 10px clamp(12px, 2vw, 24px); background: var(--vz-bg); border-bottom: 1px solid var(--vz-line, #e5e5e5); }
+  .ag-brand { display: flex; align-items: baseline; gap: 10px; white-space: nowrap; }
+  .ag-brand a { color: inherit; text-decoration: none; font-weight: 700; }
+  .ag-brand h1 { margin: 0; font-size: 1.05rem; font-weight: 650; }
+  .ag-brand small { color: var(--vz-muted, #666); }
+  .ag-search { position: relative; }
+  .ag-search input { width: 100%; height: 38px; padding: 0 12px 0 36px; font: inherit; font-size: 15px; color: var(--vz-ink); background: var(--vz-surface, #f8f8f7);
+    border: 1px solid var(--vz-line-strong, #ccc); border-radius: 10px; outline: none; }
+  .ag-search input:focus-visible { border-color: var(--vz-accent, #1d4ed8); box-shadow: 0 0 0 3px var(--vz-ring, rgba(29,78,216,.2)); }
+  .ag-search svg { position: absolute; left: 11px; top: 50%; translate: 0 -50%; width: 17px; height: 17px; color: var(--vz-muted); pointer-events: none; }
+  .ag-count { color: var(--vz-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ag-seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 2px; border: 1px solid var(--vz-line); border-radius: 9px; background: var(--vz-surface); }
+  .ag-seg button { font: inherit; font-size: 12.5px; padding: 4px 9px; border: 0; border-radius: 7px; background: none; color: var(--vz-ink2, #444); cursor: pointer; }
+  .ag-seg button[aria-pressed="true"] { background: var(--vz-bg); color: var(--vz-ink); box-shadow: 0 0 0 1px var(--vz-line-strong); font-weight: 600; }
+  .ag-seg button:focus-visible, .ag-chip:focus-visible, .ag-cell:focus-visible { outline: 2px solid var(--vz-accent); outline-offset: 2px; }
+  .ag-filters { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+  .ag-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ag-chip { font: inherit; font-size: 12.5px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--vz-line-strong); background: var(--vz-bg); color: var(--vz-ink2); cursor: pointer; white-space: nowrap; }
+  .ag-chip span { color: var(--vz-muted); margin-left: 4px; font-variant-numeric: tabular-nums; }
+  .ag-chip[aria-pressed="true"] { background: var(--vz-accent); border-color: var(--vz-accent); color: var(--vz-on-accent, #fff); }
+  .ag-chip[aria-pressed="true"] span { color: inherit; opacity: .8; }
+  .ag-sep { width: 1px; height: 20px; background: var(--vz-line); }
+  .ag-toggle { display: inline-flex; gap: 6px; align-items: center; font-size: 12.5px; color: var(--vz-ink2); cursor: pointer; }
+
+  .ag-main { display: grid; grid-template-columns: minmax(0, 1fr) clamp(320px, 26vw, 420px); min-height: calc(100vh - 110px); }
+  .ag-grid-wrap { padding: 14px clamp(12px, 2vw, 24px) 40px; min-width: 0; }
+  .ag-group-h { margin: 14px 0 8px; font-size: 12px; font-weight: 650; letter-spacing: .04em; text-transform: uppercase; color: var(--vz-muted); }
+  .ag-group-h:first-child { margin-top: 0; }
+  .ag-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+  .ag-cell { position: relative; display: grid; grid-template-rows: 64px auto; justify-items: center; gap: 4px; padding: 10px 6px 8px; border: 1px solid var(--vz-line); border-radius: 10px;
+    background: var(--vz-surface); color: var(--vz-ink); cursor: pointer; text-align: center; font: inherit; content-visibility: auto; contain-intrinsic-size: 104px 112px; }
+  .ag-cell:hover { border-color: var(--vz-line-strong); background: var(--vz-hover, #f2f2ee); }
+  .ag-cell[aria-selected="true"] { border-color: var(--vz-accent); box-shadow: 0 0 0 1px var(--vz-accent); }
+  .ag-art { width: 64px; height: 64px; display: grid; place-items: center; }
+  .ag-art svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .ag-art.lucide svg { width: 34px; height: 34px; }
+  .ag-art .ag-emoji { font-size: 40px; line-height: 1; }
+  .ag-name { width: 100%; font-size: 11.5px; line-height: 1.25; color: var(--vz-ink2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ag-badge { position: absolute; top: 5px; right: 6px; font-size: 10px; padding: 0 5px; border-radius: 999px; background: var(--vz-accent-soft, #edf2ff); color: var(--vz-accent); font-weight: 650; }
+  .ag-empty { padding: 40px 0; color: var(--vz-muted); }
+
+  .ag-side { position: sticky; top: var(--ag-top, 154px); align-self: start; max-height: calc(100vh - var(--ag-top, 154px)); overflow: auto; padding: 16px 18px 28px; border-left: 1px solid var(--vz-line); background: var(--vz-bg); }
+  .ag-prev { display: grid; place-items: center; height: 200px; border: 1px solid var(--vz-line); border-radius: 12px; background: var(--vz-surface);
+    background-image: linear-gradient(to top, var(--vz-line) 1px, transparent 1px); background-size: 100% 12.5%; background-position: 0 6.25%; }
+  .ag-prev svg { width: 168px; height: 168px; }
+  .ag-prev.lucide svg { width: 96px; height: 96px; }
+  .ag-side h2 { margin: 12px 0 2px; font-size: 1.1rem; }
+  .ag-ref { display: flex; gap: 6px; align-items: center; margin: 4px 0 10px; }
+  .ag-ref code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ag-side code, .ag-side pre { font: 12px/1.5 var(--vz-mono, ui-monospace, monospace); }
+  .ag-side code { padding: 1px 5px; background: var(--vz-code, #f4f4f1); border-radius: 4px; }
+  .ag-meta { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 0 0 10px; font-size: 13px; }
+  .ag-meta dt { color: var(--vz-muted); }
+  .ag-meta dd { margin: 0; }
+  .ag-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+  .ag-tags button { font: inherit; font-size: 11.5px; padding: 0 7px; border-radius: 999px; border: 1px solid var(--vz-line); background: var(--vz-bg); color: var(--vz-ink2); cursor: pointer; }
+  .ag-states { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
+  .ag-snip { margin: 12px 0 0; }
+  .ag-snip-h { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; font-size: 12px; font-weight: 650; color: var(--vz-ink2); }
+  .ag-snip pre { margin: 0; padding: 8px 10px; background: var(--vz-code, #f4f4f1); border: 1px solid var(--vz-line); border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .ag-btn { font: inherit; font-size: 12px; padding: 2px 9px; border-radius: 7px; border: 1px solid var(--vz-line-strong); background: var(--vz-bg); color: var(--vz-ink); cursor: pointer; }
+  .ag-btn:hover { background: var(--vz-hover); }
+  .ag-hint { color: var(--vz-muted); font-size: 12.5px; }
+  .ag-hint a { color: var(--vz-accent); }
+
+  @media (max-width: 860px) {
+    .ag-top { grid-template-columns: 1fr; }
+    .ag-main { grid-template-columns: 1fr; }
+    .ag-side { position: static; max-height: none; border-left: 0; border-top: 1px solid var(--vz-line); }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="ag-top">
+  <div class="ag-brand"><a href="../index.html">vizbox</a><h1>Asset gallery</h1><small>VZ.assets</small></div>
+  <label class="ag-search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Search objects and icons: rice cooker, motorbike, pho, printer, tet..." aria-label="Search assets" autocomplete="off" spellcheck="false">
+  </label>
+  <span class="ag-count" id="count" aria-live="polite">Loading...</span>
+  <div class="ag-seg" id="themes" role="group" aria-label="Theme">
+    <button type="button" data-th="light" aria-pressed="true">Light</button>
+    <button type="button" data-th="paper" aria-pressed="false">Paper</button>
+    <button type="button" data-th="mono" aria-pressed="false">Mono</button>
+    <button type="button" data-th="sepia" aria-pressed="false">Sepia</button>
+    <button type="button" data-th="dark" aria-pressed="false">Dark</button>
+    <button type="button" data-th="blueprint" aria-pressed="false">Blue</button>
+  </div>
+  <div class="ag-filters">
+    <div class="ag-chips" id="sources" role="group" aria-label="Source"></div>
+    <span class="ag-sep" aria-hidden="true"></span>
+    <div class="ag-chips" id="cats" role="group" aria-label="Category"></div>
+    <span class="ag-sep" aria-hidden="true"></span>
+    <label class="ag-toggle"><input type="checkbox" id="alt"> Show alternate state</label>
+    <label class="ag-toggle"><input type="checkbox" id="only-states"> Only items with states</label>
+  </div>
+</header>
+
+<div class="ag-main">
+  <main class="ag-grid-wrap" id="grid-wrap" aria-label="Assets"></main>
+  <aside class="ag-side" id="side" aria-label="Selected asset">
+    <p class="ag-hint">Click any object or icon to copy its ref and see ready-to-paste snippets for <code>vz-motion</code>, <code>vz-iso</code> and <code>vz-scene</code>. Every ref works in all three engines and in <code>VZ.assets.toImage()</code>.</p>
+  </aside>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  const VZ = window.VZ;
+  const $ = id => document.getElementById(id);
+  // Keep the detail panel just under the sticky header, whatever the header's wrapped height.
+  const topBar = document.querySelector('.ag-top');
+  const syncTop = () => document.documentElement.style.setProperty('--ag-top', `${topBar.offsetHeight}px`);
+  syncTop();
+  if (typeof ResizeObserver === 'function') new ResizeObserver(syncTop).observe(topBar);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const SOURCES = [
+    { key: 'everyday', label: 'Everyday objects', prefix: 'pack:' },
+    { key: 'stamp', label: 'Scene stamps', prefix: 'stamp:' },
+    { key: 'illust', label: 'Illustrations', prefix: 'illust:' },
+    { key: 'lucide', label: 'Lucide icons', prefix: 'lucide:' },
+  ];
+  const ORDER = Object.fromEntries(SOURCES.map((s, i) => [s.key, i]));
+  const state = { q: '', source: 'all', cat: 'all', alt: false, onlyStates: false, sel: null, selState: '' };
+  let items = [];
+
+  // ---------- Theme ----------
+  const syncTheme = () => {
+    const th = document.documentElement.dataset.theme || VZ.theme();
+    document.querySelectorAll('#themes button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.th === th)));
+  };
+  document.querySelectorAll('#themes button').forEach(b => b.addEventListener('click', () => VZ.setTheme(b.dataset.th, { persist: false, silent: true })));
+  document.addEventListener('vz:theme', () => {
+    syncTheme();
+    // Illustrations bake a few theme colors at resolve time: re-render them; everything else follows tokens live.
+    for (const it of items) if (it.source === 'illust') { it.markup = {}; }
+    VZ.assets.clearCache && VZ.assets.clearCache();
+    rerenderVisible();
+    if (state.sel) showDetail(state.sel);
+  });
+  syncTheme();
+
+  // ---------- Load every source ----------
+  await VZ.lib('assets');
+  const A = VZ.assets;
+  const idOf = (source, ref) => source === 'everyday' ? ref.slice(ref.indexOf('/') + 1) : ref.slice(ref.indexOf(':') + 1);
+  const add = (source, rows) => {
+    for (const r of rows) {
+      if (source === 'everyday' && !r.ref.startsWith('pack:')) continue;
+      const pack = source === 'everyday' ? (/^pack:([^/]+)\//.exec(r.ref) || [])[1] : '';
+      items.push({
+        ref: r.ref, source: source === 'everyday' && pack !== 'everyday' ? 'everyday' : source, id: idOf(source, r.ref),
+        label: r.label || idOf(source, r.ref), category: r.category || source, license: r.license || '',
+        tags: (r.tags || []).map(t => String(t).toLowerCase()), states: r.states || [], scale: r.scale, anchor: r.anchor, pack, markup: {},
+      });
+    }
+  };
+  const loadSource = async src => {
+    if (src.key === 'lucide') { try { await VZ.lib('lucide'); } catch {} }
+    let rows = [];
+    try { rows = await A.list(src.prefix); } catch { rows = []; }
+    add(src.key, rows);
+  };
+  // ---------- Search ----------
+  function score(it, terms) {
+    let total = 0;
+    const id = it.id.toLowerCase(), label = it.label.toLowerCase();
+    for (const t of terms) {
+      let s = 0;
+      if (id === t || label === t) s = 100;
+      else if (id.startsWith(t) || label.startsWith(t) || id.split(/[-:/]/).some(w => w.startsWith(t))) s = 60;
+      else if (it.tags.includes(t)) s = 45;
+      else if (id.includes(t) || label.includes(t)) s = 30;
+      else if (it.tags.some(g => g.startsWith(t) || g.split('-').some(w => w.startsWith(t)))) s = 20;
+      else if (it.category.toLowerCase().startsWith(t)) s = 10;
+      if (!s) return 0;
+      total += s;
+    }
+    return total;
+  }
+  function filtered() {
+    // Fold accents (e.g. typed with diacritics) to ASCII so local names match the ASCII tags.
+    const q = state.q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\u0111/g, 'd');
+    const phrase = q.trim().split(/[\s,_-]+/).filter(Boolean).join('-');
+    const terms = q.split(/[\s,]+/).filter(Boolean);
+    const out = [];
+    for (const it of items) {
+      if (state.source !== 'all' && it.source !== state.source) continue;
+      if (state.cat !== 'all' && it.category !== state.cat) continue;
+      if (state.onlyStates && !it.states.length) continue;
+      let s = terms.length ? score(it, terms) : 1;
+      if (s && terms.length > 1 && (it.tags.includes(phrase) || it.id.endsWith(phrase))) s += 80;
+      if (s) out.push([s, it]);
+    }
+    out.sort((a, b) => b[0] - a[0] || ORDER[a[1].source] - ORDER[b[1].source] || a[1].category.localeCompare(b[1].category) || a[1].id.localeCompare(b[1].id));
+    return out.map(x => x[1]);
+  }
+
+  // ---------- Chips ----------
+  function chip(label, count, on, fn) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'ag-chip';
+    b.setAttribute('aria-pressed', String(on));
+    b.innerHTML = `${esc(label)}<span>${count}</span>`;
+    b.addEventListener('click', fn);
+    return b;
+  }
+  function buildChips() {
+    const counts = {};
+    for (const it of items) counts[it.source] = (counts[it.source] || 0) + 1;
+    $('sources').replaceChildren(
+      chip('All', items.length, state.source === 'all', () => { state.source = 'all'; state.cat = 'all'; buildChips(); render(); }),
+      ...SOURCES.filter(s => counts[s.key]).map(s => chip(s.label, counts[s.key], state.source === s.key, () => { state.source = s.key; state.cat = 'all'; buildChips(); render(); })),
+    );
+    const cats = {};
+    for (const it of items) if (state.source === 'all' ? it.source === 'everyday' : it.source === state.source) cats[it.category] = (cats[it.category] || 0) + 1;
+    const names = Object.keys(cats).sort();
+    $('cats').replaceChildren(...(names.length > 1 && names.length < 40
+      ? [chip('Any category', Object.values(cats).reduce((a, b) => a + b, 0), state.cat === 'all', () => { state.cat = 'all'; buildChips(); render(); }),
+        ...names.map(c => chip(c, cats[c], state.cat === c, () => { state.cat = c; buildChips(); render(); }))]
+      : []));
+  }
+
+  // ---------- Grid (lazy: art is resolved only for cells near the viewport) ----------
+  const io = new IntersectionObserver(entries => {
+    for (const e of entries) if (e.isIntersecting) { io.unobserve(e.target); paint(e.target); }
+  }, { rootMargin: '400px 0px' });
+  const byRef = new Map();
+  const shownState = it => (state.alt && it.states.length ? it.states[0] : '');
+  async function artFor(it, st) {
+    const key = st || '';
+    if (it.markup[key] != null) return it.markup[key];
+    const a = await A.resolve(it.ref);
+    let html = '';
+    if (a && a.kind === 'svg') html = (st && a.states && a.states[st]) || a.svg;
+    else if (a && a.kind === 'emoji') html = `<span class="ag-emoji">${esc(a.emoji)}</span>`;
+    else if (a && a.kind === 'url') html = `<img src="${esc(a.url)}" alt="" width="64" height="64" loading="lazy">`;
+    if (a) { it.states = a.states ? Object.keys(a.states) : it.states; }
+    it.markup[key] = html;
+    return html;
+  }
+  async function paint(cell) {
+    const it = byRef.get(cell.dataset.ref);
+    if (!it) return;
+    const st = shownState(it);
+    const html = await artFor(it, st);
+    if (cell.dataset.ref === it.ref) cell.querySelector('.ag-art').innerHTML = html;
+  }
+  function rerenderVisible() {
+    document.querySelectorAll('.ag-cell').forEach(c => { c.querySelector('.ag-art').innerHTML = ''; io.observe(c); });
+  }
+  function cellFor(it) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'ag-cell'; b.dataset.ref = it.ref;
+    b.setAttribute('aria-selected', String(state.sel === it));
+    b.title = `${it.label} (${it.ref})`;
+    b.innerHTML = `<span class="ag-art${it.source === 'lucide' ? ' lucide' : ''}" aria-hidden="true"></span><span class="ag-name">${esc(it.label)}</span>`
+      + (it.states.length ? `<span class="ag-badge" title="States: ${esc(it.states.join(', '))}">+${it.states.length}</span>` : '');
+    return b;
+  }
+  let renderToken = 0;
+  function render() {
+    const list = filtered();
+    byRef.clear();
+    for (const it of items) byRef.set(it.ref, it);
+    $('count').textContent = `${list.length.toLocaleString('en-US')} of ${items.length.toLocaleString('en-US')}`;
+    const wrap = $('grid-wrap');
+    io.disconnect();
+    wrap.replaceChildren();
+    if (!list.length) { wrap.innerHTML = `<p class="ag-empty">Nothing matches "${esc(state.q)}". Try a shorter word, or clear the category filter.</p>`; return; }
+    // Group by source when browsing; a ranked flat list when searching.
+    const groups = state.q.trim() ? [['Best matches', list]] : SOURCES.map(s => [s.label, list.filter(it => it.source === s.key)]).filter(g => g[1].length);
+    const token = ++renderToken;
+    const jobs = [];
+    for (const [title, rows] of groups) {
+      const h = document.createElement('h2'); h.className = 'ag-group-h'; h.textContent = `${title} (${rows.length})`;
+      const grid = document.createElement('div'); grid.className = 'ag-grid';
+      wrap.append(h, grid);
+      for (let i = 0; i < rows.length; i += 300) jobs.push([grid, rows.slice(i, i + 300)]);
+    }
+    // Build cells in chunks so 2,500+ cells never block the main thread for long.
+    const step = () => {
+      if (token !== renderToken) return;
+      const job = jobs.shift();
+      if (!job) return;
+      const frag = document.createDocumentFragment();
+      for (const it of job[1]) { const c = cellFor(it); frag.append(c); io.observe(c); }
+      job[0].append(frag);
+      if (jobs.length) requestAnimationFrame(step);
+    };
+    step();
+  }
+  $('grid-wrap').addEventListener('click', e => {
+    const cell = e.target.closest('.ag-cell');
+    if (!cell) return;
+    const it = byRef.get(cell.dataset.ref);
+    if (!it) return;
+    document.querySelectorAll('.ag-cell[aria-selected="true"]').forEach(c => c.setAttribute('aria-selected', 'false'));
+    cell.setAttribute('aria-selected', 'true');
+    state.sel = it; state.selState = shownState(it);
+    VZ.copy(it.ref).then(() => VZ.toast(`Copied ${it.ref}`));
+    showDetail(it);
+  });
+
+  // ---------- Detail panel ----------
+  const wordId = it => (it.id.split(/[/:]/).pop() || 'x').replace(/[^\w-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24) || 'x';
+  function snippets(it, st) {
+    const id = wordId(it);
+    const label = it.label.replace(/"/g, "'");
+    const lucide = it.source === 'lucide';
+    const motion = [`actor me at -120 label="You"`, `prop ${id} kind=${it.ref} at 40 label="${label}"${lucide ? ' size=40' : ''}`];
+    if (st) motion.push(`1.0..3.0 : state ${id} ${st}`);
+    const iso = `node ${id} [custom] "${label}" at 0,0 icon="${it.ref}"`;
+    const scene = `<vz-prop id="${id}" kind="${it.ref}"${st ? ` state="${st}"` : ''} at="50,66">${esc(label)}</vz-prop>`;
+    return [['vz-motion (DSL lines)', motion.join('\n')], ['vz-iso (node line)', iso], ['vz-scene (HTML child)', scene], ['JavaScript', `await VZ.assets.toImage('${it.ref}', { size: 128${st ? `, state: '${st}'` : ''} })`]];
+  }
+  async function showDetail(it) {
+    const side = $('side');
+    const st = state.selState && it.states.includes(state.selState) ? state.selState : '';
+    const art = await artFor(it, st);
+    if (state.sel !== it) return;
+    const meta = [
+      ['Source', SOURCES.find(s => s.key === it.source)?.label || it.source],
+      ['Category', it.category],
+      it.scale ? ['Scale', `${it.scale} (next to a stick figure of 1.0)`] : null,
+      it.anchor ? ['Anchor', it.anchor] : null,
+      ['License', it.license || 'see THIRD_PARTY_LICENSES.md'],
+    ].filter(Boolean);
+    side.innerHTML = `
+      <div class="ag-prev${it.source === 'lucide' ? ' lucide' : ''}">${art}</div>
+      <h2>${esc(it.label)}</h2>
+      <div class="ag-ref"><code title="${esc(it.ref)}">${esc(it.ref)}</code><button type="button" class="ag-btn" data-copy="${esc(it.ref)}">Copy ref</button></div>
+      ${it.source === 'everyday' && it.pack === 'everyday' ? `<p class="ag-hint">Short alias: <code>everyday:${esc(it.id)}</code></p>` : ''}
+      ${it.states.length ? `<div class="ag-states" role="group" aria-label="State"></div>` : ''}
+      <dl class="ag-meta">${meta.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+      ${it.tags.length ? `<div class="ag-tags">${it.tags.map(t => `<button type="button" data-tag="${esc(t)}">${esc(t)}</button>`).join('')}</div>` : ''}
+      ${snippets(it, st).map(([h, code]) => `<div class="ag-snip"><div class="ag-snip-h">${esc(h)}<button type="button" class="ag-btn" data-copy="${esc(code)}">Copy</button></div><pre>${esc(code)}</pre></div>`).join('')}
+      <p class="ag-hint" style="margin-top:14px">Build your own pack: <a href="https://github.com/tannc28/vizbox/blob/main/assets/packs/STYLE.md">assets/packs/STYLE.md</a> and <code>VZ.loadPack()</code>.</p>`;
+    const sg = side.querySelector('.ag-states');
+    if (sg) {
+      for (const name of ['', ...it.states]) {
+        sg.append(chip(name || 'default', '', name === st, () => { state.selState = name; showDetail(it); }));
+      }
+      sg.querySelectorAll('.ag-chip span').forEach(s => s.remove());
+    }
+  }
+  $('side').addEventListener('click', e => {
+    const c = e.target.closest('[data-copy]');
+    if (c) { VZ.copy(c.dataset.copy).then(() => VZ.toast('Copied')); return; }
+    const t = e.target.closest('[data-tag]');
+    if (t) { $('q').value = t.dataset.tag; state.q = t.dataset.tag; syncUrl(); render(); }
+  });
+
+  // ---------- Inputs + URL ----------
+  const syncUrl = () => { try { history.replaceState(null, '', state.q ? `#q=${encodeURIComponent(state.q)}` : location.pathname + location.search); } catch {} };
+  let qTimer = 0;
+  $('q').addEventListener('input', e => {
+    clearTimeout(qTimer);
+    qTimer = setTimeout(() => { state.q = e.target.value.trim(); syncUrl(); render(); }, 90);
+  });
+  $('alt').addEventListener('change', e => { state.alt = e.target.checked; rerenderVisible(); });
+  $('only-states').addEventListener('change', e => { state.onlyStates = e.target.checked; render(); });
+  document.addEventListener('keydown', e => {
+    if (e.key === '/' && document.activeElement !== $('q')) { e.preventDefault(); $('q').focus(); }
+  });
+  const fromHash = /(?:^|[#&])q=([^&]*)/.exec(location.hash);
+  if (fromHash) { state.q = decodeURIComponent(fromHash[1]); $('q').value = state.q; }
+  const themeHash = /(?:^|[#&])theme=([a-z]+)/.exec(location.hash);
+  if (themeHash) VZ.setTheme(themeHash[1], { persist: false, silent: true });
+
+  // ---------- Go ----------
+  await loadSource(SOURCES[0]);
+  await loadSource(SOURCES[1]);
+  buildChips(); render();
+  // Show the detail panel for the first match right away, so the snippets are visible before any click.
+  const first = filtered()[0];
+  if (first && !state.sel) { state.sel = first; state.selState = first.states[0] || ''; showDetail(first); }
+  // Heavier sources arrive after the first paint.
+  await loadSource(SOURCES[3]);
+  await loadSource(SOURCES[2]);
+  buildChips(); render();
+
+});
+</script>
+</body>
+</html>

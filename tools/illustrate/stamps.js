@@ -684,5 +684,33 @@
     return g;
   }
 
-  window.VZ_STAMPS = { POSES, PROPS, HAIR_STYLES, drawActor, drawProp, colorOf, softOf, el };
+  // A resolved VZ.assets asset (e.g. pack:everyday/tv) drawn in the same 0..100 prop box as the stamps above: it stands
+  // on the ground line (y = 94) and its side follows the pack item's scale next to a person; opts.state picks a state SVG.
+  function drawAsset(asset, opts = {}) {
+    const g = el('g', { class: 'vzsc-asset' });
+    if (!asset) return g;
+    const sc = Math.min(2.5, Math.max(0.3, Number(asset.scale) || 0.8));
+    const side = Math.min(160, sc * 100 * 64 / 56);
+    const x = 50 - side / 2;
+    const y = asset.anchor === 'center' ? 50 - side / 2 : 94 - side * 60 / 64;
+    if (asset.kind === 'svg') {
+      const markup = (opts.state && asset.states && asset.states[opts.state]) || asset.svg;
+      try {
+        const doc = new DOMParser().parseFromString(markup, 'image/svg+xml');
+        const root = doc.documentElement;
+        if (root && root.localName === 'svg' && !doc.getElementsByTagName('parsererror').length) {
+          const node = document.importNode(root, true);
+          for (const [k, v] of Object.entries({ x, y, width: side, height: side })) node.setAttribute(k, v.toFixed ? v.toFixed(1) : v);
+          g.append(node);
+        }
+      } catch {}
+    } else if (asset.kind === 'url') {
+      g.append(el('image', { href: asset.url, x, y, width: side, height: side, preserveAspectRatio: 'xMidYMax meet' }));
+    } else if (asset.kind === 'emoji') {
+      g.append(el('text', { x: 50, y: 84, 'text-anchor': 'middle', 'font-size': Math.round(side * 0.8) }, asset.emoji));
+    }
+    return g;
+  }
+
+  window.VZ_STAMPS = { POSES, PROPS, HAIR_STYLES, drawActor, drawProp, drawAsset, colorOf, softOf, el };
 })();

@@ -1,0 +1,272 @@
+// Tests for the built-in object packs: bin/build-packs.py validation, lazy built-in pack loading in VZ.assets,
+// var() fallback resolution in toImage, the everyday: alias, and vz-motion asset kinds with state checks.
+// Run with: node --test tests/packs.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import vm from 'node:vm';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+
+const KIT = path.resolve(import.meta.dirname, '..');
+const read = rel => fs.readFileSync(path.join(KIT, rel), 'utf8');
+const plain = x => JSON.parse(JSON.stringify(x));
+
+// ---------- bin/build-packs.py ----------
+const box = (inner, vb = '0 0 64 64') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}">${inner}</svg>`;
+const BODY = '<rect x="8" y="20" width="48" height="40" rx="4" fill="var(--vz-pack-metal, #cbd5e1)" stroke="var(--vz-ink)" stroke-width="2.5"/>';
+const good = (over = {}) => ({
+  id: 'rice-cooker', label: 'Rice cooker', category: 'kitchen', tags: ['rice', 'cooker'], scale: 0.45, anchor: 'bottom',
+  svg: box(BODY), states: { on: box(BODY.replace('metal, #cbd5e1', 'red, #f87171')) }, ...over,
+});
+
+function buildPacks(items, args = [], extraFiles = {}) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vz-packs-'));
+  fs.mkdirSync(path.join(dir, 'everyday'));
+  fs.writeFileSync(path.join(dir, 'everyday', 'a.json'), JSON.stringify({ group: 'test', items }));
+  for (const [name, text] of Object.entries(extraFiles)) fs.writeFileSync(path.join(dir, 'everyday', name), text);
+  const run = a => spawnSync('python3', [path.join(KIT, 'bin/build-packs.py'), ...a], { env: { ...process.env, VZ_PACKS_DIR: dir }, encoding: 'utf8' });
+  return { dir, run, res: run(args) };
+}
+
+test('build-packs: a valid item builds, sorted by category then id, and --check passes', () => {
+  const { dir, run, res } = buildPacks([good(), good({ id: 'kettle', label: 'Kettle', states: undefined }), good({ id: 'bus', label: 'Bus', category: 'transport' })]);
+  assert.equal(res.status, 0, res.stdout + res.stderr);
+  assert.match(res.stdout, /everyday: 3 items, 2 states, 2 categories, [\d.]+ KB/);
+  const pack = JSON.parse(fs.readFileSync(path.join(dir, 'everyday.json'), 'utf8'));
+  assert.equal(pack.name, 'everyday');
+  assert.equal(pack.license, 'Apache-2.0');
+  assert.equal(pack.source, 'https://github.com/tannc28/vizbox');
+  assert.deepEqual(pack.items.map(i => i.id), ['kettle', 'rice-cooker', 'bus']);
+  assert.match(fs.readFileSync(path.join(dir, 'everyday.js'), 'utf8'), /window\.VZ_PACKS = window\.VZ_PACKS \|\| \{\}\)\["everyday"\] = \{/);
+  assert.equal(run(['--check']).status, 0);
+  fs.appendFileSync(path.join(dir, 'everyday.json'), ' ');
+  const stale = run(['--check']);
+  assert.equal(stale.status, 1);
+  assert.match(stale.stdout, /everyday\.json is out of date/);
+});
+
+for (const [name, item, pattern] of [
+  ['a <text> element', good({ svg: box(`${BODY}<text x="4" y="10">Hi</text>`) }), /element <text> is not allowed/],
+  ['a foreign color', good({ svg: box(BODY.replace('var(--vz-pack-metal, #cbd5e1)', '#ff0000')) }), /fill="#ff0000" is not a pack color/],
+  ['a palette var with the wrong fallback', good({ svg: box(BODY.replace('#cbd5e1', '#cccccc')) }), /is not a pack color/],
+  ['a bad viewBox', good({ svg: box(BODY, '0 0 24 24') }), /viewBox must be "0 0 64 64"/],
+  ['a scale out of range', good({ scale: 0.05 }), /scale 0\.05 must be a number in 0\.1\.\.2\.5/],
+  ['an external reference', good({ svg: box('<path d="M0 0" fill="url(#g)"/>') }), /external reference|not a pack color/],
+  ['a bad state svg', good({ states: { on: box('<image/>') } }), /state on: element <image> is not allowed/],
+]) {
+  test(`build-packs: ${name} fails with a per-item error and nothing is written`, () => {
+    const { dir, res } = buildPacks([item]);
+    assert.equal(res.status, 1);
+    assert.match(res.stdout, /FAIL .*a\.json item #1 "rice-cooker"/);
+    assert.match(res.stdout, pattern);
+    assert.equal(fs.existsSync(path.join(dir, 'everyday.json')), false);
+  });
+}
+
+test('build-packs: duplicate ids across fragments and half-written fragments are errors; --keep-going writes the rest', () => {
+  const { dir, res, run } = buildPacks([good()], [], {
+    'b.json': JSON.stringify({ group: 'b', items: [good({ label: 'Again' })] }),
+    'c.json': '{"group": "c", "items": [',
+  });
+  assert.equal(res.status, 1);
+  assert.match(res.stdout, /duplicate id "rice-cooker"/);
+  assert.match(res.stdout, /c\.json: not valid JSON/);
+  const kept = run(['--keep-going']);
+  assert.equal(kept.status, 1);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(dir, 'everyday.json'), 'utf8')).items.length, 1);
+});
+
+// ---------- VZ.assets: built-in packs, alias, var() resolution ----------
+class FakeImage {
+  constructor() { FakeImage.last = this; }
+  set src(v) { this._src = v; queueMicrotask(() => this.onload?.()); }
+  get src() { return this._src; }
+}
+
+const PACK = {
+  name: 'everyday', license: 'Apache-2.0', source: 'https://github.com/tannc28/vizbox',
+  items: [
+    { id: 'tv', label: 'Television', category: 'home', tags: ['tv', 'screen'], scale: 0.7, anchor: 'bottom', svg: box(BODY), states: { on: box(BODY.replace('metal, #cbd5e1', 'blue, #60a5fa')) } },
+    { id: 'kettle', label: 'Kettle', category: 'kitchen', tags: ['kettle'], scale: 0.4, anchor: 'bottom', svg: box(BODY) },
+  ],
+};
+
+function bootAssets({ tokens = {}, base = 'https://cdn.example.com/npm/vizbox@9.9.9', pack = PACK } = {}) {
+  const fetched = [];
+  const fetch = async url => {
+    fetched.push(url);
+    if (pack && url.endsWith('/assets/packs/everyday.json')) return { ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(pack)) };
+    return { ok: false, status: 404, json: async () => ({}) };
+  };
+  const VZ = { icons: {}, stamps: new Map(), base, config: {}, token: name => tokens[name] || '' };
+  const win = { VZ };
+  const ctx = {
+    window: win, VZ, document: { documentElement: { dataset: {} } }, console, Image: FakeImage,
+    setTimeout, clearTimeout, queueMicrotask, encodeURIComponent, URL, fetch,
+  };
+  vm.createContext(ctx);
+  vm.runInContext(read('tools/illustrate/assets.js'), ctx);
+  return { VZ, assets: VZ.assets, fetched };
+}
+
+test('pack:everyday/<id> loads the built-in pack lazily from the kit base URL, once', async () => {
+  const { assets, fetched } = bootAssets();
+  assert.equal(fetched.length, 0, 'nothing is fetched before first use');
+  const a = await assets.resolve('pack:everyday/tv');
+  assert.equal(a.kind, 'svg');
+  assert.equal(a.label, 'Television');
+  assert.equal(a.license, 'Apache-2.0');
+  assert.equal(a.anchor, 'bottom');
+  assert.equal(a.scale, 0.7);
+  assert.deepEqual(plain(a.tags), ['tv', 'screen']);
+  assert.deepEqual(Object.keys(a.states), ['on']);
+  await assets.resolve('pack:everyday/kettle');
+  assert.deepEqual(fetched, ['https://cdn.example.com/npm/vizbox@9.9.9/assets/packs/everyday.json']);
+  assert.equal(await assets.resolve('pack:everyday/no-such-thing'), null);
+});
+
+test('list("pack:") includes built-in packs with tags, scale, anchor and state names', async () => {
+  const { assets } = bootAssets();
+  const rows = plain(await assets.list('pack:'));
+  const tv = rows.find(r => r.ref === 'pack:everyday/tv');
+  assert.ok(tv, 'built-in item listed without loadPack');
+  assert.deepEqual(tv.tags, ['tv', 'screen']);
+  assert.equal(tv.scale, 0.7);
+  assert.equal(tv.anchor, 'bottom');
+  assert.deepEqual(tv.states, ['on']);
+  assert.equal(tv.license, 'Apache-2.0');
+  assert.equal(plain(await assets.list('pack:everyday')).length, 2);
+});
+
+test('everyday:<id> is an alias of pack:everyday/<id>', async () => {
+  const { assets } = bootAssets();
+  assert.equal(assets.parse('everyday:tv').prefix, 'everyday');
+  assert.equal(assets.canonical('everyday:tv'), 'pack:everyday/tv');
+  assert.equal(assets.canonical('lucide:printer'), 'lucide:printer');
+  const a = await assets.resolve('everyday:tv');
+  const b = await assets.resolve('pack:everyday/tv');
+  assert.equal(a.svg, b.svg);
+  assert.deepEqual(Object.keys(a.states), ['on']);
+  assert.equal(a.scale, 0.7);
+});
+
+test('a missing built-in pack resolves null and is retried later', async () => {
+  const { assets, fetched } = bootAssets({ pack: null });
+  assert.equal(await assets.resolve('pack:everyday/tv'), null);
+  assert.equal(await assets.resolve('pack:everyday/tv'), null);
+  assert.ok(fetched.length >= 2, 'a failed load is not cached forever');
+});
+
+const decode = img => decodeURIComponent(img.src.replace(/^data:image\/svg\+xml;charset=utf-8,/, ''));
+
+test('toImage resolves var(--name, fallback): the token when defined, else the fallback, nested and recursive', async () => {
+  const svg = box('<rect fill="var(--vz-pack-red, #f87171)"/><rect fill="var(--vz-pack-blue, #60a5fa)"/>'
+    + '<rect fill="var(--nope, var(--also-nope, var(--vz-pack-green, #4ade80)))"/><rect fill="var(--alias, #000000)"/>'
+    + '<rect stroke="var(--vz-ink)"/><rect fill="var(--missing)"/>');
+  const { assets } = bootAssets({ tokens: { '--vz-pack-red': '#aa0000', '--vz-ink': '#101010', '--alias': 'var(--vz-pack-red, #ffffff)' } });
+  const img = await assets.toImage(`svg:${svg}`, { color: '#123456' });
+  const out = decode(img);
+  assert.match(out, /fill="#aa0000"/, 'defined token wins over the fallback');
+  assert.match(out, /fill="#60a5fa"/, 'undefined token uses the fallback');
+  assert.match(out, /fill="#4ade80"/, 'nested fallbacks resolve');
+  assert.equal((out.match(/#aa0000/g) || []).length, 2, 'a token whose value is itself var() is resolved recursively');
+  assert.match(out, /stroke="#101010"/);
+  assert.match(out, /fill="#123456"/, 'no token and no fallback uses the color option');
+  assert.doesNotMatch(out, /var\(/);
+});
+
+test('toImage with a state draws that state svg of a pack item', async () => {
+  const { assets } = bootAssets();
+  const on = decode(await assets.toImage('pack:everyday/tv', { state: 'on' }));
+  const off = decode(await assets.toImage('pack:everyday/tv'));
+  assert.match(on, /#60a5fa/);
+  assert.match(off, /#cbd5e1/);
+});
+
+// ---------- vz-motion asset kinds ----------
+function loadMotion(assetsApi) {
+  const VZ = { esc: s => String(s), define: () => {}, toast: () => {}, config: {}, assets: assetsApi };
+  const ctx = {
+    window: { VZ }, VZ, HTMLElement: class {}, customElements: { get: () => null, define: () => {} },
+    document: { addEventListener: () => {}, querySelector: () => null }, console: { log() {}, error() {}, warn() {} },
+  };
+  vm.runInNewContext(read('tools/illustrate/motion.js'), ctx);
+  return VZ;
+}
+const fakeAssets = {
+  resolve: async ref => ({
+    'pack:everyday/smartphone': { kind: 'svg', svg: box(BODY), scale: 0.3, anchor: 'bottom', states: { ringing: box(BODY), off: box(BODY) } },
+    'pack:everyday/tv': { kind: 'svg', svg: box(BODY), scale: 0.7, anchor: 'bottom', states: { on: box(BODY) } },
+    'lucide:printer': { kind: 'svg', svg: box(BODY, '0 0 24 24'), anchor: 'center' },
+  }[ref] || null),
+  list: async () => [{ ref: 'pack:everyday/smartphone' }, { ref: 'pack:everyday/tv' }],
+};
+
+test('motion: kind=<asset ref> parses to an asset prop (everyday: alias, size=), with no unknown-kind warning', () => {
+  const VZ = loadMotion(fakeAssets);
+  const spec = VZ.parseMotionDSL(`
+    actor me at -100
+    prop tv kind=everyday:tv at 0 on
+    prop phone kind=pack:everyday/smartphone at 60 size=30
+    prop prn kind=lucide:printer at 120 w=40 h=36
+    0..2 : state tv on "news"
+  `);
+  assert.deepEqual(plain(spec.warnings), []);
+  const [tv, phone, prn] = spec.props;
+  assert.equal(tv.kind, 'pack:everyday/tv');
+  assert.equal(tv.asset, 'pack:everyday/tv');
+  assert.equal(tv.state0.on, true);
+  assert.equal(phone.size, 30);
+  assert.equal(phone.attrs.size, undefined);
+  assert.equal(prn.asset, 'lucide:printer');
+  assert.equal(prn.w, 40);
+  const def = VZ.compileMotionDSL(spec);
+  assert.equal(def.stateAt(1).props.tv.state.on, true);
+});
+
+test('motion: unknown state names and missing assets become warnings that list the available states', async () => {
+  const VZ = loadMotion(fakeAssets);
+  const src = `
+    prop phone kind=pack:everyday/smartphone at 0 ringin
+    prop tv kind=everyday:tv at 80
+    prop cup kind=pack:everyday/smartphon at 160
+    1..2 : state tv open
+    1..2 : state phone ringing busy
+  `;
+  const warnings = plain(await VZ.checkMotionAssets(src));
+  const msgs = warnings.map(w => w.message);
+  assert.equal(warnings.length, 3, msgs.join('\n'));
+  assert.match(msgs[0], /line 2: .*unknown state "ringin" for pack:everyday\/smartphone \(available states: ringing, off\) \(did you mean "ringing"\?\)/);
+  assert.match(msgs[1], /line 4: .*asset "pack:everyday\/smartphon" not found.*did you mean "pack:everyday\/smartphone"/);
+  assert.match(msgs[2], /line 5: .*unknown state "open" for pack:everyday\/tv \(available states: on\)/);
+});
+
+test('motion: asset props draw headlessly through a timeline (placeholder first, image once loaded)', async () => {
+  const drawn = [];
+  const api = {
+    ...fakeAssets,
+    toImage: async (ref, o) => { drawn.push(`${ref}|${o.state || ''}`); return { width: 64, height: 64, naturalWidth: 64, complete: true }; },
+  };
+  const VZ = loadMotion(api);
+  const def = VZ.compileMotionDSL(`
+    dur: 3
+    actor me at -100
+    prop phone kind=pack:everyday/smartphone at 0
+    0.5..2 : state phone ringing
+  `);
+  await VZ.checkMotionAssets(def.spec || `prop phone kind=pack:everyday/smartphone at 0`);
+  const calls = {};
+  const g = new Proxy({}, {
+    get: (t, k) => (k in t ? t[k] : k === 'measureText' ? s => ({ width: String(s).length * 6 }) : (...a) => { calls[k] = (calls[k] || 0) + 1; }),
+    set: (t, k, v) => { t[k] = v; return true; },
+  });
+  const S = T => ({ t: 1, on: true, u: T / 3, T, w: 1, since: 99, wave: 0, wt: -1, C: VZ.motionRig.C || null });
+  for (const T of [0, 1, 2.5]) assert.doesNotThrow(() => def.draw(g, S(T)));
+  await new Promise(r => setTimeout(r, 5));
+  for (const T of [0, 1, 2.5]) def.draw(g, S(T));
+  assert.ok(drawn.includes('pack:everyday/smartphone|ringing'), drawn.join(','));
+  assert.ok(drawn.includes('pack:everyday/smartphone|'), drawn.join(','));
+  assert.ok(calls.drawImage > 0);
+});

@@ -1,0 +1,530 @@
+{
+ "group": "tech-office",
+ "items": [
+  {
+   "id": "smartphone",
+   "label": "Smartphone",
+   "category": "tech",
+   "tags": [
+    "phone",
+    "mobile",
+    "cellphone",
+    "smartphone",
+    "dien-thoai",
+    "call"
+   ],
+   "scale": 0.3,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><g stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"22\" y=\"6\" width=\"20\" height=\"54\" rx=\"4\" fill=\"var(--vz-pack-metal, #cbd5e1)\"/><rect x=\"25\" y=\"11\" width=\"14\" height=\"40\" rx=\"1.5\" fill=\"var(--vz-pack-dark, #334155)\" stroke-width=\"1.5\"/><line x1=\"29\" y1=\"8.5\" x2=\"35\" y2=\"8.5\" fill=\"none\" stroke-width=\"1.5\"/></g></svg>",
+   "states": {
+    "ringing": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><g stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"22\" y=\"6\" width=\"20\" height=\"54\" rx=\"4\" fill=\"var(--vz-pack-metal, #cbd5e1)\"/><rect x=\"25\" y=\"11\" width=\"14\" height=\"40\" rx=\"1.5\" fill=\"var(--vz-pack-blue, #60a5fa)\" stroke-width=\"1.5\"/><line x1=\"29\" y1=\"8.5\" x2=\"35\" y2=\"8.5\" fill=\"none\" stroke-width=\"1.5\"/><circle cx=\"32\" cy=\"31\" r=\"4\" fill=\"var(--vz-pack-green, #4ade80)\" stroke-width=\"1.5\"/><rect x=\"27\" y=\"45\" width=\"10\" height=\"3\" rx=\"1\" fill=\"var(--vz-pack-cream, #fef3c7)\" stroke-width=\"1.5\"/><path d=\"M17 24 Q13 33 17 42\" fill=\"none\" stroke-width=\"2\"/><path d=\"M11 19 Q4 33 11 47\" fill=\"none\" stroke-width=\"2\"/><path d=\"M47 24 Q51 33 47 42\" fill=\"none\" stroke-width=\"2\"/><path d=\"M53 19 Q60 33 53 47\" fill=\"none\" stroke-width=\"2\"/></g></svg>"
+   }
+  },
+  {
+   "id": "laptop",
+   "label": "Laptop",
+   "category": "tech",
+   "tags": [
+    "laptop",
+    "notebook",
+    "computer",
+    "may-tinh-xach-tay",
+    "pc"
+   ],
+   "scale": 0.5,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><g stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"11\" y=\"10\" width=\"42\" height=\"40\" rx=\"3\" fill=\"var(--vz-pack-metal, #cbd5e1)\"/><rect x=\"15\" y=\"14\" width=\"34\" height=\"30\" rx=\"1\" fill=\"var(--vz-pack-dark, #334155)\" stroke-width=\"1.5\"/><rect x=\"4\" y=\"50\" width=\"56\" height=\"10\" rx=\"3\" fill=\"var(--vz-pack-metal, #cbd5e1)\"/><line x1=\"26\" y1=\"55\" x2=\"38\" y2=\"55\" fill=\"none\" stroke-width=\"1.5\"/></g></svg>",
+   "states": {
+    "on": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><g stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"11\" y=\"10\" width=\"42\" height=\"40\" rx=\"3\" fill=\"var(--vz-pack-metal, #cbd5e1)\"/><rect x=\"15\" y=\"14\" width=\"34\" height=\"30\" rx=\"1\" fill=\"var(--vz-pack-blue, #60a5fa)\" stroke-width=\"1.5\"/><rect x=\"4\" y=\"50\" width=\"56\" height=\"10\" rx=\"3\" fill=\"var(--vz-pack-metal, #cbd5e1)\"/><line x1=\"26\" y1=\"55\" x2=\"38\" y2=\"55\" fill=\"none\" stroke-width=\"1.5\"/><rect x=\"19\" y=\"18\" width=\"12\" height=\"8\" rx=\"1\" fill=\"var(--vz-pack-cream, #fef3c7)\" stroke-width=\"1.5\"/><line x1=\"35\" y1=\"20\" x2=\"45\" y2=\"20\" fill=\"none\" stroke=\"var(--vz-pack-cream, #fef3c7)\" stroke-width=\"2\"/><line x1=\"35\" y1=\"25\" x2=\"45\" y2=\"25\" fill=\"none\" stroke=\"var(--vz-pack-cream, #fef3c7)\" stroke-width=\"2\"/><line x1=\"19\" y1=\"32\" x2=\"45\" y2=\"32\" fill=\"none\" stroke=\"var(--vz-pack-cream, #fef3c7)\" stroke-width=\"2\"/><line x1=\"19\" y1=\"37\" x2=\"38\" y2=\"37\" fill=\"none\" stroke=\"var(--vz-pack-cream, #fef3c7)\" stroke-width=\"2\"/></g></svg>"
+   }
+  },
+  {
+   "id": "desktop-computer",
+   "label": "Desktop computer",
+   "category": "tech",
+   "tags": [
+    "desktop",
+    "computer",
+    "pc",
+    "monitor",
+    "may-tinh-de-ban",
+    "office"
+   ],
+   "scale": 0.7,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><g stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"28\" y=\"38\" width=\"8\" height=\"10\" fill=\"var(--vz-pack-metal, #cbd5e1)\"/><rect x=\"20\" y=\"46\" width=\"24\" height=\"5\" rx=\"2\" fill=\"var(--vz-pack-metal, #cbd5e1)\"/><rect x=\"6\" y=\"4\" width=\"52\" height=\"35\" rx=\"3\" fill=\"var(--vz-pack-metal, #cbd5e1)\"/><rect x=\"10\" y=\"8\" width=\"44\" height=\"27\" rx=\"1\" fill=\"var(--vz-pack-dark, #334155)\" stroke-width=\"1.5\"/><rect x=\"10\" y=\"54\" width=\"44\" height=\"6\" rx=\"2\" fill=\"var(--vz-surface)\"/><line x1=\"16\" y1=\"57\" x2=\"48\" y2=\"57\" fill=\"none\" stroke=\"var(--vz-pack-metal, #cbd5e1)\" stroke-width=\"1.5\"/></g></svg>",
+   "states": {
+    "on": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><g stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"28\" y=\"38\" width=\"8\" height=\"10\" fill=\"var(--vz-pack-metal, #cbd5e1)\"/><rect x=\"20\" y=\"46\" width=\"24\" height=\"5\" rx=\"2\" fill=\"var(--vz-pack-metal, #cbd5e1)\"/><rect x=\"6\" y=\"4\" width=\"52\" height=\"35\" rx=\"3\" fill=\"var(--vz-pack-metal, #cbd5e1)\"/><rect x=\"10\" y=\"8\" width=\"44\" height=\"27\" rx=\"1\" fill=\"var(--vz-pack-blue, #60a5fa)\" stroke-width=\"1.5\"/><rect x=\"10\" y=\"54\" width=\"44\" height=\"6\" rx=\"2\" fill=\"var(--vz-surface)\"/><line x1=\"16\" y1=\"57\" x2=\"48\" y2=\"57\" fill=\"none\" stroke=\"var(--vz-pack-metal, #cbd5e1)\" stroke-width=\"1.5\"/><rect x=\"14\" y=\"12\" width=\"14\" height=\"9\" rx=\"1\" fill=\"var(--vz-pack-cream, #fef3c7)\" stroke-width=\"1.5\"/><line x1=\"32\" y1=\"13\" x2=\"50\" y2=\"13\" fill=\"none\" stroke=\"var(--vz-pack-cream, #fef3c7)\" stroke-width=\"2\"/><line x1=\"32\" y1=\"18\" x2=\"46\" y2=\"18\" fill=\"none\" stroke=\"var(--vz-pack-cream, #fef3c7)\" stroke-width=\"2\"/><line x1=\"14\" y1=\"26\" x2=\"50\" y2=\"26\" fill=\"none\" stroke=\"var(--vz-pack-cream, #fef3c7)\" stroke-width=\"2\"/><line x1=\"14\" y1=\"30\" x2=\"38\" y2=\"30\" fill=\"none\" stroke=\"var(--vz-pack-cream, #fef3c7)\" stroke-width=\"2\"/></g></svg>"
+   }
+  },
+  {
+   "id": "tablet",
+   "label": "Tablet",
+   "category": "tech",
+   "tags": [
+    "tablet",
+    "ipad-like",
+    "slate",
+    "may-tinh-bang"
+   ],
+   "scale": 0.4,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><g stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"12\" y=\"6\" width=\"40\" height=\"54\" rx=\"5\" fill=\"var(--vz-pack-metal, #cbd5e1)\"/><rect x=\"16\" y=\"11\" width=\"32\" height=\"44\" rx=\"1.5\" fill=\"var(--vz-pack-dark, #334155)\" stroke-width=\"1.5\"/></g></svg>",
+   "states": {
+    "on": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><g stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"12\" y=\"6\" width=\"40\" height=\"54\" rx=\"5\" fill=\"var(--vz-pack-metal, #cbd5e1)\"/><rect x=\"16\" y=\"11\" width=\"32\" height=\"44\" rx=\"1.5\" fill=\"var(--vz-pack-blue, #60a5fa)\" stroke-width=\"1.5\"/><rect x=\"20\" y=\"15\" width=\"10\" height=\"10\" rx=\"2\" fill=\"var(--vz-pack-yellow, #fcd34d)\" stroke-width=\"1.5\"/><rect x=\"34\" y=\"15\" width=\"10\" height=\"10\" rx=\"2\" fill=\"var(--vz-pack-green, #4ade80)\" stroke-width=\"1.5\"/><rect x=\"20\" y=\"29\" width=\"10\" height=\"10\" rx=\"2\" fill=\"var(--vz-pack-red, #f87171)\" stroke-width=\"1.5\"/><rect x=\"34\" y=\"29\" width=\"10\" height=\"10\" rx=\"2\" fill=\"var(--vz-pack-purple, #a78bfa)\" stroke-width=\"1.5\"/><line x1=\"20\" y1=\"46\" x2=\"44\" y2=\"46\" fill=\"none\" stroke=\"var(--vz-pack-cream, #fef3c7)\" stroke-width=\"2\"/></g></svg>"
+   }
+  },
+  {
+   "id": "smartwatch",
+   "label": "Smartwatch",
+   "category": "tech",
+   "tags": [
+    "watch",
+    "smartwatch",
+    "wearable",
+    "dong-ho-thong-minh"
+   ],
+   "scale": 0.3,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><g stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"24\" y=\"3\" width=\"16\" height=\"20\" rx=\"2\" fill=\"var(--vz-pack-dark, #334155)\"/><rect x=\"24\" y=\"41\" width=\"16\" height=\"19\" rx=\"2\" fill=\"var(--vz-pack-dark, #334155)\"/><rect x=\"48\" y=\"28\" width=\"4\" height=\"8\" rx=\"1.5\" fill=\"var(--vz-pack-dark, #334155)\" stroke-width=\"1.5\"/><rect x=\"16\" y=\"16\" width=\"32\" height=\"32\" rx=\"8\" fill=\"var(--vz-pack-metal, #cbd5e1)\"/><rect x=\"21\" y=\"21\" width=\"22\" height=\"22\" rx=\"5\" fill=\"var(--vz-pack-dark, #334155)\" stroke-width=\"1.5\"/><line x1=\"32\" y1=\"32\" x2=\"32\" y2=\"26\" fill=\"none\" stroke=\"var(--vz-pack-cream, #fef3c7)\" stroke-width=\"2\"/><line x1=\"32\" y1=\"32\" x2=\"37\" y2=\"32\" fill=\"none\" stroke=\"var(--vz-pack-cream, #fef3c7)\" stroke-width=\"2\"/><circle cx=\"32\" cy=\"32\" r=\"1.5\" fill=\"var(--vz-pack-yellow, #fcd34d)\" stroke=\"none\"/></g></svg>"
+  },
+  {
+   "id": "wifi-router",
+   "label": "Wi-Fi router",
+   "category": "tech",
+   "tags": [
+    "wifi",
+    "router",
+    "modem",
+    "internet",
+    "network",
+    "mang"
+   ],
+   "scale": 0.4,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><g stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"14\" y=\"12\" width=\"4\" height=\"34\" rx=\"2\" fill=\"var(--vz-pack-dark, #334155)\"/><rect x=\"46\" y=\"12\" width=\"4\" height=\"34\" rx=\"2\" fill=\"var(--vz-pack-dark, #334155)\"/><rect x=\"4\" y=\"44\" width=\"56\" height=\"16\" rx=\"5\" fill=\"var(--vz-surface)\"/><circle cx=\"13\" cy=\"52\" r=\"2.2\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke-width=\"1.5\"/><circle cx=\"21\" cy=\"52\" r=\"2.2\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke-width=\"1.5\"/><circle cx=\"29\" cy=\"52\" r=\"2.2\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke-width=\"1.5\"/><rect x=\"40\" y=\"48\" width=\"16\" height=\"6\" rx=\"1.5\" fill=\"var(--vz-pack-dark, #334155)\" stroke-width=\"1.5\"/></g></svg>",
+   "states": {
+    "on": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><g stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"14\" y=\"12\" width=\"4\" height=\"34\" rx=\"2\" fill=\"var(--vz-pack-dark, #334155)\"/><rect x=\"46\" y=\"12\" width=\"4\" height=\"34\" rx=\"2\" fill=\"var(--vz-pack-dark, #334155)\"/><rect x=\"4\" y=\"44\" width=\"56\" height=\"16\" rx=\"5\" fill=\"var(--vz-surface)\"/><circle cx=\"13\" cy=\"52\" r=\"2.2\" fill=\"var(--vz-pack-green, #4ade80)\" stroke-width=\"1.5\"/><circle cx=\"21\" cy=\"52\" r=\"2.2\" fill=\"var(--vz-pack-green, #4ade80)\" stroke-width=\"1.5\"/><circle cx=\"29\" cy=\"52\" r=\"2.2\" fill=\"var(--vz-pack-green, #4ade80)\" stroke-width=\"1.5\"/><rect x=\"40\" y=\"48\" width=\"16\" height=\"6\" rx=\"1.5\" fill=\"var(--vz-pack-dark, #334155)\" stroke-width=\"1.5\"/><path d=\"M24 27 Q32 21 40 27\" fill=\"none\" stroke-width=\"2\"/><path d=\"M19 21 Q32 10 45 21\" fill=\"none\" stroke-width=\"2\"/><circle cx=\"32\" cy=\"32\" r=\"2\" fill=\"var(--vz-ink)\"/></g></svg>"
+   }
+  },
+  {
+   "id": "server-rack",
+   "label": "Server rack",
+   "category": "tech",
+   "tags": [
+    "server",
+    "rack",
+    "datacenter",
+    "data-center",
+    "cabinet",
+    "may-chu",
+    "tu-rack"
+   ],
+   "scale": 1.1,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><g stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"12\" y=\"4\" width=\"40\" height=\"56\" rx=\"3\" fill=\"var(--vz-pack-metal, #cbd5e1)\"/><rect x=\"16\" y=\"8\" width=\"32\" height=\"9\" rx=\"1.5\" fill=\"var(--vz-pack-dark, #334155)\" stroke-width=\"1.5\"/><line x1=\"20\" y1=\"12.5\" x2=\"32\" y2=\"12.5\" fill=\"none\" stroke=\"var(--vz-pack-metal, #cbd5e1)\" stroke-width=\"1.5\"/><circle cx=\"42\" cy=\"12.5\" r=\"1.6\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"none\"/><rect x=\"16\" y=\"20\" width=\"32\" height=\"9\" rx=\"1.5\" fill=\"var(--vz-pack-dark, #334155)\" stroke-width=\"1.5\"/><line x1=\"20\" y1=\"24.5\" x2=\"32\" y2=\"24.5\" fill=\"none\" stroke=\"var(--vz-pack-metal, #cbd5e1)\" stroke-width=\"1.5\"/><circle cx=\"42\" cy=\"24.5\" r=\"1.6\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"none\"/><rect x=\"16\" y=\"32\" width=\"32\" height=\"9\" rx=\"1.5\" fill=\"var(--vz-pack-dark, #334155)\" stroke-width=\"1.5\"/><line x1=\"20\" y1=\"36.5\" x2=\"32\" y2=\"36.5\" fill=\"none\" stroke=\"var(--vz-pack-metal, #cbd5e1)\" stroke-width=\"1.5\"/><circle cx=\"42\" cy=\"36.5\" r=\"1.6\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"none\"/><rect x=\"16\" y=\"44\" width=\"32\" height=\"9\" rx=\"1.5\" fill=\"var(--vz-pack-dark, #334155)\" stroke-width=\"1.5\"/><line x1=\"20\" y1=\"48.5\" x2=\"32\" y2=\"48.5\" fill=\"none\" stroke=\"var(--vz-pack-metal, #cbd5e1)\" stroke-width=\"1.5\"/><circle cx=\"42\" cy=\"48.5\" r=\"1.6\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"none\"/></g></svg>",
+   "states": {
+    "on": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><g stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"12\" y=\"4\" width=\"40\" height=\"56\" rx=\"3\" fill=\"var(--vz-pack-metal, #cbd5e1)\"/><rect x=\"16\" y=\"8\" width=\"32\" height=\"9\" rx=\"1.5\" fill=\"var(--vz-pack-dark, #334155)\" stroke-width=\"1.5\"/><line x1=\"20\" y1=\"12.5\" x2=\"32\" y2=\"12.5\" fill=\"none\" stroke=\"var(--vz-pack-metal, #cbd5e1)\" stroke-width=\"1.5\"/><circle cx=\"42\" cy=\"12.5\" r=\"1.6\" fill=\"var(--vz-pack-green, #4ade80)\" stroke=\"none\"/><rect x=\"16\" y=\"20\" width=\"32\" height=\"9\" rx=\"1.5\" fill=\"var(--vz-pack-dark, #334155)\" stroke-width=\"1.5\"/><line x1=\"20\" y1=\"24.5\" x2=\"32\" y2=\"24.5\" fill=\"none\" stroke=\"var(--vz-pack-metal, #cbd5e1)\" stroke-width=\"1.5\"/><circle cx=\"42\" cy=\"24.5\" r=\"1.6\" fill=\"var(--vz-pack-yellow, #fcd34d)\" stroke=\"none\"/><rect x=\"16\" y=\"32\" width=\"32\" height=\"9\" rx=\"1.5\" fill=\"var(--vz-pack-dark, #334155)\" stroke-width=\"1.5\"/><line x1=\"20\" y1=\"36.5\" x2=\"32\" y2=\"36.5\" fill=\"none\" stroke=\"var(--vz-pack-metal, #cbd5e1)\" stroke-width=\"1.5\"/><circle cx=\"42\" cy=\"36.5\" r=\"1.6\" fill=\"var(--vz-pack-green, #4ade80)\" stroke=\"none\"/><rect x=\"16\" y=\"44\" width=\"32\" height=\"9\" rx=\"1.5\" fill=\"var(--vz-pack-dark, #334155)\" stroke-width=\"1.5\"/><line x1=\"20\" y1=\"48.5\" x2=\"32\" y2=\"48.5\" fill=\"none\" stroke=\"var(--vz-pack-metal, #cbd5e1)\" stroke-width=\"1.5\"/><circle cx=\"42\" cy=\"48.5\" r=\"1.6\" fill=\"var(--vz-pack-yellow, #fcd34d)\" stroke=\"none\"/></g></svg>"
+   }
+  },
+  {
+   "id": "printer",
+   "label": "Printer",
+   "category": "office",
+   "tags": [
+    "printer",
+    "print",
+    "copier",
+    "may-in",
+    "office",
+    "paper"
+   ],
+   "scale": 0.65,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><g stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"16\" y=\"8\" width=\"32\" height=\"24\" rx=\"1\" fill=\"var(--vz-pack-cream, #fef3c7)\" stroke-width=\"2\"/><rect x=\"4\" y=\"30\" width=\"56\" height=\"26\" rx=\"5\" fill=\"var(--vz-surface)\"/><rect x=\"10\" y=\"35\" width=\"14\" height=\"5\" rx=\"1\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke-width=\"1.5\"/><circle cx=\"50\" cy=\"37\" r=\"2.5\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke-width=\"1.5\"/><rect x=\"12\" y=\"44\" width=\"40\" height=\"4\" rx=\"2\" fill=\"var(--vz-pack-dark, #334155)\" stroke-width=\"1.5\"/><rect x=\"8\" y=\"56\" width=\"48\" height=\"4\" rx=\"1.5\" fill=\"var(--vz-pack-metal, #cbd5e1)\"/></g></svg>",
+   "states": {
+    "busy": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><g stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"16\" y=\"8\" width=\"32\" height=\"24\" rx=\"1\" fill=\"var(--vz-pack-cream, #fef3c7)\" stroke-width=\"2\"/><rect x=\"4\" y=\"30\" width=\"56\" height=\"26\" rx=\"5\" fill=\"var(--vz-surface)\"/><rect x=\"10\" y=\"35\" width=\"14\" height=\"5\" rx=\"1\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke-width=\"1.5\"/><circle cx=\"50\" cy=\"37\" r=\"2.5\" fill=\"var(--vz-pack-green, #4ade80)\" stroke-width=\"1.5\"/><rect x=\"12\" y=\"44\" width=\"40\" height=\"4\" rx=\"2\" fill=\"var(--vz-pack-dark, #334155)\" stroke-width=\"1.5\"/><rect x=\"8\" y=\"56\" width=\"48\" height=\"4\" rx=\"1.5\" fill=\"var(--vz-pack-metal, #cbd5e1)\"/><rect x=\"16\" y=\"46\" width=\"32\" height=\"14\" rx=\"1\" fill=\"var(--vz-pack-cream, #fef3c7)\" stroke-width=\"2\"/><line x1=\"21\" y1=\"51\" x2=\"43\" y2=\"51\" fill=\"none\" stroke-width=\"1.5\"/><line x1=\"21\" y1=\"55\" x2=\"36\" y2=\"55\" fill=\"none\" stroke-width=\"1.5\"/></g></svg>"
+   }
+  },
+  {
+   "id": "pos-terminal",
+   "label": "POS card terminal",
+   "category": "tech",
+   "tags": [
+    "pos",
+    "card",
+    "payment",
+    "terminal",
+    "may-quet-the",
+    "handheld",
+    "shop"
+   ],
+   "scale": 0.35,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><g stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"17\" y=\"4\" width=\"30\" height=\"56\" rx=\"5\" fill=\"var(--vz-pack-metal, #cbd5e1)\"/><rect x=\"21\" y=\"9\" width=\"22\" height=\"13\" rx=\"1.5\" fill=\"var(--vz-pack-dark, #334155)\" stroke-width=\"1.5\"/><circle cx=\"25\" cy=\"29\" r=\"2.2\" fill=\"var(--vz-surface)\" stroke-width=\"1.5\"/><circle cx=\"25\" cy=\"36\" r=\"2.2\" fill=\"var(--vz-surface)\" stroke-width=\"1.5\"/><circle cx=\"25\" cy=\"43\" r=\"2.2\" fill=\"var(--vz-surface)\" stroke-width=\"1.5\"/><circle cx=\"32\" cy=\"29\" r=\"2.2\" fill=\"var(--vz-surface)\" stroke-width=\"1.5\"/><circle cx=\"32\" cy=\"36\" r=\"2.2\" fill=\"var(--vz-surface)\" stroke-width=\"1.5\"/><circle cx=\"32\" cy=\"43\" r=\"2.2\" fill=\"var(--vz-surface)\" stroke-width=\"1.5\"/><circle cx=\"39\" cy=\"29\" r=\"2.2\" fill=\"var(--vz-surface)\" stroke-width=\"1.5\"/><circle cx=\"39\" cy=\"36\" r=\"2.2\" fill=\"var(--vz-surface)\" stroke-width=\"1.5\"/><circle cx=\"39\" cy=\"43\" r=\"2.2\" fill=\"var(--vz-surface)\" stroke-width=\"1.5\"/><rect x=\"21\" y=\"49\" width=\"6\" height=\"6\" rx=\"1\" fill=\"var(--vz-pack-red, #f87171)\" stroke-width=\"1.5\"/><rect x=\"29\" y=\"49\" width=\"6\" height=\"6\" rx=\"1\" fill=\"var(--vz-pack-yellow, #fcd34d)\" stroke-width=\"1.5\"/><rect x=\"37\" y=\"49\" width=\"6\" height=\"6\" rx=\"1\" fill=\"var(--vz-pack-green, #4ade80)\" stroke-width=\"1.5\"/></g></svg>",
+   "states": {
+    "on": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><g stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"17\" y=\"4\" width=\"30\" height=\"56\" rx=\"5\" fill=\"var(--vz-pack-metal, #cbd5e1)\"/><rect x=\"21\" y=\"9\" width=\"22\" height=\"13\" rx=\"1.5\" fill=\"var(--vz-pack-blue, #60a5fa)\" stroke-width=\"1.5\"/><line x1=\"25\" y1=\"15\" x2=\"39\" y2=\"15\" fill=\"none\" stroke=\"var(--vz-pack-cream, #fef3c7)\" stroke-width=\"2\"/><circle cx=\"25\" cy=\"29\" r=\"2.2\" fill=\"var(--vz-surface)\" stroke-width=\"1.5\"/><circle cx=\"25\" cy=\"36\" r=\"2.2\" fill=\"var(--vz-surface)\" stroke-width=\"1.5\"/><circle cx=\"25\" cy=\"43\" r=\"2.2\" fill=\"var(--vz-surface)\" stroke-width=\"1.5\"/><circle cx=\"32\" cy=\"29\" r=\"2.2\" fill=\"var(--vz-surface)\" stroke-width=\"1.5\"/><circle cx=\"32\" cy=\"36\" r=\"2.2\" fill=\"var(--vz-surface)\" stroke-width=\"1.5\"/><circle cx=\"32\" cy=\"43\" r=\"2.2\" fill=\"var(--vz-surface)\" stroke-width=\"1.5\"/><circle cx=\"39\" cy=\"29\" r=\"2.2\" fill=\"var(--vz-surface)\" stroke-width=\"1.5\"/><circle cx=\"39\" cy=\"36\" r=\"2.2\" fill=\"var(--vz-surface)\" stroke-width=\"1.5\"/><circle cx=\"39\" cy=\"43\" r=\"2.2\" fill=\"var(--vz-surface)\" stroke-width=\"1.5\"/><rect x=\"21\" y=\"49\" width=\"6\" height=\"6\" rx=\"1\" fill=\"var(--vz-pack-red, #f87171)\" stroke-width=\"1.5\"/><rect x=\"29\" y=\"49\" width=\"6\" height=\"6\" rx=\"1\" fill=\"var(--vz-pack-yellow, #fcd34d)\" stroke-width=\"1.5\"/><rect x=\"37\" y=\"49\" width=\"6\" height=\"6\" rx=\"1\" fill=\"var(--vz-pack-green, #4ade80)\" stroke-width=\"1.5\"/></g></svg>"
+   }
+  },
+  {
+   "id": "atm",
+   "label": "ATM",
+   "category": "tech",
+   "tags": [
+    "atm",
+    "cash",
+    "bank",
+    "cay-atm",
+    "machine",
+    "money"
+   ],
+   "scale": 1.1,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><g stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"10\" y=\"4\" width=\"44\" height=\"56\" rx=\"3\" fill=\"var(--vz-pack-metal, #cbd5e1)\"/><rect x=\"15\" y=\"9\" width=\"34\" height=\"18\" rx=\"1.5\" fill=\"var(--vz-pack-dark, #334155)\" stroke-width=\"1.5\"/><rect x=\"15\" y=\"32\" width=\"16\" height=\"14\" rx=\"2\" fill=\"var(--vz-pack-dark, #334155)\" stroke-width=\"1.5\"/><rect x=\"36\" y=\"32\" width=\"13\" height=\"5\" rx=\"1.5\" fill=\"var(--vz-pack-dark, #334155)\" stroke-width=\"1.5\"/><circle cx=\"42.5\" cy=\"43\" r=\"2.2\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke-width=\"1.5\"/><rect x=\"16\" y=\"50\" width=\"32\" height=\"6\" rx=\"2\" fill=\"var(--vz-pack-dark, #334155)\" stroke-width=\"1.5\"/><circle cx=\"20\" cy=\"36\" r=\"1\" fill=\"var(--vz-surface)\" stroke=\"none\"/><circle cx=\"20\" cy=\"40\" r=\"1\" fill=\"var(--vz-surface)\" stroke=\"none\"/><circle cx=\"20\" cy=\"44\" r=\"1\" fill=\"var(--vz-surface)\" stroke=\"none\"/><circle cx=\"24\" cy=\"36\" r=\"1\" fill=\"var(--vz-surface)\" stroke=\"none\"/><circle cx=\"24\" cy=\"40\" r=\"1\" fill=\"var(--vz-surface)\" stroke=\"none\"/><circle cx=\"24\" cy=\"44\" r=\"1\" fill=\"var(--vz-surface)\" stroke=\"none\"/><circle cx=\"28\" cy=\"36\" r=\"1\" fill=\"var(--vz-surface)\" stroke=\"none\"/><circle cx=\"28\" cy=\"40\" r=\"1\" fill=\"var(--vz-surface)\" stroke=\"none\"/><circle cx=\"28\" cy=\"44\" r=\"1\" fill=\"var(--vz-surface)\" stroke=\"none\"/></g></svg>",
+   "states": {
+    "on": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><g stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"10\" y=\"4\" width=\"44\" height=\"56\" rx=\"3\" fill=\"var(--vz-pack-metal, #cbd5e1)\"/><rect x=\"15\" y=\"9\" width=\"34\" height=\"18\" rx=\"1.5\" fill=\"var(--vz-pack-blue, #60a5fa)\" stroke-width=\"1.5\"/><rect x=\"15\" y=\"32\" width=\"16\" height=\"14\" rx=\"2\" fill=\"var(--vz-pack-dark, #334155)\" stroke-width=\"1.5\"/><rect x=\"36\" y=\"32\" width=\"13\" height=\"5\" rx=\"1.5\" fill=\"var(--vz-pack-dark, #334155)\" stroke-width=\"1.5\"/><circle cx=\"42.5\" cy=\"43\" r=\"2.2\" fill=\"var(--vz-pack-green, #4ade80)\" stroke-width=\"1.5\"/><rect x=\"16\" y=\"50\" width=\"32\" height=\"6\" rx=\"2\" fill=\"var(--vz-pack-dark, #334155)\" stroke-width=\"1.5\"/><circle cx=\"20\" cy=\"36\" r=\"1\" fill=\"var(--vz-surface)\" stroke=\"none\"/><circle cx=\"20\" cy=\"40\" r=\"1\" fill=\"var(--vz-surface)\" stroke=\"none\"/><circle cx=\"20\" cy=\"44\" r=\"1\" fill=\"var(--vz-surface)\" stroke=\"none\"/><circle cx=\"24\" cy=\"36\" r=\"1\" fill=\"var(--vz-surface)\" stroke=\"none\"/><circle cx=\"24\" cy=\"40\" r=\"1\" fill=\"var(--vz-surface)\" stroke=\"none\"/><circle cx=\"24\" cy=\"44\" r=\"1\" fill=\"var(--vz-surface)\" stroke=\"none\"/><circle cx=\"28\" cy=\"36\" r=\"1\" fill=\"var(--vz-surface)\" stroke=\"none\"/><circle cx=\"28\" cy=\"40\" r=\"1\" fill=\"var(--vz-surface)\" stroke=\"none\"/><circle cx=\"28\" cy=\"44\" r=\"1\" fill=\"var(--vz-surface)\" stroke=\"none\"/><rect x=\"19\" y=\"13\" width=\"12\" height=\"8\" rx=\"1\" fill=\"var(--vz-pack-cream, #fef3c7)\" stroke-width=\"1.5\"/><line x1=\"35\" y1=\"15\" x2=\"45\" y2=\"15\" fill=\"none\" stroke=\"var(--vz-pack-cream, #fef3c7)\" stroke-width=\"2\"/><line x1=\"35\" y1=\"20\" x2=\"43\" y2=\"20\" fill=\"none\" stroke=\"var(--vz-pack-cream, #fef3c7)\" stroke-width=\"2\"/><line x1=\"20\" y1=\"53\" x2=\"44\" y2=\"53\" fill=\"none\" stroke=\"var(--vz-pack-green, #4ade80)\" stroke-width=\"1.5\"/></g></svg>"
+   }
+  },
+  {
+   "id": "qr-stand",
+   "label": "QR payment stand",
+   "category": "tech",
+   "tags": [
+    "qr",
+    "standee",
+    "payment",
+    "scan",
+    "ma-qr",
+    "stand",
+    "shop"
+   ],
+   "scale": 0.5,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><g stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"12\" y=\"4\" width=\"40\" height=\"42\" rx=\"3\" fill=\"var(--vz-surface)\"/><rect x=\"18\" y=\"8\" width=\"9\" height=\"9\" rx=\"1\" fill=\"var(--vz-pack-dark, #334155)\" stroke-width=\"1.5\"/><rect x=\"20\" y=\"10\" width=\"5\" height=\"5\" fill=\"var(--vz-surface)\" stroke=\"none\"/><rect x=\"21.5\" y=\"11.5\" width=\"2\" height=\"2\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"none\"/><rect x=\"37\" y=\"8\" width=\"9\" height=\"9\" rx=\"1\" fill=\"var(--vz-pack-dark, #334155)\" stroke-width=\"1.5\"/><rect x=\"39\" y=\"10\" width=\"5\" height=\"5\" fill=\"var(--vz-surface)\" stroke=\"none\"/><rect x=\"40.5\" y=\"11.5\" width=\"2\" height=\"2\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"none\"/><rect x=\"18\" y=\"25\" width=\"9\" height=\"9\" rx=\"1\" fill=\"var(--vz-pack-dark, #334155)\" stroke-width=\"1.5\"/><rect x=\"20\" y=\"27\" width=\"5\" height=\"5\" fill=\"var(--vz-surface)\" stroke=\"none\"/><rect x=\"21.5\" y=\"28.5\" width=\"2\" height=\"2\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"none\"/><rect x=\"29\" y=\"9\" width=\"3\" height=\"3\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"none\"/><rect x=\"32\" y=\"13\" width=\"3\" height=\"3\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"none\"/><rect x=\"29\" y=\"17\" width=\"3\" height=\"3\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"none\"/><rect x=\"33\" y=\"21\" width=\"3\" height=\"3\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"none\"/><rect x=\"30\" y=\"26\" width=\"3\" height=\"3\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"none\"/><rect x=\"34\" y=\"30\" width=\"3\" height=\"3\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"none\"/><rect x=\"38\" y=\"25\" width=\"3\" height=\"3\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"none\"/><rect x=\"42\" y=\"28\" width=\"3\" height=\"3\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"none\"/><rect x=\"38\" y=\"31\" width=\"3\" height=\"3\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"none\"/><rect x=\"43\" y=\"32\" width=\"3\" height=\"3\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"none\"/><rect x=\"40\" y=\"20\" width=\"3\" height=\"3\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"none\"/><rect x=\"18\" y=\"38\" width=\"28\" height=\"5\" rx=\"1.5\" fill=\"var(--vz-pack-green, #4ade80)\" stroke-width=\"1.5\"/><rect x=\"28\" y=\"46\" width=\"8\" height=\"10\" fill=\"var(--vz-pack-metal, #cbd5e1)\"/><rect x=\"16\" y=\"56\" width=\"32\" height=\"4\" rx=\"2\" fill=\"var(--vz-pack-dark, #334155)\"/></g></svg>"
+  },
+  {
+   "id": "cctv-camera",
+   "label": "CCTV camera",
+   "category": "tech",
+   "tags": [
+    "cctv",
+    "camera",
+    "security",
+    "surveillance",
+    "camera-an-ninh",
+    "wall"
+   ],
+   "scale": 0.4,
+   "anchor": "center",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><g stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"18\" width=\"7\" height=\"28\" rx=\"2\" fill=\"var(--vz-pack-dark, #334155)\"/><rect x=\"9\" y=\"30\" width=\"12\" height=\"5\" rx=\"1.5\" fill=\"var(--vz-pack-metal, #cbd5e1)\"/><rect x=\"20\" y=\"24\" width=\"32\" height=\"16\" rx=\"5\" fill=\"var(--vz-surface)\"/><rect x=\"18\" y=\"19\" width=\"36\" height=\"6\" rx=\"2\" fill=\"var(--vz-pack-metal, #cbd5e1)\"/><rect x=\"52\" y=\"26\" width=\"8\" height=\"12\" rx=\"2\" fill=\"var(--vz-pack-dark, #334155)\"/><circle cx=\"28\" cy=\"33\" r=\"2.2\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke-width=\"1.5\"/></g></svg>",
+   "states": {
+    "on": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><g stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"18\" width=\"7\" height=\"28\" rx=\"2\" fill=\"var(--vz-pack-dark, #334155)\"/><rect x=\"9\" y=\"30\" width=\"12\" height=\"5\" rx=\"1.5\" fill=\"var(--vz-pack-metal, #cbd5e1)\"/><rect x=\"20\" y=\"24\" width=\"32\" height=\"16\" rx=\"5\" fill=\"var(--vz-surface)\"/><rect x=\"18\" y=\"19\" width=\"36\" height=\"6\" rx=\"2\" fill=\"var(--vz-pack-metal, #cbd5e1)\"/><rect x=\"52\" y=\"26\" width=\"8\" height=\"12\" rx=\"2\" fill=\"var(--vz-pack-dark, #334155)\"/><circle cx=\"28\" cy=\"33\" r=\"2.2\" fill=\"var(--vz-pack-red, #f87171)\" stroke-width=\"1.5\"/></g></svg>"
+   }
+  },
+  {
+   "id": "smart-speaker",
+   "label": "Smart speaker",
+   "category": "tech",
+   "tags": [
+    "speaker",
+    "smart-speaker",
+    "voice",
+    "assistant",
+    "loa-thong-minh",
+    "audio"
+   ],
+   "scale": 0.4,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><g stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"14\" y=\"14\" width=\"36\" height=\"46\" rx=\"10\" fill=\"var(--vz-pack-metal, #cbd5e1)\"/><ellipse cx=\"32\" cy=\"15\" rx=\"18\" ry=\"5\" fill=\"var(--vz-surface)\"/><ellipse cx=\"32\" cy=\"15\" rx=\"11\" ry=\"2.8\" fill=\"var(--vz-pack-dark, #334155)\" stroke-width=\"1.5\"/><circle cx=\"24\" cy=\"29\" r=\"1.4\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"none\"/><circle cx=\"32\" cy=\"29\" r=\"1.4\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"none\"/><circle cx=\"40\" cy=\"29\" r=\"1.4\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"none\"/><circle cx=\"28\" cy=\"37\" r=\"1.4\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"none\"/><circle cx=\"36\" cy=\"37\" r=\"1.4\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"none\"/><circle cx=\"24\" cy=\"45\" r=\"1.4\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"none\"/><circle cx=\"32\" cy=\"45\" r=\"1.4\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"none\"/><circle cx=\"40\" cy=\"45\" r=\"1.4\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"none\"/><circle cx=\"28\" cy=\"53\" r=\"1.4\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"none\"/><circle cx=\"36\" cy=\"53\" r=\"1.4\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"none\"/></g></svg>",
+   "states": {
+    "on": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><g stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"14\" y=\"14\" width=\"36\" height=\"46\" rx=\"10\" fill=\"var(--vz-pack-metal, #cbd5e1)\"/><ellipse cx=\"32\" cy=\"15\" rx=\"18\" ry=\"5\" fill=\"var(--vz-surface)\"/><ellipse cx=\"32\" cy=\"15\" rx=\"11\" ry=\"2.8\" fill=\"var(--vz-pack-blue, #60a5fa)\" stroke-width=\"1.5\"/><circle cx=\"24\" cy=\"29\" r=\"1.4\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"none\"/><circle cx=\"32\" cy=\"29\" r=\"1.4\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"none\"/><circle cx=\"40\" cy=\"29\" r=\"1.4\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"none\"/><circle cx=\"28\" cy=\"37\" r=\"1.4\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"none\"/><circle cx=\"36\" cy=\"37\" r=\"1.4\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"none\"/><circle cx=\"24\" cy=\"45\" r=\"1.4\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"none\"/><circle cx=\"32\" cy=\"45\" r=\"1.4\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"none\"/><circle cx=\"40\" cy=\"45\" r=\"1.4\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"none\"/><circle cx=\"28\" cy=\"53\" r=\"1.4\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"none\"/><circle cx=\"36\" cy=\"53\" r=\"1.4\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"none\"/></g></svg>"
+   }
+  },
+  {
+   "id": "game-console",
+   "label": "Game controller",
+   "category": "tech",
+   "tags": [
+    "game",
+    "console",
+    "controller",
+    "gamepad",
+    "joystick",
+    "tay-cam-choi-game",
+    "play"
+   ],
+   "scale": 0.35,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><g stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 44 C6 32 12 24 22 24 L42 24 C52 24 58 32 56 44 C55 56 49 60 45 56 L40 49 L24 49 L19 56 C15 60 9 56 8 44 Z\" fill=\"var(--vz-surface)\"/><path d=\"M20 29 V39 M15 34 H25\" fill=\"none\" stroke-width=\"3.5\"/><circle cx=\"44\" cy=\"30\" r=\"2.5\" fill=\"var(--vz-pack-red, #f87171)\" stroke-width=\"1.5\"/><circle cx=\"50\" cy=\"35\" r=\"2.5\" fill=\"var(--vz-pack-green, #4ade80)\" stroke-width=\"1.5\"/><circle cx=\"44\" cy=\"40\" r=\"2.5\" fill=\"var(--vz-pack-yellow, #fcd34d)\" stroke-width=\"1.5\"/><circle cx=\"38\" cy=\"35\" r=\"2.5\" fill=\"var(--vz-pack-blue, #60a5fa)\" stroke-width=\"1.5\"/><circle cx=\"27\" cy=\"44\" r=\"3\" fill=\"var(--vz-pack-dark, #334155)\" stroke-width=\"1.5\"/><circle cx=\"37\" cy=\"44\" r=\"3\" fill=\"var(--vz-pack-dark, #334155)\" stroke-width=\"1.5\"/></g></svg>"
+  },
+  {
+   "id": "headphones",
+   "label": "Headphones",
+   "category": "tech",
+   "tags": [
+    "headphones",
+    "headset",
+    "music",
+    "audio",
+    "tai-nghe"
+   ],
+   "scale": 0.35,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><g stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M15 40 C15 8 49 8 49 40\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"6\"/><path d=\"M15 40 C15 8 49 8 49 40\" fill=\"none\" stroke=\"var(--vz-pack-metal, #cbd5e1)\" stroke-width=\"2.5\"/><rect x=\"8\" y=\"36\" width=\"14\" height=\"24\" rx=\"6\" fill=\"var(--vz-pack-blue, #60a5fa)\"/><rect x=\"42\" y=\"36\" width=\"14\" height=\"24\" rx=\"6\" fill=\"var(--vz-pack-blue, #60a5fa)\"/><line x1=\"15\" y1=\"43\" x2=\"15\" y2=\"53\" fill=\"none\" stroke=\"var(--vz-pack-cream, #fef3c7)\" stroke-width=\"1.5\"/><line x1=\"49\" y1=\"43\" x2=\"49\" y2=\"53\" fill=\"none\" stroke=\"var(--vz-pack-cream, #fef3c7)\" stroke-width=\"1.5\"/></g></svg>"
+  },
+  {
+   "id": "projector",
+   "label": "Projector",
+   "category": "office",
+   "tags": [
+    "projector",
+    "beam",
+    "presentation",
+    "meeting",
+    "may-chieu",
+    "slide"
+   ],
+   "scale": 0.55,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><g stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"12\" y=\"54\" width=\"6\" height=\"6\" rx=\"1.5\" fill=\"var(--vz-pack-dark, #334155)\"/><rect x=\"30\" y=\"54\" width=\"6\" height=\"6\" rx=\"1.5\" fill=\"var(--vz-pack-dark, #334155)\"/><rect x=\"4\" y=\"34\" width=\"40\" height=\"22\" rx=\"5\" fill=\"var(--vz-surface)\"/><rect x=\"42\" y=\"39\" width=\"7\" height=\"12\" rx=\"2\" fill=\"var(--vz-pack-dark, #334155)\"/><circle cx=\"46\" cy=\"45\" r=\"2\" fill=\"var(--vz-pack-blue, #60a5fa)\" stroke=\"none\"/><line x1=\"10\" y1=\"41\" x2=\"26\" y2=\"41\" fill=\"none\" stroke-width=\"1.5\"/><line x1=\"10\" y1=\"46\" x2=\"26\" y2=\"46\" fill=\"none\" stroke-width=\"1.5\"/><circle cx=\"35\" cy=\"43\" r=\"3\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke-width=\"1.5\"/></g></svg>",
+   "states": {
+    "on": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><g stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polygon points=\"48,40 62,24 62,60 48,50\" fill=\"var(--vz-pack-yellow, #fcd34d)\" stroke=\"none\"/><rect x=\"12\" y=\"54\" width=\"6\" height=\"6\" rx=\"1.5\" fill=\"var(--vz-pack-dark, #334155)\"/><rect x=\"30\" y=\"54\" width=\"6\" height=\"6\" rx=\"1.5\" fill=\"var(--vz-pack-dark, #334155)\"/><rect x=\"4\" y=\"34\" width=\"40\" height=\"22\" rx=\"5\" fill=\"var(--vz-surface)\"/><rect x=\"42\" y=\"39\" width=\"7\" height=\"12\" rx=\"2\" fill=\"var(--vz-pack-dark, #334155)\"/><circle cx=\"46\" cy=\"45\" r=\"2\" fill=\"var(--vz-pack-blue, #60a5fa)\" stroke=\"none\"/><line x1=\"10\" y1=\"41\" x2=\"26\" y2=\"41\" fill=\"none\" stroke-width=\"1.5\"/><line x1=\"10\" y1=\"46\" x2=\"26\" y2=\"46\" fill=\"none\" stroke-width=\"1.5\"/><circle cx=\"35\" cy=\"43\" r=\"3\" fill=\"var(--vz-pack-green, #4ade80)\" stroke-width=\"1.5\"/></g></svg>"
+   }
+  },
+  {
+   "id": "whiteboard",
+   "label": "Whiteboard",
+   "category": "office",
+   "tags": [
+    "whiteboard",
+    "board",
+    "easel",
+    "meeting",
+    "bang-trang",
+    "school"
+   ],
+   "scale": 1.0,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><g stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M18 40 L10 60\" fill=\"none\" stroke-width=\"3\"/><path d=\"M46 40 L54 60\" fill=\"none\" stroke-width=\"3\"/><rect x=\"6\" y=\"40\" width=\"52\" height=\"5\" rx=\"1.5\" fill=\"var(--vz-pack-metal, #cbd5e1)\"/><rect x=\"6\" y=\"4\" width=\"52\" height=\"36\" rx=\"2\" fill=\"var(--vz-surface)\"/><path d=\"M12 12 H30\" fill=\"none\" stroke=\"var(--vz-pack-blue, #60a5fa)\" stroke-width=\"2.5\"/><path d=\"M12 19 H40\" fill=\"none\" stroke=\"var(--vz-pack-red, #f87171)\" stroke-width=\"2.5\"/><path d=\"M12 26 H24\" fill=\"none\" stroke=\"var(--vz-pack-green, #4ade80)\" stroke-width=\"2.5\"/><circle cx=\"46\" cy=\"24\" r=\"5\" fill=\"none\" stroke=\"var(--vz-pack-purple, #a78bfa)\" stroke-width=\"2\"/><rect x=\"24\" y=\"49\" width=\"16\" height=\"3\" rx=\"1\" fill=\"var(--vz-pack-dark, #334155)\"/></g></svg>"
+  },
+  {
+   "id": "office-desk",
+   "label": "Office desk",
+   "category": "office",
+   "tags": [
+    "desk",
+    "table",
+    "office",
+    "work",
+    "ban-lam-viec",
+    "furniture"
+   ],
+   "scale": 1.0,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><g stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"6\" y=\"34\" width=\"6\" height=\"26\" rx=\"1\" fill=\"var(--vz-pack-wood, #e7c9a0)\"/><rect x=\"40\" y=\"34\" width=\"18\" height=\"26\" rx=\"1\" fill=\"var(--vz-pack-wood, #e7c9a0)\"/><line x1=\"40\" y1=\"47\" x2=\"58\" y2=\"47\" fill=\"none\" stroke-width=\"1.5\"/><line x1=\"46\" y1=\"41\" x2=\"52\" y2=\"41\" fill=\"none\" stroke=\"var(--vz-pack-dark, #334155)\" stroke-width=\"2\"/><line x1=\"46\" y1=\"54\" x2=\"52\" y2=\"54\" fill=\"none\" stroke=\"var(--vz-pack-dark, #334155)\" stroke-width=\"2\"/><rect x=\"2\" y=\"26\" width=\"60\" height=\"8\" rx=\"2\" fill=\"var(--vz-pack-wood, #e7c9a0)\"/></g></svg>"
+  },
+  {
+   "id": "office-chair",
+   "label": "Office chair",
+   "category": "office",
+   "tags": [
+    "chair",
+    "office",
+    "swivel",
+    "ghe-van-phong",
+    "furniture",
+    "seat"
+   ],
+   "scale": 0.8,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><g stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"26\" y=\"38\" width=\"6\" height=\"12\" fill=\"var(--vz-pack-metal, #cbd5e1)\"/><path d=\"M12 55 L29 50 L50 55\" fill=\"none\" stroke-width=\"3\"/><circle cx=\"12\" cy=\"56\" r=\"4\" fill=\"var(--vz-pack-dark, #334155)\" stroke-width=\"2\"/><circle cx=\"50\" cy=\"56\" r=\"4\" fill=\"var(--vz-pack-dark, #334155)\" stroke-width=\"2\"/><circle cx=\"30\" cy=\"57\" r=\"3\" fill=\"var(--vz-pack-dark, #334155)\" stroke-width=\"2\"/><rect x=\"12\" y=\"6\" width=\"8\" height=\"28\" rx=\"4\" fill=\"var(--vz-pack-dark, #334155)\"/><rect x=\"12\" y=\"32\" width=\"34\" height=\"7\" rx=\"3.5\" fill=\"var(--vz-pack-dark, #334155)\"/><path d=\"M32 32 V25 H44\" fill=\"none\" stroke-width=\"3\"/></g></svg>"
+  },
+  {
+   "id": "backpack",
+   "label": "Backpack",
+   "category": "school",
+   "tags": [
+    "backpack",
+    "bag",
+    "school",
+    "rucksack",
+    "ba-lo",
+    "student"
+   ],
+   "scale": 0.55,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><g stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M26 11 C26 1 38 1 38 11\" fill=\"none\" stroke-width=\"3\"/><path d=\"M14 26 C14 14 22 9 32 9 C42 9 50 14 50 26 L50 54 C50 58 48 60 44 60 L20 60 C16 60 14 58 14 54 Z\" fill=\"var(--vz-pack-blue, #60a5fa)\"/><path d=\"M14 30 C24 36 40 36 50 30\" fill=\"none\"/><rect x=\"19\" y=\"40\" width=\"26\" height=\"16\" rx=\"4\" fill=\"var(--vz-pack-teal, #2dd4bf)\"/><line x1=\"24\" y1=\"47\" x2=\"40\" y2=\"47\" fill=\"none\" stroke-width=\"1.5\"/></g></svg>"
+  },
+  {
+   "id": "book-stack",
+   "label": "Book stack",
+   "category": "school",
+   "tags": [
+    "book",
+    "books",
+    "stack",
+    "study",
+    "sach",
+    "library",
+    "reading"
+   ],
+   "scale": 0.35,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><g stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"6\" y=\"46\" width=\"52\" height=\"14\" rx=\"2\" fill=\"var(--vz-pack-blue, #60a5fa)\"/><rect x=\"50\" y=\"49\" width=\"6\" height=\"8\" fill=\"var(--vz-pack-cream, #fef3c7)\" stroke=\"none\"/><line x1=\"12\" y1=\"46\" x2=\"12\" y2=\"60\" fill=\"none\" stroke-width=\"1.5\"/><line x1=\"16\" y1=\"46\" x2=\"16\" y2=\"60\" fill=\"none\" stroke-width=\"1.5\"/><rect x=\"10\" y=\"32\" width=\"44\" height=\"14\" rx=\"2\" fill=\"var(--vz-pack-green, #4ade80)\"/><rect x=\"48\" y=\"35\" width=\"5\" height=\"8\" fill=\"var(--vz-pack-cream, #fef3c7)\" stroke=\"none\"/><line x1=\"16\" y1=\"32\" x2=\"16\" y2=\"46\" fill=\"none\" stroke-width=\"1.5\"/><line x1=\"20\" y1=\"32\" x2=\"20\" y2=\"46\" fill=\"none\" stroke-width=\"1.5\"/><rect x=\"14\" y=\"20\" width=\"38\" height=\"12\" rx=\"2\" fill=\"var(--vz-pack-red, #f87171)\"/><rect x=\"46\" y=\"22\" width=\"5\" height=\"8\" fill=\"var(--vz-pack-cream, #fef3c7)\" stroke=\"none\"/><line x1=\"20\" y1=\"20\" x2=\"20\" y2=\"32\" fill=\"none\" stroke-width=\"1.5\"/><line x1=\"24\" y1=\"20\" x2=\"24\" y2=\"32\" fill=\"none\" stroke-width=\"1.5\"/></g></svg>"
+  },
+  {
+   "id": "calculator",
+   "label": "Calculator",
+   "category": "office",
+   "tags": [
+    "calculator",
+    "math",
+    "office",
+    "may-tinh-bo-tui",
+    "numbers",
+    "school"
+   ],
+   "scale": 0.3,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><g stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"14\" y=\"4\" width=\"36\" height=\"56\" rx=\"5\" fill=\"var(--vz-pack-metal, #cbd5e1)\"/><rect x=\"19\" y=\"9\" width=\"26\" height=\"13\" rx=\"2\" fill=\"var(--vz-pack-teal, #2dd4bf)\" stroke-width=\"1.5\"/><circle cx=\"21\" cy=\"30\" r=\"2.8\" fill=\"var(--vz-surface)\" stroke-width=\"1.5\"/><circle cx=\"28.5\" cy=\"30\" r=\"2.8\" fill=\"var(--vz-surface)\" stroke-width=\"1.5\"/><circle cx=\"36\" cy=\"30\" r=\"2.8\" fill=\"var(--vz-surface)\" stroke-width=\"1.5\"/><circle cx=\"43.5\" cy=\"30\" r=\"2.8\" fill=\"var(--vz-pack-orange, #fb923c)\" stroke-width=\"1.5\"/><circle cx=\"21\" cy=\"38\" r=\"2.8\" fill=\"var(--vz-surface)\" stroke-width=\"1.5\"/><circle cx=\"28.5\" cy=\"38\" r=\"2.8\" fill=\"var(--vz-surface)\" stroke-width=\"1.5\"/><circle cx=\"36\" cy=\"38\" r=\"2.8\" fill=\"var(--vz-surface)\" stroke-width=\"1.5\"/><circle cx=\"43.5\" cy=\"38\" r=\"2.8\" fill=\"var(--vz-pack-orange, #fb923c)\" stroke-width=\"1.5\"/><circle cx=\"21\" cy=\"46\" r=\"2.8\" fill=\"var(--vz-surface)\" stroke-width=\"1.5\"/><circle cx=\"28.5\" cy=\"46\" r=\"2.8\" fill=\"var(--vz-surface)\" stroke-width=\"1.5\"/><circle cx=\"36\" cy=\"46\" r=\"2.8\" fill=\"var(--vz-surface)\" stroke-width=\"1.5\"/><circle cx=\"43.5\" cy=\"46\" r=\"2.8\" fill=\"var(--vz-pack-orange, #fb923c)\" stroke-width=\"1.5\"/><circle cx=\"21\" cy=\"54\" r=\"2.8\" fill=\"var(--vz-surface)\" stroke-width=\"1.5\"/><circle cx=\"28.5\" cy=\"54\" r=\"2.8\" fill=\"var(--vz-surface)\" stroke-width=\"1.5\"/><circle cx=\"36\" cy=\"54\" r=\"2.8\" fill=\"var(--vz-surface)\" stroke-width=\"1.5\"/><circle cx=\"43.5\" cy=\"54\" r=\"2.8\" fill=\"var(--vz-pack-orange, #fb923c)\" stroke-width=\"1.5\"/></g></svg>"
+  },
+  {
+   "id": "id-card",
+   "label": "ID badge",
+   "category": "office",
+   "tags": [
+    "id",
+    "badge",
+    "lanyard",
+    "card",
+    "the-nhan-vien",
+    "staff",
+    "student"
+   ],
+   "scale": 0.3,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><g stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M19 3 L32 22 L45 3\" fill=\"none\" stroke=\"var(--vz-ink)\" stroke-width=\"6\"/><path d=\"M19 3 L32 22 L45 3\" fill=\"none\" stroke=\"var(--vz-pack-red, #f87171)\" stroke-width=\"3\"/><rect x=\"28\" y=\"20\" width=\"8\" height=\"5\" rx=\"2\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke-width=\"1.5\"/><rect x=\"14\" y=\"24\" width=\"36\" height=\"36\" rx=\"4\" fill=\"var(--vz-surface)\"/><circle cx=\"32\" cy=\"35\" r=\"5\" fill=\"var(--vz-pack-skin, #f5c9a0)\" stroke-width=\"1.5\"/><path d=\"M22 51 C22 43 42 43 42 51 Z\" fill=\"var(--vz-pack-blue, #60a5fa)\" stroke-width=\"1.5\"/><line x1=\"22\" y1=\"56\" x2=\"42\" y2=\"56\" fill=\"none\" stroke-width=\"1.5\"/></g></svg>"
+  },
+  {
+   "id": "power-bank",
+   "label": "Power bank",
+   "category": "tech",
+   "tags": [
+    "power-bank",
+    "battery",
+    "charger",
+    "portable",
+    "sac-du-phong",
+    "phone"
+   ],
+   "scale": 0.3,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><g stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"24\" y=\"5\" width=\"10\" height=\"6\" rx=\"1.5\" fill=\"var(--vz-pack-dark, #334155)\"/><rect x=\"12\" y=\"10\" width=\"40\" height=\"50\" rx=\"7\" fill=\"var(--vz-pack-blue, #60a5fa)\"/><circle cx=\"21\" cy=\"20\" r=\"2\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke-width=\"1.5\"/><circle cx=\"29\" cy=\"20\" r=\"2\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke-width=\"1.5\"/><circle cx=\"37\" cy=\"20\" r=\"2\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke-width=\"1.5\"/><circle cx=\"45\" cy=\"20\" r=\"2\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke-width=\"1.5\"/></g></svg>",
+   "states": {
+    "charging": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><g stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"24\" y=\"5\" width=\"10\" height=\"6\" rx=\"1.5\" fill=\"var(--vz-pack-dark, #334155)\"/><rect x=\"12\" y=\"10\" width=\"40\" height=\"50\" rx=\"7\" fill=\"var(--vz-pack-blue, #60a5fa)\"/><circle cx=\"21\" cy=\"20\" r=\"2\" fill=\"var(--vz-pack-green, #4ade80)\" stroke-width=\"1.5\"/><circle cx=\"29\" cy=\"20\" r=\"2\" fill=\"var(--vz-pack-green, #4ade80)\" stroke-width=\"1.5\"/><circle cx=\"37\" cy=\"20\" r=\"2\" fill=\"var(--vz-pack-green, #4ade80)\" stroke-width=\"1.5\"/><circle cx=\"45\" cy=\"20\" r=\"2\" fill=\"var(--vz-pack-green, #4ade80)\" stroke-width=\"1.5\"/><polygon points=\"34,28 23,43 31,43 29,56 41,39 33,39\" fill=\"var(--vz-pack-yellow, #fcd34d)\" stroke-width=\"2\"/></g></svg>"
+   }
+  },
+  {
+   "id": "usb-stick",
+   "label": "USB stick",
+   "category": "tech",
+   "tags": [
+    "usb",
+    "flash-drive",
+    "stick",
+    "thumb-drive",
+    "memory",
+    "storage"
+   ],
+   "scale": 0.3,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><g stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"24\" y=\"3\" width=\"16\" height=\"18\" rx=\"2\" fill=\"var(--vz-pack-metal, #cbd5e1)\"/><rect x=\"28\" y=\"7\" width=\"3\" height=\"5\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"none\"/><rect x=\"34\" y=\"7\" width=\"3\" height=\"5\" fill=\"var(--vz-pack-dark, #334155)\" stroke=\"none\"/><rect x=\"19\" y=\"20\" width=\"26\" height=\"40\" rx=\"5\" fill=\"var(--vz-pack-red, #f87171)\"/><circle cx=\"32\" cy=\"50\" r=\"3\" fill=\"var(--vz-surface)\" stroke-width=\"1.5\"/><line x1=\"25\" y1=\"32\" x2=\"39\" y2=\"32\" fill=\"none\" stroke-width=\"1.5\"/></g></svg>"
+  },
+  {
+   "id": "phone-charger",
+   "label": "Phone charger",
+   "category": "tech",
+   "tags": [
+    "charger",
+    "adapter",
+    "plug",
+    "cable",
+    "cu-sac",
+    "usb",
+    "power"
+   ],
+   "scale": 0.3,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><g stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"19\" y=\"5\" width=\"4\" height=\"11\" rx=\"1.5\" fill=\"var(--vz-pack-metal, #cbd5e1)\"/><rect x=\"33\" y=\"5\" width=\"4\" height=\"11\" rx=\"1.5\" fill=\"var(--vz-pack-metal, #cbd5e1)\"/><rect x=\"13\" y=\"15\" width=\"30\" height=\"30\" rx=\"4\" fill=\"var(--vz-surface)\"/><rect x=\"22\" y=\"36\" width=\"12\" height=\"5\" rx=\"1.5\" fill=\"var(--vz-pack-dark, #334155)\" stroke-width=\"1.5\"/><path d=\"M28 45 C28 57 36 58 46 56\" fill=\"none\" stroke-width=\"3\"/><rect x=\"44\" y=\"51\" width=\"13\" height=\"9\" rx=\"2.5\" fill=\"var(--vz-pack-dark, #334155)\"/></g></svg>"
+  },
+  {
+   "id": "microphone",
+   "label": "Microphone on stand",
+   "category": "tech",
+   "tags": [
+    "microphone",
+    "mic",
+    "stand",
+    "karaoke",
+    "speech",
+    "micro",
+    "music"
+   ],
+   "scale": 0.4,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><g stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><ellipse cx=\"32\" cy=\"57\" rx=\"17\" ry=\"3.5\" fill=\"var(--vz-pack-dark, #334155)\" stroke-width=\"2\"/><rect x=\"30\" y=\"34\" width=\"4\" height=\"22\" rx=\"1.5\" fill=\"var(--vz-pack-dark, #334155)\"/><path d=\"M20 17 C20 38 44 38 44 17\" fill=\"none\" stroke-width=\"2.5\"/><rect x=\"24\" y=\"4\" width=\"16\" height=\"26\" rx=\"8\" fill=\"var(--vz-pack-metal, #cbd5e1)\"/><line x1=\"26\" y1=\"13\" x2=\"38\" y2=\"13\" fill=\"none\" stroke-width=\"1.5\"/><line x1=\"26\" y1=\"18\" x2=\"38\" y2=\"18\" fill=\"none\" stroke-width=\"1.5\"/><line x1=\"26\" y1=\"23\" x2=\"38\" y2=\"23\" fill=\"none\" stroke-width=\"1.5\"/></g></svg>",
+   "states": {
+    "on": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><g stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><ellipse cx=\"32\" cy=\"57\" rx=\"17\" ry=\"3.5\" fill=\"var(--vz-pack-dark, #334155)\" stroke-width=\"2\"/><rect x=\"30\" y=\"34\" width=\"4\" height=\"22\" rx=\"1.5\" fill=\"var(--vz-pack-dark, #334155)\"/><path d=\"M20 17 C20 38 44 38 44 17\" fill=\"none\" stroke-width=\"2.5\"/><rect x=\"24\" y=\"4\" width=\"16\" height=\"26\" rx=\"8\" fill=\"var(--vz-pack-metal, #cbd5e1)\"/><line x1=\"26\" y1=\"13\" x2=\"38\" y2=\"13\" fill=\"none\" stroke-width=\"1.5\"/><line x1=\"26\" y1=\"18\" x2=\"38\" y2=\"18\" fill=\"none\" stroke-width=\"1.5\"/><line x1=\"26\" y1=\"23\" x2=\"38\" y2=\"23\" fill=\"none\" stroke-width=\"1.5\"/><circle cx=\"32\" cy=\"45\" r=\"2.5\" fill=\"var(--vz-pack-red, #f87171)\" stroke-width=\"1.5\"/></g></svg>"
+   }
+  },
+  {
+   "id": "school-desk-chair",
+   "label": "School desk and chair",
+   "category": "school",
+   "tags": [
+    "school",
+    "desk",
+    "chair",
+    "classroom",
+    "student",
+    "ban-ghe-hoc-sinh",
+    "furniture"
+   ],
+   "scale": 0.75,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><g stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"52\" y=\"28\" width=\"5\" height=\"32\" rx=\"1.5\" fill=\"var(--vz-pack-dark, #334155)\"/><line x1=\"54\" y1=\"48\" x2=\"26\" y2=\"48\" fill=\"none\" stroke-width=\"2.5\"/><rect x=\"7\" y=\"43\" width=\"4\" height=\"17\" rx=\"1.5\" fill=\"var(--vz-pack-dark, #334155)\"/><rect x=\"27\" y=\"43\" width=\"4\" height=\"17\" rx=\"1.5\" fill=\"var(--vz-pack-dark, #334155)\"/><rect x=\"4\" y=\"14\" width=\"6\" height=\"28\" rx=\"2\" fill=\"var(--vz-pack-wood, #e7c9a0)\"/><rect x=\"6\" y=\"38\" width=\"26\" height=\"6\" rx=\"2\" fill=\"var(--vz-pack-wood, #e7c9a0)\"/><polygon points=\"24,24 60,19 60,27 24,31\" fill=\"var(--vz-pack-wood, #e7c9a0)\" stroke-width=\"2.5\"/></g></svg>"
+  },
+  {
+   "id": "keyboard",
+   "label": "Keyboard",
+   "category": "tech",
+   "tags": [
+    "keyboard",
+    "keys",
+    "typing",
+    "computer",
+    "ban-phim",
+    "input"
+   ],
+   "scale": 0.4,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><g stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"38\" width=\"58\" height=\"22\" rx=\"4\" fill=\"var(--vz-surface)\"/><rect x=\"8\" y=\"42\" width=\"6\" height=\"4\" rx=\"1\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"none\"/><rect x=\"16\" y=\"42\" width=\"6\" height=\"4\" rx=\"1\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"none\"/><rect x=\"24\" y=\"42\" width=\"6\" height=\"4\" rx=\"1\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"none\"/><rect x=\"32\" y=\"42\" width=\"6\" height=\"4\" rx=\"1\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"none\"/><rect x=\"40\" y=\"42\" width=\"6\" height=\"4\" rx=\"1\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"none\"/><rect x=\"48\" y=\"42\" width=\"6\" height=\"4\" rx=\"1\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"none\"/><rect x=\"12\" y=\"48\" width=\"6\" height=\"4\" rx=\"1\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"none\"/><rect x=\"20\" y=\"48\" width=\"6\" height=\"4\" rx=\"1\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"none\"/><rect x=\"28\" y=\"48\" width=\"6\" height=\"4\" rx=\"1\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"none\"/><rect x=\"36\" y=\"48\" width=\"6\" height=\"4\" rx=\"1\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"none\"/><rect x=\"44\" y=\"48\" width=\"6\" height=\"4\" rx=\"1\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"none\"/><rect x=\"14\" y=\"54\" width=\"36\" height=\"3.5\" rx=\"1\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke=\"none\"/></g></svg>"
+  },
+  {
+   "id": "computer-mouse",
+   "label": "Computer mouse",
+   "category": "tech",
+   "tags": [
+    "mouse",
+    "computer",
+    "click",
+    "chuot",
+    "cursor",
+    "pc"
+   ],
+   "scale": 0.3,
+   "anchor": "bottom",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><g stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M32 18 V12 C32 6 38 6 40 4\" fill=\"none\" stroke-width=\"2\"/><path d=\"M17 36 C17 25 25 18 32 18 C39 18 47 25 47 36 L47 50 C47 56 40 60 32 60 C24 60 17 56 17 50 Z\" fill=\"var(--vz-surface)\"/><line x1=\"32\" y1=\"18\" x2=\"32\" y2=\"34\" fill=\"none\" stroke-width=\"1.5\"/><path d=\"M17 36 H47\" fill=\"none\" stroke-width=\"1.5\"/><rect x=\"29.5\" y=\"23\" width=\"5\" height=\"8\" rx=\"2.5\" fill=\"var(--vz-pack-dark, #334155)\" stroke-width=\"1.5\"/></g></svg>"
+  }
+ ]
+}

@@ -1,0 +1,255 @@
+#!/usr/bin/env python3
+"""Build the built-in VizBox object packs from their fragments, and validate every item against
+assets/packs/STYLE.md.
+
+    python3 bin/build-packs.py               # build every pack (assets/packs/<pack>/*.json -> assets/packs/<pack>.json + .js)
+    python3 bin/build-packs.py --check       # fail if a built file is missing or out of date (CI)
+    python3 bin/build-packs.py --keep-going  # write the valid items even when some items fail (still exits 1)
+    python3 bin/build-packs.py everyday      # only that pack
+
+A fragment is {"group": "...", "items": [{id, label, category, tags, scale, anchor, svg, states}]}.
+The build merges all fragments of a pack, sorts items by category then id, and writes two files:
+  assets/packs/<pack>.json   fetched by VZ.assets on first use of pack:<pack>/<id> (http, https, CDN)
+  assets/packs/<pack>.js     the same data as a script, loaded instead when the page is opened from file://
+Zero dependencies: Python 3.9+ standard library only.
+"""
+import json
+import os
+import re
+import sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+PACKS = Path(os.environ.get("VZ_PACKS_DIR") or ROOT / "assets" / "packs")  # override for tests
+LICENSE = "Apache-2.0"
+SOURCE = "https://github.com/tannc28/vizbox"
+
+SVG_NS = "http://www.w3.org/2000/svg"
+ALLOWED_TAGS = {"svg", "g", "path", "rect", "circle", "ellipse", "line", "polyline", "polygon"}
+PALETTE = {
+    "red": "#f87171", "orange": "#fb923c", "yellow": "#fcd34d", "green": "#4ade80", "teal": "#2dd4bf",
+    "blue": "#60a5fa", "purple": "#a78bfa", "pink": "#f9a8d4", "brown": "#b45309", "wood": "#e7c9a0",
+    "cream": "#fef3c7", "skin": "#f5c9a0", "metal": "#cbd5e1", "dark": "#334155", "glass": "#e0f2fe",
+}
+ALLOWED_COLORS = {f"var(--vz-pack-{k}, {v})" for k, v in PALETTE.items()} | {"var(--vz-ink)", "var(--vz-surface)", "none"}
+COLOR_ATTRS = {"fill", "stroke"}
+FORBIDDEN_ATTRS = {"style", "class", "href", "src", "filter", "mask", "clip-path", "marker-start", "marker-mid", "marker-end"}
+ID_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+STATE_RE = re.compile(r"^[a-z][a-z0-9-]*$")
+ASCII_PRINTABLE = re.compile(r"^[\x20-\x7e]*$")
+SCALE_MIN, SCALE_MAX = 0.1, 2.5
+ITEM_BUDGET = 12 * 1024      # bytes per item, default svg plus every state svg
+PACK_BUDGET = 900 * 1024     # bytes per built pack JSON
+BUILTIN_PACKS = ["everyday"]  # always built, even before any fragment exists
+ITEM_KEYS = {"id", "label", "category", "tags", "scale", "anchor", "svg", "states"}
+
+
+def rel(path):
+    try:
+        return path.relative_to(ROOT)
+    except ValueError:
+        return path
+
+
+def local(tag):
+    return tag.split("}", 1)[1] if "}" in tag else tag
+
+
+def check_svg(markup, where):
+    """Return a list of problems with one SVG string."""
+    errs = []
+    if not isinstance(markup, str) or not markup.strip():
+        return [f"{where}: missing svg string"]
+    low = markup.lower()
+    for bad in ("<!doctype", "<!entity", "<?xml", "<![cdata["):
+        if bad in low:
+            errs.append(f"{where}: contains {bad.upper()} (not allowed)")
+    try:
+        root = ET.fromstring(markup)
+    except ET.ParseError as e:
+        return errs + [f"{where}: not well-formed XML ({e})"]
+    if local(root.tag) != "svg":
+        errs.append(f"{where}: root element must be <svg>, got <{local(root.tag)}>")
+    if root.get("viewBox") != "0 0 64 64":
+        errs.append(f'{where}: root viewBox must be "0 0 64 64", got "{root.get("viewBox")}"')
+    for a in ("width", "height"):
+        if root.get(a) is not None:
+            errs.append(f"{where}: root <svg> must not set {a}")
+    count = 0
+    for el in root.iter():
+        count += 1
+        tag = local(el.tag)
+        ns = el.tag[1:].split("}", 1)[0] if el.tag.startswith("{") else ""
+        if ns and ns != SVG_NS:
+            errs.append(f"{where}: element <{tag}> is in a foreign namespace {ns}")
+        if tag not in ALLOWED_TAGS:
+            errs.append(f"{where}: element <{tag}> is not allowed (use {', '.join(sorted(ALLOWED_TAGS))})")
+        if (el.text or "").strip() or (el.tail or "").strip():
+            errs.append(f"{where}: <{tag}> carries text content (text is not allowed)")
+        for raw_name, value in el.attrib.items():
+            name = local(raw_name)
+            lname = name.lower()
+            if lname.startswith("on"):
+                errs.append(f"{where}: <{tag}> has an event handler {name}")
+            elif lname in FORBIDDEN_ATTRS or "href" in lname:
+                errs.append(f"{where}: <{tag}> attribute {name} is not allowed")
+            if re.search(r"url\s*\(|https?:|javascript:|data:", value, re.I):
+                errs.append(f"{where}: <{tag}> {name} has an external reference: {value[:60]}")
+            if lname in COLOR_ATTRS and value.strip() not in ALLOWED_COLORS:
+                errs.append(f'{where}: <{tag}> {name}="{value}" is not a pack color '
+                            f"(use var(--vz-pack-<name>, <fallback>) exactly as in STYLE.md, var(--vz-ink), var(--vz-surface) or none)")
+            elif lname not in COLOR_ATTRS and "var(" in value:
+                errs.append(f"{where}: <{tag}> {name} uses var() outside fill/stroke")
+    if count > 60:
+        errs.append(f"{where}: {count} elements (keep it under 60; STYLE.md asks for roughly 3-20)")
+    return errs
+
+
+def check_item(it, where):
+    errs = []
+    if not isinstance(it, dict):
+        return [f"{where}: item is not an object"]
+    extra = set(it) - ITEM_KEYS
+    if extra:
+        errs.append(f"{where}: unknown field(s) {', '.join(sorted(extra))}")
+    iid = it.get("id")
+    if not isinstance(iid, str) or not ID_RE.match(iid):
+        errs.append(f'{where}: id "{iid}" must be lowercase ASCII words joined by "-"')
+    label = it.get("label")
+    if not isinstance(label, str) or not label.strip() or not ASCII_PRINTABLE.match(label):
+        errs.append(f"{where}: label must be a non-empty English ASCII string")
+    cat = it.get("category")
+    if not isinstance(cat, str) or not ID_RE.match(cat):
+        errs.append(f'{where}: category "{cat}" must be lowercase ASCII')
+    tags = it.get("tags")
+    if not isinstance(tags, list) or not tags:
+        errs.append(f"{where}: tags must be a non-empty list of English search words")
+    else:
+        for t in tags:
+            if not isinstance(t, str) or not t.strip() or not ASCII_PRINTABLE.match(t) or t != t.lower():
+                errs.append(f'{where}: tag "{t}" must be lowercase ASCII')
+    if "scale" in it:
+        s = it["scale"]
+        if isinstance(s, bool) or not isinstance(s, (int, float)) or not (SCALE_MIN <= s <= SCALE_MAX):
+            errs.append(f"{where}: scale {s!r} must be a number in {SCALE_MIN}..{SCALE_MAX}")
+    if it.get("anchor", "bottom") not in ("bottom", "center"):
+        errs.append(f'{where}: anchor must be "bottom" or "center", got "{it.get("anchor")}"')
+    errs += check_svg(it.get("svg"), f"{where} svg")
+    states = it.get("states")
+    if states is not None:
+        if not isinstance(states, dict) or not states:
+            errs.append(f"{where}: states must be a non-empty object {{name: svg}}")
+        else:
+            for name, svg in states.items():
+                if not STATE_RE.match(str(name)):
+                    errs.append(f'{where}: state name "{name}" must be a short lowercase word')
+                errs += check_svg(svg, f"{where} state {name}")
+    size = len(json.dumps(it, ensure_ascii=False).encode("utf-8"))
+    if size > ITEM_BUDGET:
+        errs.append(f"{where}: {size / 1024:.1f} KB is over the {ITEM_BUDGET // 1024} KB item budget (fewer shapes, shorter paths)")
+    return errs
+
+
+def normalize(it):
+    out = {k: it[k] for k in ("id", "label", "category", "tags") if k in it}
+    if "scale" in it:
+        out["scale"] = it["scale"]
+    out["anchor"] = it.get("anchor", "bottom")
+    out["svg"] = it["svg"]
+    if it.get("states"):
+        out["states"] = it["states"]
+    return out
+
+
+def collect(pack):
+    """Read every fragment of one pack. Returns (items, errors)."""
+    items, errs, seen = [], [], {}
+    frag_dir = PACKS / pack
+    for f in sorted(frag_dir.glob("*.json")):
+        name = rel(f)
+        try:
+            data = json.loads(f.read_text(encoding="utf-8"))
+        except (ValueError, UnicodeDecodeError) as e:
+            errs.append(f"{name}: not valid JSON ({e})")
+            continue
+        if not isinstance(data, dict) or not isinstance(data.get("items"), list):
+            errs.append(f'{name}: a fragment must be {{"group": "...", "items": [...]}}')
+            continue
+        for i, it in enumerate(data["items"]):
+            iid = it.get("id") if isinstance(it, dict) else None
+            where = f"{name} item #{i + 1}" + (f' "{iid}"' if iid else "")
+            bad = check_item(it, where)
+            if isinstance(iid, str):
+                if iid in seen:
+                    bad.append(f'{where}: duplicate id "{iid}" (first in {seen[iid]})')
+                else:
+                    seen[iid] = str(name)
+            if bad:
+                errs += bad
+            else:
+                items.append(normalize(it))
+    items.sort(key=lambda it: (it["category"], it["id"]))
+    return items, errs
+
+
+def render(pack, items):
+    head = {"name": pack, "license": LICENSE, "source": SOURCE}
+    body = ",\n".join(json.dumps(it, ensure_ascii=True, separators=(",", ":")) for it in items)
+    text = json.dumps(head, ensure_ascii=True, separators=(",", ":"))[:-1]
+    text += ',"items":[' + (f"\n{body}\n" if items else "") + "]}\n"
+    js = (f"/* Built-in VizBox object pack \"{pack}\" ({len(items)} items, {LICENSE}). Generated by bin/build-packs.py from "
+          f"assets/packs/{pack}/*.json: do not edit.\n   Loaded by VZ.assets instead of {pack}.json when the page runs from file://. */\n"
+          f"(window.VZ_PACKS = window.VZ_PACKS || {{}})[{json.dumps(pack)}] = {text.rstrip()};\n")
+    return text, js
+
+
+def pack_names(argv):
+    names = [a for a in argv if not a.startswith("-")]
+    return names or sorted(set(BUILTIN_PACKS) | {p.name for p in PACKS.iterdir() if p.is_dir()})
+
+
+def main(argv):
+    check = "--check" in argv
+    keep = "--keep-going" in argv
+    if not PACKS.is_dir():
+        print(f"no {rel(PACKS)} folder")
+        return 1
+    failed = False
+    for pack in pack_names(argv):
+        if not (PACKS / pack).is_dir() and pack not in BUILTIN_PACKS:
+            print(f"FAIL unknown pack {pack} (no assets/packs/{pack}/ folder)")
+            failed = True
+            continue
+        items, errs = collect(pack)
+        text, js = render(pack, items)
+        size = len(text.encode("utf-8"))
+        n_states = sum(len(it.get("states") or {}) for it in items)
+        if size > PACK_BUDGET:
+            errs.append(f"assets/packs/{pack}.json: {size / 1024:.1f} KB is over the {PACK_BUDGET // 1024} KB pack budget")
+        for e in errs:
+            print(f"FAIL {e}")
+        cats = sorted({it["category"] for it in items})
+        print(f"{pack}: {len(items)} items, {n_states} states, {len(cats)} categories, {size / 1024:.1f} KB"
+              + (f", {len(errs)} error(s)" if errs else ""))
+        if errs:
+            failed = True
+        out_json, out_js = PACKS / f"{pack}.json", PACKS / f"{pack}.js"
+        if check:
+            for path, want in ((out_json, text), (out_js, js)):
+                have = path.read_text(encoding="utf-8") if path.exists() else None
+                if have != want:
+                    print(f"FAIL {rel(path)} is {'missing' if have is None else 'out of date'}: run python3 bin/build-packs.py")
+                    failed = True
+            continue
+        if errs and not keep:
+            print(f"  not written: fix the errors above (or pass --keep-going to write the {len(items)} valid items)")
+            continue
+        out_json.write_text(text, encoding="utf-8")
+        out_js.write_text(js, encoding="utf-8")
+        print(f"  wrote {rel(out_json)} and {rel(out_js)}")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

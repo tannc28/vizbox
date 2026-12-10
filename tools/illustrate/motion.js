@@ -30,6 +30,15 @@
      icon= / src= accept "emoji:🚀", "svg:<path d='...'/>" (24x24 stroke icon), an image URL or data: URI,
      any VZ.assets reference (e.g. "stamp:qr", "lucide:printer") and plain VZ.icon names. Images load with
      crossOrigin="anonymous"; a failed or CORS-blocked image shows a placeholder with a red "!" so PNG/WebM export never taints.
+     Asset kinds: a kind with ":" is a VZ.assets reference drawn as the prop itself, standing on the floor (its anchor)
+     and sized by the pack item's scale next to the stick figure; size= (box side), w= and h= override:
+       prop pot kind=pack:everyday/rice-cooker at -60 label="Rice cooker"     (or kind=everyday:rice-cooker)
+       prop prn kind=lucide:printer at 80 size=40
+       1.0..3.0 : state pot on "cooking..."      any state the item defines swaps in its state SVG (on, open, ringing,
+                                                 moving, ...); a bare word on the prop line sets the initial state
+     Unknown asset refs and state names the item does not define are listed in the warning panel (with the item's
+     available states) once its pack has loaded; generic overlays (hot, busy, lit, count, filled, off) still apply.
+     Browse every object, its states and a ready-to-paste prop line in portal/assets.html.
    Beats: <start>..<end> : <who> <verb> [-> target] [key=value ...] ["text"] [(tone)]   (decimals everywhere)
      target = prop id | actor id | x | x,y. Beats whose time ranges overlap run in parallel, so grouping is just
      giving several beats the same range.
@@ -64,6 +73,7 @@
      VZ.registerMotionAction(name, { pose?, draw?(g, ctx, k), bubble? })        new verb for actors
        pose = a partial pose object (mixed in and out over the beat) or (k, ctx) => pose; draw runs after the figure
        with ctx = { R, pal, T, t, k, arc, text, tone, args, target, actor: { id, x, y, sx, size }, J (joints) }.
+     VZ.checkMotionAssets(textOrSpec) -> Promise<warnings>   the async asset checks (missing refs, unknown states)
      VZ.parseMotionDSL(text) -> { dur, width, actors, props, beats, warnings }; VZ.compileMotionDSL(text) -> scene def
        with def.stateAt(sec) -> { props: { id: { x, y, z, scale, opacity, rot, state } }, actors: { id: { x, y, carry, ... } }, camera }.
      VZ.motionRig: drawing kit + poses (POSES.REST, CHIN, POINT, REACH, CARRY, CELEBRATE, SHRUG, TYPE_A, TYPE_B, SIT, WAVE),
@@ -994,8 +1004,9 @@
   }
 
   // Returns a cache record { ok, failed, pending, img }; drawing code shows a placeholder until ok.
-  function getImage(ref, col) {
-    const key = `${ref}|${col || ''}`;
+  function getImage(ref, col, opt) {
+    const o = opt || {};
+    const key = `${ref}|${col || ''}${o.state || o.size ? `|${o.state || ''}|${o.size || ''}|${themeName()}` : ''}`;
     if (IMG.has(key)) return IMG.get(key);
     const rec = { ok: false, failed: false, pending: true, img: null };
     IMG.set(key, rec);
@@ -1019,7 +1030,7 @@
     const assets = typeof window !== 'undefined' && window.VZ && window.VZ.assets;
     if (assets && typeof assets.toImage === 'function' && !/^data:/i.test(s)) {
       let out = null;
-      try { out = assets.toImage(s, { color: col }); } catch { out = null; }
+      try { out = assets.toImage(s, o.state || o.size ? { color: col, state: o.state || '', size: o.size || 64 } : { color: col }); } catch { out = null; }
       if (out && typeof out.then === 'function') {
         out.then(im => { if (im) trackImage(rec, im); else fallback(); invalidateLive(); }, () => { fallback(); invalidateLive(); });
         return rec;
@@ -1048,6 +1059,65 @@
       text(g, '!', s / 2, -s / 2 + 3.6, 10.5, C.redInk);
     }
     g.restore();
+  }
+
+  // ---------- Asset props: kind=pack:everyday/<id> | everyday:<id> | lucide:<name> | any VZ.assets ref ----------
+  // The asset stands on the floor (anchor), sized by the pack item's scale relative to the stick figure (FIG_H world
+  // units tall at scale 1); size=, w=, h= override. A state name that the item defines swaps in that state's SVG.
+  const FIG_H = (116 + HEAD_R) * FS;            // stick figure height in world units
+  const ASSET_BOX = 64 / 56;                     // STYLE.md: a person of scale 1.0 is 56 units tall in a 64 box
+  const ASSET_META = new Map();                  // canonical ref -> { pending, ok, scale, anchor, states: [] }
+  const themeName = () => { try { return document.documentElement.dataset.theme || ''; } catch { return ''; } };
+  const isAssetKind = k => typeof k === 'string' && k.includes(':');
+  const assetRef = k => {
+    const s = String(k || '').trim();
+    const m = /^everyday:(.+)$/i.exec(s);
+    return m ? `pack:everyday/${m[1].trim()}` : s;
+  };
+  function assetMeta(ref) {
+    if (ASSET_META.has(ref)) return ASSET_META.get(ref);
+    const meta = { pending: true, ok: false, scale: 0, anchor: 'bottom', states: [] };
+    ASSET_META.set(ref, meta);
+    const assets = typeof window !== 'undefined' && window.VZ && window.VZ.assets;
+    if (!assets || typeof assets.resolve !== 'function') { meta.pending = false; return meta; }
+    meta.promise = Promise.resolve().then(() => assets.resolve(ref)).then(a => {
+      meta.pending = false;
+      meta.ok = !!a;
+      if (a) {
+        meta.scale = Number(a.scale) > 0 ? Number(a.scale) : 0;
+        meta.anchor = a.anchor === 'center' ? 'center' : 'bottom';
+        meta.states = a.states ? Object.keys(a.states) : [];
+        meta.label = a.label || '';
+      }
+      invalidateLive();
+      return meta;
+    }, () => { meta.pending = false; invalidateLive(); return meta; });
+    return meta;
+  }
+  function assetBox(kind, o) {
+    const meta = assetMeta(kind);
+    const side = Number(o.size) > 0 ? Number(o.size) : (meta.scale || 1) * FIG_H * ASSET_BOX;
+    return [o.w || side, o.h || side];
+  }
+  // The state an asset prop shows: state="name" (string) wins, else the last truthy flag that the item defines.
+  function assetState(meta, st) {
+    if (!st || !meta.states.length) return '';
+    if (typeof st.state === 'string' && meta.states.includes(st.state)) return st.state;
+    let pick = '';
+    for (const [k, v] of Object.entries(st)) if (v && v !== 'false' && meta.states.includes(k)) pick = k;
+    return pick;
+  }
+  function drawAssetProp(g, pal, kind, st, o) {
+    const meta = assetMeta(kind);
+    const [w, h] = assetBox(kind, o);
+    const state = assetState(meta, st);
+    const px = Math.min(512, Math.max(64, Math.round(Math.max(w, h) * 3)));
+    const rec = meta.pending ? null : getImage(kind, pal.ink, { state, size: px });
+    const y0 = meta.anchor === 'center' ? -h : -h * 60 / 64;
+    if (rec && rec.ok && rec.img) {
+      try { g.drawImage(rec.img, -w / 2, y0, w, h); } catch { placeholder(g, 0, y0 + h / 2, Math.min(w, h) * 0.6, true); }
+    } else placeholder(g, 0, y0 + h / 2, Math.min(w, h) * 0.6, !meta.pending && (!meta.ok || (rec && rec.failed)));
+    return Math.max(12, meta.anchor === 'center' ? h : h * 56 / 64);
   }
 
   // Draw an icon reference centred at (x, y), fitted into a size x size box.
@@ -1080,6 +1150,7 @@
   }
 
   function propBox(kind, o) {
+    if (isAssetKind(kind)) return assetBox(kind, o);
     if (SHAPES[kind]) return [o.w || SHAPES[kind][0], o.h || SHAPES[kind][1]];
     if (PROP_KINDS.has(kind)) return [o.w || 60, o.h || 60];
     if (kind === 'queue') return [84, LEGACY_TOP.queue];
@@ -1211,10 +1282,16 @@
     const T = o.T || 0;
     g.save();
     g.translate(x, 0);
-    if (st.off) g.globalAlpha *= 0.45;
+    const asset = isAssetKind(k) ? assetMeta(k) : null;
+    if (st.off && !(asset && asset.states.includes('off'))) g.globalAlpha *= 0.45;
     let top = 44;
-    const custom = PROP_KINDS.get(k);
-    if (custom) {
+    const custom = asset ? null : PROP_KINDS.get(k);
+    let overlaySt = st;
+    if (asset) {
+      top = drawAssetProp(g, pal, k, st, o);
+      overlaySt = {};
+      for (const [key, v] of Object.entries(st)) if (!asset.states.includes(key) && key !== 'state') overlaySt[key] = v;
+    } else if (custom) {
       const [w, h] = propBox(k, o);
       let r = null;
       g.save();
@@ -1303,7 +1380,7 @@
       inkFill(g, bg, 1.7, fg);
       if (o.icon) drawIcon(g, o.icon, 0, -22, 24, fg);
     }
-    if (!custom) stateOverlay(g, pal, k, top, st, T);
+    if (!custom) stateOverlay(g, pal, k, top, overlaySt, T);
     if (label) {
       g.font = `600 10px ${pal.sans}`;
       g.fillStyle = pal.muted;
@@ -1841,6 +1918,21 @@
         }
         if (!p._at) warn(n, line, 'missing "at x"; prop placed at 0');
         delete p._at;
+        if (isAssetKind(p.kind)) {
+          // kind=pack:everyday/rice-cooker | everyday:rice-cooker | lucide:printer: draw that asset. Extra words are
+          // state names, checked against the item once it loads (VZ.checkMotionAssets).
+          p.kind = assetRef(p.kind);
+          p.asset = p.kind;
+          p.lineText = line;
+          if (Object.prototype.hasOwnProperty.call(p.attrs, 'size')) {
+            const v = p.attrs.size;
+            if (typeof v !== 'number' || v <= 0) warn(n, line, 'size needs a positive number of world units');
+            else p.size = clamp(v, 8, 400);
+            delete p.attrs.size; delete p.state0.size;
+          }
+          declare(p, 'prop', n, line);
+          return;
+        }
         const builtIn = !!(SHAPES[p.kind] || LEGACY_TOP[p.kind]);
         if (!builtIn && !PROP_KINDS.has(p.kind)) warn(n, line, `unknown kind "${p.kind}"; drawn as a box (register it with VZ.registerMotionProp)`, suggest(p.kind, knownKinds()));
         if (builtIn && !PROP_KINDS.has(p.kind)) {
@@ -1893,7 +1985,7 @@
         warn(n, line, `unknown verb "${verb}"`, suggest(verb, BUILTIN_VERBS.concat([...ACTIONS.keys()])));
         continue;
       }
-      const beat = { t0: pb.t0, t1: pb.t1, actor: verb === 'camera' ? 'camera' : who, action: verb, target: '', text: '', tone: 'accent', args: {}, line: n };
+      const beat = { t0: pb.t0, t1: pb.t1, actor: verb === 'camera' ? 'camera' : who, action: verb, target: '', text: '', tone: 'accent', args: {}, line: n, lineText: line };
       const freeArgs = verb === 'state' || ACTIONS.has(verb);
       for (let j = 0; j < rest.length; j++) {
         const tk = rest[j];
@@ -1978,6 +2070,7 @@
       const [, h] = propBox(p.kind, p);
       if (p.kind === 'screen') return h + 22;
       if (p.kind === 'panel') return h + 26;
+      if (isAssetKind(p.kind)) return assetMeta(p.kind).anchor === 'center' ? h : h * 56 / 64;
       if (PROP_KINDS.has(p.kind) || SHAPES[p.kind]) return h;
       return LEGACY_TOP[p.kind] || 44;
     };
@@ -2006,7 +2099,7 @@
         const g = propGeom(p, T);
         const top = topOf(p);
         if (p.kind === 'platform') return { x: g.x, y: g.y + top, px: g.x, py: g.y, top, prop: p };
-        const half = SHAPES[p.kind] || PROP_KINDS.has(p.kind) ? Math.max(38, propBox(p.kind, p)[0] / 2 + 14) : 38;
+        const half = SHAPES[p.kind] || PROP_KINDS.has(p.kind) || isAssetKind(p.kind) ? Math.max(38, propBox(p.kind, p)[0] / 2 + 14) : 38;
         return { x: g.x + (g.x > fromX ? -half : half), y: g.y, px: g.x, py: g.y, top, prop: p };
       }
       const o = actorById.get(tgt);
@@ -2275,7 +2368,7 @@
               g.save();
               g.translate(geo.x, -geo.y);
               if (geo.rot) { g.translate(0, -top / 2); g.rotate((geo.rot * Math.PI) / 180); g.translate(0, top / 2); }
-              drawProp(g, pal, p.kind, 0, '', p.tone, st, { icon: p.icon, src: p.src, color: p.color, w: p.w, h: p.h, T: S.T, t, attrs: p.attrs });
+              drawProp(g, pal, p.kind, 0, '', p.tone, st, { icon: p.icon, src: p.src, color: p.color, w: p.w, h: p.h, size: p.size, T: S.T, t, attrs: p.attrs });
               g.restore();
               if (p.label) {
                 g.font = `600 10px ${pal.sans}`;
@@ -2419,6 +2512,42 @@
   VZ.parseMotionDSL = parseMotionDSL;
   VZ.compileMotionDSL = src => compileDSLScene(typeof src === 'string' ? parseMotionDSL(src) : src);
 
+  // Asset props are checked once their asset has loaded (built-in packs load lazily), so these warnings arrive async:
+  // a ref that resolves to nothing, and state names the item does not define (listing the ones it does).
+  const ASSET_OVERLAY_KEYS = ['hot', 'busy', 'count', 'filled', 'item', 'lit', 'off', 'keep', 'ease', 'state'];
+  async function checkMotionAssets(spec) {
+    const out = [];
+    const props = (spec && spec.props || []).filter(p => p.asset);
+    await Promise.all(props.map(async p => {
+      const meta = assetMeta(p.asset);
+      if (meta.promise) await meta.promise;
+      if (!meta.ok) {
+        let hint = '';
+        const m = /^pack:([^/]+)\//.exec(p.asset);
+        const assets = window.VZ && window.VZ.assets;
+        if (m && assets && typeof assets.list === 'function') {
+          try { hint = suggest(p.asset, (await assets.list(`pack:${m[1]}`)).map(r => r.ref)); } catch { hint = ''; }
+        }
+        out.push(makeWarning(p.line, p.lineText || `prop ${p.id}`, `asset "${p.asset}" not found; a placeholder is drawn`, hint));
+        return;
+      }
+      const avail = meta.states.length ? `available states: ${meta.states.join(', ')}` : 'this item has no states';
+      const check = (names, line, text) => {
+        for (const name of names) {
+          if (meta.states.includes(name) || ASSET_OVERLAY_KEYS.includes(name)) continue;
+          out.push(makeWarning(line, text, `unknown state "${name}" for ${p.asset} (${avail})`, suggest(name, meta.states)));
+        }
+      };
+      const own = st => Object.entries(st || {}).flatMap(([k, v]) => (k === 'state' && typeof v === 'string' ? [v] : [k]));
+      check(own(p.state0), p.line, p.lineText || `prop ${p.id}`);
+      for (const b of spec.beats || []) {
+        if (b.actor === p.id && b.action === 'state') check(own(b.args), b.line, b.lineText || `state ${p.id}`);
+      }
+    }));
+    return out.sort((a, b) => a.line - b.line);
+  }
+  VZ.checkMotionAssets = src => checkMotionAssets(typeof src === 'string' ? parseMotionDSL(src) : src);
+
   // ---------- <vz-motion> Custom Element ----------
   const REP_U = 0.52; // representative still frame (reduced motion, play="none")
   const PLAY_MODES = ['view', 'click', 'hover', 'loop', 'idle', 'none'];
@@ -2459,12 +2588,15 @@
       const playMode = isStatic ? 'none' : playAttr;
 
       let warnings = [];
+      let lastSpec = null, checkGen = 0;
       const resolve = () => {
         warnings = [];
+        lastSpec = null;
         let out = null;
         if (preset && REGISTRY.has(preset)) out = REGISTRY.get(preset);
         else if (raw.trim()) {
           const spec = parseMotionDSL(raw);
+          lastSpec = spec;
           warnings = spec.warnings.slice();
           if (preset) warnings.unshift(makeWarning(0, `preset="${preset}"`, 'unknown preset; rendering the DSL instead', suggest(preset, [...REGISTRY.keys()])));
           out = spec.actors.length || spec.props.length ? compileDSLScene(spec) : null;
@@ -2492,6 +2624,16 @@
         const ul = document.createElement('ul');
         for (const w of warnings) ul.append(Object.assign(document.createElement('li'), { textContent: w.message }));
         warnBox.append(sum, ul);
+      };
+      // Asset props report missing assets and unknown state names once their pack has loaded.
+      const checkAssets = () => {
+        const spec = lastSpec, gen = ++checkGen;
+        if (!spec || !spec.props.some(p => p.asset)) return;
+        checkMotionAssets(spec).then(extra => {
+          if (gen !== checkGen || !extra.length) return;
+          warnings = warnings.concat(extra).sort((a, b) => a.line - b.line);
+          renderWarnings();
+        }, () => {});
       };
 
       let def = resolve();
@@ -2551,6 +2693,7 @@
       if (caption) parts.push(Object.assign(document.createElement('figcaption'), { className: 'vzmo-cap', textContent: caption }));
       this.replaceChildren(...parts);
       renderWarnings();
+      checkAssets();
 
       const ctx = canvas.getContext('2d');
       const mq = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
@@ -2799,6 +2942,7 @@
         const next = resolve();
         if (next) def = next;
         renderWarnings();
+        checkAssets();
         setLabels();
         if (!raf) renderFrame();
       };

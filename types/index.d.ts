@@ -153,6 +153,11 @@ export interface VZAsset {
   license?: string;
   anchor?: 'bottom' | 'center';
   states?: Record<string, string>;
+  category?: string;
+  /** English search words (pack items). */
+  tags?: string[];
+  /** Size next to a stick figure of height 1.0, 0.3..2.5 (pack items). */
+  scale?: number;
 }
 
 export interface VZAssetItem {
@@ -160,15 +165,28 @@ export interface VZAssetItem {
   label?: string;
   category?: string;
   license?: string;
+  tags?: string[];
+  scale?: number;
+  anchor?: 'bottom' | 'center';
+  /** State names the item defines (e.g. ["on", "open"]). */
+  states?: string[];
+  /** Pack name for pack:<name>/<id> items. */
+  source?: string;
 }
 
 export interface VZAssetPackItem {
   id: string;
   label?: string;
   category?: string;
+  /** English search words and synonyms. */
+  tags?: string[];
+  /** Size an engine uses next to a stick figure of height 1.0 (0.3..2.5). */
+  scale?: number;
   svg?: string;
   url?: string;
+  /** "bottom": stands on the ground line (y = 60 of 64); "center": floats. */
   anchor?: 'bottom' | 'center';
+  /** State name -> full alternative <svg> with the same viewBox. */
   states?: Record<string, string>;
 }
 
@@ -205,6 +223,11 @@ export interface VZAssets {
   sanitize(svg: string): string;
   prefixes(): string[];
   packs(): VZAssetPackSummary[];
+  /** Names of the packs that ship with the kit and load on first use (["everyday"]). */
+  builtinPacks?(): string[];
+  loadBuiltin?(name: string): Promise<{ name: string; license: string; count: number } | null>;
+  /** everyday:tv -> pack:everyday/tv; other refs are returned trimmed. */
+  canonical?(ref: string): string;
   licenses: VZAssetLicense[];
   clearCache(): void;
 }
@@ -356,6 +379,8 @@ export interface VZRuntime {
   registerMotionProp(kind: string, draw: (g: CanvasRenderingContext2D, ctx: VZMotionPropContext) => { top?: number } | void): VZRuntime;
   registerMotionAction(name: string, def: VZMotionActionDef | ((g: CanvasRenderingContext2D, ctx: Record<string, unknown>, k: number) => void)): VZRuntime;
   parseMotionDSL?(text: string): VZMotionScene;
+  /** Async checks of asset props (kind=pack:everyday/<id>): missing refs and state names the item does not define. */
+  checkMotionAssets?(textOrSpec: string | VZMotionScene): Promise<Array<{ line: number; text: string; reason: string; hint: string; message: string }>>;
   compileMotionDSL?(text: string): { dur: number; width: number; stateAt(sec: number): VZMotionStateAt; [key: string]: unknown };
   motionRig?: Record<string, unknown>;
   registerIsoIcon(name: string, svgInnerOrFn: string | ((ctx: Record<string, unknown>) => SVGElement | string | void)): VZRuntime;

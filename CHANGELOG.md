@@ -15,6 +15,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Markdown fences: ```` ```motion ```` accepts the `none` play flag and `t=`; Copy Markdown serializes `t=` (motion) and `step=` (iso).
 - TypeScript definitions for all of the above; demos `assets-demo.html`, `motion-lab.html`, `iso-lab.html`; tests `assets`, `motion-ext`, `iso-ext`.
 
+- **Built-in `everyday` object pack**: everyday objects of Vietnamese and world daily life in one picture-book style (`viewBox 0 0 64 64`, side view, states such as `on`, `open`, `ringing`, `moving`), merged from `assets/packs/everyday/*.json` into `assets/packs/everyday.json` (+ `everyday.js` for `file://`) by the new zero-dependency `bin/build-packs.py`, which validates every item against `assets/packs/STYLE.md` (ids, viewBox, allowed elements, pack palette, states, scale, size budget) and has a `--check` mode wired into CI.
+- `VZ.assets`: `pack:everyday/<id>` and the alias `everyday:<id>` work with no `loadPack()` (lazy load from the kit base URL: `file://`, local server or jsDelivr); `list('pack:')` includes built-in packs; assets and list rows expose `tags`, `scale`, `anchor`, `category` and state names; `toImage` resolves `var(--name, fallback)` to the page token when defined, else the fallback, with nested and recursive `var()`; `VZ.assets.canonical()`, `builtinPacks()`, `loadBuiltin()`.
+- `--vz-pack-*` palette tokens in `tokens/core.css` for all six themes (deeper tones in Dark and Blueprint, greys in Mono, warm tones in Sepia and Paper, light values in print).
+- `<vz-motion>`: a prop `kind=` that is an asset ref (`pack:everyday/rice-cooker`, `everyday:rice-cooker`, `lucide:printer`) draws that asset standing on the floor, sized by the item's `scale` next to the figure (`size=`, `w=`, `h=` override); `state <prop> <name>` swaps in the item's state SVG; unknown refs and state names are reported in the warning panel with the available states (`VZ.checkMotionAssets()`).
+- `<vz-scene>`: `<vz-prop kind="pack:everyday/television" state="on">` and the fence form `prop tv kind=everyday:television state=on` draw pack assets; `<vz-iso>` accepts `icon="everyday:<id>"`.
+- **`portal/assets.html` asset gallery**: one searchable, lazily rendered grid of everything `VZ.assets` resolves (everyday pack, scene stamps, illustrations, all Lucide icons) with ranked search over id, label and tags, source and category filters, a theme switcher, state previews, click to copy the ref, and ready-to-paste `vz-motion`, `vz-iso`, `vz-scene` and JavaScript snippets. Linked from the portal and the Studio.
+- Demo scene "Morning in Hanoi" in `demos/motion-lab.html`; tests `tests/packs.test.mjs`.
+
 ### Fixed
 
 - Corrected the `VZ.registerIsoKind` example in the encyclopedia recipe (`ctx.drawBlock(opts)`).

@@ -63,10 +63,42 @@
     --vz-serif: "Lora Variable", Georgia, "Times New Roman", serif;
     --vz-mono: "JetBrains Mono Variable", ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
     --vz-sketch: "Patrick Hand", "Segoe Print", "Chalkboard SE", cursive, var(--vz-sans);
+    /* Object pack palette (assets/packs/STYLE.md): flat fills for pack:everyday/* and other packs. Light values equal
+       the fallbacks written in every item; each theme below retunes them. */
+    --vz-pack-red: #f87171;
+    --vz-pack-orange: #fb923c;
+    --vz-pack-yellow: #fcd34d;
+    --vz-pack-green: #4ade80;
+    --vz-pack-teal: #2dd4bf;
+    --vz-pack-blue: #60a5fa;
+    --vz-pack-purple: #a78bfa;
+    --vz-pack-pink: #f9a8d4;
+    --vz-pack-brown: #b45309;
+    --vz-pack-wood: #e7c9a0;
+    --vz-pack-cream: #fef3c7;
+    --vz-pack-skin: #f5c9a0;
+    --vz-pack-metal: #cbd5e1;
+    --vz-pack-dark: #334155;
+    --vz-pack-glass: #e0f2fe;
   }
 
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme]) {
+      --vz-pack-red: #d65f5f;
+      --vz-pack-orange: #d9813e;
+      --vz-pack-yellow: #d6ad45;
+      --vz-pack-green: #3fa865;
+      --vz-pack-teal: #28a395;
+      --vz-pack-blue: #4a86cf;
+      --vz-pack-purple: #8a74d4;
+      --vz-pack-pink: #cc88b0;
+      --vz-pack-brown: #9a5a24;
+      --vz-pack-wood: #a88a64;
+      --vz-pack-cream: #d6c9a2;
+      --vz-pack-skin: #cda07c;
+      --vz-pack-metal: #7d8a9c;
+      --vz-pack-dark: #1f2733;
+      --vz-pack-glass: #5f7f99;
       color-scheme: dark;
       --vz-bg: #0c0d0f;
       --vz-surface: #141519;
@@ -107,6 +139,21 @@
   }
 
   :root[data-theme="dark"] {
+    --vz-pack-red: #d65f5f;
+    --vz-pack-orange: #d9813e;
+    --vz-pack-yellow: #d6ad45;
+    --vz-pack-green: #3fa865;
+    --vz-pack-teal: #28a395;
+    --vz-pack-blue: #4a86cf;
+    --vz-pack-purple: #8a74d4;
+    --vz-pack-pink: #cc88b0;
+    --vz-pack-brown: #9a5a24;
+    --vz-pack-wood: #a88a64;
+    --vz-pack-cream: #d6c9a2;
+    --vz-pack-skin: #cda07c;
+    --vz-pack-metal: #7d8a9c;
+    --vz-pack-dark: #1f2733;
+    --vz-pack-glass: #5f7f99;
     color-scheme: dark;
     --vz-bg: #0c0d0f;
     --vz-surface: #141519;
@@ -142,6 +189,21 @@
   }
 
   :root[data-theme="paper"] {
+    --vz-pack-red: #d9776a;
+    --vz-pack-orange: #e08f4f;
+    --vz-pack-yellow: #ebc46a;
+    --vz-pack-green: #8fb873;
+    --vz-pack-teal: #6fb3a3;
+    --vz-pack-blue: #7a9cc2;
+    --vz-pack-purple: #a491c2;
+    --vz-pack-pink: #e3a6b5;
+    --vz-pack-brown: #9a5a26;
+    --vz-pack-wood: #dcbf94;
+    --vz-pack-cream: #f6ead0;
+    --vz-pack-skin: #edc49c;
+    --vz-pack-metal: #c4c0b4;
+    --vz-pack-dark: #4a4238;
+    --vz-pack-glass: #dde8e8;
     color-scheme: light;
     --vz-bg: #faf8f4;
     --vz-surface: #f4f1ea;
@@ -174,6 +236,21 @@
   }
 
   :root[data-theme="sepia"] {
+    --vz-pack-red: #d9776a;
+    --vz-pack-orange: #e08f4f;
+    --vz-pack-yellow: #ebc46a;
+    --vz-pack-green: #8fb873;
+    --vz-pack-teal: #6fb3a3;
+    --vz-pack-blue: #7a9cc2;
+    --vz-pack-purple: #a491c2;
+    --vz-pack-pink: #e3a6b5;
+    --vz-pack-brown: #9a5a26;
+    --vz-pack-wood: #dcbf94;
+    --vz-pack-cream: #f6ead0;
+    --vz-pack-skin: #edc49c;
+    --vz-pack-metal: #c4c0b4;
+    --vz-pack-dark: #4a4238;
+    --vz-pack-glass: #dde8e8;
     color-scheme: light;
     --vz-bg: #faf6ef;
     --vz-surface: #f4ede1;
@@ -208,6 +285,21 @@
   }
 
   :root[data-theme="mono"] {
+    --vz-pack-red: #9a9a9a;
+    --vz-pack-orange: #b0b0b0;
+    --vz-pack-yellow: #d6d6d6;
+    --vz-pack-green: #a8a8a8;
+    --vz-pack-teal: #a0a0a0;
+    --vz-pack-blue: #8f8f8f;
+    --vz-pack-purple: #9c9c9c;
+    --vz-pack-pink: #cfcfcf;
+    --vz-pack-brown: #6b6b6b;
+    --vz-pack-wood: #d0d0d0;
+    --vz-pack-cream: #f2f2f2;
+    --vz-pack-skin: #dcdcdc;
+    --vz-pack-metal: #c8c8c8;
+    --vz-pack-dark: #3d3d3d;
+    --vz-pack-glass: #ececec;
     color-scheme: light;
     --vz-bg: #ffffff;
     --vz-surface: #f7f7f7;
@@ -225,6 +317,21 @@
   }
 
   :root[data-theme="blueprint"] {
+    --vz-pack-red: #d8627a;
+    --vz-pack-orange: #d98a4a;
+    --vz-pack-yellow: #d8b452;
+    --vz-pack-green: #3fae74;
+    --vz-pack-teal: #2aaea4;
+    --vz-pack-blue: #4c8fe0;
+    --vz-pack-purple: #8f7ae0;
+    --vz-pack-pink: #cf8ebf;
+    --vz-pack-brown: #9a6030;
+    --vz-pack-wood: #a48c6c;
+    --vz-pack-cream: #d2cfb2;
+    --vz-pack-skin: #caa284;
+    --vz-pack-metal: #7c93b5;
+    --vz-pack-dark: #0f1d33;
+    --vz-pack-glass: #4f7bb0;
     color-scheme: dark;
     --vz-bg: #0a1628;
     --vz-surface: #10203a;
@@ -260,6 +367,21 @@
 
   @media print {
     html:root, html:root[data-theme] {
+      --vz-pack-red: #f87171;
+      --vz-pack-orange: #fb923c;
+      --vz-pack-yellow: #fcd34d;
+      --vz-pack-green: #4ade80;
+      --vz-pack-teal: #2dd4bf;
+      --vz-pack-blue: #60a5fa;
+      --vz-pack-purple: #a78bfa;
+      --vz-pack-pink: #f9a8d4;
+      --vz-pack-brown: #b45309;
+      --vz-pack-wood: #e7c9a0;
+      --vz-pack-cream: #fef3c7;
+      --vz-pack-skin: #f5c9a0;
+      --vz-pack-metal: #cbd5e1;
+      --vz-pack-dark: #334155;
+      --vz-pack-glass: #e0f2fe;
       color-scheme: light;
       --vz-bg: #ffffff;
       --vz-surface: #f8f8f7;

@@ -12,6 +12,9 @@
        actor u body=editorial hair=short glasses pose=tired prop=phone @25,70 say="Just 5 minutes…" label="You"
        prop door kind=door @76,66 label="Charger shelf"
        u -> door : "Plug in here" (up)
+   Asset props: kind= also takes any VZ.assets reference, drawn standing on the ground and sized by the item's scale:
+     <vz-prop id="tv" kind="pack:everyday/tv" state="on" at="70,66">TV</vz-prop>   (fence: prop tv kind=everyday:tv state=on @70,66)
+     state= picks one of the item's states (on, open, ringing, ...); see every object in portal/assets.html.
    Auto-measures Latin/Unicode speech bubbles (zero text clipping), adapts to all 6 themes, exports standalone SVG. */
 (() => {
   const NS = 'http://www.w3.org/2000/svg';
@@ -76,7 +79,7 @@
       const prm = line.match(/^prop\s+([\w-]+)(.*)$/i);
       if (prm) {
         const a = parseAttrs(prm[2] || '');
-        cur.items.push({ kind: 'prop', id: prm[1], propKind: a.kind || prm[1], x: a.x ?? 50, y: a.y ?? 65, x2: a.x2, y2: a.y2, scale: parseFloat(a.scale) || 1, label: a.label ?? '', tone: a.tone || 'accent', fov: a.fov });
+        cur.items.push({ kind: 'prop', id: prm[1], propKind: a.kind || prm[1], x: a.x ?? 50, y: a.y ?? 65, x2: a.x2, y2: a.y2, scale: parseFloat(a.scale) || 1, label: a.label ?? '', tone: a.tone || 'accent', fov: a.fov, state: a.state });
         continue;
       }
       // Note / callout box: note "Text" @50,20 tone=warn
@@ -120,6 +123,7 @@
             x: isNaN(x) ? 50 : x, y: isNaN(y) ? 65 : y, x2: isNaN(x2) ? undefined : x2, y2: isNaN(y2) ? undefined : y2,
             scale: parseFloat(c.getAttribute('scale')) || 1, label: c.getAttribute('label') ?? c.textContent.trim(),
             tone: c.getAttribute('tone') || 'accent', fov: c.getAttribute('fov') || undefined,
+            state: c.getAttribute('state') || undefined,
           });
         } else if (tag === 'VZ-LINK' || tag === 'VZ-ARROW') {
           links.push({
@@ -289,7 +293,18 @@
     toSVG() { return this.querySelector('svg'); }
 
     async _render() {
-      const { el, drawActor, drawProp, colorOf, softOf } = window.VZ_STAMPS;
+      const { el, drawActor, drawProp, drawAsset, colorOf, softOf } = window.VZ_STAMPS;
+      // Props whose kind is a VZ.assets reference (pack:everyday/tv, everyday:tv, lucide:printer) resolve up front.
+      const assetRefs = new Map();
+      for (const p of this._panels) for (const it of p.items) if (it.kind === 'prop' && String(it.propKind).includes(':')) assetRefs.set(it.propKind, null);
+      if (assetRefs.size && VZ.assets && typeof VZ.assets.resolve === 'function') {
+        await Promise.all([...assetRefs.keys()].map(async ref => {
+          let a = null;
+          try { a = await VZ.assets.resolve(ref); } catch {}
+          if (!a) console.warn(`[vz-scene] asset "${ref}" not found; drawn as a plain box`);
+          assetRefs.set(ref, a);
+        }));
+      }
       const sketch = this._isSketch();
       const layout = this.getAttribute('layout') || (this._panels.length > 1 ? 'strip' : 'stage');
       const cols = parseInt(this.getAttribute('cols'), 10) || Math.min(this._panels.length, 3);
@@ -390,12 +405,16 @@
               anchors.set(it.id, { x: (px(it.x) + px(it.x2)) / 2, y: (py(it.y) + py(it.y2)) / 2, w: 40, h: 16 });
             } else {
               const sc = (isStrip ? 0.68 : 0.8) * (it.scale || 1);
-              const pr = drawProp(it.propKind, { tone: it.tone, fov: it.fov });
+              const asset = assetRefs.get(it.propKind);
+              if (asset && it.state && !(asset.states && asset.states[it.state])) {
+                console.warn(`[vz-scene] ${it.propKind} has no state "${it.state}" (available: ${Object.keys(asset.states || {}).join(', ') || 'none'})`);
+              }
+              const pr = asset ? drawAsset(asset, { state: it.state }) : drawProp(it.propKind, { tone: it.tone, fov: it.fov });
               const wrap = el('g', { transform: `translate(${(cx - 50 * sc).toFixed(1)},${(cy - 50 * sc).toFixed(1)}) scale(${sc.toFixed(2)})` });
               wrap.append(pr);
               pg.append(wrap);
               if (it.label) {
-                const dyLbl = it.propKind === 'camera' ? 28 * sc : 52 * sc;
+                const dyLbl = it.propKind === 'camera' ? 28 * sc : asset ? 60 * sc : 52 * sc;
                 pg.append(el('text', { x: cx, y: Math.min(panelH - 6, cy + dyLbl), 'font-family': font, 'font-size': 11.5, 'font-weight': 580, fill: 'var(--vz-ink2)', 'text-anchor': 'middle' }, it.label));
               }
               anchors.set(it.id, { x: cx, y: cy, w: 72 * sc, h: 66 * sc });

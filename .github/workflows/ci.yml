@@ -38,13 +38,16 @@ jobs:
       - name: The assistant reference (llms.txt, llms/*.txt, llms-full.txt) matches the code
         run: python3 bin/build-llms.py --check
 
+      - name: Built-in object packs are valid and up to date
+        run: python3 bin/build-packs.py --check
+
       - name: Gallery, examples, starters, and portal render every component
         run: bash bin/gallery-check.sh
 
       - name: Headless isolation and DOM linter checks pass
         run: |
           python3 bin/check.py --headless starters/headless-blog.html demos/custom-portfolio.html
-          python3 bin/check.py index.html portal/builder.html demos/incident-postmortem.html demos/product-launch.html starters/blog.html starters/magazine.html starters/tech-doc.html starters/ux-spec.html starters/explainer.html starters/slides.html starters/bento.html
+          python3 bin/check.py index.html portal/builder.html portal/assets.html demos/incident-postmortem.html demos/product-launch.html starters/blog.html starters/magazine.html starters/tech-doc.html starters/ux-spec.html starters/explainer.html starters/slides.html starters/bento.html
 
       - name: GitHub Pages CDN builder and static HTML baker work
         run: |
