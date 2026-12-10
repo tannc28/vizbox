@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Film style vs classic</title>
+<!-- Each scene runs twice: the classic stick look (look: stick, labels: on) and the default film style.
+     ?still freezes every stage on a mid-scene frame, ?theme=dark switches the theme. -->
+<script src="../core.js" defer></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: 22px clamp(12px, 2vw, 32px) 48px; font: 15px/1.55 var(--vz-sans, system-ui, sans-serif); background: var(--vz-bg, #fff); color: var(--vz-ink, #111); }
+  h1 { margin: 0 0 4px; font-size: 1.5rem; }
+  h2 { margin: 26px 0 8px; font-size: 1.08rem; }
+  p.lead { margin: 0 0 10px; color: var(--vz-muted, #666); max-width: 110ch; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .side h3 { margin: 0 0 6px; font-size: .82rem; letter-spacing: .06em; text-transform: uppercase; color: var(--vz-muted, #666); }
+  .side.new h3 { color: var(--vz-accent, #2563eb); }
+  .bar { display: flex; gap: 8px; align-items: center; margin: 6px 0 4px; }
+  button { font: inherit; font-size: 13px; padding: 4px 12px; border-radius: 8px; border: 1px solid var(--vz-line, #ddd); background: var(--vz-surface, #fafafa); color: inherit; cursor: pointer; }
+  footer { margin-top: 28px; font-size: 12.5px; color: var(--vz-muted, #666); max-width: 110ch; }
+  .still vz-motion .vz-dsl-warn { display: none; }
+</style>
+</head>
+<body>
+  <h1>Film style vs classic</h1>
+  <p class="lead">Each row runs the same scene script twice. Left: the classic look (stick figures, name tags). Right: the default film style: Fluent Emoji Flat people bent to the skeleton, Fluent-based objects, painted sets, smooth motion and no name tags.</p>
+  <div class="bar"><button id="theme" type="button">Toggle dark theme</button><span id="status" style="font-size:12.5px;color:var(--vz-muted,#666)"></span></div>
+  <main id="rows"></main>
+  <footer>People and most objects: <a href="https://github.com/microsoft/fluentui-emoji">Microsoft Fluent Emoji</a> (Flat), MIT licence, Copyright (c) Microsoft Corporation (see THIRD_PARTY_LICENSES.md). Items Fluent lacks and the sets are drawn for VizBox in the same style.</footer>
+
+<script>
+'use strict';
+// ---------- Scenes: one script each; the left column adds the classic look ----------
+const SCENES = [
+  { id: 'hanoi', title: 'a) Morning in Hanoi: ride, pho, banh mi, phone', t: 8.9, height: 330, dsl: `
+dur: 17
+width: 700
+label: Minh rides to the pho cart, pays and takes a banh mi; the vendor serves pho and coffee to Lan, her phone rings.
+set hanoi-old-quarter-street
+actor minh at -320 label="Minh" tone=accent
+actor lan at -90 label="Lan" tone=info skin="#f5c9a0"
+actor vendor at 335 label="Vendor" tone=warn face=left hat
+prop bike kind=pack:everyday/motorbike at -255
+prop stool kind=everyday:plastic-stool at -70 z=1
+prop table kind=everyday:low-dining-tray-table at -30 z=1 label="Table"
+prop phone kind=pack:everyday/smartphone at 18,24 z=1 label="Phone"
+prop cart kind=everyday:street-food-cart at 262 label="Pho cart"
+0.0..0.8 : lan sit -> stool
+0.3..1.7 : minh mount bike
+1.6..2.4 : vendor grab -> cart item=everyday:noodle-soup-bowl state=on
+2.4..4.2 : vendor walk -> table
+4.2..5.0 : vendor place -> table state=on
+5.4..7.4 : lan eat -> table
+2.0..5.4 : drive bike -> 70 ease=io
+5.6..6.8 : minh dismount -> 170
+6.8..7.8 : minh grab -> cart item=everyday:banh-mi
+7.9..8.5 : minh toss -> cart item=everyday:banknotes
+7.6..10.7 : state phone ringing
+8.7..10.1 : minh point -> phone "Lan, your phone!"
+9.9..10.7 : lan reach -> phone
+10.0..10.8 : vendor grab -> cart item=everyday:coffee-cup state=on
+10.8..12.4 : vendor walk -> table
+12.4..13.2 : vendor place -> table state=on
+10.7..11.8 : lan say "Hello?" (info)
+11.8..12.8 : minh walk -> lan
+12.8..13.6 : minh place -> lan
+13.8..16.0 : lan eat` },
+  { id: 'talk', title: 'b) A conversation with expressions', t: 5.9, height: 330, dsl: `
+dur: 11
+width: 420
+set home-living-room
+actor lan at -175 label="Lan" skin="#f5c9a0" tone=info
+actor minh at 140 face=left label="Minh" skin="#e8b88a"
+prop sofa kind=everyday:sofa at -60 size=96
+0.0..1.6 : lan sit -> sofa
+1.8..4.2 : lan say -> minh "Shall we go out for pho tonight?"
+4.4..5.0 : face minh thinking
+5.0..7.0 : minh say -> lan "Yes! The place on Bat Dan street." (ok)
+7.2..7.8 : face lan love
+7.6..9.6 : lan laugh
+7.6..9.6 : minh celebrate
+9.8..10.6 : face lan happy` },
+  { id: 'night', title: 'c) A night street in the rain', t: 5.4, height: 330, dsl: `
+dur: 10
+width: 460
+set hanoi-old-quarter-street time=night
+fx rain amount=1.2
+actor lan at -200 label="Lan" skin="#f5c9a0" tone=info
+actor chu at 150 face=left label="Uncle Tu" skin="#e8b88a" hat
+prop lamp kind=everyday:street-lamp at -70 size=118
+prop cart kind=everyday:street-food-cart at 170 size=96
+prop bowl kind=everyday:noodle-soup-bowl at 105,40 size=20 on
+prop stool kind=everyday:plastic-stool at 55
+light lamp on
+fx steam on bowl
+0.0..2.4 : lan run -> 20
+2.4..3.0 : fx sweat on lan
+2.6..4.6 : lan say -> chu "One bowl of pho, please!"
+4.8..6.6 : chu say -> lan "Coming right up, piping hot!" (ok)
+6.6..7.6 : lan sit -> stool
+7.6..8.4 : face lan love` },
+];
+// The classic look: stick figures with name tags (look: stick, labels: on); the right column is the default film style
+const toOld = dsl => dsl.replace(/^(\s*dur:.*)$/m, '$1\nlook: stick\nlabels: on');
+
+async function main() {
+  const qs = new URLSearchParams(location.search);
+  if (qs.get('theme')) document.documentElement.dataset.theme = qs.get('theme');
+  document.getElementById('theme').onclick = () => { const d = document.documentElement; d.dataset.theme = d.dataset.theme === 'dark' ? 'light' : 'dark'; };
+  const status = document.getElementById('status');
+  const still = qs.has('still');
+  if (still) document.body.classList.add('still');
+  const host = document.getElementById('rows');
+  for (const s of SCENES) {
+    const sec = document.createElement('section');
+    sec.innerHTML = `<h2>${s.title}</h2><div class="pair"><div class="side cur"><h3>Classic</h3></div><div class="side new"><h3>Film style</h3></div></div>`;
+    for (const [cls, dsl] of [['cur', toOld(s.dsl)], ['new', s.dsl]]) {
+      const el = document.createElement('vz-motion');
+      el.setAttribute('height', String(s.height));
+      el.setAttribute('play', still ? 'none' : 'loop');
+      if (still) el.setAttribute('t', String(qs.get('t') || s.t));
+      el.id = `${s.id}-${cls}`;
+      const sc = document.createElement('script'); sc.type = 'text/plain'; sc.textContent = dsl;
+      el.append(sc);
+      sec.querySelector(`.side.${cls}`).append(el);
+    }
+    host.append(sec);
+  }
+  if (typeof VZ.scan === 'function') VZ.scan(host);
+  await customElements.whenDefined('vz-motion');
+  status.textContent = 'ready';
+  document.documentElement.dataset.ready = '1';
+}
+document.addEventListener('DOMContentLoaded', () => main().catch(err => { console.error(err); document.getElementById('status').textContent = 'error: ' + err.message; }));
+</script>
+</body>
+</html>
