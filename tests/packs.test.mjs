@@ -65,6 +65,47 @@ for (const [name, item, pattern] of [
   });
 }
 
+const RIG = { seat: [23, 31], passenger: [14, 31], grip: [44, 23], feet: [36, 48], pedal: true, occlude: 36, wheels: [[14, 54, 8], [50, 54, 8]] };
+test('build-packs: a valid rig builds and is kept in the built item', () => {
+  const { dir, res, run } = buildPacks([good({ id: 'bike', rig: RIG }), good({ id: 'stool', rig: { seat: [32, 30] } })]);
+  assert.equal(res.status, 0, res.stdout + res.stderr);
+  const pack = JSON.parse(fs.readFileSync(path.join(dir, 'everyday.json'), 'utf8'));
+  assert.deepEqual(pack.items.find(i => i.id === 'bike').rig, RIG);
+  assert.deepEqual(pack.items.find(i => i.id === 'stool').rig, { seat: [32, 30] });
+  assert.equal(run(['--check']).status, 0);
+});
+
+for (const [name, rig, pattern] of [
+  ['an unknown rig key', { seat: [1, 2], saddle: [3, 4] }, /unknown rig key\(s\) saddle/],
+  ['a rig point out of 0..64', { seat: [70, 31] }, /rig seat must be \[x, y\] with numbers in 0\.\.64/],
+  ['a rig point that is not a pair', { seat: [10] }, /rig seat must be \[x, y\]/],
+  ['a grip without a seat', { grip: [44, 23] }, /needs a seat \[x, y\]/],
+  ['pedal without feet', { seat: [24, 30], pedal: true }, /rig pedal needs feet/],
+  ['a bad occlude', { seat: [24, 30], occlude: 'yes' }, /rig occlude must be true or a cut height/],
+  ['bad wheels', { seat: [24, 30], wheels: [[10, 50]] }, /rig wheels must be a list of 1\.\.4 \[x, y, r\]/],
+  ['an empty rig', {}, /rig must be a non-empty object/],
+]) {
+  test(`build-packs: ${name} is a per-item error`, () => {
+    const { dir, res } = buildPacks([good({ rig })]);
+    assert.equal(res.status, 1, res.stdout);
+    assert.match(res.stdout, /FAIL .*a\.json item #1 "rice-cooker"/);
+    assert.match(res.stdout, pattern);
+    assert.equal(fs.existsSync(path.join(dir, 'everyday.json')), false);
+  });
+}
+
+test('the built-in everyday pack rigs every vehicle and seat it should', () => {
+  const pack = JSON.parse(read('assets/packs/everyday.json'));
+  const rig = id => (pack.items.find(i => i.id === id) || {}).rig;
+  for (const id of ['motorbike', 'delivery-motorbike', 'electric-scooter', 'bicycle', 'cyclo', 'car', 'taxi', 'bus']) {
+    assert.ok(rig(id) && rig(id).seat && rig(id).grip && rig(id).feet, `${id} has seat, grip and feet`);
+  }
+  assert.ok(rig('bicycle').pedal && rig('cyclo').pedal, 'pedal vehicles');
+  assert.ok(rig('cyclo').passenger && rig('motorbike').passenger, 'second seats');
+  for (const id of ['car', 'taxi', 'bus']) assert.ok(rig(id).occlude, `${id} hides its driver below the window`);
+  for (const id of ['plastic-stool', 'chair', 'office-chair', 'sofa', 'bed', 'hammock']) assert.ok(rig(id) && rig(id).seat, `${id} has a seat`);
+});
+
 test('build-packs: duplicate ids across fragments and half-written fragments are errors; --keep-going writes the rest', () => {
   const { dir, res, run } = buildPacks([good()], [], {
     'b.json': JSON.stringify({ group: 'b', items: [good({ label: 'Again' })] }),
@@ -140,6 +181,16 @@ test('list("pack:") includes built-in packs with tags, scale, anchor and state n
   assert.equal(plain(await assets.list('pack:everyday')).length, 2);
 });
 
+test('rigs pass through VZ.assets resolve and list, cleaned of unknown keys and bad points', async () => {
+  const stool = { id: 'stool', label: 'Stool', category: 'home', tags: ['stool'], scale: 0.4, anchor: 'bottom', svg: box(BODY), rig: { seat: [32, 30], bogus: [1, 1], grip: [99, 1] } };
+  const { assets } = bootAssets({ pack: { ...PACK, items: [...PACK.items, stool] } });
+  const a = await assets.resolve('pack:everyday/stool');
+  assert.deepEqual(plain(a.rig), { seat: [32, 30] });
+  const row = plain(await assets.list('pack:everyday')).find(r => r.ref === 'pack:everyday/stool');
+  assert.deepEqual(row.rig, { seat: [32, 30] });
+  assert.equal((await assets.resolve('pack:everyday/tv')).rig, undefined);
+});
+
 test('everyday:<id> is an alias of pack:everyday/<id>', async () => {
   const { assets } = bootAssets();
   assert.equal(assets.parse('everyday:tv').prefix, 'everyday');
@@ -195,8 +246,11 @@ function loadMotion(assetsApi) {
   vm.runInNewContext(read('tools/illustrate/motion.js'), ctx);
   return VZ;
 }
+const MOTO_RIG = { seat: [26, 31], grip: [44, 23], feet: [36, 48], passenger: [16, 31] };
 const fakeAssets = {
   resolve: async ref => ({
+    'pack:everyday/motorbike': { kind: 'svg', svg: box(BODY), scale: 1.1, anchor: 'bottom', rig: MOTO_RIG, states: { moving: box(BODY) } },
+    'pack:everyday/stool': { kind: 'svg', svg: box(BODY), scale: 0.4, anchor: 'bottom', rig: { seat: [32, 30] } },
     'pack:everyday/smartphone': { kind: 'svg', svg: box(BODY), scale: 0.3, anchor: 'bottom', states: { ringing: box(BODY), off: box(BODY) } },
     'pack:everyday/tv': { kind: 'svg', svg: box(BODY), scale: 0.7, anchor: 'bottom', states: { on: box(BODY) } },
     'lucide:printer': { kind: 'svg', svg: box(BODY, '0 0 24 24'), anchor: 'center' },
@@ -269,4 +323,34 @@ test('motion: asset props draw headlessly through a timeline (placeholder first,
   assert.ok(drawn.includes('pack:everyday/smartphone|ringing'), drawn.join(','));
   assert.ok(drawn.includes('pack:everyday/smartphone|'), drawn.join(','));
   assert.ok(calls.drawImage > 0);
+});
+
+test('motion: riding an asset maps its 64x64 rig onto the drawn item; a missing rig is a warning', async () => {
+  const VZ = loadMotion(fakeAssets);
+  const src = `
+    dur: 6
+    actor lan at -160
+    actor chi at 200
+    prop bike kind=everyday:motorbike at -60
+    prop phone kind=pack:everyday/smartphone at 120
+    prop stool kind=everyday:stool at 160
+    0..1 : lan mount bike
+    1..3 : drive bike -> 80
+    0..1 : chi mount phone
+    4..5 : chi dismount
+    4..5 : lan sit -> stool
+  `;
+  const warnings = plain(await VZ.checkMotionAssets(src)).map(w => w.message);
+  assert.ok(warnings.some(m => /line 10: .*pack:everyday\/smartphone has no "rig" \(seat, grip, feet\): chi sits on its top centre/.test(m)), warnings.join('\n'));
+  assert.ok(!warnings.some(m => /motorbike/.test(m)), 'a rigged item gives no warning');
+  const def = VZ.compileMotionDSL(src);
+  const side = 1.1 * (116 + 7.8) * 0.88 * 64 / 56; // the drawn box of a scale 1.1 item
+  for (const T of [1, 1.5, 2, 2.5, 3]) {
+    const st = def.stateAt(T), v = st.props.bike, hip = st.actors.lan.hip;
+    const want = [v.x + (MOTO_RIG.seat[0] / 64 - 0.5) * side, side * (60 - MOTO_RIG.seat[1]) / 64];
+    assert.ok(Math.hypot(hip[0] - want[0], hip[1] - want[1]) < 1e-6, `hip on the motorbike seat at ${T}: ${hip} vs ${want}`);
+    assert.equal(st.actors.lan.mounted, 'bike');
+  }
+  assert.equal(def.stateAt(2).props.bike.state.moving, true);
+  assert.equal(def.stateAt(1).actors.chi.mounted, 'phone', 'no rig: still sits, on the top centre');
 });

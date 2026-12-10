@@ -180,6 +180,12 @@
    ],
    "scale": 1.1,
    "anchor": "bottom",
+   "rig": {
+    "touch": [
+     20,
+     40
+    ]
+   },
    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><g stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"10\" y=\"4\" width=\"44\" height=\"56\" rx=\"3\" fill=\"var(--vz-pack-metal, #cbd5e1)\"/><rect x=\"15\" y=\"9\" width=\"34\" height=\"18\" rx=\"1.5\" fill=\"var(--vz-pack-dark, #334155)\" stroke-width=\"1.5\"/><rect x=\"15\" y=\"32\" width=\"16\" height=\"14\" rx=\"2\" fill=\"var(--vz-pack-dark, #334155)\" stroke-width=\"1.5\"/><rect x=\"36\" y=\"32\" width=\"13\" height=\"5\" rx=\"1.5\" fill=\"var(--vz-pack-dark, #334155)\" stroke-width=\"1.5\"/><circle cx=\"42.5\" cy=\"43\" r=\"2.2\" fill=\"var(--vz-pack-metal, #cbd5e1)\" stroke-width=\"1.5\"/><rect x=\"16\" y=\"50\" width=\"32\" height=\"6\" rx=\"2\" fill=\"var(--vz-pack-dark, #334155)\" stroke-width=\"1.5\"/><circle cx=\"20\" cy=\"36\" r=\"1\" fill=\"var(--vz-surface)\" stroke=\"none\"/><circle cx=\"20\" cy=\"40\" r=\"1\" fill=\"var(--vz-surface)\" stroke=\"none\"/><circle cx=\"20\" cy=\"44\" r=\"1\" fill=\"var(--vz-surface)\" stroke=\"none\"/><circle cx=\"24\" cy=\"36\" r=\"1\" fill=\"var(--vz-surface)\" stroke=\"none\"/><circle cx=\"24\" cy=\"40\" r=\"1\" fill=\"var(--vz-surface)\" stroke=\"none\"/><circle cx=\"24\" cy=\"44\" r=\"1\" fill=\"var(--vz-surface)\" stroke=\"none\"/><circle cx=\"28\" cy=\"36\" r=\"1\" fill=\"var(--vz-surface)\" stroke=\"none\"/><circle cx=\"28\" cy=\"40\" r=\"1\" fill=\"var(--vz-surface)\" stroke=\"none\"/><circle cx=\"28\" cy=\"44\" r=\"1\" fill=\"var(--vz-surface)\" stroke=\"none\"/></g></svg>",
    "states": {
     "on": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><g stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"10\" y=\"4\" width=\"44\" height=\"56\" rx=\"3\" fill=\"var(--vz-pack-metal, #cbd5e1)\"/><rect x=\"15\" y=\"9\" width=\"34\" height=\"18\" rx=\"1.5\" fill=\"var(--vz-pack-blue, #60a5fa)\" stroke-width=\"1.5\"/><rect x=\"15\" y=\"32\" width=\"16\" height=\"14\" rx=\"2\" fill=\"var(--vz-pack-dark, #334155)\" stroke-width=\"1.5\"/><rect x=\"36\" y=\"32\" width=\"13\" height=\"5\" rx=\"1.5\" fill=\"var(--vz-pack-dark, #334155)\" stroke-width=\"1.5\"/><circle cx=\"42.5\" cy=\"43\" r=\"2.2\" fill=\"var(--vz-pack-green, #4ade80)\" stroke-width=\"1.5\"/><rect x=\"16\" y=\"50\" width=\"32\" height=\"6\" rx=\"2\" fill=\"var(--vz-pack-dark, #334155)\" stroke-width=\"1.5\"/><circle cx=\"20\" cy=\"36\" r=\"1\" fill=\"var(--vz-surface)\" stroke=\"none\"/><circle cx=\"20\" cy=\"40\" r=\"1\" fill=\"var(--vz-surface)\" stroke=\"none\"/><circle cx=\"20\" cy=\"44\" r=\"1\" fill=\"var(--vz-surface)\" stroke=\"none\"/><circle cx=\"24\" cy=\"36\" r=\"1\" fill=\"var(--vz-surface)\" stroke=\"none\"/><circle cx=\"24\" cy=\"40\" r=\"1\" fill=\"var(--vz-surface)\" stroke=\"none\"/><circle cx=\"24\" cy=\"44\" r=\"1\" fill=\"var(--vz-surface)\" stroke=\"none\"/><circle cx=\"28\" cy=\"36\" r=\"1\" fill=\"var(--vz-surface)\" stroke=\"none\"/><circle cx=\"28\" cy=\"40\" r=\"1\" fill=\"var(--vz-surface)\" stroke=\"none\"/><circle cx=\"28\" cy=\"44\" r=\"1\" fill=\"var(--vz-surface)\" stroke=\"none\"/><rect x=\"19\" y=\"13\" width=\"12\" height=\"8\" rx=\"1\" fill=\"var(--vz-pack-cream, #fef3c7)\" stroke-width=\"1.5\"/><line x1=\"35\" y1=\"15\" x2=\"45\" y2=\"15\" fill=\"none\" stroke=\"var(--vz-pack-cream, #fef3c7)\" stroke-width=\"2\"/><line x1=\"35\" y1=\"20\" x2=\"43\" y2=\"20\" fill=\"none\" stroke=\"var(--vz-pack-cream, #fef3c7)\" stroke-width=\"2\"/><line x1=\"20\" y1=\"53\" x2=\"44\" y2=\"53\" fill=\"none\" stroke=\"var(--vz-pack-green, #4ade80)\" stroke-width=\"1.5\"/></g></svg>"
@@ -337,6 +343,16 @@
    ],
    "scale": 0.8,
    "anchor": "bottom",
+   "rig": {
+    "seat": [
+     24,
+     33
+    ],
+    "feet": [
+     44,
+     58
+    ]
+   },
    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><g stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"26\" y=\"38\" width=\"6\" height=\"12\" fill=\"var(--vz-pack-metal, #cbd5e1)\"/><path d=\"M12 55 L29 50 L50 55\" fill=\"none\" stroke-width=\"3\"/><circle cx=\"12\" cy=\"56\" r=\"4\" fill=\"var(--vz-pack-dark, #334155)\" stroke-width=\"2\"/><circle cx=\"50\" cy=\"56\" r=\"4\" fill=\"var(--vz-pack-dark, #334155)\" stroke-width=\"2\"/><circle cx=\"30\" cy=\"57\" r=\"3\" fill=\"var(--vz-pack-dark, #334155)\" stroke-width=\"2\"/><rect x=\"12\" y=\"6\" width=\"8\" height=\"28\" rx=\"4\" fill=\"var(--vz-pack-dark, #334155)\"/><rect x=\"12\" y=\"32\" width=\"34\" height=\"7\" rx=\"3.5\" fill=\"var(--vz-pack-dark, #334155)\"/><path d=\"M32 32 V25 H44\" fill=\"none\" stroke-width=\"3\"/></g></svg>"
   },
   {
@@ -492,6 +508,20 @@
    ],
    "scale": 0.75,
    "anchor": "bottom",
+   "rig": {
+    "seat": [
+     14,
+     40
+    ],
+    "feet": [
+     26,
+     59
+    ],
+    "touch": [
+     45,
+     26
+    ]
+   },
    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><g stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"52\" y=\"28\" width=\"5\" height=\"32\" rx=\"1.5\" fill=\"var(--vz-pack-dark, #334155)\"/><line x1=\"54\" y1=\"48\" x2=\"26\" y2=\"48\" fill=\"none\" stroke-width=\"2.5\"/><rect x=\"7\" y=\"43\" width=\"4\" height=\"17\" rx=\"1.5\" fill=\"var(--vz-pack-dark, #334155)\"/><rect x=\"27\" y=\"43\" width=\"4\" height=\"17\" rx=\"1.5\" fill=\"var(--vz-pack-dark, #334155)\"/><rect x=\"4\" y=\"14\" width=\"6\" height=\"28\" rx=\"2\" fill=\"var(--vz-pack-wood, #e7c9a0)\"/><rect x=\"6\" y=\"38\" width=\"26\" height=\"6\" rx=\"2\" fill=\"var(--vz-pack-wood, #e7c9a0)\"/><polygon points=\"24,24 60,19 60,27 24,31\" fill=\"var(--vz-pack-wood, #e7c9a0)\" stroke-width=\"2.5\"/></g></svg>"
   },
   {

@@ -158,6 +158,8 @@ export interface VZAsset {
   tags?: string[];
   /** Size next to a stick figure of height 1.0, 0.3..2.5 (pack items). */
   scale?: number;
+  /** Where a person sits, holds, rests the feet or touches it (pack items people use). */
+  rig?: VZMotionRig;
 }
 
 export interface VZAssetItem {
@@ -170,6 +172,7 @@ export interface VZAssetItem {
   anchor?: 'bottom' | 'center';
   /** State names the item defines (e.g. ["on", "open"]). */
   states?: string[];
+  rig?: VZMotionRig;
   /** Pack name for pack:<name>/<id> items. */
   source?: string;
 }
@@ -188,6 +191,8 @@ export interface VZAssetPackItem {
   anchor?: 'bottom' | 'center';
   /** State name -> full alternative <svg> with the same viewBox. */
   states?: Record<string, string>;
+  /** Seat, grip, feet, ... in the item's 64x64 box (see assets/packs/STYLE.md "Rigs"). */
+  rig?: VZMotionRig;
 }
 
 export interface VZAssetPack {
@@ -252,6 +257,49 @@ export interface VZMotionPropContext {
   drawIcon(ref: string, x: number, y: number, size: number): void;
 }
 
+/** Where a person uses a prop. Pack items: the item's 64x64 box. registerMotionProp: the prop's drawing coordinates. */
+export interface VZMotionRig {
+  /** Hip point of the rider or sitter. */
+  seat?: [number, number];
+  /** Second seat (cyclo front seat, motorbike pillion). */
+  passenger?: [number, number];
+  /** Where the hands hold on (handlebar, steering wheel). */
+  grip?: [number, number];
+  /** Footrest, or the crank centre when pedal is true. */
+  feet?: [number, number];
+  /** Where point / reach / grab / place / type aim (keypad, counter). */
+  touch?: [number, number];
+  /** The feet circle the feet point as the prop moves. */
+  pedal?: true;
+  /** The body hides the rider below the window: true = cut at the grip, or the cut height y. */
+  occlude?: true | number;
+  /** Wheels [x, y, r] whose spokes spin while the prop moves. */
+  wheels?: Array<[number, number, number]>;
+}
+
+export interface VZMotionActorState {
+  x: number;
+  y: number;
+  z: number;
+  sx: number;
+  carry: string;
+  seated: boolean;
+  scale: number;
+  opacity: number;
+  bubble: string;
+  /** Prop id the actor rides or sits on ('' when on foot or still getting on). */
+  mounted: string;
+  passenger: boolean;
+  /** Joint points as [x, elevation] in the lane frame. */
+  hip: [number, number];
+  shoulder: [number, number];
+  hand: [number, number];
+  handB: [number, number];
+  head: [number, number];
+  /** Where the current aimed gesture sends the hand, or null. */
+  aim: [number, number] | null;
+}
+
 export interface VZMotionActionDef {
   pose?: Record<string, unknown> | ((k: number, ctx: Record<string, unknown>) => Record<string, unknown>);
   draw?(g: CanvasRenderingContext2D, ctx: Record<string, unknown>, k: number): void;
@@ -276,8 +324,8 @@ export interface VZMotionScene {
 }
 
 export interface VZMotionStateAt {
-  props: Record<string, { x: number; y: number; z: number; scale: number; opacity: number; rot: number; state: Record<string, unknown> }>;
-  actors: Record<string, Record<string, unknown>>;
+  props: Record<string, { x: number; y: number; z: number; scale: number; opacity: number; rot: number; face: number; odo: number; state: Record<string, unknown> }>;
+  actors: Record<string, VZMotionActorState>;
   camera: { zoom: number; x: number; y: number };
 }
 
@@ -376,7 +424,7 @@ export interface VZRuntime {
   /** Calls made before an engine loads are queued here and replayed by the engine. */
   __pending?: Record<string, unknown[][]>;
   registerMotion(name: string, def: { dur?: number; width?: number; label?: string; draw: (ctx: CanvasRenderingContext2D, state: Record<string, unknown>, rig: Record<string, unknown>) => void; camera?: (state: Record<string, unknown>) => unknown }): VZRuntime;
-  registerMotionProp(kind: string, draw: (g: CanvasRenderingContext2D, ctx: VZMotionPropContext) => { top?: number } | void): VZRuntime;
+  registerMotionProp(kind: string, draw: (g: CanvasRenderingContext2D, ctx: VZMotionPropContext) => { top?: number } | void, opts?: { rig?: VZMotionRig }): VZRuntime;
   registerMotionAction(name: string, def: VZMotionActionDef | ((g: CanvasRenderingContext2D, ctx: Record<string, unknown>, k: number) => void)): VZRuntime;
   parseMotionDSL?(text: string): VZMotionScene;
   /** Async checks of asset props (kind=pack:everyday/<id>): missing refs and state names the item does not define. */

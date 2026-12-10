@@ -22,7 +22,9 @@ Ref syntax (resolve(ref) -> Promise<Asset|null>, never rejects):
   <prefix>:<id>                    any prefix added with VZ.assets.register()
 
 Asset = { ref, kind:'svg'|'url'|'emoji', svg?, url?, emoji?, label?, license?, anchor?:'bottom'|'center', states?:{name:svg},
-          category?, tags?:string[], scale?:number }
+          category?, tags?:string[], scale?:number, rig?:Rig }
+  Rig = { seat?, passenger?, grip?, feet?, touch?: [x, y], pedal?: true, occlude?: true|y, wheels?: [[x, y, r]] }
+    in the item's 64x64 box: where a person sits, holds, rests the feet or touches it (vz-motion ride / sit / grab).
   svg is always a full <svg xmlns viewBox …> string, sanitized, using currentColor or var(--vz-*) where possible.
   scale (0.1..2.5) is the size an engine should use next to a stick figure of height 1.0 (pack items only).
 
@@ -37,7 +39,7 @@ Built-in packs: "everyday" (about a hundred everyday objects of Vietnamese and w
 API:
   VZ.assets.register(prefix, resolver(id) -> Promise<Asset|null>, { label, license, list?: () => Item[] })
   VZ.assets.resolve(ref)                 cached by ref (misses are not cached)
-  VZ.assets.list(prefix?)                -> Promise<[{ ref, label, category, license, tags?, scale?, anchor?, states? }]>
+  VZ.assets.list(prefix?)                -> Promise<[{ ref, label, category, license, tags?, scale?, anchor?, states?, rig? }]>
                                          ("pack:" lists built-in and loaded packs, "pack:name" filters one pack)
   VZ.assets.toImage(ref, { color, size, state }) -> Promise<HTMLImageElement|null>  (for canvas; currentColor and
                                          var(--x, fallback) are replaced by real colors: the page token when defined,
@@ -245,7 +247,7 @@ Header lines: dur: <sec 1.5..30> | width: <world units 260..900> | label: <acces
 Actors: actor <id> at x[,y] [label="..."] [tone=accent|ok|warn|bad|info|muted|idea] [color="#hex"] [size=0.8..1.4]
   [z=0..2] [face=left] [hat] [bot]. y = elevation above the floor (an elevated actor stands on a plank).
 Props: prop <id> kind=<kind> at x[,y] [label="..."] [tone=...] [color="#hex"] [icon="..."] [src="..."] [w=..] [h=..]
-  [z=0..2] [hot|open|lit|busy|count=3|item="x" ... initial state]. y > 0 puts the prop on a pedestal.
+  [z=0..2] [face=left] [hot|open|lit|busy|count=3|item="x" ... initial state]. y > 0 puts the prop on a pedestal.
   Composable kinds: box | tall | wide | cylinder | screen | panel | platform | image (src=).
   Classic kinds: db | shelf | server | queue | gate | door | lever | desk. Unknown kinds draw a box and warn.
   icon= / src= accept "emoji:🚀", "svg:<path d='...'/>" (24x24 stroke icon), an image URL or data: URI,
@@ -264,17 +266,36 @@ Beats: <start>..<end> : <who> <verb> [-> target] [key=value ...] ["text"] [(tone
   target = prop id | actor id | x | x,y. Beats whose time ranges overlap run in parallel, so grouping is just
   giving several beats the same range.
   walk -> target        walk there (x,y or a platform prop climbs to that elevation)
-  grab ["item"]         reach and pick up an item card (it grows with its text)
-  place [-> target]     put the carried item into that prop (filled state) or hand it to that actor;
-                        with no target, the nearest prop
-  toss -> target "msg"  throw a paper plane at the target, the text pops up there
-  point -> target       point with an arrow at the target
-  type | say "..." | think | shrug | celebrate | cheer | wave | sit | stand
+  grab [-> target] ["item"]  reach and pick up an item card (it grows with its text)
+  place [-> target]     put the carried item into that prop (filled state) or hand it to that actor (who reaches
+                        out for it); with no target, the nearest prop
+  toss -> target "msg"  throw a paper plane from the hand at the target, the text pops up there
+  point -> target ["text"]   aim the arm and an arrow at the target; the text sits next to the target
+  reach -> target       hold a hand on the target;  eat [-> target]  spoonfuls between the target and the mouth
+  type [-> target] | say "..." | think | shrug | celebrate | cheer | wave | sit [-> prop] | stand
+  Aimed gestures (point, reach, grab, place, toss, type, eat) send the hand through the arm IK to the target's real
+  point and height: a prop's rig "touch" point, else its centre (point, toss) or the near side of its top (the
+  others; a prop taller than the actor is touched on its near face at chest height); an actor's chest (point) or
+  hand (place, grab, reach); x,y as given. The actor turns to the target, the head tilts toward it, a low target
+  makes the body lean and squat, and reach/grab/place/type/eat take a short step closer (at most 80 units) first.
+Riding and sitting (props whose pack item or registerMotionProp carries a "rig": seat, grip, feet, passenger, pedal,
+  occlude, wheels, touch; see assets/packs/STYLE.md):
+  <actor> mount <prop> [as passenger]   (or: ride <actor> -> <prop>, <actor> ride -> <prop>) walk to the seat and
+                        swing a leg over it; from then on the hip, hands and feet are pinned to the rig's seat, grip
+                        and feet in world space, so the rider follows every drive / tween / camera move of the prop
+  <actor> dismount [-> x | target]      swing off, then walk there (stand also gets off a seat)
+  <actor> sit -> <prop> sit down on its seat rig (feet on its feet point when it has one), stand to get up
+  drive <prop> -> x | target [ease=..]  (or: <prop> drive -> x, or <rider> drive -> x) move the prop with its riders:
+                        it turns to the travel direction, takes its "moving" state if the item has one, spins the
+                        rig's wheels, pedals turn with the distance, riders lean back speeding up and forward braking.
+                        A tween of x on a prop someone rides does the same.
+  occlude (car, taxi, bus): the body hides the rider below the window. A prop without a rig still works (the rider
+  sits on its top centre) and the warning panel names the missing rig.
   state <prop> key=value ... ["caption"]   (or: <prop> state ...) set prop state inside the range:
                         hot, busy, open, lit, off, count=N, filled, item="x", active=N (db), pull=0..1 (lever),
                         plus any custom key for registered props; add keep to hold it after the range ends
   tween <id> x=.. y=.. scale=.. opacity=.. rot=.. z=.. [ease=soft|io|back|lin]   animate a prop or actor
-                        (actors: x, y, scale, opacity, z)
+                        (actors: x, y, scale, opacity, z; a riding actor follows its prop instead)
   camera zoom=1.5 x=.. y=.. [ease=...]   pan and zoom the whole world: (x, y) is the world point kept at the
                         floor centre, so y > 0 follows something elevated (holds after the range)
 Depth: z=0 is the front lane; z=1 and z=2 sit further back, drawn first, smaller and faded.
@@ -288,17 +309,22 @@ Element methods: el.seek(sec), el.play(), el.pause(), el.replay(), el.duration, 
 In Markdown: ```motion [preset] [play=view|loop|click|hover|idle|none] [height=230] [t=2.5].
 JS API:
   VZ.registerMotion(name, { dur, width, label, draw(g, S, R), camera?(S) })   whole custom scene
-  VZ.registerMotionProp(kind, (g, ctx) => { ... return { top } })            new prop kind (checked first)
+  VZ.registerMotionProp(kind, (g, ctx) => { ... return { top } }, { rig? })   new prop kind (checked first)
     ctx = { R: VZ.motionRig, pal, bg, fg, tone, state, T, t, w, h, kind, x, icon, src, attrs, drawIcon(ref, x, y, size) }
     draw with the floor at y=0 and the prop centred on x=0; return { top } (height) for bubbles and overlays.
+    rig = { seat: [x, y], grip, feet, passenger, touch, pedal, occlude, wheels: [[x, y, r]] } in those same drawing
+    coordinates (up is negative y) makes the kind rideable / sittable.
   VZ.registerMotionAction(name, { pose?, draw?(g, ctx, k), bubble? })        new verb for actors
     pose = a partial pose object (mixed in and out over the beat) or (k, ctx) => pose; draw runs after the figure
     with ctx = { R, pal, T, t, k, arc, text, tone, args, target, actor: { id, x, y, sx, size }, J (joints) }.
-  VZ.checkMotionAssets(textOrSpec) -> Promise<warnings>   the async asset checks (missing refs, unknown states)
+  VZ.checkMotionAssets(textOrSpec) -> Promise<warnings>   the async asset checks (missing refs, unknown states,
+    riding or sitting on an item without a rig)
   VZ.parseMotionDSL(text) -> { dur, width, actors, props, beats, warnings }; VZ.compileMotionDSL(text) -> scene def
-    with def.stateAt(sec) -> { props: { id: { x, y, z, scale, opacity, rot, state } }, actors: { id: { x, y, carry, ... } }, camera }.
+    with def.stateAt(sec) -> { props: { id: { x, y, z, scale, opacity, rot, face, odo, state } }, actors: { id: { x, y,
+    sx, carry, seated, mounted, passenger, hip, shoulder, hand, handB, head, aim, ... } }, camera }; points are [x, elevation].
   VZ.motionRig: drawing kit + poses (POSES.REST, CHIN, POINT, REACH, CARRY, CELEBRATE, SHRUG, TYPE_A, TYPE_B, SIT, WAVE),
-    P(), mix(), fig(), bubble(), drawProp(), drawIcon(), toneColors(), EASES, SHAPES.
+    P(), mix(), fig() (opt.layer 'far' | 'near' splits a figure around a vehicle), ik(), reach(), bubble(), drawProp(),
+    drawIcon(), toneColors(), EASES, SHAPES.
 ```
 
 ## vz-scene

@@ -165,7 +165,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       items.push({
         ref: r.ref, source: source === 'everyday' && pack !== 'everyday' ? 'everyday' : source, id: idOf(source, r.ref),
         label: r.label || idOf(source, r.ref), category: r.category || source, license: r.license || '',
-        tags: (r.tags || []).map(t => String(t).toLowerCase()), states: r.states || [], scale: r.scale, anchor: r.anchor, pack, markup: {},
+        tags: (r.tags || []).map(t => String(t).toLowerCase()), states: r.states || [], scale: r.scale, anchor: r.anchor, rig: r.rig || null, pack, markup: {},
       });
     }
   };
@@ -324,6 +324,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     const lucide = it.source === 'lucide';
     const motion = [`actor me at -120 label="You"`, `prop ${id} kind=${it.ref} at 40 label="${label}"${lucide ? ' size=40' : ''}`];
     if (st) motion.push(`1.0..3.0 : state ${id} ${st}`);
+    // Items with a rig can be ridden or sat on: a ready choreography that uses it
+    if (it.rig && it.rig.seat && (it.rig.grip || it.rig.pedal)) motion.push(`0.2..1.6 : me mount ${id}`, `2.0..4.5 : drive ${id} -> 200 ease=io`, `4.8..5.8 : me dismount`);
+    else if (it.rig && it.rig.seat) motion.push(`0.2..1.4 : me sit -> ${id}`, `3.0..3.8 : me stand`);
+    else if (it.rig && it.rig.touch) motion.push(`0.2..1.4 : me reach -> ${id}`);
     const iso = `node ${id} [custom] "${label}" at 0,0 icon="${it.ref}"`;
     const scene = `<vz-prop id="${id}" kind="${it.ref}"${st ? ` state="${st}"` : ''} at="50,66">${esc(label)}</vz-prop>`;
     return [['vz-motion (DSL lines)', motion.join('\n')], ['vz-iso (node line)', iso], ['vz-scene (HTML child)', scene], ['JavaScript', `await VZ.assets.toImage('${it.ref}', { size: 128${st ? `, state: '${st}'` : ''} })`]];
@@ -338,6 +342,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       ['Category', it.category],
       it.scale ? ['Scale', `${it.scale} (next to a stick figure of 1.0)`] : null,
       it.anchor ? ['Anchor', it.anchor] : null,
+      it.rig ? ['Rig', Object.keys(it.rig).join(', ') + ' (ride, sit, reach)'] : null,
       ['License', it.license || 'see THIRD_PARTY_LICENSES.md'],
     ].filter(Boolean);
     side.innerHTML = `

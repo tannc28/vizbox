@@ -50,6 +50,34 @@ Items that have an obvious second look carry `"states"`: a map from a short lowe
 alternative `<svg>` with the same viewBox. Common names: `on`, `off` (when the default is on), `open`,
 `ringing`, `full`, `empty`, `moving`, `broken`, `lit`. The default (`svg`) is the resting look.
 
+## Rigs
+
+Items people use (vehicles, seats, machines) carry an optional `"rig"`: the points where a person touches the
+object, in the item's own 64x64 coordinates (x right, y down, the same box as the SVG). `vz-motion` pins a rider's or
+sitter's hip, hands and feet to these points (`lan mount bike`, `lan sit -> stool`, `drive bike -> 200`) and aims
+gestures at `touch`. Draw the item facing **right** (front at the right); the engine mirrors the rig when it turns.
+
+| Key | Value | Meaning |
+|---|---|---|
+| `seat` | `[x, y]` | Hip point of the rider or sitter: on top of the saddle or cushion, slightly behind its middle |
+| `passenger` | `[x, y]` | A second seat (cyclo front seat, motorbike pillion); passengers rest their hands on their lap |
+| `grip` | `[x, y]` | Where the hands hold on: handlebar end, steering wheel |
+| `feet` | `[x, y]` | Footrest or floor point; with `pedal`, the crank centre |
+| `pedal` | `true` | The feet circle the `feet` point as the item moves (bicycle, cyclo) |
+| `occlude` | `true` or `y` | The body is drawn in front of the rider below the window: cut at `y` (the bottom of the window), or at the grip with `true` (car, taxi, bus) |
+| `wheels` | `[[x, y, r], ...]` | Up to 4 wheel centres and tyre radii; their spokes spin while the item moves |
+| `touch` | `[x, y]` | Where point / reach / grab / place / type aim (a keypad, a desk top) |
+
+- Numbers are within `0..64`; unknown keys are an error. `grip`, `feet`, `pedal`, `passenger` and `occlude` need a
+  `seat`; `pedal` needs `feet`. `bin/build-packs.py` checks all of this.
+- A seat with `feet` is directional (a chair faces its feet); a seat alone (stool, sofa, bed) keeps the sitter's facing.
+- Pick the points by eye on a grid of the SVG, then check by rendering: the rider's legs must reach the feet point
+  (hip to feet at most about 30 units at scale 1.0, less for big items: `scale` multiplies the box, not the person).
+
+```json
+"rig": { "seat": [26, 31], "passenger": [16, 31], "grip": [44, 23], "feet": [36, 48], "wheels": [[14, 54, 8], [50, 54, 8]] }
+```
+
 ## Item JSON
 
 ```json
@@ -61,7 +89,8 @@ alternative `<svg>` with the same viewBox. Common names: `on`, `off` (when the d
   "scale": 0.45,
   "anchor": "bottom",
   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\">…</svg>",
-  "states": { "on": "<svg …>…</svg>" }
+  "states": { "on": "<svg …>…</svg>" },
+  "rig": { "touch": [32, 22] }
 }
 ```
 

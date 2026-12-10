@@ -379,3 +379,188 @@ test('palette derives tinted fills from --vz-* tokens and falls back without the
   assert.equal(VZ.motionRig.mixColor('rgba(255, 0, 0, 0.5)', '#000000', 1), '#800000');
   assert.equal(VZ.motionRig.mixColor('oklch(0.5 0.1 20)', '#000000', 1, 'fb'), 'fb');
 });
+
+// ---------- riding, sitting on props and aimed gestures ----------
+const near = (a, b, tol, msg) => assert.ok(Math.hypot(a[0] - b[0], a[1] - b[1]) <= tol, `${msg}: [${a.map(v => v.toFixed(2))}] vs [${b.map(v => v.toFixed(2))}]`);
+const SCOOTER_RIG = { seat: [0, -40], grip: [24, -62], feet: [10, -14] };
+const scooter = VZ => VZ.registerMotionProp('scooter', (g, { R, pal }) => { R.rr(g, -30, -30, 60, 20, 6); R.inkFill(g, pal.steel, 1.6); return { top: 40 }; }, { rig: SCOOTER_RIG });
+
+test('mount, ride, dismount and drive parse in every form', () => {
+  const { VZ } = loadMotion();
+  scooter(VZ);
+  const spec = VZ.parseMotionDSL(`
+    dur: 10
+    actor lan at -200
+    actor chi at 150
+    prop bike kind=scooter at -100
+    0.0..1.0 : ride lan -> bike
+    0.5..1.5 : chi mount bike as passenger
+    1.5..3.0 : drive bike -> 100 ease=io
+    3.0..4.0 : bike drive -> 0
+    4.0..5.0 : lan drive -> 50.5
+    5.0..6.0 : chi dismount
+    6.0..7.0 : lan dismount -> 200
+    7.0..8.0 : lan ride bike
+  `);
+  assert.equal(spec.warnings.length, 0, spec.warnings.map(w => w.message).join('\n'));
+  const acts = Array.from(spec.beats, b => [b.action, b.actor, b.target]);
+  assert.deepEqual(acts, [
+    ['mount', 'lan', 'bike'], ['mount', 'chi', 'bike'], ['drive', 'bike', '100'], ['drive', 'bike', '0'],
+    ['drive', 'bike', '50.5'], ['dismount', 'chi', ''], ['dismount', 'lan', '200'], ['mount', 'lan', 'bike'],
+  ]);
+  assert.equal(spec.beats[1].args.passenger, true);
+  assert.equal(spec.beats[2].args.ease, 'io');
+  assert.equal(spec.beats[4].driver, 'lan', '"lan drive" drives the vehicle lan is riding');
+  assert.ok(VZ.motionRig.verbs.includes('mount') && VZ.motionRig.verbs.includes('dismount') && VZ.motionRig.verbs.includes('drive'));
+});
+
+test('riding mistakes become warnings: no vehicle, not riding, walking while riding, no destination, no rig', () => {
+  const { VZ } = loadMotion();
+  scooter(VZ);
+  const spec = VZ.parseMotionDSL([
+    'actor lan at -100',                 // 1
+    'actor chi at 100',                  // 2
+    'prop bike kind=scooter at 0',       // 3
+    'prop crate kind=box at 80',         // 4
+    '0..1 : lan dismount',               // 5  not riding
+    '1..2 : lan mount chi',              // 6  an actor is not a vehicle
+    '2..3 : lan mount bike',             // 7  ok
+    '3..4 : lan walk -> 50',             // 8  walking while riding
+    '4..5 : drive bike',                 // 9  no destination
+    '5..6 : chi drive -> 20',            // 10 chi is not riding
+    '6..7 : chi sit -> crate',           // 11 crate has no rig
+    '7..8 : lan mount crate',            // 12 already riding
+  ].join('\n'));
+  const by = new Map(spec.warnings.map(w => [w.line, w]));
+  assert.match(by.get(5).reason, /"lan" is not riding anything; mount first/);
+  assert.match(by.get(6).reason, /"chi" is an actor; mount needs a prop to ride/);
+  assert.match(by.get(8).reason, /"lan" is on "bike": dismount first/);
+  assert.match(by.get(9).reason, /drive needs a destination/);
+  assert.match(by.get(10).reason, /"chi" is not riding anything/);
+  assert.match(by.get(11).reason, /prop "crate" \(kind=box\) has no rig \(seat, grip, feet\): chi sits on its top centre/);
+  assert.match(by.get(12).reason, /already on "bike"/);
+  for (const w of spec.warnings) assert.match(w.message, new RegExp(`^line ${w.line}: `));
+  // the fallback still works: chi sits on the crate's top centre
+  const s = VZ.compileMotionDSL(spec).stateAt(7.5).actors.chi;
+  assert.equal(s.mounted, 'crate');
+  near(s.hip, [80, 44], 0.01, 'no rig: the hip sits on the top centre');
+});
+
+test('a rider is pinned to the vehicle: the hip stays on the seat and the hands on the grip while it drives', () => {
+  const { VZ } = loadMotion();
+  scooter(VZ);
+  const scene = VZ.compileMotionDSL(`
+    dur: 10
+    actor lan at -170
+    prop s kind=scooter at -100
+    0.0..1.0 : lan mount s
+    1.0..3.0 : drive s -> 150 ease=io
+    3.0..5.0 : drive s -> -50
+    5.5..6.5 : lan dismount -> 200
+  `);
+  for (const T of [1.0, 1.4, 2.0, 2.6, 3.0, 3.5, 4.2, 5.2]) {
+    const st = scene.stateAt(T);
+    const v = st.props.s, a = st.actors.lan;
+    assert.equal(a.mounted, 's', `mounted at ${T}`);
+    near(a.hip, [v.x + SCOOTER_RIG.seat[0] * v.face, -SCOOTER_RIG.seat[1]], 1e-6, `hip on the seat at T=${T}`);
+    near(a.hand, [v.x + SCOOTER_RIG.grip[0] * v.face, -SCOOTER_RIG.grip[1]], 1, `hand on the grip at T=${T}`);
+    assert.equal(a.sx, v.face, 'the rider faces where the vehicle goes');
+  }
+  assert.equal(scene.stateAt(2).props.s.state.moving, true, 'drive sets the moving state');
+  assert.equal(scene.stateAt(5.2).props.s.state.moving, undefined);
+  assert.equal(scene.stateAt(2).props.s.face, 1);
+  assert.equal(scene.stateAt(4).props.s.face, -1, 'driving back turns the vehicle around');
+  assert.ok(scene.stateAt(2).props.s.odo > 0, 'distance travelled spins wheels and pedals');
+  const mid = scene.stateAt(0.5).actors.lan;
+  assert.equal(mid.mounted, '', 'still getting on');
+  const off = scene.stateAt(6.6).actors.lan;
+  assert.equal(off.mounted, '');
+  assert.equal(off.x, 200, 'dismount -> x walks there');
+  assert.equal(off.y, 0);
+  // drawing a ride never throws, near and far layers included
+  const pal = VZ.motionRig.readPalette(null);
+  for (let T = 0; T <= 10; T += 0.25) scene.draw(fakeCtx(), S(T, { C: pal }), VZ.motionRig);
+});
+
+test('sit -> prop uses its seat rig; stand gets off; a passenger takes the passenger seat', () => {
+  const { VZ } = loadMotion();
+  VZ.registerMotionProp('bench', () => ({ top: 30 }), { rig: { seat: [4, -28] } });
+  VZ.registerMotionProp('cab', () => ({ top: 60 }), { rig: { seat: [10, -40], passenger: [-20, -38], grip: [30, -60], occlude: true } });
+  const scene = VZ.compileMotionDSL(`
+    dur: 8
+    actor an at -150
+    actor bo at 150
+    prop bench kind=bench at -60
+    prop cab kind=cab at 80
+    0..1 : an sit -> bench
+    0..1 : bo mount cab passenger
+    3..4 : an stand
+  `);
+  const s = scene.stateAt(2);
+  assert.equal(s.actors.an.mounted, 'bench');
+  assert.equal(s.actors.an.seated, true);
+  near(s.actors.an.hip, [-60 + 4 * s.actors.an.sx, 28], 1e-6, 'hip on the bench seat');
+  assert.equal(s.actors.bo.passenger, true);
+  near(s.actors.bo.hip, [80 - 20, 38], 1e-6, 'the passenger sits on the passenger seat');
+  const up = scene.stateAt(4.5).actors.an;
+  assert.equal(up.mounted, '');
+  assert.equal(up.seated, false);
+});
+
+test('aimed gestures: grab and place put the hand on the target, point aims the arm at it, and the actor faces it', () => {
+  const { VZ } = loadMotion();
+  const scene = VZ.compileMotionDSL(`
+    dur: 12
+    actor a at -60
+    actor b at 170 face=left
+    prop crate kind=box at 60 w=40 h=50
+    prop low kind=box at -30 w=20 h=12
+    0.0..1.2 : a grab -> crate "x"
+    1.5..2.7 : a point -> b "you"
+    3.0..4.2 : a point -> low
+    4.5..6.0 : a place -> low
+    6.5..7.5 : b reach -> crate
+  `);
+  const closest = (t0, t1, id) => {
+    let best = null;
+    for (let T = t0; T <= t1; T += 0.01) {
+      const a = scene.stateAt(T).actors[id];
+      if (!a.aim) continue;
+      const d = Math.hypot(a.hand[0] - a.aim[0], a.hand[1] - a.aim[1]);
+      if (!best || d < best.d) best = { d, a, T };
+    }
+    return best;
+  };
+  const grab = closest(0, 1.2, 'a');
+  near(grab.a.aim, [60 - 40 * 0.22, 52], 1e-6, 'grab aims at the near side of the crate top');
+  assert.ok(grab.d < 1, `grab hand reaches the crate top (off by ${grab.d.toFixed(2)})`);
+  assert.equal(grab.a.sx, 1, 'faces the crate');
+  assert.ok(scene.stateAt(1.2).actors.a.x > -60, 'stepped closer to reach');
+  const place = closest(4.5, 6.0, 'a');
+  assert.ok(place.d < 2, `place hand reaches the low box (off by ${place.d.toFixed(2)})`);
+  assert.equal(place.a.sx, -1, 'turns to face the low box');
+  assert.equal(scene.stateAt(6).props.low.state.item, 'x');
+  const reach = closest(6.5, 7.5, 'b');
+  assert.ok(reach.d < 1.5, `reach hand on the crate (off by ${reach.d.toFixed(2)})`);
+  for (const [T, label] of [[2.1, 'point -> actor'], [3.6, 'point -> low prop']]) {
+    const a = scene.stateAt(T).actors.a;
+    const u = [a.hand[0] - a.shoulder[0], a.hand[1] - a.shoulder[1]], v = [a.aim[0] - a.shoulder[0], a.aim[1] - a.shoulder[1]];
+    const ang = Math.abs(Math.atan2(u[0] * v[1] - u[1] * v[0], u[0] * v[0] + u[1] * v[1]));
+    assert.ok(ang < 0.03, `${label}: the arm points at the target (off by ${(ang * 180 / Math.PI).toFixed(2)} deg)`);
+  }
+  const b = scene.stateAt(2.1).actors;
+  near(b.a.aim, [b.b.x, 84 * VZ.motionRig.FS], 1e-6, 'point -> actor aims at the chest');
+  assert.equal(scene.stateAt(2.1).actors.a.bubble, 'you');
+  const low = scene.stateAt(3.6).actors.a;
+  assert.ok(low.head[1] < scene.stateAt(1.4).actors.a.head[1] + 0.01, 'the head tilts toward a low target');
+  // eat and type with targets draw headlessly
+  const more = VZ.compileMotionDSL(`
+    dur: 4
+    actor a at 0
+    prop bowl kind=box at 40 w=20 h=30
+    0..2 : a eat -> bowl
+    2..4 : a type -> bowl
+  `);
+  assert.equal(VZ.parseMotionDSL('actor a at 0\nprop bowl kind=box at 40\n0..2 : a eat -> bowl').warnings.length, 0);
+  for (let T = 0; T <= 4; T += 0.1) more.draw(fakeCtx(), S(T, { C: VZ.motionRig.readPalette(null) }), VZ.motionRig);
+});

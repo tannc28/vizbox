@@ -227,6 +227,28 @@
    ],
    "scale": 0.9,
    "anchor": "bottom",
+   "rig": {
+    "seat": [
+     24,
+     35
+    ],
+    "feet": [
+     50,
+     50
+    ],
+    "wheels": [
+     [
+      26,
+      48,
+      12
+     ],
+     [
+      47,
+      57,
+      4
+     ]
+    ]
+   },
    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><g stroke=\"var(--vz-ink)\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"><rect x=\"16\" y=\"34\" width=\"28\" height=\"5\" rx=\"2\" fill=\"var(--vz-pack-blue, #60a5fa)\" stroke-width=\"2\"/><polygon points=\"11,12 17,12 21,35 15,35\" fill=\"var(--vz-pack-blue, #60a5fa)\" stroke-width=\"2\"/><line x1=\"11\" y1=\"12\" x2=\"5\" y2=\"12\" fill=\"none\" stroke-width=\"3\"/><line x1=\"17\" y1=\"24\" x2=\"34\" y2=\"24\" fill=\"none\"/><line x1=\"34\" y1=\"24\" x2=\"34\" y2=\"34\" fill=\"none\"/><line x1=\"44\" y1=\"38\" x2=\"52\" y2=\"50\" fill=\"none\"/><line x1=\"52\" y1=\"50\" x2=\"59\" y2=\"50\" fill=\"none\"/><line x1=\"40\" y1=\"40\" x2=\"46\" y2=\"52\" fill=\"none\"/><circle cx=\"46\" cy=\"56\" r=\"4\" fill=\"var(--vz-pack-dark, #334155)\" stroke-width=\"2\"/><circle cx=\"26\" cy=\"44\" r=\"16\" fill=\"none\"/><circle cx=\"26\" cy=\"44\" r=\"11\" fill=\"none\" stroke-width=\"1.5\"/><circle cx=\"26\" cy=\"44\" r=\"3\" fill=\"var(--vz-pack-dark, #334155)\" stroke-width=\"1.5\"/></g></svg>"
   },
   {

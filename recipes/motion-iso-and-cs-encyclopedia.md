@@ -219,6 +219,39 @@ The kit ships a pack of everyday objects from Vietnamese and world daily life (k
 - `size=` (box side in world units), `w=` and `h=` override the item's own `scale`.
 - A state name the item does not define, or a ref that does not resolve, is listed in the warning panel with the item's available states once the pack has loaded.
 - The same refs work as `icon="pack:everyday/motorbike"` in `vz-iso` and as `<vz-prop kind="pack:everyday/television" state="on">` in `vz-scene`.
+
+### Riding, sitting and aimed gestures
+
+Pack items people use carry a `rig` (seat, grip, feet, and for some `passenger`, `pedal`, `occlude`, `wheels`,
+`touch`; see `assets/packs/STYLE.md`). `mount` walks the actor to the seat and swings a leg over it; from then on the
+hip, hands and feet stay pinned to the rig while `drive` (or a `tween` of x) moves the vehicle: it turns to the travel
+direction, takes its `moving` state, spins its wheels and turns the pedals, and the rider leans with the acceleration.
+Gestures with a target (`point`, `reach`, `grab`, `place`, `toss`, `type`, `eat`) send the hand to the target's real
+point and height and turn the head toward it; the actor steps closer when it is out of reach.
+
+```motion play=view height=270 caption="Riding to the pho cart"
+dur: 9
+width: 620
+actor minh at -290 label="Minh"
+actor lan at -60 label="Lan" tone=info
+prop bike kind=everyday:motorbike at -225
+prop stool kind=everyday:plastic-stool at -40 z=1
+prop pho kind=everyday:noodle-soup-bowl at -6,24 z=1
+prop cart kind=everyday:street-food-cart at 230 label="Pho cart"
+0.0..0.8 : lan sit -> stool
+0.2..1.6 : minh mount bike
+1.0..4.0 : lan eat -> pho
+1.8..4.8 : drive bike -> 80 ease=io
+5.0..6.2 : minh dismount -> 160
+6.2..7.2 : minh grab -> cart "banh mi" (warn)
+7.4..8.6 : minh point -> lan "for you!"
+```
+
+- `lan mount cyclo as passenger` takes the second seat; `ride lan -> bike` and `lan ride bike` are the same as `mount`.
+- `lan dismount -> 140` gets off and walks on; `stand` gets off a seat. `lan drive -> 300` drives the vehicle Lan rides.
+- `face=left` on a prop line starts it facing left; a car or bus (`occlude`) shows only the driver's head and shoulders.
+- A prop without a rig still works (the rider sits on its top centre) and the warning panel names the missing rig;
+  your own kinds take one with `VZ.registerMotionProp(kind, draw, { rig: { seat: [0, -40], grip: [24, -62] } })`.
 - Colors come from the `--vz-pack-*` tokens, so objects follow all six themes. New items follow [`assets/packs/STYLE.md`](../assets/packs/STYLE.md) and are checked by `python3 bin/build-packs.py`.
 
 ## 3. Animated Code Evolution (`vz-magic-code`)

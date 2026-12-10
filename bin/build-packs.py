@@ -7,7 +7,8 @@ assets/packs/STYLE.md.
     python3 bin/build-packs.py --keep-going  # write the valid items even when some items fail (still exits 1)
     python3 bin/build-packs.py everyday      # only that pack
 
-A fragment is {"group": "...", "items": [{id, label, category, tags, scale, anchor, svg, states}]}.
+A fragment is {"group": "...", "items": [{id, label, category, tags, scale, anchor, svg, states, rig}]}.
+"rig" (optional) marks where a person uses the item, in its 64x64 coordinates (see STYLE.md "Rigs").
 The build merges all fragments of a pack, sorts items by category then id, and writes two files:
   assets/packs/<pack>.json   fetched by VZ.assets on first use of pack:<pack>/<id> (http, https, CDN)
   assets/packs/<pack>.js     the same data as a script, loaded instead when the page is opened from file://
@@ -42,7 +43,10 @@ SCALE_MIN, SCALE_MAX = 0.1, 2.5
 ITEM_BUDGET = 12 * 1024      # bytes per item, default svg plus every state svg
 PACK_BUDGET = 900 * 1024     # bytes per built pack JSON
 BUILTIN_PACKS = ["everyday"]  # always built, even before any fragment exists
-ITEM_KEYS = {"id", "label", "category", "tags", "scale", "anchor", "svg", "states"}
+ITEM_KEYS = {"id", "label", "category", "tags", "scale", "anchor", "svg", "states", "rig"}
+RIG_POINTS = ("seat", "grip", "feet", "passenger", "touch")   # [x, y] in the item's 64x64 box
+RIG_KEYS = set(RIG_POINTS) | {"pedal", "occlude", "wheels"}
+RIG_NEEDS_SEAT = ("grip", "feet", "pedal", "passenger", "occlude")
 
 
 def rel(path):
@@ -106,6 +110,43 @@ def check_svg(markup, where):
     return errs
 
 
+def is_num(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
+def check_rig(rig, where):
+    """Return a list of problems with one item's "rig" object (STYLE.md "Rigs")."""
+    if not isinstance(rig, dict) or not rig:
+        return [f"{where}: rig must be a non-empty object such as {{\"seat\": [24, 31], \"grip\": [44, 23]}}"]
+    errs = []
+    extra = set(rig) - RIG_KEYS
+    if extra:
+        errs.append(f"{where}: unknown rig key(s) {', '.join(sorted(extra))} (known: {', '.join(sorted(RIG_KEYS))})")
+    for k in RIG_POINTS:
+        if k in rig:
+            v = rig[k]
+            if not (isinstance(v, list) and len(v) == 2 and all(is_num(n) and 0 <= n <= 64 for n in v)):
+                errs.append(f"{where}: rig {k} must be [x, y] with numbers in 0..64, got {v!r}")
+    if "pedal" in rig and rig["pedal"] is not True:
+        errs.append(f"{where}: rig pedal must be true (or left out), got {rig['pedal']!r}")
+    if "occlude" in rig:
+        v = rig["occlude"]
+        if v is not True and not (is_num(v) and 0 <= v <= 64):
+            errs.append(f"{where}: rig occlude must be true or a cut height y in 0..64, got {v!r}")
+    if "wheels" in rig:
+        v = rig["wheels"]
+        ok = isinstance(v, list) and 0 < len(v) <= 4 and all(
+            isinstance(w, list) and len(w) == 3 and all(is_num(n) for n in w)
+            and 0 <= w[0] <= 64 and 0 <= w[1] <= 64 and 1 <= w[2] <= 32 for w in v)
+        if not ok:
+            errs.append(f"{where}: rig wheels must be a list of 1..4 [x, y, r] (x, y in 0..64, r in 1..32), got {v!r}")
+    if any(k in rig for k in RIG_NEEDS_SEAT) and "seat" not in rig:
+        errs.append(f"{where}: rig with {', '.join(k for k in RIG_NEEDS_SEAT if k in rig)} needs a seat [x, y]")
+    if rig.get("pedal") is True and "feet" not in rig:
+        errs.append(f"{where}: rig pedal needs feet [x, y] (the crank centre)")
+    return errs
+
+
 def check_item(it, where):
     errs = []
     if not isinstance(it, dict):
@@ -135,6 +176,8 @@ def check_item(it, where):
             errs.append(f"{where}: scale {s!r} must be a number in {SCALE_MIN}..{SCALE_MAX}")
     if it.get("anchor", "bottom") not in ("bottom", "center"):
         errs.append(f'{where}: anchor must be "bottom" or "center", got "{it.get("anchor")}"')
+    if "rig" in it:
+        errs += check_rig(it["rig"], where)
     errs += check_svg(it.get("svg"), f"{where} svg")
     states = it.get("states")
     if states is not None:
@@ -159,6 +202,8 @@ def normalize(it):
     out["svg"] = it["svg"]
     if it.get("states"):
         out["states"] = it["states"]
+    if it.get("rig"):
+        out["rig"] = {k: it["rig"][k] for k in ("seat", "passenger", "grip", "feet", "pedal", "touch", "occlude", "wheels") if k in it["rig"]}
     return out
 
 

@@ -17,7 +17,9 @@
      <prefix>:<id>                    any prefix added with VZ.assets.register()
 
    Asset = { ref, kind:'svg'|'url'|'emoji', svg?, url?, emoji?, label?, license?, anchor?:'bottom'|'center', states?:{name:svg},
-             category?, tags?:string[], scale?:number }
+             category?, tags?:string[], scale?:number, rig?:Rig }
+     Rig = { seat?, passenger?, grip?, feet?, touch?: [x, y], pedal?: true, occlude?: true|y, wheels?: [[x, y, r]] }
+       in the item's 64x64 box: where a person sits, holds, rests the feet or touches it (vz-motion ride / sit / grab).
      svg is always a full <svg xmlns viewBox …> string, sanitized, using currentColor or var(--vz-*) where possible.
      scale (0.1..2.5) is the size an engine should use next to a stick figure of height 1.0 (pack items only).
 
@@ -32,7 +34,7 @@
    API:
      VZ.assets.register(prefix, resolver(id) -> Promise<Asset|null>, { label, license, list?: () => Item[] })
      VZ.assets.resolve(ref)                 cached by ref (misses are not cached)
-     VZ.assets.list(prefix?)                -> Promise<[{ ref, label, category, license, tags?, scale?, anchor?, states? }]>
+     VZ.assets.list(prefix?)                -> Promise<[{ ref, label, category, license, tags?, scale?, anchor?, states?, rig? }]>
                                             ("pack:" lists built-in and loaded packs, "pack:name" filters one pack)
      VZ.assets.toImage(ref, { color, size, state }) -> Promise<HTMLImageElement|null>  (for canvas; currentColor and
                                             var(--x, fallback) are replaced by real colors: the page token when defined,
@@ -174,6 +176,22 @@
     return !!relative && /^(?:\.{0,2}\/)[^\s]*$/.test(s) && !/^\/\//.test(s);
   };
 
+  // Rig points of an item people use (STYLE.md "Rigs"); anything malformed is dropped, never thrown.
+  const RIG_POINTS = ['seat', 'passenger', 'grip', 'feet', 'touch'];
+  const rigPoint = v => (Array.isArray(v) && v.length === 2 && v.every(n => typeof n === 'number' && n >= 0 && n <= 64) ? [v[0], v[1]] : null);
+  function cleanRig(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    const r = {};
+    for (const k of RIG_POINTS) { const p = rigPoint(raw[k]); if (p) r[k] = p; }
+    if (raw.pedal === true) r.pedal = true;
+    if (raw.occlude === true || (typeof raw.occlude === 'number' && raw.occlude >= 0 && raw.occlude <= 64)) r.occlude = raw.occlude;
+    if (Array.isArray(raw.wheels)) {
+      const w = raw.wheels.filter(x => Array.isArray(x) && x.length === 3 && x.every(n => typeof n === 'number' && n >= 0 && n <= 64)).slice(0, 4).map(x => x.slice());
+      if (w.length) r.wheels = w;
+    }
+    return Object.keys(r).length ? r : null;
+  }
+
   function finish(ref, raw, license) {
     if (!raw || typeof raw !== 'object') return null;
     const kind = raw.kind || (raw.svg ? 'svg' : raw.url ? 'url' : raw.emoji ? 'emoji' : '');
@@ -195,6 +213,8 @@
     if (raw.category) a.category = String(raw.category);
     if (Array.isArray(raw.tags) && raw.tags.length) a.tags = raw.tags.map(String);
     if (Number(raw.scale) > 0) a.scale = Number(raw.scale);
+    const rig = cleanRig(raw.rig);
+    if (rig) a.rig = rig;
     if (raw.states && typeof raw.states === 'object') {
       const st = {};
       for (const [k, v] of Object.entries(raw.states)) if (typeof v === 'string' && v.trim()) st[k] = normalizeSvg(v, (/viewBox="([^"]*)"/.exec(a.svg || '') || [])[1]);
@@ -259,6 +279,8 @@
         if (Number(r.scale) > 0) row.scale = Number(r.scale);
         if (r.anchor) row.anchor = r.anchor;
         if (Array.isArray(r.states) && r.states.length) row.states = r.states.slice();
+        const rig = cleanRig(r.rig);
+        if (rig) row.rig = rig;
         if (r.source) row.source = r.source;
         out.push(row);
       }
@@ -467,7 +489,7 @@
     const pack = packs.get(parsed.pack);
     const item = pack && pack.byId.get(parsed.name);
     if (!item) return null;
-    const base = { label: item.label, license: pack.license, anchor: item.anchor, category: item.category, tags: item.tags, scale: item.scale };
+    const base = { label: item.label, license: pack.license, anchor: item.anchor, category: item.category, tags: item.tags, scale: item.scale, ...(item.rig ? { rig: item.rig } : {}) };
     return item.svg
       ? { ...base, kind: 'svg', svg: item.svg, states: item.states }
       : { ...base, kind: 'url', url: item.url, relative: true };
@@ -475,7 +497,7 @@
   const packRow = (pack, it) => ({
     ref: `pack:${pack.name}/${it.id}`, label: it.label, category: it.category, license: pack.license,
     ...(it.tags ? { tags: it.tags } : {}), ...(it.scale ? { scale: it.scale } : {}), ...(it.anchor ? { anchor: it.anchor } : {}),
-    ...(it.states ? { states: Object.keys(it.states) } : {}), source: pack.name,
+    ...(it.states ? { states: Object.keys(it.states) } : {}), ...(it.rig ? { rig: it.rig } : {}), source: pack.name,
   });
   async function listPacks(sub) {
     const want = sub ? [sub] : BUILTIN_PACKS;
@@ -520,6 +542,8 @@
       if (it.anchor === 'bottom' || it.anchor === 'center') row.anchor = it.anchor;
       if (Array.isArray(it.tags)) row.tags = it.tags.filter(t => typeof t === 'string' && t).map(String);
       if (Number(it.scale) > 0) row.scale = Math.min(2.5, Math.max(0.3, Number(it.scale)));
+      const rig = cleanRig(it.rig);
+      if (rig) row.rig = rig;
       byId.set(id, row);
       items.push(row);
     });
@@ -543,7 +567,7 @@
     const pack = validatePack(raw);
     packs.set(pack.name, pack);
     for (const k of [...cache.keys()]) if (k.startsWith(`pack:${pack.name}/`)) cache.delete(k);
-    return { name: pack.name, label: pack.label, license: pack.license, source: pack.source, items: pack.items.map(({ id, label, category, anchor, tags, scale, states }) => ({ id, label, category, ...(anchor ? { anchor } : {}), ...(tags ? { tags } : {}), ...(scale ? { scale } : {}), ...(states ? { states: Object.keys(states) } : {}) })) };
+    return { name: pack.name, label: pack.label, license: pack.license, source: pack.source, items: pack.items.map(({ id, label, category, anchor, tags, scale, states, rig }) => ({ id, label, category, ...(anchor ? { anchor } : {}), ...(tags ? { tags } : {}), ...(scale ? { scale } : {}), ...(states ? { states: Object.keys(states) } : {}), ...(rig ? { rig } : {}) })) };
   }
 
   // ---------- toImage (canvas engines) ----------

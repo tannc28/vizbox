@@ -17,6 +17,7 @@
   .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(520px, 1fr)); gap: 18px 22px; align-items: start; }
   .row3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 14px 18px; align-items: start; }
   pre.dsl { margin: 0; padding: 10px 12px; font: 12px/1.5 var(--vz-mono, ui-monospace, monospace); background: var(--vz-code, #f4f4f1); border: 1px solid var(--vz-line, #e5e5e5); border-radius: 8px; overflow: auto; white-space: pre; }
+  .wide { display: grid; gap: 10px; }
   .tools { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 0; }
 </style>
 </head>
@@ -204,43 +205,100 @@ VZ.registerMotionAction('nod', {
     <pre class="dsl" id="broken-log"></pre>
   </div>
 
-  <h2>7. Morning in Hanoi: everyday objects with states</h2>
-  <p class="note">Every prop here is an object from the built-in <code>everyday</code> pack: <code>kind=pack:everyday/&lt;id&gt;</code> (or the alias <code>kind=everyday:&lt;id&gt;</code>) draws it standing on the floor at its own size next to the figure, and <code>state &lt;prop&gt; &lt;name&gt;</code> swaps in the item's state drawing. Nothing is registered by this page. Browse all objects and their states in the <a href="../portal/assets.html">asset gallery</a>.</p>
-  <div class="row">
-    <vz-motion id="hanoi" play="loop" height="270" title="everyday pack" caption="Morning in Hanoi: a motorbike passes, the pho is served, the phone rings">
+  <h2>7. Morning in Hanoi: riding, sitting and aimed gestures</h2>
+  <p class="note">Every prop is an object from the built-in <code>everyday</code> pack (<code>kind=pack:everyday/&lt;id&gt;</code> or <code>kind=everyday:&lt;id&gt;</code>). Items people use carry a <code>rig</code> (seat, grip, feet) in the pack, so <code>minh mount bike</code> walks to the motorbike and swings a leg over it, <code>drive bike -&gt; 70</code> moves the bike with its rider pinned to the seat, handlebar and footrest, and <code>dismount -&gt; 170</code> gets off and walks on. <code>lan sit -&gt; stool</code> sits on the stool's seat. <code>eat</code>, <code>grab</code>, <code>point</code> and <code>reach</code> send the hand to the real target (the bowl, the cart, the phone), turn the actor toward it and tilt the head; the pointing text sits next to the phone. Lan's table is in the back lane (<code>z=1</code>) so the bike passes in front. Browse every object, its states and its rig in the <a href="../portal/assets.html">asset gallery</a>.</p>
+  <div class="wide">
+    <vz-motion id="hanoi" play="loop" height="330" title="everyday pack + rigs" caption="Morning in Hanoi: Minh rides to the pho cart, Lan eats pho on a plastic stool, the phone rings">
       <script type="text/plain">
-        dur: 8
-        width: 560
-        label: A motorbike drives past a street food cart; Lan orders pho with a coffee, then her phone rings.
-        actor lan at -235 label="Lan" tone=info
-        prop bike kind=pack:everyday/motorbike at -250 z=1
-        prop cart kind=everyday:street-food-cart at 175 label="Pho cart"
-        prop pho kind=pack:everyday/noodle-soup-bowl at 60,30 label="Pho"
-        prop cup kind=pack:everyday/coffee-cup at -20,30 label="Coffee"
-        prop phone kind=pack:everyday/smartphone at -110,30 label="Phone"
-        0.0..3.6 : state bike moving
-        0.0..3.6 : tween bike x=250 ease=io
-        0.4..2.2 : lan walk -> 10
-        2.2..3.0 : lan say "One pho, please!"
-        3.0..5.0 : state pho on "steaming hot" (warn) keep
-        3.4..4.4 : lan point -> cup
-        4.6..6.4 : state phone ringing "ring ring" (bad)
-        5.0..6.2 : lan shrug "Not now!"
-        6.4..7.8 : lan celebrate "Breakfast!" (ok)
+        dur: 12
+        width: 700
+        label: Minh rides his motorbike to the pho cart, gets off and buys a banh mi; Lan eats pho on a plastic stool, and when her phone rings Minh points at it.
+        actor minh at -320 label="Minh" tone=accent
+        actor lan at -90 label="Lan" tone=info
+        prop bike kind=pack:everyday/motorbike at -255
+        prop stool kind=everyday:plastic-stool at -70 z=1
+        prop pho kind=pack:everyday/noodle-soup-bowl at -36,24 z=1 label="Pho"
+        prop phone kind=pack:everyday/smartphone at -4,24 z=1 label="Phone"
+        prop cart kind=everyday:street-food-cart at 262 label="Pho cart"
+        0.0..0.8 : lan sit -> stool
+        0.3..1.7 : minh mount bike
+        1.2..4.6 : lan eat -> pho
+        2.0..5.4 : drive bike -> 70 ease=io
+        3.0..4.6 : state pho on "steaming hot" (warn) keep
+        5.6..6.8 : minh dismount -> 170
+        6.8..7.8 : minh grab -> cart "banh mi" (warn)
+        7.6..10.4 : state phone ringing
+        8.0..9.6 : minh point -> phone "Lan, your phone!"
+        9.4..10.4 : lan reach -> phone
+        10.4..11.8 : lan say "Hello?" (info)
       </script>
     </vz-motion>
-    <pre class="dsl">prop bike kind=pack:everyday/motorbike at -250 z=1
-prop cart kind=everyday:street-food-cart at 175
-prop pho kind=pack:everyday/noodle-soup-bowl at 60,30
-prop cup kind=pack:everyday/coffee-cup at -20,30
-prop phone kind=pack:everyday/smartphone at -110,30
-0.0..3.6 : state bike moving
-0.0..3.6 : tween bike x=250 ease=io
-3.0..5.0 : state pho on "steaming hot" (warn) keep
-4.6..6.4 : state phone ringing "ring ring" (bad)</pre>
+    <pre class="dsl">dur: 12
+width: 700
+actor minh at -320 label="Minh" tone=accent
+actor lan at -90 label="Lan" tone=info
+prop bike kind=pack:everyday/motorbike at -255
+prop stool kind=everyday:plastic-stool at -70 z=1
+prop pho kind=pack:everyday/noodle-soup-bowl at -36,24 z=1 label="Pho"
+prop phone kind=pack:everyday/smartphone at -4,24 z=1 label="Phone"
+prop cart kind=everyday:street-food-cart at 262 label="Pho cart"
+0.0..0.8 : lan sit -&gt; stool
+0.3..1.7 : minh mount bike
+1.2..4.6 : lan eat -&gt; pho
+2.0..5.4 : drive bike -&gt; 70 ease=io
+3.0..4.6 : state pho on "steaming hot" (warn) keep
+5.6..6.8 : minh dismount -&gt; 170
+6.8..7.8 : minh grab -&gt; cart "banh mi" (warn)
+7.6..10.4 : state phone ringing
+8.0..9.6 : minh point -&gt; phone "Lan, your phone!"
+9.4..10.4 : lan reach -&gt; phone
+10.4..11.8 : lan say "Hello?" (info)</pre>
   </div>
 
-  <h2>8. The six presets, unchanged</h2>
+  <h2>8. Rides: pedalling, passengers, drivers behind glass</h2>
+  <p class="note">The bicycle and the cyclo have <code>pedal</code> in their rig, so the feet circle the crank as the distance grows; their wheels spin while they move. The cyclo has a <code>passenger</code> seat in front (<code>chi mount cyclo as passenger</code>) and starts with <code>face=left</code>, so the whole rig is mirrored. Cars and buses have <code>occlude</code>: the body hides the driver below the window, so only the head and shoulders show through the glass. Riders lean back when the vehicle speeds up and forward when it brakes.</p>
+  <div class="row">
+    <vz-motion id="rides-a" play="loop" height="270" title="pedal + passenger" caption="A bicycle and a cyclo with its passenger, driving past each other">
+      <script type="text/plain">
+        dur: 9
+        width: 560
+        label: An pedals a bicycle to the right while Binh pedals a cyclo to the left with Chi in the front seat.
+        actor an at -260 label="An" tone=ok
+        actor binh at -20 label="Binh" tone=warn
+        actor chi at 250 label="Chi" tone=info
+        prop bicycle kind=everyday:bicycle at -200
+        prop cyclo kind=everyday:cyclo at 80 z=1 face=left
+        0.2..1.4 : an mount bicycle
+        0.2..1.6 : binh mount cyclo
+        0.6..2.2 : chi mount cyclo as passenger
+        2.2..3.0 : chi wave "Let's go!"
+        2.4..8.4 : drive bicycle -> 210 ease=io
+        2.6..8.6 : drive cyclo -> -170 ease=io
+      </script>
+    </vz-motion>
+    <vz-motion id="rides-b" play="loop" height="270" title="occlude" caption="A car and a bus: the drivers sit behind the glass">
+      <script type="text/plain">
+        dur: 9
+        width: 760
+        label: Dung gets into a car and Em into the driver's seat of a bus; they drive past each other.
+        actor dung at -340 label="Dung" tone=accent
+        actor em at 340 label="Em" tone=idea
+        prop car kind=everyday:car at -200
+        prop bus kind=everyday:bus at 210 z=1 face=left
+        0.2..1.6 : dung mount car
+        0.2..1.8 : em mount bus
+        2.0..8.4 : drive car -> 210 ease=io
+        2.2..8.6 : drive bus -> -210 ease=io
+      </script>
+    </vz-motion>
+  </div>
+  <pre class="dsl" style="margin-top:10px">0.2..1.4 : an mount bicycle
+0.6..2.2 : chi mount cyclo as passenger
+2.6..8.6 : drive cyclo -&gt; -170 ease=io      (face=left on the prop line: it starts facing left)
+0.2..1.6 : dung mount car                 (the car hides Dung below the window)
+2.0..8.4 : drive car -&gt; 210 ease=io        (tween car x=210 does the same while someone rides it)</pre>
+
+  <h2>9. The six presets, unchanged</h2>
   <div class="row3">
     <vz-motion preset="cache" height="210"></vz-motion>
     <vz-motion preset="queue" height="210"></vz-motion>

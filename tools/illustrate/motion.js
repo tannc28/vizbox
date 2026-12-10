@@ -24,7 +24,7 @@
    Actors: actor <id> at x[,y] [label="..."] [tone=accent|ok|warn|bad|info|muted|idea] [color="#hex"] [size=0.8..1.4]
      [z=0..2] [face=left] [hat] [bot]. y = elevation above the floor (an elevated actor stands on a plank).
    Props: prop <id> kind=<kind> at x[,y] [label="..."] [tone=...] [color="#hex"] [icon="..."] [src="..."] [w=..] [h=..]
-     [z=0..2] [hot|open|lit|busy|count=3|item="x" ... initial state]. y > 0 puts the prop on a pedestal.
+     [z=0..2] [face=left] [hot|open|lit|busy|count=3|item="x" ... initial state]. y > 0 puts the prop on a pedestal.
      Composable kinds: box | tall | wide | cylinder | screen | panel | platform | image (src=).
      Classic kinds: db | shelf | server | queue | gate | door | lever | desk. Unknown kinds draw a box and warn.
      icon= / src= accept "emoji:🚀", "svg:<path d='...'/>" (24x24 stroke icon), an image URL or data: URI,
@@ -43,17 +43,36 @@
      target = prop id | actor id | x | x,y. Beats whose time ranges overlap run in parallel, so grouping is just
      giving several beats the same range.
      walk -> target        walk there (x,y or a platform prop climbs to that elevation)
-     grab ["item"]         reach and pick up an item card (it grows with its text)
-     place [-> target]     put the carried item into that prop (filled state) or hand it to that actor;
-                           with no target, the nearest prop
-     toss -> target "msg"  throw a paper plane at the target, the text pops up there
-     point -> target       point with an arrow at the target
-     type | say "..." | think | shrug | celebrate | cheer | wave | sit | stand
+     grab [-> target] ["item"]  reach and pick up an item card (it grows with its text)
+     place [-> target]     put the carried item into that prop (filled state) or hand it to that actor (who reaches
+                           out for it); with no target, the nearest prop
+     toss -> target "msg"  throw a paper plane from the hand at the target, the text pops up there
+     point -> target ["text"]   aim the arm and an arrow at the target; the text sits next to the target
+     reach -> target       hold a hand on the target;  eat [-> target]  spoonfuls between the target and the mouth
+     type [-> target] | say "..." | think | shrug | celebrate | cheer | wave | sit [-> prop] | stand
+     Aimed gestures (point, reach, grab, place, toss, type, eat) send the hand through the arm IK to the target's real
+     point and height: a prop's rig "touch" point, else its centre (point, toss) or the near side of its top (the
+     others; a prop taller than the actor is touched on its near face at chest height); an actor's chest (point) or
+     hand (place, grab, reach); x,y as given. The actor turns to the target, the head tilts toward it, a low target
+     makes the body lean and squat, and reach/grab/place/type/eat take a short step closer (at most 80 units) first.
+   Riding and sitting (props whose pack item or registerMotionProp carries a "rig": seat, grip, feet, passenger, pedal,
+     occlude, wheels, touch; see assets/packs/STYLE.md):
+     <actor> mount <prop> [as passenger]   (or: ride <actor> -> <prop>, <actor> ride -> <prop>) walk to the seat and
+                           swing a leg over it; from then on the hip, hands and feet are pinned to the rig's seat, grip
+                           and feet in world space, so the rider follows every drive / tween / camera move of the prop
+     <actor> dismount [-> x | target]      swing off, then walk there (stand also gets off a seat)
+     <actor> sit -> <prop> sit down on its seat rig (feet on its feet point when it has one), stand to get up
+     drive <prop> -> x | target [ease=..]  (or: <prop> drive -> x, or <rider> drive -> x) move the prop with its riders:
+                           it turns to the travel direction, takes its "moving" state if the item has one, spins the
+                           rig's wheels, pedals turn with the distance, riders lean back speeding up and forward braking.
+                           A tween of x on a prop someone rides does the same.
+     occlude (car, taxi, bus): the body hides the rider below the window. A prop without a rig still works (the rider
+     sits on its top centre) and the warning panel names the missing rig.
      state <prop> key=value ... ["caption"]   (or: <prop> state ...) set prop state inside the range:
                            hot, busy, open, lit, off, count=N, filled, item="x", active=N (db), pull=0..1 (lever),
                            plus any custom key for registered props; add keep to hold it after the range ends
      tween <id> x=.. y=.. scale=.. opacity=.. rot=.. z=.. [ease=soft|io|back|lin]   animate a prop or actor
-                           (actors: x, y, scale, opacity, z)
+                           (actors: x, y, scale, opacity, z; a riding actor follows its prop instead)
      camera zoom=1.5 x=.. y=.. [ease=...]   pan and zoom the whole world: (x, y) is the world point kept at the
                            floor centre, so y > 0 follows something elevated (holds after the range)
    Depth: z=0 is the front lane; z=1 and z=2 sit further back, drawn first, smaller and faded.
@@ -67,17 +86,22 @@
    In Markdown: ```motion [preset] [play=view|loop|click|hover|idle|none] [height=230] [t=2.5].
    JS API:
      VZ.registerMotion(name, { dur, width, label, draw(g, S, R), camera?(S) })   whole custom scene
-     VZ.registerMotionProp(kind, (g, ctx) => { ... return { top } })            new prop kind (checked first)
+     VZ.registerMotionProp(kind, (g, ctx) => { ... return { top } }, { rig? })   new prop kind (checked first)
        ctx = { R: VZ.motionRig, pal, bg, fg, tone, state, T, t, w, h, kind, x, icon, src, attrs, drawIcon(ref, x, y, size) }
        draw with the floor at y=0 and the prop centred on x=0; return { top } (height) for bubbles and overlays.
+       rig = { seat: [x, y], grip, feet, passenger, touch, pedal, occlude, wheels: [[x, y, r]] } in those same drawing
+       coordinates (up is negative y) makes the kind rideable / sittable.
      VZ.registerMotionAction(name, { pose?, draw?(g, ctx, k), bubble? })        new verb for actors
        pose = a partial pose object (mixed in and out over the beat) or (k, ctx) => pose; draw runs after the figure
        with ctx = { R, pal, T, t, k, arc, text, tone, args, target, actor: { id, x, y, sx, size }, J (joints) }.
-     VZ.checkMotionAssets(textOrSpec) -> Promise<warnings>   the async asset checks (missing refs, unknown states)
+     VZ.checkMotionAssets(textOrSpec) -> Promise<warnings>   the async asset checks (missing refs, unknown states,
+       riding or sitting on an item without a rig)
      VZ.parseMotionDSL(text) -> { dur, width, actors, props, beats, warnings }; VZ.compileMotionDSL(text) -> scene def
-       with def.stateAt(sec) -> { props: { id: { x, y, z, scale, opacity, rot, state } }, actors: { id: { x, y, carry, ... } }, camera }.
+       with def.stateAt(sec) -> { props: { id: { x, y, z, scale, opacity, rot, face, odo, state } }, actors: { id: { x, y,
+       sx, carry, seated, mounted, passenger, hip, shoulder, hand, handB, head, aim, ... } }, camera }; points are [x, elevation].
      VZ.motionRig: drawing kit + poses (POSES.REST, CHIN, POINT, REACH, CARRY, CELEBRATE, SHRUG, TYPE_A, TYPE_B, SIT, WAVE),
-       P(), mix(), fig(), bubble(), drawProp(), drawIcon(), toneColors(), EASES, SHAPES. */
+       P(), mix(), fig() (opt.layer 'far' | 'near' splits a figure around a vehicle), ik(), reach(), bubble(), drawProp(),
+       drawIcon(), toneColors(), EASES, SHAPES. */
 (() => {
   // ---------- Constants & Theme-Adaptive Palette (stick-scene geometry) ----------
   const H = 230, GY = 190, FS = 0.88;
@@ -779,10 +803,13 @@
     const eB = elbow(sh, handB, UARM, FARM, p.eb);
     const J = { sh, handF, handB, eF, eB, kF, kB, hc, hip: p.hip, chest: p.chest, fF: p.fF, fB: p.fB, hd: [hd[0] / hl, hd[1] / hl], s, sx, x, y, W };
 
+    // opt.layer: 'far' draws only the far arm and leg (behind a vehicle), 'near' everything else; default both
+    const layer = opt.layer || '';
     if (opt.behind) opt.behind(g, J);
-    strokePath(g, [sh, eB, handB], ARM, far);
+    if (layer !== 'near') strokePath(g, [sh, eB, handB], ARM, far);
     if (opt.mid) opt.mid(g, J);
-    strokePath(g, [p.hip, kB, p.fB], LIMB, far);
+    if (layer !== 'near') strokePath(g, [p.hip, kB, p.fB], LIMB, far);
+    if (layer === 'far') { g.restore(); return J; }
     strokePath(g, [[p.hip[0] + u[0], p.hip[1] + u[1]], [p.chest[0] + u[0] * 0.5, p.chest[1] + u[1] * 0.5]], TORSO, ink);
     if (opt.bot) botChest(g, p.hip, p.chest, opt.bot, ink);
     strokePath(g, [p.hip, kF, p.fF], LIMB, ink);
@@ -827,6 +854,19 @@
       g.restore();
     }
     return J;
+  }
+
+  // The joints fig() would draw for a pose (no canvas): shoulder, head centre, clamped hands, and a local->world map
+  function figJoints(p, x, y, s, sx) {
+    const vx = p.chest[0] - p.hip[0], vy = p.chest[1] - p.hip[1];
+    const sl = Math.hypot(vx, vy) || 1;
+    const sh = [p.chest[0] - vx / sl, p.chest[1] - vy / sl];
+    const hd = [p.head[0] - p.chest[0], p.head[1] - p.chest[1]];
+    const hl = Math.hypot(hd[0], hd[1]) || 1;
+    const hc = [p.chest[0] + (hd[0] / hl) * 20.5, p.chest[1] + (hd[1] / hl) * 20.5];
+    const handF = clearHead(sh, reach(sh, p.hF, UARM + FARM), hc);
+    const handB = reach(sh, relax(sh, p.hB, p.hang), UARM + FARM);
+    return { sh, hc, handF, handB, W: q => [x + q[0] * s * sx, y + q[1] * s] };
   }
 
   function frontArm(g, J) {
@@ -975,6 +1015,7 @@
   const LEGACY_TOP = { db: 96, shelf: 74, server: 88, queue: 59, gate: 98, door: 98, lever: 64, desk: 67 };
   const NATIVE_STATE = { shelf: ['filled', 'item'], queue: ['count'], server: ['hot'], gate: ['open'], door: ['open'], lever: ['pull'], db: ['active'] };
   const PROP_KINDS = new Map();
+  const PROP_RIGS = new Map(); // kind -> rig in the prop's own drawing coordinates (registerMotionProp(kind, fn, { rig }))
   const LIVE = new Set();
   const invalidateLive = () => { for (const el of LIVE) if (el._invalidate) el._invalidate(); };
   const refreshLive = () => { for (const el of LIVE) if (el._refresh) el._refresh(); };
@@ -1088,11 +1129,32 @@
         meta.anchor = a.anchor === 'center' ? 'center' : 'bottom';
         meta.states = a.states ? Object.keys(a.states) : [];
         meta.label = a.label || '';
+        meta.rig = cleanRig(a.rig, false);
       }
       invalidateLive();
       return meta;
     }, () => { meta.pending = false; invalidateLive(); return meta; });
     return meta;
+  }
+  // A rig says where a person uses an object: seat (hip), passenger (second seat), grip (hands), feet (footrest or
+  // pedal-crank centre), touch (where gestures aim), pedal (feet circle the feet point), occlude (the body hides the
+  // rider below the window: true = cut at the grip, or a cut height y), wheels ([x, y, r] spun while moving).
+  // Pack rigs are in the item's 64x64 box; registerMotionProp rigs are in the prop's drawing coordinates (local).
+  const RIG_POINT_KEYS = ['seat', 'passenger', 'grip', 'feet', 'touch'];
+  function cleanRig(raw, local) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    const ok = v => Array.isArray(v) && v.length === 2 && v.every(n => typeof n === 'number' && Number.isFinite(n));
+    const r = {};
+    for (const k of RIG_POINT_KEYS) if (ok(raw[k])) r[k] = [raw[k][0], raw[k][1]];
+    if (raw.pedal === true) r.pedal = true;
+    if (raw.occlude === true || (typeof raw.occlude === 'number' && Number.isFinite(raw.occlude))) r.occlude = raw.occlude;
+    if (Array.isArray(raw.wheels)) {
+      const w = raw.wheels.filter(x => Array.isArray(x) && x.length === 3 && x.every(n => typeof n === 'number' && Number.isFinite(n)));
+      if (w.length) r.wheels = w.slice(0, 4).map(x => x.slice());
+    }
+    if (!Object.keys(r).length) return null;
+    if (local) r.local = true;
+    return r;
   }
   function assetBox(kind, o) {
     const meta = assetMeta(kind);
@@ -1720,15 +1782,20 @@
 
   // ---------- Declarative Choreography DSL: tokenizer, parser and line-numbered warnings ----------
   const ACTIONS = new Map(); // custom verbs from VZ.registerMotionAction: name -> { pose?, draw?, bubble? }
-  const BUILTIN_VERBS = ['walk', 'grab', 'place', 'toss', 'point', 'type', 'say', 'think', 'shrug', 'celebrate', 'cheer', 'wave', 'sit', 'stand', 'tween'];
-  const STATEFUL = new Set(['walk', 'grab', 'place', 'toss', 'tween', 'state', 'camera', 'sit', 'stand', 'receive']);
+  const BUILTIN_VERBS = ['walk', 'grab', 'place', 'toss', 'point', 'reach', 'eat', 'type', 'say', 'think', 'shrug', 'celebrate', 'cheer', 'wave', 'sit', 'stand', 'tween', 'mount', 'ride', 'dismount', 'drive'];
+  const STATEFUL = new Set(['walk', 'grab', 'place', 'toss', 'tween', 'state', 'camera', 'sit', 'stand', 'receive', 'reach', 'eat', 'mount', 'ride', 'dismount', 'drive']);
+  const PREFIX_VERBS = ['tween', 'state', 'drive', 'ride', 'mount', 'dismount']; // "<verb> <id> ..." form
+  const PROP_VERBS = ['state', 'tween', 'drive'];
+  const AIMED = new Set(['point', 'reach', 'grab', 'place', 'toss', 'type', 'eat']); // the hand goes to the target
+  const STEPPING = new Set(['reach', 'grab', 'place', 'type', 'eat']);          // ...and the actor steps closer
+  const ID_TARGET_VERBS = new Set(['mount', 'drive', 'dismount', 'sit']);       // "lan mount bike": bare id = target
   const NO_BUBBLE = new Set(['grab', 'place', 'toss', 'tween', 'receive']);
   const EASES = { soft: E.soft, io: E.io, back: E.back, lin: E.lin, linear: E.lin, in: E.in, out: E.out, out3: E.out3, sm: E.sm };
   const TWEEN_KEYS = ['x', 'y', 'scale', 'opacity', 'rot', 'z'];
   const CAMERA_KEYS = ['zoom', 'x', 'y'];
   const ACTOR_ATTRS = ['label', 'tone', 'color', 'size', 'z', 'face', 'y'];
   const ACTOR_FLAGS = ['bot', 'hat'];
-  const PROP_ATTRS = ['kind', 'label', 'tone', 'icon', 'src', 'color', 'w', 'h', 'z', 'y'];
+  const PROP_ATTRS = ['kind', 'label', 'tone', 'icon', 'src', 'color', 'w', 'h', 'z', 'y', 'face'];
   const STATE_KEYS = ['hot', 'busy', 'open', 'lit', 'count', 'filled', 'item', 'off', 'active', 'pull', 'keep'];
   const KEYWORDS = ['dur', 'width', 'label', 'actor', 'prop'];
   const NUM_RE = '-?(?:\\d+(?:\\.\\d+)?|\\.\\d+)';
@@ -1910,6 +1977,7 @@
               if (typeof v !== 'number') warn(n, line, 'z needs a depth lane number 0..2');
               else p.z = clamp(v, 0, 2);
             } else if (tk.k === 'y') p.y = typeof v === 'number' ? Math.max(0, v) : p.y;
+            else if (tk.k === 'face') p.face = /^(left|-1|l)$/i.test(String(tk.v)) ? -1 : 1;
             else { p.attrs[tk.k] = v; p.state0[tk.k] = v; extra.push(tk.k); }
             continue;
           }
@@ -1968,9 +2036,9 @@
       let who = head.v, verb = '', rest;
       const hl = who.toLowerCase();
       if (hl === 'camera' && !ids.has(who)) { verb = 'camera'; rest = toks.slice(1); }
-      else if ((hl === 'tween' || hl === 'state') && !ids.has(who)) {
+      else if (PREFIX_VERBS.includes(hl) && !ids.has(who)) {
         const idt = toks[1];
-        if (!idt || idt.t !== 'word') { warn(n, line, `${hl} needs a target id, e.g. "${hl} api ..."`); continue; }
+        if (!idt || idt.t !== 'word') { warn(n, line, `${hl} needs a target id, e.g. "${hl} ${hl === 'tween' || hl === 'state' || hl === 'drive' ? 'bike' : 'lan'} ..."`); continue; }
         verb = hl; who = idt.v; rest = toks.slice(2);
       } else {
         const vt = toks[1];
@@ -1979,7 +2047,8 @@
       }
       if (verb !== 'camera' && !ids.has(who)) { warn(n, line, `unknown actor or prop "${who}"`, suggest(who, allIds)); continue; }
       const kindOf = ids.get(who);
-      if (kindOf === 'prop' && verb !== 'state' && verb !== 'tween') { warn(n, line, `prop "${who}" only accepts state or tween, not "${verb}"`, suggest(verb, ['state', 'tween'])); continue; }
+      if (kindOf === 'prop' && !PROP_VERBS.includes(verb)) { warn(n, line, `prop "${who}" only accepts state or tween (or drive), not "${verb}"`, suggest(verb, PROP_VERBS)); continue; }
+      if (verb === 'ride') verb = 'mount';
       if (kindOf === 'actor' && verb === 'state') { warn(n, line, `state applies to props; "${who}" is an actor`); continue; }
       if (kindOf === 'actor' && !BUILTIN_VERBS.includes(verb) && !ACTIONS.has(verb)) {
         warn(n, line, `unknown verb "${verb}"`, suggest(verb, BUILTIN_VERBS.concat([...ACTIONS.keys()])));
@@ -2003,6 +2072,12 @@
           beat.args[tk.k] = value(tk.v, tk.quoted);
         } else if (tk.t === 'word' && tk.v === ':') {
           continue;
+        } else if (tk.t === 'word' && ID_TARGET_VERBS.has(verb) && !beat.target && (ids.has(tk.v) || ((verb === 'drive' || verb === 'dismount') && COORD.test(tk.v)))) {
+          beat.target = tk.v;
+        } else if (tk.t === 'word' && verb === 'mount' && /^as$/i.test(tk.v)) {
+          continue;
+        } else if (tk.t === 'word' && verb === 'mount' && /^passenger$/i.test(tk.v)) {
+          beat.args.passenger = true;
         } else if (tk.t === 'word' && freeArgs && /^[a-z][\w-]*$/i.test(tk.v)) {
           beat.args[tk.v.toLowerCase()] = true;
         } else {
@@ -2031,6 +2106,42 @@
       if (beat.t1 > out.dur + 1e-6) warn(n, line, `ends at ${beat.t1}s, after dur ${out.dur}s (the tail is cut off)`);
       out.beats.push(beat);
     }
+
+    // Riding is a state over time: replay the beats in time order to check mount / dismount / drive.
+    const propOf = new Map(out.props.map(p => [p.id, p]));
+    const riding = new Map(); // actor id -> { prop, sit }
+    const drop = new Set();
+    const bw = (b, reason, hint) => warn(b.line, b.lineText, reason, hint);
+    const noRig = p => !isAssetKind(p.kind) && !PROP_RIGS.has(p.kind);
+    for (const b of out.beats.slice().sort((u, v) => u.t0 - v.t0)) {
+      const seatProp = b.action === 'sit' && b.target && ids.get(b.target) === 'prop';
+      if (b.action === 'mount' || seatProp) {
+        if (b.action === 'mount' && (!b.target || ids.get(b.target) !== 'prop')) {
+          bw(b, b.target ? `"${b.target}" is an actor; mount needs a prop to ride, e.g. "${b.actor} mount bike"` : `mount needs a prop to ride, e.g. "${b.actor} mount bike" or "ride ${b.actor} -> bike"`, suggest(b.target, out.props.map(p => p.id)));
+          drop.add(b); continue;
+        }
+        if (riding.has(b.actor)) { bw(b, `"${b.actor}" is already on "${riding.get(b.actor).prop}"; dismount (or stand) first`); drop.add(b); continue; }
+        const p = propOf.get(b.target);
+        if (p && noRig(p)) bw(b, `prop "${p.id}" (kind=${p.kind}) has no rig (seat, grip, feet): ${b.actor} sits on its top centre (pass { rig } to VZ.registerMotionProp)`);
+        riding.set(b.actor, { prop: b.target, sit: seatProp });
+      } else if (b.action === 'dismount') {
+        if (!riding.has(b.actor)) { bw(b, `"${b.actor}" is not riding anything; mount first (e.g. "${b.actor} mount bike")`); drop.add(b); continue; }
+        riding.delete(b.actor);
+      } else if (b.action === 'stand' && riding.has(b.actor)) {
+        riding.delete(b.actor);
+      } else if (b.action === 'drive') {
+        if (ids.get(b.actor) === 'actor') {
+          const r = riding.get(b.actor);
+          if (!r || r.sit) { bw(b, `"${b.actor}" is not riding anything; mount a vehicle before drive`); drop.add(b); continue; }
+          b.driver = b.actor;
+          b.actor = r.prop;
+        }
+        if (!b.target) { bw(b, `drive needs a destination, e.g. "drive ${b.actor} -> 200"`); drop.add(b); continue; }
+      } else if (riding.has(b.actor) && (b.action === 'walk' || (b.action === 'tween' && ids.get(b.actor) === 'actor' && (typeof b.args.x === 'number' || typeof b.args.y === 'number')))) {
+        bw(b, `"${b.actor}" is on "${riding.get(b.actor).prop}": dismount first (this ${b.action} is ignored while riding)`);
+      }
+    }
+    if (drop.size) out.beats = out.beats.filter(b => !drop.has(b));
     out.warnings.sort((a, b) => a.line - b.line);
     return out;
   }
@@ -2074,16 +2185,72 @@
       if (PROP_KINDS.has(p.kind) || SHAPES[p.kind]) return h;
       return LEGACY_TOP[p.kind] || 44;
     };
+    const sizeOf = a => a.size || 1;
+    const seatBeat = b => b.action === 'mount' || (b.action === 'sit' && !!b.target && propById.has(b.target));
+    // Props someone sits on or rides: a tween of their x drives them (they turn to the travel direction, riders follow)
+    const rideProps = new Set(beats.filter(seatBeat).map(b => b.target));
+    const rigOf = p => (isAssetKind(p.kind) ? assetMeta(p.kind).rig : PROP_RIGS.get(p.kind)) || null;
+    const drives = (p, b) => b.action === 'drive' || (b.action === 'tween' && rideProps.has(p.id) && typeof b.args.x === 'number');
 
-    function propGeom(p, T) {
-      const v = { x: p.x, y: p.y || 0, z: p.z || 0, scale: 1, opacity: 1, rot: 0 };
+    // Where "drive <prop> -> target" ends: x, or beside a prop or actor (no overlap)
+    function driveX(b, p, x0, dep) {
+      const m = COORD.exec(b.target || '');
+      if (m) return parseFloat(m[1]);
+      if (dep > 2) return x0;
+      const half = propBox(p.kind, p)[0] / 2;
+      const q = propById.get(b.target);
+      if (q && q !== p) {
+        const gq = propGeom(q, b.t0, dep + 1);
+        const dir = gq.x > x0 ? 1 : -1;
+        return gq.x - dir * (propBox(q.kind, q)[0] / 2 + half + 6);
+      }
+      const o = actorById.get(b.target);
+      if (o) {
+        const pos = evalActor(o, b.t0, true, dep + 1);
+        return pos.x - (pos.x > x0 ? 1 : -1) * (half + 24);
+      }
+      return x0;
+    }
+
+    function propGeom(p, T, dep = 0) {
+      const v = { x: p.x, y: p.y || 0, z: p.z || 0, scale: 1, opacity: 1, rot: 0, face: p.face || 1, odo: 0 };
       for (const b of propBeats.get(p.id) || []) {
         if (T < b.t0) break;
-        if (b.action !== 'tween') continue;
+        const drive = b.action === 'drive';
+        if (b.action !== 'tween' && !drive) continue;
         const k = T >= b.t1 ? 1 : easeOf(b)(seg(T, b.t0, b.t1));
-        for (const key of TWEEN_KEYS) if (typeof b.args[key] === 'number') v[key] = lerp(v[key], b.args[key], k);
+        const x0 = v.x;
+        if (drive) {
+          const tx = driveX(b, p, x0, dep);
+          v.x = lerp(x0, tx, k);
+          if (tx !== x0) v.face = tx > x0 ? 1 : -1;
+        } else {
+          for (const key of TWEEN_KEYS) if (typeof b.args[key] === 'number') v[key] = lerp(v[key], b.args[key], k);
+          if (drives(p, b) && b.args.x !== x0) v.face = b.args.x > x0 ? 1 : -1;
+        }
+        v.odo += Math.abs(v.x - x0);
       }
       return v;
+    }
+
+    // A rig point -> canvas coordinates in the prop's lane frame (face mirrors x; rot turns about the prop middle)
+    function rigPt(p, geo, pt) {
+      const rig = rigOf(p);
+      const [w, h] = propBox(p.kind, p);
+      let lx, ly;
+      if (rig && rig.local) { lx = pt[0]; ly = pt[1]; } else {
+        const y0 = assetMeta(p.kind).anchor === 'center' ? -h : -h * 60 / 64;
+        lx = (pt[0] / 64 - 0.5) * w;
+        ly = y0 + (pt[1] / 64) * h;
+      }
+      let cx = geo.x + lx * geo.face, cy = -geo.y + ly;
+      if (geo.rot) {
+        const px = geo.x, py = -geo.y - topOf(p) / 2, r = (geo.rot * Math.PI) / 180;
+        const dx = cx - px, dy = cy - py;
+        cx = px + dx * Math.cos(r) - dy * Math.sin(r);
+        cy = py + dx * Math.sin(r) + dy * Math.cos(r);
+      }
+      return [cx, cy];
     }
 
     // Where a target is: { x, y } to walk to, plus px/py/top of the thing itself for pointing and tossing
@@ -2096,7 +2263,7 @@
       }
       const p = propById.get(tgt);
       if (p) {
-        const g = propGeom(p, T);
+        const g = propGeom(p, T, depth);
         const top = topOf(p);
         if (p.kind === 'platform') return { x: g.x, y: g.y + top, px: g.x, py: g.y, top, prop: p };
         const half = SHAPES[p.kind] || PROP_KINDS.has(p.kind) || isAssetKind(p.kind) ? Math.max(38, propBox(p.kind, p)[0] / 2 + 14) : 38;
@@ -2108,6 +2275,210 @@
         return { x: pos.x + (pos.x > fromX ? -34 : 34), y: pos.y, px: pos.x, py: pos.y, top: 96, actor: o };
       }
       return null;
+    }
+
+    // Where a gesture's hand goes (canvas point, up is negative y) and where its text sits.
+    // Props: the rig's touch point, else the centre (point, toss) or the top surface on the near side (grab, place,
+    // reach, type); a prop taller than the actor's reach is touched on its near face at chest height.
+    // Actors: the chest (point, toss) or the hand (place, grab, reach). x or x,y: that point.
+    // Depth lanes scale every object about its own x, so the point is mapped from the target's frame through the
+    // screen into the actor's frame fr = { cx, z, scale } (no change when both stand in the front lane).
+    const toDrawn = (pt, f) => { const d = depthOf(f.z); const k = d.s * (f.scale ?? 1); return [f.cx + (pt[0] - f.cx) * k, -d.dy + pt[1] * k]; };
+    const fromDrawn = (pt, f) => { const d = depthOf(f.z); const k = d.s * (f.scale ?? 1); return [f.cx + (pt[0] - f.cx) / k, (pt[1] + d.dy) / k]; };
+    function aimTarget(tid, act, fromX, fromY, size, T, depth, self, fr) {
+      if (!tid) return null;
+      const s = FS * size;
+      const out = (hand, label, tf, extra) => {
+        if (!fr || !tf) return Object.assign({ hand, label }, extra);
+        const conv = q => fromDrawn(toDrawn(q, tf), fr);
+        return Object.assign({ hand: conv(hand), label: conv(label) }, extra);
+      };
+      const m = COORD.exec(tid);
+      if (m) {
+        const tx = parseFloat(m[1]);
+        const e = m[2] != null ? Math.max(0, parseFloat(m[2])) : fromY + (act === 'point' || act === 'toss' ? 70 : 52) * s;
+        return out([tx, -e], [tx, -e - 14], null);
+      }
+      const p = propById.get(tid);
+      if (p) {
+        const geo = propGeom(p, T, depth), top = topOf(p), rig = rigOf(p);
+        const tf = { cx: geo.x, z: geo.z, scale: geo.scale };
+        const w = propBox(p.kind, p)[0];
+        const side = fromX < geo.x ? -1 : 1;
+        const label = [geo.x, -(geo.y + top) - 12];
+        if (rig && rig.touch) return out(rigPt(p, geo, rig.touch), label, tf, { prop: p });
+        if (act === 'point' || act === 'toss') return out([geo.x, -(geo.y + top * 0.55)], label, tf, { prop: p });
+        const e = geo.y + top;
+        if (e > fromY + 100 * s) return out([geo.x + side * Math.max(0, w / 2 - 6), -Math.min(e - 6, fromY + 66 * s)], label, tf, { prop: p });
+        return out([geo.x + side * Math.min(w * 0.22, 12), -e - 2], label, tf, { prop: p });
+      }
+      const o = actorById.get(tid);
+      if (o && o !== self) {
+        const pos = depth > 2 ? { x: o.x, y: o.y || 0, z: o.z || 0 } : evalActor(o, T, true, depth + 1);
+        const so = FS * sizeOf(o);
+        const side = fromX < pos.x ? -1 : 1;
+        const toHand = act === 'place' || act === 'grab' || act === 'reach';
+        const tf = { cx: pos.cx ?? pos.x, z: pos.z || 0, scale: 1 };
+        return out(toHand ? [pos.x + side * 16 * so, -(pos.y + 58 * so)] : [pos.x, -(pos.y + 84 * so)], [pos.x, -(pos.y + 132 * so)], tf, { actor: o });
+      }
+      return null;
+    }
+
+    // How far to step so the hand can reach (0 = within reach); bending reaches about 46 units lower
+    const STEP_K = 0.32, STEP_MAX = 80;
+    function stepFor(x, y, size, hand) {
+      const s = FS * size;
+      const shE = y + 88 * s, tE = -hand[1];
+      const R = 40 * s;
+      const dv = tE < shE ? Math.max(0, shE - tE - 46 * s) : tE - shE;
+      const horiz = dv < R ? Math.sqrt(R * R - dv * dv) : 0;
+      const need = Math.abs(hand[0] - x) - horiz;
+      if (need <= 2) return 0;
+      return Math.sign(hand[0] - x) * Math.min(need, STEP_MAX);
+    }
+
+    // Front hand to the local target tL with weight w: point and toss extend the arm toward it, the others put the
+    // hand on it, leaning the torso and then squatting (bend: true) or only leaning (bend: 'lean', when seated).
+    function aimArm(pose, tL, act, w, bend) {
+      if (w <= 0) return pose;
+      const r = Object.assign({}, pose);
+      let hip = pose.hip, chest = pose.chest;
+      const shOf = (hp, ch) => {
+        const vx = ch[0] - hp[0], vy = ch[1] - hp[1], l = Math.hypot(vx, vy) || 1;
+        return [ch[0] - vx / l, ch[1] - vy / l];
+      };
+      let sh = shOf(hip, chest);
+      const L = (UARM + FARM) * 0.94;
+      let hand;
+      // out of reach sideways (a hand-off across a gap): stretch toward it with a small lean instead of crouching
+      const far = act !== 'point' && act !== 'toss' && Math.abs(tL[0] - sh[0]) > L + (bend ? 30 : 6);
+      if (act === 'point' || act === 'toss' || far) {
+        if (far) {
+          const tl = Math.hypot(chest[0] - hip[0], chest[1] - hip[1]) || 31;
+          chest = [hip[0] + Math.sin(0.16) * tl, hip[1] - Math.cos(0.16) * tl];
+          sh = shOf(hip, chest);
+        }
+        const dx = tL[0] - sh[0], dy = tL[1] - sh[1] - (act === 'toss' ? 18 : 0);
+        const d = Math.hypot(dx, dy) || 1;
+        const len = clamp(d - 6, 24, far ? 41 : 40);
+        hand = [sh[0] + (dx / d) * len, sh[1] + (dy / d) * len];
+      } else {
+        if (bend && Math.hypot(tL[0] - sh[0], tL[1] - sh[1]) > L) {
+          const h0 = pose.hip, tl = Math.hypot(chest[0] - h0[0], chest[1] - h0[1]) || 31;
+          const low = tL[1] > h0[1] - 6;
+          for (let i = 1; i <= 20; i++) {
+            const th = i * 0.07;
+            const sq = low && bend === true ? Math.max(0, th - 0.7) * 40 : 0;
+            hip = bend === true ? [h0[0] - Math.sin(th) * 9, h0[1] + sq] : h0;
+            chest = [hip[0] + Math.sin(th) * tl, hip[1] - Math.cos(th) * tl];
+            sh = shOf(hip, chest);
+            if (Math.hypot(tL[0] - sh[0], tL[1] - sh[1]) <= L) break;
+          }
+        }
+        hand = tL;
+      }
+      r.hip = L2(pose.hip, hip, w);
+      r.chest = L2(pose.chest, chest, w);
+      const dc = [r.chest[0] - pose.chest[0], r.chest[1] - pose.chest[1]];
+      r.head = [pose.head[0] + dc[0], pose.head[1] + dc[1]];
+      r.hB = [pose.hB[0] + dc[0], pose.hB[1] + dc[1]]; // the free arm moves with the torso
+      r.hF = L2(pose.hF, hand, w);
+      r.ef = lerp(pose.ef ?? 1, 1, w);
+      if (act === 'type') r.hB = L2(pose.hB, [hand[0] - 7, hand[1] + 1], w);
+      return r;
+    }
+
+    // Tilt the head toward a local point (looking down at a phone, up at a sign), weight w
+    function gaze(pose, tL, w) {
+      if (w <= 0) return pose;
+      const c = pose.chest, hp = pose.hip;
+      const lean = Math.atan2(c[0] - hp[0], -(c[1] - hp[1]));
+      const pitch = clamp(Math.atan2(tL[1] - (c[1] - 24), Math.abs(tL[0] - c[0]) + 6), -0.7, 0.9) * 0.55;
+      const hl = Math.hypot(pose.head[0] - c[0], pose.head[1] - c[1]) || 26;
+      const cur = Math.atan2(pose.head[0] - c[0], -(pose.head[1] - c[1]));
+      const a = lerp(cur, lean + pitch, w);
+      return Object.assign({}, pose, { head: [c[0] + Math.sin(a) * hl, c[1] - Math.cos(a) * hl] });
+    }
+
+    // ---------- Riding and sitting on a prop: the hip, hands and feet are pinned to its rig ----------
+    const HIP = [0, -59];
+    function rideFrame(m, T, size, depth) {
+      const p = m.p, geo = propGeom(p, T, depth), rig = rigOf(p);
+      const s = FS * size;
+      const pass = !!(m.pass && rig && rig.passenger);
+      const seatC = rig && rig.seat ? rigPt(p, geo, pass ? rig.passenger : rig.seat) : [geo.x, -geo.y - topOf(p)];
+      const f = m.sit && !(rig && rig.feet) ? m.sx : geo.face;
+      const ox = seatC[0] - HIP[0] * s * f, oy = seatC[1] - HIP[1] * s;
+      let cut = null;
+      if (rig && rig.occlude != null && rig.occlude !== false) {
+        cut = typeof rig.occlude === 'number' ? rigPt(p, geo, [32, rig.occlude])[1] : (rig.grip ? rigPt(p, geo, rig.grip)[1] : seatC[1] - 22 * s) - 1;
+      }
+      return { p, geo, rig, s, f, ox, oy, seatC, driver: !m.pass, cut };
+    }
+    function ridePose(m, T, size, depth) {
+      const F = rideFrame(m, T, size, depth);
+      const { p, geo, rig, s, f, ox, oy } = F;
+      const toL = c => [(c[0] - ox) / (s * f), (c[1] - oy) / s];
+      const use = key => (F.driver && rig && rig[key]) || null;
+      const hip = HIP.slice();
+      const floorL = (-geo.y - oy) / s;
+      const feet = use('feet') ? toL(rigPt(p, geo, rig.feet)) : [hip[0] + (F.driver ? 21 : 27), Math.min(hip[1] + (F.driver ? 44 : 40), floorL - 2.5)];
+      let fF = feet, fB = [feet[0] - 4, feet[1]];
+      if (use('pedal')) {
+        const r = (rig.local ? 9 : (4.5 * propBox(p.kind, p)[0]) / 64) / s;
+        const ph = geo.odo / 11;
+        fF = [feet[0] + Math.cos(ph) * r, feet[1] + Math.sin(ph) * r];
+        fB = [feet[0] - Math.cos(ph) * r, feet[1] - Math.sin(ph) * r];
+      }
+      fF = reach(hip, fF, THIGH + SHIN - 1.5);
+      fB = reach(hip, fB, THIGH + SHIN - 1.5);
+      const kHint = ft => [Math.max(hip[0], ft[0]) + 26, (hip[1] + ft[1]) / 2 - 12];
+      // lean back when the vehicle speeds up, forward when it brakes
+      const h = 0.05;
+      const acc = (propGeom(p, T + h, depth).x - 2 * geo.x + propGeom(p, T - h, depth).x) / (h * h);
+      const dyn = -clamp(acc * f * 0.0005, -0.22, 0.22);
+      const grip = use('grip') ? toL(rigPt(p, geo, rig.grip)) : null;
+      let th = m.sit ? 0.03 : F.driver ? 0.08 : -0.06;
+      if (grip) {
+        for (let i = 0; i < 18; i++) {
+          const sh = [hip[0] + 30 * Math.sin(th), hip[1] - 30 * Math.cos(th)];
+          if (Math.hypot(grip[0] - sh[0], grip[1] - sh[1]) <= 39.5) break;
+          th += 0.05;
+        }
+      }
+      th = clamp(th + dyn, -0.3, 1.2);
+      const chest = [hip[0] + 31 * Math.sin(th), hip[1] - 31 * Math.cos(th)];
+      const ht = th * 0.5;
+      const head = [chest[0] + 26 * Math.sin(ht), chest[1] - 26 * Math.cos(ht)];
+      let hF, hB;
+      if (grip) { hF = grip; hB = [grip[0] - 2.5, grip[1] + 1.5]; } else {
+        const kn = ik(hip, fF, THIGH, SHIN, kHint(fF));
+        const q = L2(hip, kn, 0.8);
+        hF = [q[0], q[1] - 4]; hB = [q[0] - 4, q[1] - 3];
+      }
+      return { F, toL, pose: P({ hip, chest, head, fF, fB, kF: kHint(fF), kB: kHint(fB), hF, hB, ef: 1, eb: 1, hang: 0 }) };
+    }
+    // Standing pose (at x, elevation y, facing sx) expressed in the rider's local frame
+    function standLocal(x, y, sx, pose, s, toL) {
+      const r = {};
+      for (const key of PK) r[key] = toL([x + pose[key][0] * s * sx, -y + pose[key][1] * s]);
+      r.ef = pose.ef; r.eb = pose.eb; r.hang = pose.hang;
+      return r;
+    }
+    // Get on (k 0 -> 1) or off (1 -> 0): the near leg swings over the seat with a small hop; sitting just lowers
+    function swing(stand, ride, k, sit) {
+      const r = Object.assign({}, mix(stand, ride, k));
+      r.hF = L2(stand.hF, ride.hF, k);
+      r.hB = L2(stand.hB, ride.hB, k);
+      if (sit) return r;
+      const lift = Math.sin(Math.PI * clamp(k * 1.25, 0, 1));
+      const hop = Math.sin(Math.PI * k) * 5;
+      r.fF = [r.fF[0] + lift * 6, r.fF[1] - lift * 30];
+      r.kF = [r.kF[0] + lift * 10, r.kF[1] - lift * 20];
+      r.hip = [r.hip[0], r.hip[1] - hop];
+      r.chest = [r.chest[0], r.chest[1] - hop];
+      r.head = [r.head[0], r.head[1] - hop];
+      return r;
     }
 
     let actorList = null; // actor beats + "receive" hand-offs, built once place targets are known
@@ -2129,7 +2500,11 @@
         }
         b._prop = prop;
         b._actor = actor;
-        placeEvents.push({ t: lerp(b.t0, b.t1, 0.65), prop, actor, from: a, beat: b, item: null });
+        // the item lands at 65% of the gesture, which starts later when the actor first steps closer
+        const at0 = evalActor(a, b.t0, true, 0);
+        const aim0 = aimTarget(b.target || prop || actor, 'place', at0.x, at0.y, sizeOf(a), b.t0, 0, a, { cx: at0.x, z: at0.z || 0, scale: at0.scale ?? 1 });
+        const k0 = aim0 && !at0.mounted && stepFor(at0.x, at0.y, sizeOf(a), aim0.hand) ? STEP_K : 0;
+        placeEvents.push({ t: lerp(b.t0, b.t1, k0 + (1 - k0) * 0.65), prop, actor, from: a, beat: b, item: null });
       }
     }
     const itemOf = ev => {
@@ -2148,39 +2523,102 @@
       const pal = (env && env.pal) || C;
       let x = a.x, y = a.y || 0, z = a.z || 0, sx = a.face || 1, pose = REST, carry = '', scale = 1, opacity = 1;
       let seated = false, ws = null, waveK = 0, poseSet = false, bub = null;
-      const size = a.size || 1;
+      let mnt = null, trans = null, aim = null, look = null;
+      const size = sizeOf(a);
       const fx = [], draws = [];
+      const offBeats = new Set(); // "stand" beats that got this actor off a prop
       for (const b of (actorList && actorList.get(a.id)) || actorBeats.get(a.id) || []) {
         if (T < b.t0) break;
         const done = T >= b.t1;
         const k = seg(T, b.t0, b.t1), arc = Math.sin(k * Math.PI);
         const act = b.action;
+        let kk = k; // gesture progress after an optional step closer
         if (act === 'walk') {
-          const d = resolveTarget(b.target, x, b.t1, depth) || { x, y: null };
-          const dy = d.y == null ? y : d.y;
-          if (done) {
-            if (d.x !== x) sx = d.x > x ? 1 : -1;
-            x = d.x; y = dy;
-          } else {
-            ws = walkSeg(T, b.t0, b.t1, x, d.x, undefined, b.args.ease ? easeOf(b) : undefined);
-            if (d.x !== x) sx = ws.dir;
-            y = lerp(y, dy, ws.k);
-            x = ws.x;
-            pose = carry ? CARRY : REST;
-            poseSet = true;
+          if (!mnt) {
+            const d = resolveTarget(b.target, x, b.t1, depth) || { x, y: null };
+            const dy = d.y == null ? y : d.y;
+            if (done) {
+              if (d.x !== x) sx = d.x > x ? 1 : -1;
+              x = d.x; y = dy;
+            } else {
+              ws = walkSeg(T, b.t0, b.t1, x, d.x, undefined, b.args.ease ? easeOf(b) : undefined);
+              if (d.x !== x) sx = ws.dir;
+              y = lerp(y, dy, ws.k);
+              x = ws.x;
+              pose = carry ? CARRY : REST;
+              poseSet = true;
+            }
           }
         } else if (act === 'tween') {
-          const kk = done ? 1 : easeOf(b)(k);
-          if (typeof b.args.x === 'number') x = lerp(x, b.args.x, kk);
-          if (typeof b.args.y === 'number') y = Math.max(0, lerp(y, b.args.y, kk));
-          if (typeof b.args.z === 'number') z = lerp(z, b.args.z, kk);
-          if (typeof b.args.scale === 'number') scale = lerp(scale, b.args.scale, kk);
-          if (typeof b.args.opacity === 'number') opacity = lerp(opacity, b.args.opacity, kk);
+          const kk2 = done ? 1 : easeOf(b)(k);
+          if (!mnt) {
+            if (typeof b.args.x === 'number') x = lerp(x, b.args.x, kk2);
+            if (typeof b.args.y === 'number') y = Math.max(0, lerp(y, b.args.y, kk2));
+            if (typeof b.args.z === 'number') z = lerp(z, b.args.z, kk2);
+          }
+          if (typeof b.args.scale === 'number') scale = lerp(scale, b.args.scale, kk2);
+          if (typeof b.args.opacity === 'number') opacity = lerp(opacity, b.args.opacity, kk2);
+        } else if (seatBeat(b) && !mnt) {
+          // walk to the seat, then swing a leg over it (ride) or sit down on it
+          const m = { p: propById.get(b.target), pass: !!b.args.passenger, sit: act === 'sit', sx };
+          let F = rideFrame(m, Math.min(T, b.t1), size, depth);
+          const standX = F.seatC[0];
+          const d = Math.abs(standX - x);
+          if (d > 3) { m.sx = standX > x ? 1 : -1; F = rideFrame(m, Math.min(T, b.t1), size, depth); }
+          const wf = d > 3 ? clamp(d / (d + 70), 0.25, 0.6) : 0;
+          if (done) { mnt = m; trans = null; } else if (k < wf) {
+            ws = walkSeg(T, b.t0, b.t0 + (b.t1 - b.t0) * wf, x, standX);
+            sx = ws.dir; x = ws.x;
+            pose = carry ? CARRY : REST; poseSet = true;
+          } else { x = standX; sx = F.f; trans = { m, k: E.soft(seg(k, wf, 1)), y0: y }; }
+        } else if (mnt && (act === 'dismount' || act === 'stand')) {
+          // swing off (or stand up), then walk to the target if one is given
+          if (act === 'stand') offBeats.add(b);
+          const F = rideFrame(mnt, T, size, depth);
+          const offX = mnt.sit ? F.seatC[0] + F.f * 10 * FS * size : F.seatC[0];
+          const tg = b.target ? resolveTarget(b.target, offX, b.t1, depth) : null;
+          const tx = tg ? tg.x : offX;
+          const d = Math.abs(tx - offX);
+          const wf = d > 3 ? clamp(d / (d + 70), 0.25, 0.6) : 0;
+          const ground = F.geo.y;
+          const was = mnt;
+          mnt = null;
+          if (done) { x = tx; y = ground; sx = tx !== offX ? (tx > offX ? 1 : -1) : F.f; } else if (k < 1 - wf) {
+            trans = { m: was, k: 1 - E.soft(seg(k, 0, 1 - wf)), y0: ground };
+            x = offX; y = ground; sx = F.f;
+          } else {
+            trans = null;
+            ws = walkSeg(T, b.t0 + (b.t1 - b.t0) * (1 - wf), b.t1, offX, tx);
+            x = ws.x; sx = ws.dir; y = ground;
+            pose = carry ? CARRY : REST; poseSet = true;
+          }
+        }
+        if (done && trans && (seatBeat(b) || act === 'dismount' || offBeats.has(b))) trans = null;
+        // reach, grab, place and type step closer first when the target is out of reach
+        if (STEPPING.has(act) && !mnt && !trans) {
+          const tid = act === 'place' ? b.target || b._prop || b._actor : b.target;
+          const at0 = tid ? aimTarget(tid, act, x, y, size, b.t0, depth, a, { cx: x, z, scale }) : null;
+          const dx = at0 ? stepFor(x, y, size, at0.hand) : 0;
+          if (dx) {
+            const te = b.t0 + (b.t1 - b.t0) * STEP_K;
+            if (T >= te) x += dx; else {
+              ws = walkSeg(T, b.t0, te, x, x + dx);
+              x = ws.x; sx = ws.dir;
+              pose = carry ? CARRY : REST; poseSet = true;
+            }
+            kk = seg(k, STEP_K, 1);
+          }
         }
         if (posOnly) continue;
         const custom = !STATEFUL.has(act) && ACTIONS.get(act);
         const tg = b.target ? resolveTarget(b.target, x, b.t0, depth) : null;
-        const face = () => { if (tg) { const tx = tg.px ?? tg.x; if (tx !== x) sx = tx > x ? 1 : -1; } };
+        const face = () => { if (tg && !mnt) { const tx = tg.px ?? tg.x; if (tx !== x) sx = tx > x ? 1 : -1; } };
+        // the thing this beat is about, at the current time (a moving target is followed)
+        const looks = !done && b.target && !['walk', 'tween', 'mount', 'dismount', 'sit', 'stand', 'receive'].includes(act) && !custom;
+        const aimId = AIMED.has(act) ? (act === 'place' ? b.target || b._prop || b._actor : b.target) : looks ? b.target : '';
+        const frame = mnt ? (F => ({ cx: F.geo.x, z: F.geo.z, scale: F.geo.scale }))(rideFrame(mnt, T, size, depth)) : { cx: x, z, scale };
+        const at = aimId && !done ? aimTarget(aimId, AIMED.has(act) ? act : 'point', mnt ? frame.cx : x, y, size, T, depth, a, frame) : null;
+        if (at && !mnt && !trans && Math.abs(at.hand[0] - x) > 2) sx = at.hand[0] > x ? 1 : -1;
         if (custom) {
           face();
           if (!done) {
@@ -2197,14 +2635,23 @@
           face();
           if (done) carry = b.text || '#1';
           else {
-            pose = mix(REST, REACH, arc); poseSet = true;
-            if (k > 0.5) carry = b.text || '#1';
+            const w = Math.sin(kk * Math.PI);
+            pose = mix(REST, REACH, w); poseSet = true;
+            if (kk > 0.5) carry = b.text || '#1';
+            if (at) aim = { act, at, w, b };
           }
         } else if (act === 'place') {
-          const ptx = b._prop ? propGeom(propById.get(b._prop), b.t0).x : b._actor ? evalActor(actorById.get(b._actor), b.t0, true, depth + 1).x : null;
-          if (ptx != null && ptx !== x) sx = ptx > x ? 1 : -1;
+          const ptx = at ? at.hand[0] : b._prop ? propGeom(propById.get(b._prop), b.t0).x : b._actor ? evalActor(actorById.get(b._actor), b.t0, true, depth + 1).x : null;
+          if (ptx != null && ptx !== x && !mnt) sx = ptx > x ? 1 : -1;
           if (done) carry = '';
-          else {
+          else if (at) {
+            const w = kk < 0.65 ? E.soft(kk / 0.65) : 1 - E.soft(seg(kk, 0.65, 1));
+            pose = mix(CARRY, REACH, w); poseSet = true;
+            if (kk > 0.65) carry = '';
+            aim = { act, at, w, b };
+            const sp = at.hand, kp = seg(kk, 0.55, 1);
+            fx.push(g => sparks(g, sp[0], sp[1] - 6, kp, 15, 5, pal.greenInk));
+          } else {
             pose = mix(CARRY, REACH, k); poseSet = true;
             if (k > 0.65) carry = '';
             const xx = x + sx * 22, yy = -88 * size - y;
@@ -2214,33 +2661,50 @@
           face();
           if (!done) {
             pose = mix(REST, POINT, arc); poseSet = true;
-            const tx = tg ? tg.px ?? tg.x : x + sx * 140;
-            const ty = tg ? -((tg.py || 0) + (tg.top || 60) * 0.7) : -70;
-            const from = [x + sx * 22, -84 * size - y];
-            const kp = seg(k, 0.2, 1);
-            fx.push(g => plane(g, from, [tx, ty], kp, 42, 1.05));
+            if (at) aim = { act, at, w: arc, b, k };
+            else {
+              const tx = tg ? tg.px ?? tg.x : x + sx * 140;
+              const ty = tg ? -((tg.py || 0) + (tg.top || 60) * 0.7) : -70;
+              const from = [x + sx * 22, -84 * size - y];
+              const kp = seg(k, 0.2, 1);
+              fx.push(g => plane(g, from, [tx, ty], kp, 42, 1.05));
+            }
             if (b.text && k > 0.55) {
               const kb = Math.sin(seg(k, 0.55, 1) * Math.PI);
-              const by = tg ? -((tg.py || 0) + (tg.top || 60)) - 10 : ty - 20;
+              const tx = at ? at.label[0] : tg ? tg.px ?? tg.x : x + sx * 140;
+              const by = at ? at.label[1] : tg ? -((tg.py || 0) + (tg.top || 60)) - 10 : -90;
               fx.push(g => bubble(g, tx, by, b.text, kb, toneBubble(pal, b.tone)));
             }
           }
         } else if (act === 'point') {
           face();
           if (!done) {
-            pose = mix(REST, POINT, arc); poseSet = true;
-            if (tg) {
-              const tx = tg.px ?? tg.x, ty = -((tg.py || 0) + (tg.top || 60) * 0.6);
-              const ka = E.soft(seg(k, 0.12, 0.5)) * (1 - E.soft(seg(k, 0.82, 1)));
-              const [, ink] = toneColors(pal, b.tone);
-              const x0 = x + sx * 38 * size, y0 = -98 * size - y, x1 = tx - sx * 26;
-              if (Math.abs(x1 - x0) > 20) fx.push(g => { g.save(); g.globalAlpha *= ka; arrow(g, [[x0, y0], [x1, ty]], { k: ka, lw: 1.5, col: ink, head: 6 }); g.restore(); });
-            }
+            const w = E.soft(Math.min(1, k * 4)) * (1 - E.soft(seg(k, 0.82, 1)));
+            pose = mix(REST, POINT, at ? w : arc); poseSet = true;
+            if (at) aim = { act, at, w, b, k };
+          }
+        } else if (act === 'reach') {
+          face();
+          if (!done) {
+            const w = E.soft(Math.min(1, kk * 3)) * (1 - E.soft(seg(kk, 0.75, 1)));
+            pose = mix(REST, REACH, w); poseSet = true;
+            if (at) aim = { act, at, w, b };
+          }
+        } else if (act === 'eat') {
+          face();
+          if (!done) {
+            // spoonfuls: the hand goes between the bowl (target) and the mouth, about one bite per 1.2 s
+            const n = Math.max(1, Math.round((b.t1 - b.t0) / 1.2));
+            const bite = at ? 0.5 - 0.5 * Math.cos(kk * TAU * n) : 1;
+            aim = { act, at, w: clamp(Math.min(kk * 5, (1 - kk) * 5), 0, 1), b, bite };
           }
         } else if (act === 'type') {
           if (!done) {
-            pose = mix(REST, Math.sin(T * 24) > 0 ? TYPE_A : TYPE_B, Math.min(1, k * 6, (1 - k) * 6)); poseSet = true;
-            if (!b.text) {
+            pose = mix(REST, Math.sin(T * 24) > 0 ? TYPE_A : TYPE_B, Math.min(1, kk * 6, (1 - kk) * 6)); poseSet = true;
+            if (at) {
+              const j = Math.sin(T * 24) > 0 ? -1.6 : 1.6;
+              aim = { act, at: { hand: [at.hand[0], at.hand[1] + j], label: at.label }, w: clamp(Math.min(kk * 6, (1 - kk) * 6), 0, 1), b };
+            } else if (!b.text) {
               const xx = x + sx * (pose.hF[0] + 6) * FS * size, yy = pose.hF[1] * FS * size - y - 10;
               fx.push(g => floatText(g, '{ }', xx, yy, (k * 2) % 1, pal.accent, 11));
             }
@@ -2266,19 +2730,77 @@
           if (!done) { pose = mix(REST, CELEBRATE, E.back(Math.min(1, k * 2)) * (1 - E.soft(Math.max(0, (k - 0.78) / 0.22)))); poseSet = true; }
         } else if (act === 'wave') {
           if (!done) waveK = clamp(Math.min(k * 5, (1 - k) * 5), 0, 1);
-        } else if (act === 'sit') {
+        } else if (act === 'sit' && !seatBeat(b)) {
           seated = true;
           if (!done) { pose = mix(REST, SIT, E.soft(Math.min(1, k * 1.5))); poseSet = true; }
-        } else if (act === 'stand') {
+        } else if (act === 'stand' && !offBeats.has(b)) {
           if (done) seated = false;
           else { pose = mix(SIT, REST, E.soft(k)); poseSet = true; seated = true; }
         }
-        if (!done && b.text && !NO_BUBBLE.has(act) && !(custom && custom.bubble === false)) bub = { text: b.text, tone: b.tone, k: arc };
+        if (at && !done) look = { pt: at.hand, w: Math.max(aim && aim.b === b ? aim.w : 0, Math.min(1, k * 5, (1 - k) * 5)) };
+        if (!done && b.text && !NO_BUBBLE.has(act) && !(custom && custom.bubble === false)) {
+          bub = { text: b.text, tone: b.tone, k: arc, at: at && (act === 'point' || act === 'reach') ? at.label : null };
+        }
       }
-      if (posOnly) return { x, y, z };
+      // the receiver of a hand-off reaches out to meet the giver
+      if (!posOnly && !aim && depth < 2) {
+        for (const ev of placeEvents) {
+          if (ev.actor !== a.id || T < ev.beat.t0 || T >= ev.beat.t1) continue;
+          const gp = evalActor(ev.from, T, true, depth + 1);
+          const s0 = FS * size;
+          const w = Math.sin(seg(T, ev.beat.t0, ev.beat.t1) * Math.PI);
+          if (!mnt && !trans && gp.x !== x) sx = gp.x > x ? 1 : -1;
+          aim = { act: 'reach', at: { hand: [(gp.x + x) / 2, -(y + 58 * s0)] }, w };
+          look = { pt: aim.at.hand, w };
+        }
+      }
+      if (posOnly) {
+        if (mnt) { const F = rideFrame(mnt, T, size, depth); return { x: F.ox, y: -F.oy, z: F.geo.z, cx: F.geo.x, mounted: mnt.p.id }; }
+        return { x, y, z, scale };
+      }
       if (!poseSet && seated) pose = SIT;
-      if (ws) pose = applyWalk(pose, ws, sx, !carry);
-      return { x, y, z, sx, pose, carry, scale, opacity, seated, waveK, fx, draws, bub };
+      if (ws) pose = applyWalk(pose, ws, sx, !carry && !aim);
+      let ride = null;
+      if (mnt || trans) {
+        const m = mnt || trans.m;
+        const R = ridePose(m, T, size, depth);
+        let rp = R.pose;
+        if (trans) rp = swing(standLocal(x, trans.y0, R.F.f, carry ? CARRY : REST, R.F.s, R.toL), rp, trans.k, m.sit);
+        pose = rp;
+        x = R.F.ox; y = -R.F.oy; sx = R.F.f; z = R.F.geo.z;
+        ride = { p: m.p, m, F: R.F, k: trans ? trans.k : 1 };
+        seated = false;
+      }
+      const s = FS * size;
+      const toL = c => [(c[0] - x) / (s * sx), (c[1] + y) / s];
+      if (aim) {
+        let tL = aim.at ? toL(aim.at.hand) : null;
+        if (aim.act === 'eat') {
+          const c = pose.chest, hd = [pose.head[0] - c[0], pose.head[1] - c[1]], hl = Math.hypot(hd[0], hd[1]) || 1;
+          const mouth = [c[0] + (hd[0] / hl) * 17 + 7, c[1] + (hd[1] / hl) * 17 + 3];
+          tL = tL ? L2(tL, mouth, aim.bite) : mouth;
+          pose = aimArm(pose, tL, 'reach', aim.w, ride ? (ride.m.sit ? 'lean' : false) : 'lean');
+        } else pose = aimArm(pose, tL, aim.act, aim.w, ride ? (ride.m.sit ? 'lean' : false) : true);
+      }
+      if (look) pose = gaze(pose, toL(look.pt), look.w);
+      if (aim && (aim.act === 'point' || aim.act === 'toss')) {
+        const J = figJoints(pose, x, -y, s, sx);
+        const hw = J.W(J.handF), tp = aim.at.hand;
+        if (aim.act === 'point') {
+          const ka = E.soft(seg(aim.k, 0.12, 0.5)) * (1 - E.soft(seg(aim.k, 0.82, 1)));
+          const [, ink] = toneColors(pal, aim.b.tone);
+          const d = Math.hypot(tp[0] - hw[0], tp[1] - hw[1]);
+          if (d > 26) {
+            const u = [(tp[0] - hw[0]) / d, (tp[1] - hw[1]) / d];
+            const p0 = [hw[0] + u[0] * 6, hw[1] + u[1] * 6], p1 = [tp[0] - u[0] * 10, tp[1] - u[1] * 10];
+            fx.push(g => { g.save(); g.globalAlpha *= ka; arrow(g, [p0, p1], { k: ka, lw: 1.5, col: ink, head: 6 }); g.restore(); });
+          }
+        } else {
+          const kp = seg(aim.k, 0.2, 1);
+          fx.push(g => plane(g, hw, tp, kp, 42, 1.05));
+        }
+      }
+      return { x, y, z, sx, pose, carry, scale, opacity, seated, waveK, fx, draws, bub, ride, aimPt: aim && aim.at ? aim.at.hand : null };
     }
 
     function propState(p, T, on) {
@@ -2286,6 +2808,7 @@
       if (!on) return st;
       for (const b of propBeats.get(p.id) || []) {
         if (T < b.t0) break;
+        if (drives(p, b) && T < b.t1) st.moving = true;
         if (b.action !== 'state' || (T >= b.t1 && !b.args.keep)) continue;
         for (const [k, v] of Object.entries(b.args)) if (k !== 'keep' && k !== 'ease') st[k] = v;
       }
@@ -2293,29 +2816,61 @@
       return st;
     }
 
-    // World extent above the ground so elevated things fit (presets keep the classic 190)
-    let maxY = 0;
-    for (const p of props) maxY = Math.max(maxY, (p.y || 0) + topOf(p) + 40 - 150);
-    for (const a of actors) maxY = Math.max(maxY, (a.y || 0) + 150 * (a.size || 1) - 150);
-    for (const b of beats) {
-      if (b.action === 'tween' && typeof b.args.y === 'number') maxY = Math.max(maxY, b.args.y);
-      const m = b.target && COORD.exec(b.target);
-      if (m && m[2] != null) maxY = Math.max(maxY, parseFloat(m[2]));
+    // Spokes on the rig's wheels while the prop moves: they roll with the distance travelled
+    function spinWheels(g, p, geo, pal, T) {
+      const rig = rigOf(p);
+      if (!rig || !rig.wheels) return;
+      const h = 0.05;
+      const v = (propGeom(p, T + h).x - propGeom(p, T - h).x) / (2 * h);
+      const vis = clamp((Math.abs(v) - 4) / 50, 0, 1);
+      if (vis <= 0) return;
+      const [w] = propBox(p.kind, p);
+      for (const [wx, wy, wr] of rig.wheels) {
+        const c = rigPt(p, geo, [wx, wy]);
+        const R = rig.local ? wr : (wr * w) / 64;
+        const ang = (geo.odo / Math.max(1, R)) * geo.face;
+        g.save();
+        g.globalAlpha *= vis * 0.85;
+        for (let i = 0; i < 3; i++) {
+          const t = ang + (i * TAU) / 3;
+          ln(g, c[0] + Math.cos(t) * R * 0.42, c[1] + Math.sin(t) * R * 0.42, c[0] + Math.cos(t) * R * 0.86, c[1] + Math.sin(t) * R * 0.86, Math.max(1.2, R * 0.13), pal.muted);
+        }
+        g.restore();
+      }
     }
-    const top = Math.max(GY, 150 + maxY + 40);
+
+    // World extent above the ground so elevated things fit (presets keep the classic 190). Asset sizes arrive with
+    // their pack, so this is read per frame.
+    function worldTop() {
+      let maxY = 0;
+      for (const p of props) maxY = Math.max(maxY, (p.y || 0) + topOf(p) + 40 - 150);
+      for (const a of actors) maxY = Math.max(maxY, (a.y || 0) + 150 * (a.size || 1) - 150);
+      for (const b of beats) {
+        if (b.action === 'tween' && typeof b.args.y === 'number') maxY = Math.max(maxY, b.args.y);
+        const m = b.target && COORD.exec(b.target);
+        if (m && m[2] != null) maxY = Math.max(maxY, parseFloat(m[2]));
+      }
+      return Math.max(GY, 150 + maxY + 40);
+    }
 
     return {
       dur: spec.dur || 6,
       width: spec.width || 460,
-      top,
+      get top() { return worldTop(); },
       label: spec.label || 'Animated declarative scene',
-      // Pure world snapshot at time T (debugging, tests, custom overlays)
+      // Pure world snapshot at time T (debugging, tests, custom overlays). Points are [x, elevation] in the lane frame.
       stateAt(T) {
         const out = { props: {}, actors: {}, camera: this.camera({ on: true, T }) || { zoom: 1, x: 0, y: 0 } };
         for (const p of props) out.props[p.id] = Object.assign(propGeom(p, T), { state: propState(p, T, true) });
         for (const a of actors) {
           const st = evalActor(a, T, false, 0, { pal: C, t: 0 });
-          out.actors[a.id] = { x: st.x, y: st.y, z: st.z, sx: st.sx, carry: st.carry, seated: st.seated, scale: st.scale, opacity: st.opacity, bubble: st.bub ? st.bub.text : '' };
+          const J = figJoints(st.pose, st.x, -st.y, FS * sizeOf(a), st.sx);
+          const pt = q => { const w = J.W(q); return [w[0], -w[1]]; };
+          out.actors[a.id] = {
+            x: st.x, y: st.y, z: st.z, sx: st.sx, carry: st.carry, seated: st.seated || !!(st.ride && st.ride.m.sit && st.ride.k >= 1), scale: st.scale, opacity: st.opacity, bubble: st.bub ? st.bub.text : '',
+            mounted: st.ride && st.ride.k >= 1 ? st.ride.p.id : '', passenger: !!(st.ride && st.ride.m.pass),
+            hip: pt(st.pose.hip), shoulder: pt(J.sh), hand: pt(J.handF), handB: pt(J.handB), head: pt(J.hc), aim: st.aimPt ? [st.aimPt[0], -st.aimPt[1]] : null,
+          };
         }
         return out;
       },
@@ -2336,10 +2891,13 @@
         const env = { pal, t };
         const items = [];
         for (const p of props) { const geo = propGeom(p, T); items.push({ z: geo.z, order: 0, p, geo }); }
+        const riders = new Map(); // prop id -> actors drawn with it (in its lane frame)
         for (const a of actors) {
           const st = on ? evalActor(a, T, false, 0, env)
-            : { x: a.x, y: a.y || 0, z: a.z || 0, sx: a.face || 1, pose: mix(REST, CHIN, pulse(t, 5.6, 1.8, 1.8)), carry: '', scale: 1, opacity: 1, seated: false, waveK: 0, fx: [], draws: [], bub: null };
-          items.push({ z: st.z, order: 1, a, st });
+            : { x: a.x, y: a.y || 0, z: a.z || 0, sx: a.face || 1, pose: mix(REST, CHIN, pulse(t, 5.6, 1.8, 1.8)), carry: '', scale: 1, opacity: 1, seated: false, waveK: 0, fx: [], draws: [], bub: null, ride: null };
+          const it = { z: st.z, order: 1, a, st };
+          if (st.ride) { if (!riders.has(st.ride.p.id)) riders.set(st.ride.p.id, []); riders.get(st.ride.p.id).push(it); }
+          items.push(it);
         }
         items.sort((u, v) => v.z - u.z || u.order - v.order);
 
@@ -2352,6 +2910,33 @@
           g.restore();
         }
 
+        const figOpts = (a, st, extra) => {
+          const [, fg] = toneColors(pal, a.tone);
+          const carry = st.carry;
+          return Object.assign({
+            s: FS * (a.size || 1), sx: st.sx, wave: st.waveK || wk, wt: st.waveK ? S.T : wt, hat: a.hat, label: '',
+            labelColor: a.color || fg, ink: a.color || undefined, far: a.color ? mixColor(a.color, pal.paper, 0.5, pal.far) : undefined,
+            bot: a.bot ? { col: a.color || fg, dark: pal.ink, glow: on ? 0.85 : 0.3, blink: pulse(t, 4.3, 1.2, 0.14) > 0.5 } : null,
+            held: carry ? (gg, JJ) => held(gg, JJ, hF => drawItemCard(gg, pal, hF[0], hF[1] - 4, carry, 'warn')) : null,
+          }, extra || {});
+        };
+        // A rider in the vehicle's lane frame: 'far' limbs go behind the vehicle, the rest in front (cut at the window)
+        const drawRider = (it, layer) => {
+          const { a, st } = it;
+          const cut = st.ride.F.cut;
+          if (layer === 'far' && cut != null) return;
+          g.save();
+          g.globalAlpha *= clamp(st.opacity ?? 1, 0, 1);
+          if (layer === 'near' && cut != null) { g.beginPath(); g.rect(st.x - 600, cut - 1200, 1200, 1200); g.clip(); }
+          const J = fig(g, breathe(st.pose, t, 0.5), st.x, -st.y, figOpts(a, st, layer === 'far' ? { shadow: false, layer, held: null } : { shadow: false, layer }));
+          if (layer === 'near') {
+            for (const dr of st.draws) {
+              try { dr.fn(g, Object.assign(dr.ctx, { J }), dr.k); } catch (err) { console.warn('[vz-motion] action draw threw', err); }
+            }
+          }
+          g.restore();
+        };
+
         const post = [];
         for (const it of items) {
           const d = depthOf(it.z);
@@ -2359,17 +2944,22 @@
             const { p, geo } = it;
             const st = propState(p, T, on);
             const top = topOf(p);
+            const rs = riders.get(p.id) || [];
             withDepth(g, geo.x, d, geo.scale, geo.opacity, () => {
               if (geo.y > 0) {
                 g.save(); g.translate(geo.x, 0);
                 pedestal(g, pal, Math.max(30, Math.min(propBox(p.kind, p)[0] * 0.8, 90)), geo.y);
                 g.restore();
               }
+              for (const r of rs) drawRider(r, 'far');
               g.save();
               g.translate(geo.x, -geo.y);
               if (geo.rot) { g.translate(0, -top / 2); g.rotate((geo.rot * Math.PI) / 180); g.translate(0, top / 2); }
+              if (geo.face < 0 && (isAssetKind(p.kind) || PROP_KINDS.has(p.kind))) g.scale(-1, 1);
               drawProp(g, pal, p.kind, 0, '', p.tone, st, { icon: p.icon, src: p.src, color: p.color, w: p.w, h: p.h, size: p.size, T: S.T, t, attrs: p.attrs });
               g.restore();
+              if (on) spinWheels(g, p, geo, pal, T);
+              for (const r of rs) drawRider(r, 'near');
               if (p.label) {
                 g.font = `600 10px ${pal.sans}`;
                 g.fillStyle = pal.muted;
@@ -2389,46 +2979,48 @@
           }
           const { a, st } = it;
           const size = a.size || 1;
-          const [, fg] = toneColors(pal, a.tone);
-          const pose = breathe(st.pose, t);
-          withDepth(g, st.x, d, st.scale, st.opacity, () => {
-            if (st.y > 0.5) {
-              const onPlatform = props.some(p => {
-                if (p.kind !== 'platform') return false;
-                const pg = propGeom(p, T);
-                return Math.abs(pg.x - st.x) <= propBox(p.kind, p)[0] / 2 + 2 && Math.abs(pg.y + topOf(p) - st.y) < 3;
-              });
-              if (!onPlatform) {
-                g.fillStyle = pal.dark ? 'rgba(0,0,0,0.25)' : 'rgba(0,0,0,0.08)';
-                g.beginPath();
-                g.ellipse(st.x, 1.5, 14, 2.4, 0, 0, TAU);
-                g.fill();
-                rr(g, st.x - 17, -st.y + 0.5, 34, 5, 2);
-                inkFill(g, pal.wood, 1.3);
+          // riders live in their vehicle's lane frame
+          const fr = st.ride ? { x: st.ride.F.geo.x, d: depthOf(st.ride.F.geo.z), s: st.ride.F.geo.scale, o: st.ride.F.geo.opacity * st.opacity } : { x: st.x, d, s: st.scale, o: st.opacity };
+          if (!st.ride) {
+            const pose = breathe(st.pose, t);
+            withDepth(g, st.x, d, st.scale, st.opacity, () => {
+              if (st.y > 0.5) {
+                const onPlatform = props.some(p => {
+                  if (p.kind !== 'platform') return false;
+                  const pg = propGeom(p, T);
+                  return Math.abs(pg.x - st.x) <= propBox(p.kind, p)[0] / 2 + 2 && Math.abs(pg.y + topOf(p) - st.y) < 3;
+                });
+                if (!onPlatform) {
+                  g.fillStyle = pal.dark ? 'rgba(0,0,0,0.25)' : 'rgba(0,0,0,0.08)';
+                  g.beginPath();
+                  g.ellipse(st.x, 1.5, 14, 2.4, 0, 0, TAU);
+                  g.fill();
+                  rr(g, st.x - 17, -st.y + 0.5, 34, 5, 2);
+                  inkFill(g, pal.wood, 1.3);
+                }
               }
-            }
-            if (st.seated) {
-              const sxp = st.x - st.sx * 6 * size, sy = -st.y - 31 * size;
-              ln(g, sxp - 8, sy + 4, sxp - 10, -st.y, 1.8);
-              ln(g, sxp + 8, sy + 4, sxp + 10, -st.y, 1.8);
-              rr(g, sxp - 13, sy, 26, 5, 2);
-              inkFill(g, pal.wood, 1.4);
-            }
-            const carry = st.carry;
-            const J = fig(g, pose, st.x, -st.y, {
-              s: FS * size, sx: st.sx, wave: st.waveK || wk, wt: st.waveK ? S.T : wt, hat: a.hat, label: '',
-              labelColor: a.color || fg, ink: a.color || undefined, far: a.color ? mixColor(a.color, pal.paper, 0.5, pal.far) : undefined,
-              bot: a.bot ? { col: a.color || fg, dark: pal.ink, glow: on ? 0.85 : 0.3, blink: pulse(t, 4.3, 1.2, 0.14) > 0.5 } : null,
-              held: carry ? (gg, JJ) => held(gg, JJ, hF => drawItemCard(gg, pal, hF[0], hF[1] - 4, carry, 'warn')) : null,
+              if (st.seated) {
+                const sxp = st.x - st.sx * 6 * size, sy = -st.y - 31 * size;
+                ln(g, sxp - 8, sy + 4, sxp - 10, -st.y, 1.8);
+                ln(g, sxp + 8, sy + 4, sxp + 10, -st.y, 1.8);
+                rr(g, sxp - 13, sy, 26, 5, 2);
+                inkFill(g, pal.wood, 1.4);
+              }
+              const J = fig(g, pose, st.x, -st.y, figOpts(a, st));
+              for (const dr of st.draws) {
+                try { dr.fn(g, Object.assign(dr.ctx, { J }), dr.k); } catch (err) { console.warn('[vz-motion] action draw threw', err); }
+              }
             });
-            for (const dr of st.draws) {
-              try { dr.fn(g, Object.assign(dr.ctx, { J }), dr.k); } catch (err) { console.warn('[vz-motion] action draw threw', err); }
-            }
-          });
-          for (const f of st.fx) post.push(() => withDepth(g, st.x, d, 1, st.opacity, () => f(g)));
+          }
+          for (const f of st.fx) post.push(() => withDepth(g, fr.x, fr.d, 1, fr.o, () => f(g)));
           if (st.bub) {
             const bb = st.bub;
-            post.push(() => withDepth(g, st.x, d, st.scale, st.opacity, () => bubble(g, st.x, -124 * size - st.y, bb.text, bb.k, toneBubble(pal, bb.tone))));
+            let bx = st.x, by = -124 * size - st.y;
+            if (bb.at) { bx = bb.at[0]; by = bb.at[1]; } else if (st.ride) {
+              by = -st.y + (st.pose.head[1] - 18) * FS * size;
+              if (st.ride.F.cut != null) by = Math.min(by, -(st.ride.F.geo.y + topOf(st.ride.p)) - 6);
+            }
+            post.push(() => withDepth(g, fr.x, fr.d, fr.s, fr.o, () => bubble(g, bx, by, bb.text, bb.k, toneBubble(pal, bb.tone))));
           }
         }
         // Actor name tags share the row under the floor; spread neighbours apart instead of stacking them
@@ -2473,13 +3065,15 @@
   // ---------- Open Extension API (compatible with stick-scene RIG + VizBox) ----------
   const REGISTRY = new Map(Object.entries(PRESETS));
   VZ.registerMotion = (name, def) => { REGISTRY.set(String(name).toLowerCase(), def); refreshLive(); return VZ; };
-  VZ.registerMotionProp = (kind, fn) => {
+  VZ.registerMotionProp = (kind, fn, opts) => {
     const key = String(kind || '').toLowerCase().trim();
     if (!/^[a-z][\w-]*$/.test(key) || typeof fn !== 'function') {
-      console.warn('[vz-motion] registerMotionProp(kind, fn) needs a word kind and a draw function');
+      console.warn('[vz-motion] registerMotionProp(kind, fn, { rig }) needs a word kind and a draw function');
       return VZ;
     }
     PROP_KINDS.set(key, fn);
+    const rig = cleanRig(opts && opts.rig, true);
+    if (rig) PROP_RIGS.set(key, rig); else PROP_RIGS.delete(key);
     refreshLive();
     return VZ;
   };
@@ -2542,6 +3136,12 @@
       check(own(p.state0), p.line, p.lineText || `prop ${p.id}`);
       for (const b of spec.beats || []) {
         if (b.actor === p.id && b.action === 'state') check(own(b.args), b.line, b.lineText || `state ${p.id}`);
+        // riding or sitting on an item needs its rig (seat, grip, feet); without one the actor sits on its top centre
+        if ((b.action === 'mount' || b.action === 'sit') && b.target === p.id) {
+          const text = b.lineText || `${b.actor} ${b.action} ${p.id}`;
+          if (!meta.rig || !meta.rig.seat) out.push(makeWarning(b.line, text, `${p.asset} has no "rig" (seat, grip, feet): ${b.actor} sits on its top centre`));
+          else if (b.args && b.args.passenger && !meta.rig.passenger) out.push(makeWarning(b.line, text, `${p.asset} has no passenger seat in its rig: ${b.actor} shares the main seat`));
+        }
       }
     }));
     return out.sort((a, b) => a.line - b.line);
