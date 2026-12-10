@@ -360,7 +360,7 @@ export interface VZMotionStateAt {
 export interface VZMotionElement extends HTMLElement {
   readonly duration: number;
   readonly currentTime: number;
-  /** live: the idle clock (breathing, blinks) keeps running with real time while a film drives the scene time */
+  /** live: the idle clock (breathing, blinks) keeps running with real time while an external clock drives the scene time */
   seek(sec: number, opts?: { live?: boolean }): this;
   play(): this;
   pause(): this;
@@ -1289,108 +1289,6 @@ declare global {
   namespace JSX {
     interface IntrinsicElements extends VZIntrinsicElements {}
   }
-}
-
-// ---------- vz-film ----------
-export type VZFilmTransition = 'cut' | 'fade' | 'dip-black' | 'dip-white' | 'wipe-left' | 'wipe-right' | 'iris' | 'slide-left' | 'zoom';
-
-export interface VZFilmCue { start: number; end: number; who: string; text: string; shot?: number }
-export interface VZFilmSound { at: number; src: string; volume: number; shot?: number }
-
-export interface VZFilmItem {
-  kind: 'shot' | 'card';
-  index: number;
-  title: string;
-  dur: number;
-  transition: VZFilmTransition;
-  /** Effective transition-in duration (0 for a cut). */
-  tIn: number;
-  /** Film time where the item starts (overlapping the previous item by tIn) and ends. */
-  start: number;
-  end: number;
-  cues: VZFilmCue[];
-  sounds: VZFilmSound[];
-  [key: string]: unknown;
-}
-
-export interface VZFilmTimeline { items: VZFilmItem[]; duration: number; cues: VZFilmCue[]; sounds: VZFilmSound[] }
-
-export interface VZFilmLocation {
-  t: number;
-  /** Current shot for the UI (the outgoing one until the transition midpoint). */
-  index: number;
-  inIndex: number;
-  local: number;
-  /** Transition progress 0..1 (1 when no transition is running). */
-  p: number;
-  type: VZFilmTransition;
-  out: { index: number; local: number } | null;
-}
-
-export interface VZFilmExportOptions { burnSubs?: boolean; fps?: number; onProgress?: (fraction: number) => void }
-
-export interface VZFilmElement extends HTMLElement {
-  play(): void;
-  pause(): void;
-  seek(sec: number): void;
-  next(): void;
-  prev(): void;
-  readonly duration: number;
-  readonly currentTime: number;
-  readonly shotIndex: number;
-  readonly timeline: VZFilmTimeline | null;
-  /** Deterministic frame-by-frame WebM export (null when cancelled). */
-  exportVideo(opts?: VZFilmExportOptions): Promise<Blob | null>;
-  /** PNG frames in a store-only ZIP (null when cancelled). */
-  exportFrames(opts?: VZFilmExportOptions): Promise<Blob | null>;
-}
-
-export interface VZFilmClock {
-  readonly time: number;
-  readonly playing: boolean;
-  readonly rate: number;
-  readonly duration: number;
-  readonly mode: 'internal' | 'audio';
-  setDuration(sec: number): void;
-  play(): void;
-  pause(): void;
-  seek(sec: number): void;
-  setRate(rate: number): void;
-  tick(): { t: number; ended: boolean };
-}
-
-export interface VZFilmAPI {
-  parseFilmDSL(text: string): { title: string; aspect: string; audio: string; audioOffset: number; transition: VZFilmTransition; tdur: number; items: Record<string, unknown>[]; warnings: { line: number; message: string }[] };
-  buildTimeline(items: Record<string, unknown>[], opts?: { transition?: VZFilmTransition; tdur?: number }): VZFilmTimeline;
-  locate(timeline: VZFilmTimeline, t: number): VZFilmLocation | null;
-  transitionFx(type: VZFilmTransition, p: number): { out: Record<string, unknown>; in: Record<string, unknown>; overlay: { color: 'black' | 'white'; alpha: number } | null };
-  subsAt(timeline: VZFilmTimeline, t: number): VZFilmCue[];
-  sfxBetween(timeline: VZFilmTimeline, from: number, to: number): VZFilmSound[];
-  parseVTT(text: string): VZFilmCue[];
-  createClock(opts?: { duration?: number; audio?: HTMLMediaElement | null; offset?: number; now?: () => number }): VZFilmClock;
-  crc32(bytes: Uint8Array): number;
-  zipStore(files: { name: string; data: Uint8Array }[]): Uint8Array[];
-  TRANSITIONS: VZFilmTransition[];
-  ASPECTS: Record<'16:9' | '4:3' | '1:1' | '9:16', number>;
-}
-
-export interface VZIntrinsicElements {
-  'vz-film': VZBaseAttributes & { title?: string; aspect?: '16:9' | '4:3' | '1:1' | '9:16'; autoplay?: boolean | string; loop?: boolean | string; audio?: string; 'audio-offset'?: number | string; transition?: VZFilmTransition; 'transition-dur'?: number | string; label?: string };
-  'vz-shot': VZBaseAttributes & { dur?: number | string; transition?: VZFilmTransition; 'transition-dur'?: number | string; title?: string; sky?: 'day' | 'dusk' | 'plain'; push?: number | string; still?: number | string };
-  'vz-sub': VZBaseAttributes & { at: string; who?: string };
-  'vz-sfx': VZBaseAttributes & { at: number | string; src: string; volume?: number | string };
-}
-
-declare global {
-  interface HTMLElementTagNameMap {
-    'vz-film': VZFilmElement;
-  }
-}
-
-export interface VZRuntime {
-  /** Pure film helpers (present once tools/illustrate/film.js has loaded). */
-  film?: VZFilmAPI;
-  parseFilmDSL?: VZFilmAPI['parseFilmDSL'];
 }
 
 // ---------- vz-motion acting upgrade ----------

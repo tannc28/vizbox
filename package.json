@@ -1,7 +1,7 @@
 {
   "name": "vizbox",
   "version": "0.2.0",
-  "description": "Headless visual encyclopedia & toolbox for web pages & fast AI artifacts — 67 on-demand zero-build <vz-*> web components (living IK motion, multi-shot animated films, 2.5D isometric cloud, Three.js 3D, animated code evolution, state machines, Sankey, Git, RFC packets, railroads, roadmaps, algo steppers, mindmaps, Gantt, ERDs, flows, API cards, charts), 5 opt-in page shells, zero-dep CLI & MCP server.",
+  "description": "Headless visual encyclopedia & toolbox for web pages & fast AI artifacts — 66 on-demand zero-build <vz-*> web components (living IK motion, 2.5D isometric cloud, Three.js 3D, animated code evolution, state machines, Sankey, Git, RFC packets, railroads, roadmaps, algo steppers, mindmaps, Gantt, ERDs, flows, API cards, charts), 5 opt-in page shells, zero-dep CLI & MCP server.",
   "license": "Apache-2.0",
   "author": "Tan Nguyen",
   "engines": {

@@ -280,7 +280,7 @@ Every DSL scene acts like a 2D animated film; the six presets stay exactly as th
 - **Light and sets**: `time dusk`, `3.0..4.5 : time night`; `light lamp on` makes lamps, lanterns and screens glow;
   `set hanoi-old-quarter-street time=night` draws a sets-pack background with parallax, `5.0 : set park` crossfades.
 - **Camera and sound**: `camera follow lan zoom=1.3`, `camera closeup lan`, `camera shake 6`, `camera letterbox`;
-  `sfx "door-knock" at 2.5` and the `say` lines are listed in `el.cues` for `<vz-film>` subtitles and audio.
+  `sfx "door-knock" at 2.5` and the `say` lines are listed in `el.cues` for subtitles and audio in a host page.
 
 ```motion play=view height=280 caption="Rain at night: a lamp glows, pho steams, the camera cuts to a close-up"
 dur: 9

@@ -8,9 +8,9 @@
 
 **Headless Visual Toolbox for Web Pages & Fast AI Artifacts — Zero Build · Zero Lock-In · Apache-2.0.**
 
-67 zero-build on-demand CDN `<vz-*>` web components for living 60fps IK stick-figure motion explainers, 2.5D isometric cloud diagrams, declarative Three.js 3D scenes, animated code evolution, interactive state machines, Sankey flows, Git commit graphs, RFC bit packets, EBNF railroads, skill roadmaps, algorithm steppers, mindmaps, multi-zone system flows, Gantt roadmaps, ERDs, Kanban boards, HTTP API contracts, live sandboxes, sparklines, and charts — plus 5 opt-in page shells, a zero-dependency CLI, and an MCP server.
+66 zero-build on-demand CDN `<vz-*>` web components for living 60fps IK stick-figure motion explainers, 2.5D isometric cloud diagrams, declarative Three.js 3D scenes, animated code evolution, interactive state machines, Sankey flows, Git commit graphs, RFC bit packets, EBNF railroads, skill roadmaps, algorithm steppers, mindmaps, multi-zone system flows, Gantt roadmaps, ERDs, Kanban boards, HTTP API contracts, live sandboxes, sparklines, and charts — plus 5 opt-in page shells, a zero-dependency CLI, and an MCP server.
 
-Explore all 67 live components in the **[Interactive Toolbox](https://tannc28.github.io/vizbox/)** or craft shareable `#s=` visuals with 1-click 2x PNG export in **[Visual Studio](https://tannc28.github.io/vizbox/portal/builder.html)**.
+Explore all 66 live components in the **[Interactive Toolbox](https://tannc28.github.io/vizbox/)** or craft shareable `#s=` visuals with 1-click 2x PNG export in **[Visual Studio](https://tannc28.github.io/vizbox/portal/builder.html)**.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
@@ -166,7 +166,7 @@ Exposes 7 focused tools (`list_tools`, `get_tool_docs`, `list_illustrations`, `s
 | --- | --- | --- | --- | --- | --- |
 | **Build step / `node_modules`** | **None (1 `<script>` tag)** | Managed SaaS | Full SSG build | None | None |
 | **Creative & CSS freedom** | **Headless `@layer vz.*` (0% lock-in)** | No (hosted) | No (owns site) | Static embed | Static embed |
-| **Visual scope** | **67 tools** (IK motion, animated films, 2.5D iso, 3D, Magic Code, FSM, Sankey, Git, RFC packet, railroad, roadmap, algo, flows, Gantt, ERD, API, charts, UI mocks) | Docs UI + OpenAPI | Docs UI + Markdown | Graph diagrams | Freehand canvas |
+| **Visual scope** | **66 tools** (IK motion, 2.5D iso, 3D, Magic Code, FSM, Sankey, Git, RFC packet, railroad, roadmap, algo, flows, Gantt, ERD, API, charts, UI mocks) | Docs UI + OpenAPI | Docs UI + Markdown | Graph diagrams | Freehand canvas |
 | **Fast AI Artifacts** | **Built-in (`--shell artifact` + MCP)** | No | No | Manual | Manual |
 | **Offline single-file HTML** | **Yes (`file://` & `bake`)** | No | No | No | `.excalidraw` only |
 | **Shareable links + 2x PNG** | **Yes (`#s=` + `VZ.exportPNG`)** | No | No | Yes | Yes |
@@ -175,7 +175,7 @@ Exposes 7 focused tools (`list_tools`, `get_tool_docs`, `list_illustrations`, `s
 
 ---
 
-## 67-Tool On-Demand Toolbox at a Glance
+## 66-Tool On-Demand Toolbox at a Glance
 
 | Group | Components | Highlights |
 | --- | --- | --- |

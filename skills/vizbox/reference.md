@@ -110,70 +110,6 @@ vz-figure — image or SVG with numbered pins, unified Panzoom Lightbox zoom, da
 </vz-figure>
 ```
 
-### vz-film
-
-```text
-vz-film — a short animated film cut from several vz-motion scenes: shots, transitions, title cards, subtitles, sound, one timeline, video export.
-Markup:
-  <vz-film title="A day in Hanoi" aspect="16:9" [autoplay] [loop] [audio="music.mp3"] [audio-offset="0"]
-           [transition="fade"] [transition-dur="0.6"]>
-    <vz-card title="A day in Hanoi" dur="3" tone="ink">Morning to night</vz-card>
-    <vz-shot dur="7" transition="wipe-left" title="Ride to work" sky="day" push="1.06">
-      <vz-motion play="none"><script type="text/plain"> ...motion DSL... </script></vz-motion>
-      <vz-sub at="1.2..3.4" who="Minh">Traffic is light today.</vz-sub>
-      <vz-sfx at="2.1" src="horn.mp3" volume="0.6"></vz-sfx>
-    </vz-shot>
-    <track src="subs.vtt">          film-level WebVTT (film time); a <track> inside a shot uses shot time
-  </vz-film>
-vz-film attributes: title | aspect=16:9|4:3|1:1|9:16 | autoplay (starts when in view, never under reduced motion)
-  | loop | audio=<url> (music or voice track) | audio-offset=<film second where the track starts>
-  | transition / transition-dur (defaults for every shot, "fade" and 0.6) | label (accessible description).
-vz-shot attributes: dur (default: the motion's "dur:" header, else 5) | transition=cut|fade|dip-black|dip-white|
-  wipe-left|wipe-right|iris|slide-left|zoom (how this shot enters) | transition-dur | title (chapter label on the
-  scrubber and a lower-third caption at the start of the shot) | sky=day|dusk|plain (backdrop behind the stage)
-  | push=1.06 (slow camera push-in over the shot) | still=<sec> (frame shown under reduced motion).
-  Content: one <vz-motion> (use play="none": the film clock drives it), a still <vz-scene>/<vz-iso>/<svg>, or <img>.
-vz-card (title or intertitle): title | text content (smaller line) | dur (default 3) | tone=ink|paper|accent|ok|warn|bad|info
-  | transition | transition-dur. Cards are drawn on the film canvas, so they export with the film.
-Subtitles: <vz-sub at="start..end" [who="Name"]>text</vz-sub> in shot time, or WebVTT cues (<v Name> sets who).
-Sound: <vz-sfx at="sec" src="url" [volume=0..1]> plays a short sound at that shot time; audio= follows the film:
-  while the track plays the film clock follows audio.currentTime, so voice and music stay in sync.
-Transitions overlap the end of the previous shot by transition-dur (cut = 0); the first shot's transition
-fades in from black. One film clock seeks every visible shot, so the film is frame-exact and scrubbable.
-Controls: play/pause, scrubber with shot markers and chapter labels, previous/next shot, captions, volume (when
-there is sound), speed 0.5x/1x/2x, fullscreen, Export. Keys: Space play/pause, Left/Right 1 s, Shift+Left/Right
-previous/next shot, Home/End, F fullscreen, C captions. prefers-reduced-motion: no autoplay, transitions become
-cuts, the first clean frame of each shot is shown and the step buttons walk through the shots.
-Export (shown only where canvas.captureStream + MediaRecorder exist): "Export video" steps the clock frame by frame
-at 30 fps onto a 1280-wide canvas, burns in subtitles when ticked, mixes the audio track and sfx through WebAudio
-(MediaStreamAudioDestinationNode) and downloads one WebM; "Export frames" writes PNG frames into a store-only ZIP.
-Element API: el.play(), el.pause(), el.seek(sec), el.next(), el.prev(), el.duration, el.currentTime, el.shotIndex,
-  el.timeline, el.exportVideo({ burnSubs, fps, onProgress }) -> Promise<Blob>, el.exportFrames({ fps }) -> Promise<Blob>.
-  Events: "vz-film:shot" (detail { index, title }), "vz-film:end".
-Markdown fence (```film) or <script type="text/plain"> inside <vz-film>:
-  ```film
-  title: A day in Hanoi
-  aspect: 16:9
-  audio: music.mp3
-  card "A day in Hanoi" "Morning to night" dur=3 tone=ink
-  shot dur=7 transition=wipe-left title="Ride to work" sky=day push=1.06
-    dur: 7
-    width: 560
-    actor minh at -220 label="Minh"
-    prop bike kind=everyday:motorbike at -160
-    0.3..1.6 : minh mount bike
-    1.8..6.0 : drive bike -> 180 ease=io
-  sub 2.0..4.5 Minh: "Traffic is light today."
-  sfx 2.1 src="horn.mp3" volume=0.6
-  card "The end" dur=2.5 transition=dip-black
-  ```
-  Header lines: title: | aspect: | audio: | audio-offset: | transition: | transition-dur:.
-  A shot line is followed by its indented motion DSL; "sub" and "sfx" lines attach to the shot or card above.
-  Mistakes are listed in a warning panel under the film ("line N: text: reason").
-JS API (pure, used by the tests): VZ.film = { parseFilmDSL, buildTimeline, locate, transitionFx, subsAt, sfxBetween,
-  parseVTT, createClock, crc32, zipStore, TRANSITIONS, ASPECTS }.
-```
-
 ### vz-illust
 
 ```text
@@ -459,7 +395,7 @@ Acting (a 2D animated film). Every DSL scene gets faces and the animation princi
     drawn and the warning panel says why.
   Camera: camera zoom=.. x=.. y=.. (and camera dolly ...) | camera follow <actor> [zoom=] [y=] | camera closeup <actor>
     [zoom=2.4] | camera shake [amount=5] | camera letterbox [on|off|0..1]; all eased, each holds after its range.
-  Sound and subtitles: sfx "<name or url>" at t [volume=0..1] (or "t : sfx ..."), data for <vz-film>: def.cues and
+  Sound and subtitles: sfx "<name or url>" at t [volume=0..1] (or "t : sfx ..."), data for a host page or video editor: def.cues and
     el.cues list { kind: 'say', start, end, who, actor, text } and { kind: 'sfx', at, start, end, src, volume }.
   JS: VZ.motionVocabulary() -> { verbs, directives, headers, expressions, gaits, gaitVerbs, interactions, fx, emotes,
     times, camera, visemes, aliases }. VZ.motionRig adds ACT_POSES, GAITS, walkSegG, gaitLegs, footG,
@@ -476,7 +412,7 @@ prefers-reduced-motion (live): no autoplay, no idle motion, a representative sti
 Element methods: el.seek(sec[, { live: true }]), el.play(), el.pause(), el.replay(), el.duration, el.currentTime,
   el.renderTo(ctx, w, h, sec) (draw the frame at sec into any 2D context of w x h in its current transform, the
   element's own canvas untouched), el.stateAt(sec), el.cues, el.idleClock. seek(sec, { live: true }) lets the idle
-  clock (breathing, blinks) keep running with real time while a film drives the scene time.
+  clock (breathing, blinks) keep running with real time while an external clock drives the scene time.
 Sitting (sit -> sofa, stool, chair, hammock) draws the whole figure in front of the seat; vehicles (a rig with grip,
   pedal or wheels) keep the far arm and leg behind.
 In Markdown: ```motion [preset] [play=view|loop|click|hover|idle|none] [height=230] [t=2.5].

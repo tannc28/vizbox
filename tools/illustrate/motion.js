@@ -156,7 +156,7 @@
        drawn and the warning panel says why.
      Camera: camera zoom=.. x=.. y=.. (and camera dolly ...) | camera follow <actor> [zoom=] [y=] | camera closeup <actor>
        [zoom=2.4] | camera shake [amount=5] | camera letterbox [on|off|0..1]; all eased, each holds after its range.
-     Sound and subtitles: sfx "<name or url>" at t [volume=0..1] (or "t : sfx ..."), data for <vz-film>: def.cues and
+     Sound and subtitles: sfx "<name or url>" at t [volume=0..1] (or "t : sfx ..."), data for a host page or video editor: def.cues and
        el.cues list { kind: 'say', start, end, who, actor, text } and { kind: 'sfx', at, start, end, src, volume }.
      JS: VZ.motionVocabulary() -> { verbs, directives, headers, expressions, gaits, gaitVerbs, interactions, fx, emotes,
        times, camera, visemes, aliases }. VZ.motionRig adds ACT_POSES, GAITS, walkSegG, gaitLegs, footG,
@@ -173,7 +173,7 @@
    Element methods: el.seek(sec[, { live: true }]), el.play(), el.pause(), el.replay(), el.duration, el.currentTime,
      el.renderTo(ctx, w, h, sec) (draw the frame at sec into any 2D context of w x h in its current transform, the
      element's own canvas untouched), el.stateAt(sec), el.cues, el.idleClock. seek(sec, { live: true }) lets the idle
-     clock (breathing, blinks) keep running with real time while a film drives the scene time.
+     clock (breathing, blinks) keep running with real time while an external clock drives the scene time.
    Sitting (sit -> sofa, stool, chair, hammock) draws the whole figure in front of the seat; vehicles (a rig with grip,
      pedal or wheels) keep the far arm and leg behind.
    In Markdown: ```motion [preset] [play=view|loop|click|hover|idle|none] [height=230] [t=2.5].
@@ -5696,7 +5696,7 @@
           }
           if (!raf) renderFrame();
         };
-        // the assets lib may still be loading (a stage inside <vz-film> can start first): load it, then ask for the set
+        // the assets lib may still be loading (a stage can start before it has loaded): load it, then ask for the set
         const ready = () => (window.VZ && window.VZ.assets && typeof window.VZ.assets.setLayers === 'function' ? window.VZ.assets : null);
         const getAssets = () => ready() ? Promise.resolve(ready())
           : window.VZ && typeof window.VZ.lib === 'function' ? Promise.resolve(window.VZ.lib('assets')).catch(() => null).then(ready) : Promise.resolve(null);
@@ -5992,7 +5992,7 @@
       };
       let liveAt = 0;
       const seek = (sec, opts) => {
-        // live: the film drives scene time, and the idle clock (breathing, blinks) keeps running with real time
+        // live: an external clock drives scene time, and the idle clock (breathing, blinks) keeps running with real time
         if (opts && opts.live) {
           const now = (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000;
           if (liveAt && !reduced) t += clamp(now - liveAt, 0, 0.1);
