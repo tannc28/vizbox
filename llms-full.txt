@@ -9,7 +9,7 @@ Zero build step, zero CSS lock-in, works offline over `file://` and via jsDelivr
 > - **Antigravity**: add `"vizbox": { "command": "npx", "args": ["-y", "vizbox", "mcp"] }` to `~/.gemini/config/mcp_config.json`
 > - **Codex (CLI & IDE)**: `codex mcp add vizbox -- npx -y vizbox mcp` (`~/.codex/config.toml`)
 >
-> Exposes 7 zero-dependency tools (`list_tools`, `get_tool_docs`, `list_illustrations`, `scaffold_page`, `studio_url`, `validate_html`, `bake_page`), `vz://` progressive topic resources, and 4 prompts (`create-artifact`, `create-doc`, `create-explainer`, `create-slides`).
+> Exposes 8 zero-dependency tools (`list_tools`, `get_tool_docs`, `list_illustrations`, `scaffold_page`, `studio_url`, `validate_html`, `bake_page`, `prerender_page`), `vz://` progressive topic resources, and 4 prompts (`create-artifact`, `create-doc`, `create-explainer`, `create-slides`).
 
 ## 1. Choose Your Creative Freedom Level (Zero Lock-In)
 
@@ -208,7 +208,7 @@ cpu    | MCP Server   | 7 zero-dep tools for Claude Code, Antigravity & Codex | 
 - **Live themes, no page reloads**: calling `VZ.setTheme('dark')` or cycling across all 6 themes (`light`, `paper`, `mono`, `sepia`, `dark`, `blueprint`) updates Mermaid, ECharts, MapLibre, graphs, scenes, diagrams, diffs, and previews in place.
 - **Keep surface prose short, layer details down**: pair short paragraphs with visuals (`<vz-illust>`, `<vz-scene>`, `<vz-diagram>`, `<vz-flow>`, `<vz-mock>`). Group siblings into `<vz-tabs>`, contrasts into `<vz-compare>`, feature links into `<vz-cards>`, notes into `<vz-callout>`, deep dives into `<vz-drawer>` or `<vz-peek>`, margin remarks into `<vz-sidenote>`.
 - **Universal payload convention**: every tool accepts `src="#id"`, a child `<script type="...">` / `<template>`, or direct text consistently.
-- **Export, CLI & zero lock-in**: every visual exposes `el.toSVG()`, `VZ.exportPNG(svgEl, { scale: 2, mode: 'copy' })`, and a hover toolbar/lightbox to copy/download standalone SVG or 2x Retina PNG. Use `npx vizbox init --shell artifact`, `dev`, `check`, `export-svg --theme both --png`, or `bake` (zero-CDN static HTML export).
+- **Export, CLI & zero lock-in**: every visual exposes `el.toSVG()`, `VZ.exportPNG(svgEl, { scale: 2, mode: 'copy' })`, and a hover toolbar/lightbox to copy/download standalone SVG or 2x Retina PNG. Use `npx vizbox init --shell artifact`, `dev`, `check`, `export-svg --theme both --png`, `bake` (zero-CDN static HTML export), or `prerender` (snapshot script-built DOM of `data-vz-prerender` containers into the file for script-less previews).
 - **Labels / i18n**: override UI labels in any language with `<script type="application/json" id="vz-labels">{"toc": "Sommaire"}</script>`.
 - **Progressive topic docs**: read only the topic guide you need under `llms/` (`illustrate.txt`, `flow.txt`, `web.txt`, `interactive.txt`, `data.txt`, `shells.txt`) or copy from `recipes/` and `starters/`.
 
