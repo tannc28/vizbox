@@ -10,6 +10,7 @@
  *   dev [dirOrFile]        Zero-dep live-reload HTTP server with offline /__vz_kit/* mount
  *   check <files...>       Headless Chrome DOM, JS, broken-image, widget & isolation linter
  *   bake <in.html>         Compile a page into a single zero-CDN offline HTML file
+ *   prerender <file>       Snapshot script-built DOM of data-vz-prerender containers into the file
  *   export-svg <file>      Extract resolved standalone SVGs (and optional 2x PNGs) via Chrome CDP
  *   mcp                    Run the stdio JSON-RPC 2.0 MCP server
  *   list [kind]            List tools, illusts, shells, themes, or starters
@@ -32,6 +33,7 @@ import {
   scaffoldPage,
   validateHtml,
   bakePage,
+  prerenderPage,
   findChrome,
   startEphemeralServer,
   runMcpServer,
@@ -109,6 +111,10 @@ Commands:
 
   bake <in.html>          Compile page into a standalone zero-CDN offline HTML file
     -o, --output <file>   Output HTML path (default: <stem>.static.html)
+
+  prerender <file>        Bake script-built DOM into the HTML so static (script-less) previews show it
+    -o, --output <file>   Output HTML path (default: rewrite the input in place)
+                          Marks: add data-vz-prerender to containers the page fills via innerHTML =
 
   export-svg <file>       Extract standalone resolved SVGs (or 2x PNGs) via Chrome CDP
     -o, --output <path>   Destination .svg file or output directory
@@ -430,6 +436,18 @@ async function cmdBake(argv) {
   process.stdout.write(
     `baked ${path.basename(res.input)} -> ${res.output} (${res.bytes.toLocaleString()} bytes, ${res.inlinedStylesheets} stylesheet(s) inlined, zero-CDN standalone)\n`
   );
+  return 0;
+}
+
+async function cmdPrerender(argv) {
+  const { positionals, flags } = parseArgs(argv, new Set(['help', 'h']));
+  if (flags.help || flags.h || !positionals.length) {
+    if (!positionals.length) process.stderr.write('Error: specify an input HTML file to prerender.\n');
+    printHelp();
+    return positionals.length ? 0 : 1;
+  }
+  const res = await prerenderPage({ input: positionals[0], output: flags.o || flags.output });
+  process.stdout.write(`prerendered ${res.containers} container(s) -> ${res.output} (${res.bytes.toLocaleString()} bytes)\n`);
   return 0;
 }
 
@@ -1043,6 +1061,9 @@ async function main() {
         break;
       case 'bake':
         process.exit(await cmdBake(rest));
+        break;
+      case 'prerender':
+        process.exit(await cmdPrerender(rest));
         break;
       case 'export-svg':
         process.exit(await cmdExportSvg(rest));

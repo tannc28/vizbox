@@ -1242,6 +1242,122 @@ export async function bakePage({ input, output } = {}) {
   }
 }
 
+/**
+ * Snapshot DOM built by a page's own scripts into the HTML file, so script-less static previews
+ * (file:// previews, attachments, mail clients) still show it.
+ *
+ * Every element carrying the `data-vz-prerender` attribute is a container the page fills with
+ * `el.innerHTML = ...`. The step (1) empties the marked containers in the source, (2) loads a probe
+ * copy in headless Chrome, which serializes each container's innerHTML into a <textarea> after load,
+ * and (3) writes each innerHTML back into the matching empty container of the source.
+ * Re-running is idempotent because step (1) always starts from empty containers.
+ */
+const PRERENDER_ATTR = 'data-vz-prerender';
+const VOID_TAGS = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
+
+/** Finds marked containers in source order: [{ tag, innerStart, innerEnd }]. */
+function findPrerenderContainers(html) {
+  const openRe = new RegExp(`<([a-zA-Z][\\w:-]*)\\b(?:[^>"']|"[^"]*"|'[^']*')*?\\b${PRERENDER_ATTR}\\b(?:[^>"']|"[^"]*"|'[^']*')*>`, 'g');
+  const found = [];
+  let m;
+  let from = 0;
+  while ((m = openRe.exec(html)) !== null) {
+    if (m.index < from) continue; // nested inside an earlier marked container: owned by the outer one
+    const tag = m[1].toLowerCase();
+    if (VOID_TAGS.has(tag) || m[0].endsWith('/>')) continue;
+    const innerStart = m.index + m[0].length;
+    const tagRe = new RegExp(`<(/?)${tag}\\b(?:[^>"']|"[^"]*"|'[^']*')*>`, 'gi');
+    tagRe.lastIndex = innerStart;
+    let depth = 1;
+    let t;
+    let innerEnd = -1;
+    while ((t = tagRe.exec(html)) !== null) {
+      depth += t[1] ? -1 : 1;
+      if (depth === 0) { innerEnd = t.index; break; }
+    }
+    if (innerEnd < 0) throw new Error(`prerender: unclosed <${tag}> marked with ${PRERENDER_ATTR}`);
+    found.push({ tag, innerStart, innerEnd });
+    from = innerEnd;
+  }
+  return found;
+}
+
+export async function prerenderPage({ input, output } = {}) {
+  if (!input) throw new Error('Missing required parameter: input');
+  const src = path.resolve(input);
+  if (!fs.existsSync(src)) throw new Error(`file not found: ${src}`);
+  const chrome = findChrome();
+  if (!chrome) throw new Error('prerender needs google-chrome or chromium (set CHROME=/path/to/chrome)');
+  const outPath = output ? path.resolve(output) : src;
+
+  // 1. Empty every marked container.
+  const original = fs.readFileSync(src, 'utf8');
+  const emptied = [];
+  let cursor = 0;
+  const containers = findPrerenderContainers(original);
+  if (!containers.length) throw new Error(`no element carries ${PRERENDER_ATTR} in ${src}`);
+  for (const c of containers) {
+    emptied.push(original.slice(cursor, c.innerStart));
+    cursor = c.innerEnd;
+  }
+  emptied.push(original.slice(cursor));
+  const emptyHtml = emptied.join('');
+
+  // 2. Probe copy next to the source (relative assets keep working); removed afterwards.
+  const probeScript =
+    `<script>addEventListener('load',function(){setTimeout(function(){` +
+    `var o=[].map.call(document.querySelectorAll('[${PRERENDER_ATTR}]'),function(e){return e.innerHTML});` +
+    `var t=document.createElement('textarea');t.id='__vz_prerender';t.textContent=JSON.stringify(o);` +
+    `document.body.appendChild(t)},800)});</script>`;
+  const bodyEnd = emptyHtml.toLowerCase().lastIndexOf('</body>');
+  const probeHtml = bodyEnd >= 0 ? emptyHtml.slice(0, bodyEnd) + probeScript + emptyHtml.slice(bodyEnd) : emptyHtml + probeScript;
+  const probePath = path.join(path.dirname(src), `.${path.basename(src)}.prerender-probe.html`);
+  const needsHttp = emptyHtml.includes('/__vz_kit/') || CDN_PRESENT_RE.test(emptyHtml);
+  let server = null;
+  let dom;
+  try {
+    fs.writeFileSync(probePath, probeHtml, 'utf8');
+    let targetUrl = `${pathToFileURL(probePath).href}?eager`;
+    if (needsHttp) {
+      const kitResolved = path.resolve(KIT_ROOT);
+      let serveRoot = path.dirname(src);
+      let rel = encodeURIComponent(path.basename(probePath));
+      if (src.startsWith(kitResolved + path.sep)) {
+        serveRoot = kitResolved;
+        rel = path.relative(kitResolved, probePath).split(path.sep).map(encodeURIComponent).join('/');
+      }
+      server = await startEphemeralServer(serveRoot, { rewriteCdn: true });
+      targetUrl = `${server.origin}/${rel}?eager`;
+    }
+    ({ dom } = await runChromeDumpDom(chrome, targetUrl));
+  } finally {
+    if (server) await server.close();
+    fs.rmSync(probePath, { force: true });
+  }
+
+  // 3. Read the snapshot back. A <textarea> serializes text with &amp; &lt; &gt; escaped.
+  const m = /<textarea id="__vz_prerender">([\s\S]*?)<\/textarea>/.exec(dom);
+  if (!m) throw new Error('prerender: probe produced no snapshot (page did not reach load, or Chrome failed)');
+  const raw = m[1].replace(/&(amp|lt|gt|nbsp);/g, (_, e) => ({ amp: '&', lt: '<', gt: '>', nbsp: ' ' })[e]);
+  const parts = JSON.parse(raw);
+  if (parts.length !== containers.length) {
+    throw new Error(`prerender: source has ${containers.length} marked container(s) but the loaded page has ${parts.length}; do not create marked elements from script`);
+  }
+  const empty = parts.map((p, i) => (p.trim() ? -1 : i)).filter(i => i >= 0);
+  if (empty.length) throw new Error(`prerender: ${empty.length} marked container(s) stayed empty after load (index ${empty.join(', ')})`);
+
+  const out = [];
+  cursor = 0;
+  containers.forEach((c, i) => {
+    out.push(original.slice(cursor, c.innerStart), parts[i]);
+    cursor = c.innerEnd;
+  });
+  out.push(original.slice(cursor));
+  fs.mkdirSync(path.dirname(outPath), { recursive: true });
+  fs.writeFileSync(outPath, out.join(''), 'utf8');
+  return { input: src, output: outPath, containers: containers.length, bytes: fs.statSync(outPath).size };
+}
+
 // ============================================================================
 // MCP Tool, Resource, and Prompt Definitions
 // ============================================================================
@@ -1399,6 +1515,19 @@ const MCP_TOOLS = [
       properties: {
         input: { type: 'string', description: 'Path to source HTML file.' },
         output: { type: 'string', description: 'Optional destination HTML path (default: <stem>.static.html).' },
+      },
+      required: ['input'],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'prerender_page',
+    description: 'Snapshot DOM that a page\'s own scripts build into the HTML file, so script-less static previews still show it. Fills every element marked data-vz-prerender with the innerHTML it has after load; idempotent. The page must render into marked containers with innerHTML = (not insertAdjacentHTML).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        input: { type: 'string', description: 'Path to source HTML file.' },
+        output: { type: 'string', description: 'Optional destination HTML path (default: rewrite input in place).' },
       },
       required: ['input'],
       additionalProperties: false,
@@ -1697,6 +1826,12 @@ async function handleToolCall(name, args = {}) {
     }
     case 'bake_page': {
       const res = await bakePage(args);
+      return {
+        content: [{ type: 'text', text: JSON.stringify(res, null, 2) }],
+      };
+    }
+    case 'prerender_page': {
+      const res = await prerenderPage(args);
       return {
         content: [{ type: 'text', text: JSON.stringify(res, null, 2) }],
       };
