@@ -8,7 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import readline from 'node:readline';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { findChrome, VERSION } from '../bin/mcp-server.mjs';
 
 const KIT = path.resolve(import.meta.dirname, '..');
@@ -144,6 +144,7 @@ test('MCP server: initialize negotiation, notifications/initialized hygiene, pin
       'studio_url',
       'validate_html',
       'bake_page',
+      'prerender_page',
     ]);
     const scaffoldSchema = toolsRes.result.tools.find(t => t.name === 'scaffold_page');
     assert.ok(scaffoldSchema.inputSchema.properties.shell.enum.includes('artifact'));
@@ -713,5 +714,27 @@ test('AI distribution: context7.json, server.json, skills/vizbox, and GitMCP llm
     const a = fs.readFileSync(path.join(KIT, 'skills/vizbox', name), 'utf8');
     const b = fs.readFileSync(path.join(KIT, 'plugin/skills/vizbox', name), 'utf8');
     assert.equal(a, b, `skills/vizbox/${name} must match plugin/skills/vizbox/${name}`);
+  }
+});
+
+test('CLI prerender: fills marked containers from page scripts, idempotent', { skip: !HAS_CHROME }, () => {
+  const tmp = makeTempDir('vz-prerender-');
+  try {
+    const file = path.join(tmp, 'page.html');
+    fs.writeFileSync(
+      file,
+      '<!DOCTYPE html><html><body><div id="a" data-vz-prerender>stale</div>' +
+        '<script>document.getElementById("a").innerHTML = "<b>built &amp; 1 &lt; 2</b>";</script></body></html>'
+    );
+    const cli = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'bin', 'cli.mjs');
+    const run = () => spawnSync(process.execPath, [cli, 'prerender', file], { encoding: 'utf8' });
+    assert.equal(run().status, 0);
+    const first = fs.readFileSync(file, 'utf8');
+    assert.match(first, /<div id="a" data-vz-prerender><b>built &amp; 1 &lt; 2<\/b><\/div>/);
+    assert.equal(run().status, 0);
+    assert.equal(fs.readFileSync(file, 'utf8'), first);
+    assert.equal(fs.readdirSync(tmp).length, 1, 'probe file removed');
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
   }
 });
